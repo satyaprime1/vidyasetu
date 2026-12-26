@@ -19,6 +19,8 @@ class Config:
     REVISION_SCORE_THRESHOLD = float(
         os.environ.get("REVISION_SCORE_THRESHOLD", "60.0")
     )
+    DEFAULT_PAGE_SIZE = int(os.environ.get("DEFAULT_PAGE_SIZE", "10"))
+    MAX_PAGE_SIZE = int(os.environ.get("MAX_PAGE_SIZE", "50"))
     CORS_ORIGINS = [
         origin.strip()
         for origin in os.environ.get(

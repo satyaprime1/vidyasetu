@@ -1,6 +1,7 @@
 """Lesson retrieval routes for VidyaSetu."""
 
 import json
+import math
 import sqlite3
 from flask import Blueprint, current_app, jsonify, request
 from database import get_db_connection
@@ -8,12 +9,12 @@ from services.validation import error_response, parse_positive_int
 
 lessons_bp = Blueprint("lessons", __name__, url_prefix="/api")
 
-ALLOWED_LIST_PARAMS = {"subject", "class", "grade"}
+ALLOWED_LIST_PARAMS = {"subject", "class", "grade", "page", "limit"}
 
 
-def _derive_language_info(content_en, content_te):
-    has_en = bool(content_en and str(content_en).strip())
-    has_te = bool(content_te and str(content_te).strip())
+def _derive_language_info(has_en, has_te):
+    has_en = bool(has_en)
+    has_te = bool(has_te)
     if has_en and has_te:
         language = "bilingual"
     elif has_te:
@@ -23,9 +24,39 @@ def _derive_language_info(content_en, content_te):
     return language, {"en": has_en, "te": has_te}
 
 
+def _parse_pagination_params():
+    """Validate and return (page, limit, error_message)."""
+    default_limit = int(current_app.config.get("DEFAULT_PAGE_SIZE", 10))
+    max_limit = int(current_app.config.get("MAX_PAGE_SIZE", 50))
+
+    raw_page = request.args.get("page")
+    if raw_page is None:
+        page = 1
+    else:
+        page, err = parse_positive_int(raw_page, "page")
+        if err:
+            return None, None, err
+
+    raw_limit = request.args.get("limit")
+    if raw_limit is None:
+        limit = default_limit
+    else:
+        limit, err = parse_positive_int(raw_limit, "limit")
+        if err:
+            return None, None, err
+        if limit > max_limit:
+            return (
+                None,
+                None,
+                f"'limit' cannot exceed maximum page size of {max_limit}",
+            )
+
+    return page, limit, None
+
+
 @lessons_bp.route("/lessons", methods=["GET"])
 def list_lessons():
-    """Return lessons from SQLite with optional subject and class filtering."""
+    """Return paginated lessons from SQLite with optional subject and class filtering."""
     unexpected_params = set(request.args.keys()) - ALLOWED_LIST_PARAMS
     if unexpected_params:
         return error_response(
@@ -33,11 +64,19 @@ def list_lessons():
             400,
         )
 
+    page, limit, pagination_err = _parse_pagination_params()
+    if pagination_err:
+        return error_response(pagination_err, 400)
+
     subject = request.args.get("subject")
     class_filter = request.args.get("class")
     grade_filter = request.args.get("grade")
 
-    if class_filter is not None and grade_filter is not None and class_filter.strip() != grade_filter.strip():
+    if (
+        class_filter is not None
+        and grade_filter is not None
+        and class_filter.strip() != grade_filter.strip()
+    ):
         return error_response(
             "Conflicting 'class' and 'grade' query parameters provided",
             400,
@@ -50,25 +89,32 @@ def list_lessons():
     if effective_class is not None and not effective_class.strip():
         return error_response("'class' query parameter cannot be empty", 400)
 
-    query = (
-        "SELECT id, lesson_code, subject, grade, title, telugu_title, summary, "
-        "content_en, content_te, version FROM lessons WHERE 1=1"
-    )
+    where_clauses = ["1=1"]
     params = []
 
     if subject is not None:
-        query += " AND LOWER(subject) = LOWER(?)"
+        where_clauses.append("LOWER(subject) = LOWER(?)")
         params.append(subject.strip())
     if effective_class is not None:
-        query += " AND LOWER(grade) = LOWER(?)"
+        where_clauses.append("LOWER(grade) = LOWER(?)")
         params.append(effective_class.strip())
 
-    query += " ORDER BY id ASC;"
+    where_sql = " AND ".join(where_clauses)
+    offset = (page - 1) * limit
+
+    count_query = f"SELECT COUNT(*) AS total FROM lessons WHERE {where_sql};"
+    data_query = (
+        "SELECT id, lesson_code, subject, grade, title, telugu_title, summary, version, "
+        "(content_en IS NOT NULL AND TRIM(content_en) != '') AS has_en, "
+        "(content_te IS NOT NULL AND TRIM(content_te) != '') AS has_te "
+        f"FROM lessons WHERE {where_sql} ORDER BY id ASC LIMIT ? OFFSET ?;"
+    )
 
     try:
         conn = get_db_connection(current_app.config.get("DATABASE_PATH"))
         try:
-            rows = conn.execute(query, params).fetchall()
+            total_lessons = conn.execute(count_query, params).fetchone()["total"]
+            rows = conn.execute(data_query, [*params, limit, offset]).fetchall()
         finally:
             conn.close()
     except sqlite3.Error as exc:
@@ -77,7 +123,7 @@ def list_lessons():
     lessons = []
     for row in rows:
         language, content_available = _derive_language_info(
-            row["content_en"], row["content_te"]
+            row["has_en"], row["has_te"]
         )
         lessons.append(
             {
@@ -94,7 +140,23 @@ def list_lessons():
             }
         )
 
-    return jsonify({"status": "success", "lessons": lessons}), 200
+    total_pages = math.ceil(total_lessons / limit) if total_lessons > 0 else 0
+
+    return (
+        jsonify(
+            {
+                "status": "success",
+                "lessons": lessons,
+                "current_page": page,
+                "page_size": limit,
+                "total_lessons": total_lessons,
+                "total_pages": total_pages,
+                "has_next": page < total_pages,
+                "has_previous": page > 1 and total_pages > 0,
+            }
+        ),
+        200,
+    )
 
 
 @lessons_bp.route("/lessons/<lesson_id>", methods=["GET"])
@@ -147,7 +209,8 @@ def get_lesson_detail(lesson_id):
         return error_response(f"Database error while fetching lesson: {exc}", 500)
 
     language, content_available = _derive_language_info(
-        lesson_row["content_en"], lesson_row["content_te"]
+        bool(lesson_row["content_en"] and str(lesson_row["content_en"]).strip()),
+        bool(lesson_row["content_te"] and str(lesson_row["content_te"]).strip()),
     )
 
     return (

@@ -24,13 +24,18 @@ Verifies that the Flask server is running and SQLite database connectivity is he
 
 ---
 
-## 2. `GET /api/lessons` (Round 2)
-Returns available lessons from SQLite with optional filtering by `subject` and `class` (or `grade` alias).
+## 2. `GET /api/lessons` (Round 2 + Paginated Catalog)
+Returns paginated lessons from SQLite ordered deterministically by `id ASC`, with optional filtering by `subject` and `class` (or `grade` alias).
 
 - **Query Parameters (optional)**:
-  - `subject` (`string`, non-empty)
-  - `class` (`string`, non-empty, e.g., `Class 8`)
+  - `subject` (`string`, non-empty, case-insensitive)
+  - `class` (`string`, non-empty, case-insensitive, e.g., `Class 8`)
   - `grade` (`string`, alias for `class`; returns `400` if both `class` and `grade` are provided with conflicting values)
+  - `page` (`integer >= 1`, default: `1`)
+  - `limit` (`integer 1..50`, default: `10`, configurable via `DEFAULT_PAGE_SIZE` and `MAX_PAGE_SIZE`)
+- **Example Requests**:
+  - `GET /api/lessons?page=1&limit=10`
+  - `GET /api/lessons?page=2&limit=10&subject=Mathematics`
 - **Success Response (`200 OK`)**:
   ```json
   {
@@ -51,11 +56,21 @@ Returns available lessons from SQLite with optional filtering by `subject` and `
         "summary": "Basics of force and pressure.",
         "version": 1
       }
-    ]
+    ],
+    "current_page": 1,
+    "page_size": 10,
+    "total_lessons": 1,
+    "total_pages": 1,
+    "has_next": false,
+    "has_previous": false
   }
   ```
+- **Pagination Behavior**:
+  - Uses SQLite `LIMIT` and `OFFSET` with stable `ORDER BY id ASC`.
+  - When `total_lessons == 0`, `total_pages` is `0`, `has_next` is `false`, and `has_previous` is `false`.
+  - Requesting a `page` beyond `total_pages` returns `200 OK` with `lessons: []` and accurate metadata.
 - **Error Responses**:
-  - `400 Bad Request`: Unsupported query parameter, empty filter value, or conflicting `class`/`grade`.
+  - `400 Bad Request`: Unsupported query parameter, empty filter value, conflicting `class`/`grade`, non-positive `page`/`limit`, or `limit > MAX_PAGE_SIZE`.
   - `500 Internal Server Error`: Database failure.
 
 ---

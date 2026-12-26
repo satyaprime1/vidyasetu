@@ -26,6 +26,14 @@ SCHEMA_STATEMENTS = [
         ON lessons (subject, grade);
     """,
     """
+    CREATE INDEX IF NOT EXISTS idx_lessons_subject_nocase
+        ON lessons (LOWER(subject), LOWER(grade));
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS idx_lessons_grade_nocase
+        ON lessons (LOWER(grade));
+    """,
+    """
     CREATE TABLE IF NOT EXISTS learning_progress (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         student_id TEXT NOT NULL,
