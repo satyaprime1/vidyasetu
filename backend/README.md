@@ -95,6 +95,15 @@ Run `python benchmark_sync.py` (measures `time.perf_counter()`, SQLite trace ope
 | 500 events | 3325.01 ms | 137.52 ms | 3001 | 1008 | 65.13 ms | 18.39 ms | 6 |
 | 1000 events | 6543.86 ms | 222.82 ms | 6001 | 2009 | 144.41 ms | 26.74 ms | 7 |
 
+- **Backup, Restore & Recovery Engine (`services/backup_service.py`, `services/restore_service.py`, `cli/backup_cli.py`)**:
+  - Exports student-isolated learning data (`learning_progress`, `quiz_attempts`, `quiz_responses`, `activity_events`, `notes`, `recommendations_snapshot`) with a deterministic SHA-256 checksum (`format_version="1.0"`, `schema_version="3.2"`).
+  - Merge rules: skips duplicate `sync_event_id` / `event_id` / `(attempt_id, question_id)` records, preserves newer existing `learning_progress` and conflicting `activity_events` payloads, rejects missing FKs, and supports `--dry-run` rollback previews.
+  - Exposed via protected Flask CLI commands (`flask backup-export`, `flask backup-validate`, `flask backup-restore`) rather than unauthenticated public HTTP routes.
+  - Benchmark (`tests/benchmark_backup_restore.py`):
+    - 100 records: Export `56.34 ms`, Validate `0.95 ms`, Restore `43.26 ms` (`30.3 KB`)
+    - 1,000 records: Export `109.61 ms`, Validate `5.43 ms`, Restore `185.50 ms` (`293.97 KB`)
+    - 10,000 records: Export `797.74 ms`, Validate `53.95 ms`, Restore `1,444.11 ms` (`2,939.48 KB`)
+
 - **Student Notes & Lesson Search (`routes/notes.py`, `services/notes_service.py`, `routes/lessons.py`)**:
   - `GET/POST/PUT/PATCH/DELETE /api/notes` with ownership checks (`403`), idempotent `sync_event_id`, and `idx_notes_student_updated`.
   - `GET /api/lessons?q=<keyword>` for bilingual keyword search across lesson titles, summaries, and codes.

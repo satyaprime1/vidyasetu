@@ -412,3 +412,44 @@ Generates deterministic, ranked revision recommendations from stored `quiz_respo
 - `POST /api/notes`: Creates a note (`student_id`, `title`, `body`, optional `lesson_id`, `language`, `sync_event_id` with idempotent `200`/`409` handling).
 - `PUT / PATCH /api/notes/<id>`: Updates a note owned by `student_id` (`403` if owned by another student, `404` if missing).
 - `DELETE /api/notes/<id>?student_id=<id>`: Deletes a note owned by `student_id` (`403`/`404`).
+
+---
+
+## 11. Student Data Backup, Restore & Recovery (Protected Flask CLI — No Public HTTP Routes)
+Because VidyaSetu does not yet have a student authentication/authorization layer, student backup and restore endpoints (`GET /api/students/<id>/backup`, `POST /api/students/<id>/restore`) are **intentionally not exposed as public HTTP routes**.
+
+Backup, validation, and merge-restoration are provided through `services/backup_service.py`, `services/restore_service.py`, and protected Flask CLI commands:
+- `flask backup-export --student-id <id> --output <path>`
+- `flask backup-validate --input <path> [--student-id <id>]`
+- `flask backup-restore --input <path> [--student-id <id>] [--dry-run]`
+
+### Backup Format (`format_version: "1.0"`, `schema_version: "3.2"`)
+```json
+{
+  "metadata": {
+    "backup_id": "bkp_...",
+    "format_version": "1.0",
+    "schema_version": "3.2",
+    "student_id": "stu_101",
+    "exported_at": "2026-12-27T03:45:00+00:00",
+    "record_counts": {"learning_progress": 1, "quiz_attempts": 1, "quiz_responses": 2, "activity_events": 1, "notes": 1, "recommendations_snapshot": 0}
+  },
+  "checksum": "<64-char SHA-256 hex digest of canonical payload>",
+  "payload": {
+    "format_version": "1.0",
+    "schema_version": "3.2",
+    "backup_id": "bkp_...",
+    "student_id": "stu_101",
+    "exported_at": "2026-12-27T03:45:00+00:00",
+    "record_counts": {},
+    "data": {
+      "learning_progress": [],
+      "quiz_attempts": [],
+      "quiz_responses": [],
+      "activity_events": [],
+      "notes": [],
+      "recommendations_snapshot": []
+    }
+  }
+}
+```

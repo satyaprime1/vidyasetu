@@ -61,6 +61,10 @@ class Config:
     QUIZ_RATE_LIMIT_PER_MINUTE = int(
         os.environ.get("QUIZ_RATE_LIMIT_PER_MINUTE", "60")
     )
+    BACKUP_FORMAT_VERSION = "1.0"
+    SCHEMA_VERSION = "3.2"
+    SUPPORTED_BACKUP_VERSIONS = frozenset({"1.0"})
+    SUPPORTED_SCHEMA_VERSIONS = frozenset({"3.2"})
     CORS_ORIGINS = [
         origin.strip()
         for origin in os.environ.get(

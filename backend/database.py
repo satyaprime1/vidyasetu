@@ -217,6 +217,24 @@ SCHEMA_STATEMENTS = [
         VALUES (OLD.id, 'delete', CURRENT_TIMESTAMP);
     END;
     """,
+    """
+    CREATE TABLE IF NOT EXISTS backup_history (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        backup_id TEXT NOT NULL UNIQUE,
+        student_id TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        format_version TEXT NOT NULL,
+        schema_version TEXT NOT NULL,
+        record_counts_json TEXT NOT NULL,
+        checksum_sha256 TEXT NOT NULL,
+        status TEXT NOT NULL CHECK (status IN ('created', 'validated', 'restored', 'dry_run', 'failed')),
+        recorded_at TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP)
+    );
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS idx_backup_history_student_created
+        ON backup_history (student_id, created_at DESC, id DESC);
+    """,
 ]
 
 ADDITIVE_COLUMN_MIGRATIONS = [

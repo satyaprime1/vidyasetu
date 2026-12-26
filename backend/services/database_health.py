@@ -13,6 +13,7 @@ REQUIRED_TABLES = frozenset(
         "quizzes",
         "quiz_questions",
         "lesson_change_log",
+        "backup_history",
     }
 )
 
