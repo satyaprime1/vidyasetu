@@ -23,12 +23,13 @@ export default function ForceMotionSim() {
   const maxFric = SURFACES[surface].frictionMax;
   const frictionForce = appliedForce > 0 ? Math.min(appliedForce, maxFric) : 0;
   const netForce = Math.max(0, appliedForce - frictionForce);
-  const acceleration = netForce / mass;
+  const acceleration = mass > 0 ? netForce / mass : 0;
 
   useEffect(() => {
     if (!isRunning) return;
     let frameId;
     let lastTime = performance.now();
+    let lastCommit = lastTime;
 
     const step = (now) => {
       const dt = Math.min(0.05, (now - lastTime) / 1000);
@@ -38,17 +39,21 @@ export default function ForceMotionSim() {
       const nextPos = posRef.current + nextVel * dt;
 
       velRef.current = nextVel;
-      setVelocity(nextVel);
 
       if (nextPos >= 50) {
         posRef.current = 50;
+        setVelocity(nextVel);
         setPositionM(50);
         setIsRunning(false);
         return;
       }
 
       posRef.current = nextPos;
-      setPositionM(nextPos);
+      if (now - lastCommit >= 40) {
+        lastCommit = now;
+        setVelocity(nextVel);
+        setPositionM(nextPos);
+      }
       frameId = requestAnimationFrame(step);
     };
 

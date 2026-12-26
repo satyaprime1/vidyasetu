@@ -1,6 +1,24 @@
 import React, { useState } from 'react';
 import { Power, RotateCcw, Zap } from 'lucide-react';
 
+function computeCircuitState({ hasBattery, hasBulb, switchClosed, hasResistor, voltage }) {
+  const isCircuitComplete = hasBattery && hasBulb && switchClosed;
+  const totalResistance = (hasBulb ? 3 : 0) + (hasResistor ? 3 : 0);
+  const currentNum =
+    isCircuitComplete && totalResistance > 0 ? voltage / totalResistance : 0;
+  const brightnessPct = isCircuitComplete
+    ? Math.min(100, Math.round((currentNum / 2) * 100))
+    : 0;
+  const flowDurationSec = Math.max(0.35, 1.5 - currentNum * 0.45);
+  return {
+    isCircuitComplete,
+    totalResistance,
+    currentStr: currentNum.toFixed(2),
+    brightnessPct,
+    flowDurationSec,
+  };
+}
+
 export default function CircuitSimulator() {
   const [hasBattery, setHasBattery] = useState(true);
   const [hasBulb, setHasBulb] = useState(true);
@@ -8,15 +26,19 @@ export default function CircuitSimulator() {
   const [hasResistor, setHasResistor] = useState(false);
   const [voltage, setVoltage] = useState(3);
 
-  const isCircuitComplete = hasBattery && hasBulb && switchClosed;
-  const totalResistance = (hasBulb ? 3 : 0) + (hasResistor ? 3 : 0);
-  const current =
-    isCircuitComplete && totalResistance > 0
-      ? (voltage / totalResistance).toFixed(2)
-      : '0.00';
-  const brightnessPct = isCircuitComplete
-    ? Math.min(100, Math.round((Number(current) / 2) * 100))
-    : 0;
+  const {
+    isCircuitComplete,
+    totalResistance,
+    currentStr,
+    brightnessPct,
+    flowDurationSec,
+  } = computeCircuitState({
+    hasBattery,
+    hasBulb,
+    switchClosed,
+    hasResistor,
+    voltage,
+  });
 
   const handleReset = () => {
     setHasBattery(true);
@@ -43,7 +65,7 @@ export default function CircuitSimulator() {
               : 'Open / Incomplete Circuit'}
           </span>
           <span className="rounded-xl bg-[#EDE9FE] px-3 py-1.5 text-[#4338CA]">
-            Current: {current} A
+            Current: {currentStr} A
           </span>
         </div>
 
@@ -81,7 +103,7 @@ export default function CircuitSimulator() {
                 attributeName="stroke-dashoffset"
                 from="24"
                 to="0"
-                dur={`${Math.max(0.35, 1.5 - Number(current) * 0.45)}s`}
+                dur={`${flowDurationSec}s`}
                 repeatCount="indefinite"
               />
             </rect>
@@ -266,7 +288,7 @@ export default function CircuitSimulator() {
           </div>
           <p className="mt-3 text-xs text-slate-600">
             I = V / R = {hasBattery ? voltage : 0}V ÷ {totalResistance}Ω ={' '}
-            <strong className="text-[#4338CA]">{current} A</strong>
+            <strong className="text-[#4338CA]">{currentStr} A</strong>
           </p>
         </div>
       </div>

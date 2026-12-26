@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Search } from 'lucide-react';
 import { LESSONS, UI_TEXT } from '../data/mockData';
 import LessonCard from '../components/LessonCard';
@@ -15,21 +15,19 @@ export default function MyLearningPage({ lessons = LESSONS, language, onOpenLess
   const [query, setQuery] = useState('');
   const t = UI_TEXT[language];
 
-  const filtered = lessons.filter((lesson) => {
-    const matchesTab =
-      activeTab === 'saved'
-        ? lesson.saved
-        : lesson.status === activeTab;
-
+  const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const matchesQuery =
-      !q ||
-      lesson.title.toLowerCase().includes(q) ||
-      lesson.titleTe.toLowerCase().includes(q) ||
-      lesson.subject.toLowerCase().includes(q);
-
-    return matchesTab && matchesQuery;
-  });
+    return lessons.filter((lesson) => {
+      const matchesTab =
+        activeTab === 'saved' ? lesson.saved : lesson.status === activeTab;
+      const matchesQuery =
+        !q ||
+        lesson.title.toLowerCase().includes(q) ||
+        lesson.titleTe.toLowerCase().includes(q) ||
+        lesson.subject.toLowerCase().includes(q);
+      return matchesTab && matchesQuery;
+    });
+  }, [lessons, activeTab, query]);
 
   return (
     <div className="space-y-6">

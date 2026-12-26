@@ -48,7 +48,9 @@ export default function PracticeQuizzesPage({ language }) {
   );
 
   const answeredCount = Object.keys(answers).length;
-  const accuracyPct = Math.round((score / questions.length) * 100);
+  const accuracyPct = questions.length
+    ? Math.round((score / questions.length) * 100)
+    : 0;
 
   const handleRestart = () => {
     setAnswers({});

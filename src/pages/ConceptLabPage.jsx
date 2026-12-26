@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   FlaskConical,
   Search,
@@ -54,16 +54,18 @@ export default function ConceptLabPage({
     setActiveChallengeIdx(0);
   }, [activeExpId]);
 
-  const filteredExperiments = EXPERIMENTS.filter((exp) => {
-    const matchCat = category === 'All' || exp.category === category;
+  const filteredExperiments = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const matchQ =
-      !q ||
-      exp.title.toLowerCase().includes(q) ||
-      exp.titleTe.toLowerCase().includes(q) ||
-      exp.category.toLowerCase().includes(q);
-    return matchCat && matchQ;
-  });
+    return EXPERIMENTS.filter((exp) => {
+      const matchCat = category === 'All' || exp.category === category;
+      const matchQ =
+        !q ||
+        exp.title.toLowerCase().includes(q) ||
+        exp.titleTe.toLowerCase().includes(q) ||
+        exp.category.toLowerCase().includes(q);
+      return matchCat && matchQ;
+    });
+  }, [category, query]);
 
   const activeExp =
     EXPERIMENTS.find((e) => e.id === activeExpId) || EXPERIMENTS[0];

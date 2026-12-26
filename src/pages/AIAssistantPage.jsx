@@ -45,7 +45,7 @@ export default function AIAssistantPage({ language }) {
     };
   }, []);
 
-  const t = UI_TEXT[chatLang];
+  const t = UI_TEXT[chatLang] || UI_TEXT.en;
   const contextLesson =
     LESSONS.find((l) => l.id === contextLessonId) || LESSONS[0];
 

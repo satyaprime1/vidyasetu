@@ -5,7 +5,8 @@ export default function FractionsVisualizer({ language = 'en' }) {
   const [denominator, setDenominator] = useState(8);
   const [selectedSlices, setSelectedSlices] = useState([0, 1, 2]);
 
-  const numerator = selectedSlices.filter((i) => i < denominator).length;
+  const selectedSet = useMemo(() => new Set(selectedSlices), [selectedSlices]);
+  const numerator = selectedSlices.length;
   const remaining = denominator - numerator;
   const selectedPct = Math.round((numerator / denominator) * 100);
   const remainingPct = 100 - selectedPct;
@@ -73,7 +74,7 @@ export default function FractionsVisualizer({ language = 'en' }) {
           {/* Outer crust ring */}
           <circle cx={120} cy={120} r={106} fill="#FDE68A" stroke="#F59E0B" strokeWidth="2" />
           {sliceGeometry.map(({ i, d, lx, ly }) => {
-            const isSelected = selectedSlices.includes(i);
+            const isSelected = selectedSet.has(i);
 
             return (
               <g
@@ -124,7 +125,7 @@ export default function FractionsVisualizer({ language = 'en' }) {
           </div>
           <div className="flex h-7 w-full overflow-hidden rounded-xl border border-[#DDD6FE] bg-white">
             {Array.from({ length: denominator }, (_, i) => {
-              const isSelected = selectedSlices.includes(i);
+              const isSelected = selectedSet.has(i);
               return (
                 <button
                   key={i}

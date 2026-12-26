@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { RotateCcw, CheckCircle2, Plus, Minus, Divide } from 'lucide-react';
 
 const PRESETS = [
@@ -7,6 +7,13 @@ const PRESETS = [
   { id: 'p3', label: '2x + 2 = 10', a: 2, b: 2, c: 10 },
 ];
 
+function formatSide(xCount, cVal) {
+  const parts = [];
+  if (xCount > 0) parts.push(xCount === 1 ? 'x' : `${xCount}x`);
+  if (cVal > 0) parts.push(`${cVal}`);
+  return parts.length > 0 ? parts.join(' + ') : '0';
+}
+
 export default function AlgebraBalanceSim() {
   const [presetIdx, setPresetIdx] = useState(0);
   const [lhsX, setLhsX] = useState(2);
@@ -14,20 +21,18 @@ export default function AlgebraBalanceSim() {
   const [rhsConst, setRhsConst] = useState(12);
   const [steps, setSteps] = useState(['Start: 2x + 4 = 12']);
 
-  const trueX = (PRESETS[presetIdx].c - PRESETS[presetIdx].b) / PRESETS[presetIdx].a;
+  const preset = PRESETS[presetIdx] || PRESETS[0];
+  const trueX = (preset.c - preset.b) / (preset.a || 1);
   const lhsWeight = lhsX * trueX + lhsConst;
   const rhsWeight = rhsConst;
   const diff = lhsWeight - rhsWeight;
   const isBalanced = diff === 0;
   const isSolved = isBalanced && lhsX === 1 && lhsConst === 0;
   const tiltDeg = Math.max(-14, Math.min(14, diff * 1.6));
+  const lhsText = useMemo(() => formatSide(lhsX, lhsConst), [lhsX, lhsConst]);
 
-  const formatSide = (xCount, cVal) => {
-    const parts = [];
-    if (xCount > 0) parts.push(xCount === 1 ? 'x' : `${xCount}x`);
-    if (cVal > 0) parts.push(`${cVal}`);
-    return parts.length > 0 ? parts.join(' + ') : '0';
-  };
+  const appendStep = (line) =>
+    setSteps((prev) => [...prev.slice(-14), line]);
 
   const loadPreset = (idx) => {
     const p = PRESETS[idx];
@@ -45,10 +50,7 @@ export default function AlgebraBalanceSim() {
     setLhsConst(nextLhsC);
     setRhsConst(nextRhsC);
     const opText = delta > 0 ? `+ ${delta}` : `− ${Math.abs(delta)}`;
-    setSteps((prev) => [
-      ...prev,
-      `Both sides ${opText} → ${formatSide(lhsX, nextLhsC)} = ${nextRhsC}`,
-    ]);
+    appendStep(`Both sides ${opText} → ${formatSide(lhsX, nextLhsC)} = ${nextRhsC}`);
   };
 
   const divideBothSides = () => {
@@ -57,15 +59,14 @@ export default function AlgebraBalanceSim() {
     const nextRhs = rhsConst / divisor;
     setLhsX(1);
     setRhsConst(nextRhs);
-    setSteps((prev) => [...prev, `Divide both sides by ${divisor} → x = ${nextRhs}`]);
+    appendStep(`Divide both sides by ${divisor} → x = ${nextRhs}`);
   };
 
   const addLeftOnlyDemo = () => {
     setLhsConst((c) => c + 2);
-    setSteps((prev) => [
-      ...prev,
-      `Added +2 ONLY to LHS → Unbalanced! (${formatSide(lhsX, lhsConst + 2)} ≠ ${rhsConst})`,
-    ]);
+    appendStep(
+      `Added +2 ONLY to LHS → Unbalanced! (${formatSide(lhsX, lhsConst + 2)} ≠ ${rhsConst})`
+    );
   };
 
   return (
@@ -74,7 +75,7 @@ export default function AlgebraBalanceSim() {
       <div className="flex flex-col justify-between rounded-2xl border border-[#EDE9FE] bg-[#F8F7FF] p-5 xl:col-span-7">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="rounded-xl bg-[#4338CA] px-3.5 py-1.5 text-sm font-extrabold text-white">
-            {formatSide(lhsX, lhsConst)} = {rhsConst}
+            {lhsText} = {rhsConst}
           </span>
 
           {isSolved ? (
@@ -126,7 +127,7 @@ export default function AlgebraBalanceSim() {
               strokeWidth="2.5"
             />
             <text x="75" y="114" textAnchor="middle" fill="#64748B" fontSize="10" fontWeight="700">
-              LHS ({formatSide(lhsX, lhsConst)})
+              LHS ({lhsText})
             </text>
             {/* Visual x blocks */}
             {Array.from({ length: lhsX }, (_, i) => (

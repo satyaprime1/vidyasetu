@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Search, SlidersHorizontal } from 'lucide-react';
 import { LESSONS, UI_TEXT } from '../data/mockData';
 import LessonCard from '../components/LessonCard';
@@ -13,17 +13,19 @@ export default function ExploreLessonsPage({ lessons = LESSONS, language, onOpen
   const [query, setQuery] = useState('');
   const t = UI_TEXT[language];
 
-  const filtered = lessons.filter((lesson) => {
-    const matchSubject = subject === 'All' || lesson.subject === subject;
-    const matchDiff = difficulty === 'All' || lesson.difficulty === difficulty;
+  const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const matchQuery =
-      !q ||
-      lesson.title.toLowerCase().includes(q) ||
-      lesson.titleTe.toLowerCase().includes(q) ||
-      lesson.subject.toLowerCase().includes(q);
-    return matchSubject && matchDiff && matchQuery;
-  });
+    return lessons.filter((lesson) => {
+      const matchSubject = subject === 'All' || lesson.subject === subject;
+      const matchDiff = difficulty === 'All' || lesson.difficulty === difficulty;
+      const matchQuery =
+        !q ||
+        lesson.title.toLowerCase().includes(q) ||
+        lesson.titleTe.toLowerCase().includes(q) ||
+        lesson.subject.toLowerCase().includes(q);
+      return matchSubject && matchDiff && matchQuery;
+    });
+  }, [lessons, subject, difficulty, query]);
 
   const resetFilters = () => {
     setSubject('All');
