@@ -5,28 +5,20 @@ PRIORITY_RANK = {"high": 0, "medium": 1, "low": 2}
 
 def generate_student_recommendations(conn, student_id, revision_threshold=60.0):
     """Build ranked revision recommendations from actual SQLite activity."""
-    has_progress = (
-        conn.execute(
-            "SELECT 1 FROM learning_progress WHERE student_id = ? LIMIT 1;",
-            (student_id,),
-        ).fetchone()
-        is not None
+    history_row = conn.execute(
+        """
+        SELECT
+            EXISTS(SELECT 1 FROM learning_progress WHERE student_id = ?) AS has_progress,
+            EXISTS(SELECT 1 FROM quiz_attempts WHERE student_id = ?) AS has_attempts,
+            EXISTS(SELECT 1 FROM activity_events WHERE student_id = ?) AS has_events;
+        """,
+        (student_id, student_id, student_id),
+    ).fetchone()
+    has_history = bool(
+        history_row["has_progress"]
+        or history_row["has_attempts"]
+        or history_row["has_events"]
     )
-    has_attempts = (
-        conn.execute(
-            "SELECT 1 FROM quiz_attempts WHERE student_id = ? LIMIT 1;",
-            (student_id,),
-        ).fetchone()
-        is not None
-    )
-    has_events = (
-        conn.execute(
-            "SELECT 1 FROM activity_events WHERE student_id = ? LIMIT 1;",
-            (student_id,),
-        ).fetchone()
-        is not None
-    )
-    has_history = has_progress or has_attempts or has_events
 
     if not has_history:
         starter_rows = conn.execute(

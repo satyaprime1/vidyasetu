@@ -95,12 +95,18 @@ Run `python benchmark_sync.py` (measures `time.perf_counter()`, SQLite trace ope
 | 500 events | 3325.01 ms | 137.52 ms | 3001 | 1008 | 65.13 ms | 18.39 ms | 6 |
 | 1000 events | 6543.86 ms | 222.82 ms | 6001 | 2009 | 144.41 ms | 26.74 ms | 7 |
 
-- **Round 3 Extensions**:
+- **Round 3.1 Production Hardening & Observability**:
+  - **Observability (`services/observability.py`)**: Assigns/propagates sanitized `X-Request-ID` headers on every request/response and logs structured latency (`request_id`, `method`, `path`, `status`, `duration_ms`) without logging secrets or answers.
+  - **Database Lifecycle & Indexes (`database.py`, `services/database_health.py`)**: Added `db_session`/`db_transaction` context managers, `PRAGMA cache_size = -16000`, and composite indexes `idx_quiz_attempts_student_attempted` and `idx_activity_events_student_ts` (eliminating temp B-tree sorts).
+  - **Progress Pagination (`services/progress_service.py`, `routes/progress.py`)**: Added `activity_page` (default `1`) and `activity_limit` (default `20`, max `100`) with `activity_pagination` metadata.
+  - **AI Resilience & Rate Limiting (`services/ai_provider.py`, `services/rate_limiter.py`, `routes/assistant.py`, `routes/quiz.py`)**: Added `CircuitBreaker` (`AI_CIRCUIT_BREAKER_THRESHOLD=3`, `AI_CIRCUIT_BREAKER_COOLDOWN_SECONDS=30.0`), `BoundedSemaphore` (`AI_MAX_CONCURRENT_REQUESTS=4`), transient `ConnectionError` retry (`AI_MAX_RETRIES=1`), sliding-window rate limits (`429`), and `sync_event_id` cross-student ownership protection (`409`).
   - **Progress & Revision Tracking (`services/progress_service.py`, `routes/progress.py`)**: `GET /api/progress` and `GET /api/progress/<student_id>` return completed/pending lessons, quiz scores, topic performance, recent activity, and `revision_count` history.
   - **AI-Generated Quiz Management (`services/quiz_service.py`, `routes/quiz.py`)**: `POST /api/quiz/generate` validates and stores AI-generated questions; `POST /api/quiz/submit` persists per-question rows in `quiz_responses` and returns explanations; `GET /api/quiz/attempts` returns attempt history.
   - **Deterministic Recommendations (`services/recommendation_service.py`, `routes/recommendations.py`)**: `GET /api/recommendations` ranks revision topics by repeated incorrect answers, low quiz averages, and incomplete lessons.
   - **AI Assistant Timeout & Error Hardening (`routes/assistant.py`)**: Supports `subject_context`, enforces `AI_PROVIDER_TIMEOUT_SECONDS` (`504`), and validates provider responses (`502`).
   - **Sync Conflict Detection (`routes/sync.py`)**: Detects conflicting `event_id` payloads and stale `client_timestamp` writes, preserving newer server state and logging `sync_status='conflict'` with `conflict_reason`.
+
+- **Round 3 Extensions**:
 
 ## Offline Content Versioning & Incremental Lesson Sync
 

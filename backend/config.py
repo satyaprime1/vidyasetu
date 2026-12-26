@@ -34,6 +34,33 @@ class Config:
     AI_PROVIDER_TIMEOUT_SECONDS = float(
         os.environ.get("AI_PROVIDER_TIMEOUT_SECONDS", "15.0")
     )
+    AI_MAX_CONCURRENT_REQUESTS = int(
+        os.environ.get("AI_MAX_CONCURRENT_REQUESTS", "4")
+    )
+    AI_MAX_RETRIES = int(os.environ.get("AI_MAX_RETRIES", "1"))
+    AI_CIRCUIT_BREAKER_THRESHOLD = int(
+        os.environ.get("AI_CIRCUIT_BREAKER_THRESHOLD", "3")
+    )
+    AI_CIRCUIT_BREAKER_COOLDOWN_SECONDS = float(
+        os.environ.get("AI_CIRCUIT_BREAKER_COOLDOWN_SECONDS", "30.0")
+    )
+    DEFAULT_ACTIVITY_PAGE_SIZE = int(
+        os.environ.get("DEFAULT_ACTIVITY_PAGE_SIZE", "20")
+    )
+    MAX_ACTIVITY_PAGE_SIZE = int(os.environ.get("MAX_ACTIVITY_PAGE_SIZE", "100"))
+    MAX_CONTENT_LENGTH = int(
+        os.environ.get("MAX_CONTENT_LENGTH", str(2 * 1024 * 1024))
+    )
+    LOG_LEVEL = os.environ.get("LOG_LEVEL", "INFO")
+    RATE_LIMIT_ENABLED = (
+        os.environ.get("RATE_LIMIT_ENABLED", "true").lower() == "true"
+    )
+    AI_RATE_LIMIT_PER_MINUTE = int(
+        os.environ.get("AI_RATE_LIMIT_PER_MINUTE", "30")
+    )
+    QUIZ_RATE_LIMIT_PER_MINUTE = int(
+        os.environ.get("QUIZ_RATE_LIMIT_PER_MINUTE", "60")
+    )
     CORS_ORIGINS = [
         origin.strip()
         for origin in os.environ.get(

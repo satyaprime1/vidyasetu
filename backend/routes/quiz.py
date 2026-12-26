@@ -10,6 +10,7 @@ from services.quiz_service import (
     persist_generated_quiz,
     validate_generated_quiz_payload,
 )
+from services.rate_limiter import rate_limiter
 from services.validation import (
     error_response,
     parse_json_body,
@@ -136,6 +137,16 @@ def submit_quiz():
     if err:
         return error_response(err, 400)
 
+    if current_app.config.get("RATE_LIMIT_ENABLED", True):
+        limit = int(current_app.config.get("QUIZ_RATE_LIMIT_PER_MINUTE", 60))
+        allowed, retry_after = rate_limiter.check(f"quiz:{student_id}", limit)
+        if not allowed:
+            resp, code = error_response(
+                "Too many quiz submissions; please retry shortly", 429
+            )
+            resp.headers["Retry-After"] = str(retry_after)
+            return resp, code
+
     quiz_id, err = parse_positive_int(data.get("quiz_id"), "quiz_id")
     if err:
         return error_response(err, 400)
@@ -188,10 +199,14 @@ def submit_quiz():
                     )
 
                 existing_attempt = conn.execute(
-                    "SELECT id, score, total_questions FROM quiz_attempts WHERE sync_event_id = ?;",
+                    "SELECT id, student_id, score, total_questions FROM quiz_attempts WHERE sync_event_id = ?;",
                     (sync_event_id,),
                 ).fetchone()
                 if existing_attempt is not None:
+                    if existing_attempt["student_id"] != student_id:
+                        return error_response(
+                            "sync_event_id belongs to another student", 409
+                        )
                     percentage = round(
                         (existing_attempt["score"] * 100.0) / existing_attempt["total_questions"],
                         2,

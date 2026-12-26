@@ -4,8 +4,8 @@ This document describes all operational Round 1 and Round 2 REST API endpoints f
 
 ---
 
-## 1. `GET /api/health` (Round 1)
-Verifies that the Flask server is running and SQLite database connectivity is healthy.
+## 1. `GET /api/health` (Round 1 + 3.1 Non-Destructive Diagnostics)
+Verifies that the Flask server is running, SQLite connectivity/schema readiness is healthy, and `PRAGMA quick_check(1)` passes. Pass `?details=true` to include `checks` metadata (`database`, `schema`, `integrity`). Every response across all endpoints also includes an `X-Request-ID` header.
 
 - **Success Response (`200 OK`)**:
   ```json
@@ -18,7 +18,7 @@ Verifies that the Flask server is running and SQLite database connectivity is he
   ```json
   {
     "status": "error",
-    "message": "Database connectivity check failed: <details>"
+    "message": "Database connectivity check failed"
   }
   ```
 

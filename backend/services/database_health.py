@@ -1,0 +1,39 @@
+"""Non-destructive SQLite database health and schema readiness diagnostics."""
+
+from database import db_session
+
+REQUIRED_TABLES = frozenset(
+    {
+        "lessons",
+        "learning_progress",
+        "quiz_attempts",
+        "quiz_responses",
+        "activity_events",
+        "notes",
+        "quizzes",
+        "quiz_questions",
+        "lesson_change_log",
+    }
+)
+
+
+def check_database_health(db_path=None):
+    """Verify connectivity, required tables, and read-only SQLite integrity."""
+    with db_session(db_path) as conn:
+        conn.execute("SELECT 1;").fetchone()
+        tables = {
+            row["name"]
+            for row in conn.execute(
+                "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%';"
+            ).fetchall()
+        }
+        missing_tables = sorted(REQUIRED_TABLES - tables)
+        if missing_tables:
+            return False, {"database": "ok", "schema": "missing_tables", "integrity": "skipped"}
+
+        integrity_row = conn.execute("PRAGMA quick_check(1);").fetchone()
+        integrity_ok = bool(integrity_row and str(integrity_row[0]).lower() == "ok")
+        if not integrity_ok:
+            return False, {"database": "ok", "schema": "ok", "integrity": "failed"}
+
+    return True, {"database": "ok", "schema": "ok", "integrity": "ok"}

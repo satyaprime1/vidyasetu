@@ -1,5 +1,6 @@
 """SQLite connection, schema definitions, and initialization for VidyaSetu."""
 
+from contextlib import contextmanager
 import sqlite3
 from pathlib import Path
 from config import Config
@@ -78,6 +79,10 @@ SCHEMA_STATEMENTS = [
         ON quiz_attempts (student_id, lesson_id);
     """,
     """
+    CREATE INDEX IF NOT EXISTS idx_quiz_attempts_student_attempted
+        ON quiz_attempts (student_id, attempted_at DESC, id DESC);
+    """,
+    """
     CREATE TABLE IF NOT EXISTS activity_events (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         event_id TEXT NOT NULL UNIQUE,
@@ -100,6 +105,10 @@ SCHEMA_STATEMENTS = [
     """
     CREATE INDEX IF NOT EXISTS idx_activity_events_client_ts
         ON activity_events (client_timestamp);
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS idx_activity_events_student_ts
+        ON activity_events (student_id, client_timestamp DESC, id DESC);
     """,
     """
     CREATE TABLE IF NOT EXISTS notes (
@@ -288,7 +297,37 @@ def get_db_connection(db_path=None):
     conn.execute("PRAGMA busy_timeout = 5000;")
     conn.execute("PRAGMA synchronous = NORMAL;")
     conn.execute("PRAGMA temp_store = MEMORY;")
+    conn.execute("PRAGMA cache_size = -16000;")
     return conn
+
+
+@contextmanager
+def db_session(db_path=None):
+    """Context manager guaranteeing SQLite connection cleanup."""
+    conn = get_db_connection(db_path)
+    try:
+        yield conn
+    finally:
+        conn.close()
+
+
+@contextmanager
+def db_transaction(db_path=None, immediate=False):
+    """Context manager providing explicit commit/rollback and guaranteed cleanup."""
+    conn = get_db_connection(db_path)
+    try:
+        if immediate:
+            conn.execute("BEGIN IMMEDIATE;")
+        else:
+            conn.execute("BEGIN;")
+        yield conn
+        conn.commit()
+    except Exception:
+        if conn.in_transaction:
+            conn.rollback()
+        raise
+    finally:
+        conn.close()
 
 
 def init_db(db_path=None):

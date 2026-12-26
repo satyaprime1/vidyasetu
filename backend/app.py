@@ -5,6 +5,7 @@ from flask_cors import CORS
 from config import Config
 from database import init_db
 from routes import ALL_BLUEPRINTS
+from services.observability import init_observability
 
 
 def create_app(config_class=Config, config_overrides=None):
@@ -19,6 +20,7 @@ def create_app(config_class=Config, config_overrides=None):
         resources={r"/api/*": {"origins": application.config["CORS_ORIGINS"]}},
     )
 
+    init_observability(application)
     init_db(application.config["DATABASE_PATH"])
     for blueprint in ALL_BLUEPRINTS:
         application.register_blueprint(blueprint)
@@ -41,6 +43,14 @@ def register_error_handlers(application):
     @application.errorhandler(405)
     def method_not_allowed(_error):
         return jsonify({"status": "error", "message": "Method not allowed"}), 405
+
+    @application.errorhandler(413)
+    def payload_too_large(_error):
+        return jsonify({"status": "error", "message": "Request payload too large"}), 413
+
+    @application.errorhandler(429)
+    def too_many_requests(_error):
+        return jsonify({"status": "error", "message": "Rate limit exceeded"}), 429
 
     @application.errorhandler(500)
     def internal_server_error(_error):

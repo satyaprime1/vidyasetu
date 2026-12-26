@@ -43,10 +43,39 @@ def get_progress_by_path(student_id):
 
 
 def _fetch_student_progress(student_id):
+    default_limit = int(current_app.config.get("DEFAULT_ACTIVITY_PAGE_SIZE", 20))
+    max_limit = int(current_app.config.get("MAX_ACTIVITY_PAGE_SIZE", 100))
+
+    raw_page = request.args.get("activity_page")
+    if raw_page is None:
+        activity_page = 1
+    else:
+        activity_page, err = parse_positive_int(raw_page, "activity_page")
+        if err:
+            return error_response(err, 400)
+
+    raw_limit = request.args.get("activity_limit")
+    if raw_limit is None:
+        activity_limit = default_limit
+    else:
+        activity_limit, err = parse_positive_int(raw_limit, "activity_limit")
+        if err:
+            return error_response(err, 400)
+        if activity_limit > max_limit:
+            return error_response(
+                f"'activity_limit' cannot exceed maximum page size of {max_limit}",
+                400,
+            )
+
     try:
         conn = get_db_connection(current_app.config.get("DATABASE_PATH"))
         try:
-            overview = get_student_progress_overview(conn, student_id)
+            overview = get_student_progress_overview(
+                conn,
+                student_id,
+                activity_page=activity_page,
+                activity_limit=activity_limit,
+            )
         finally:
             conn.close()
     except sqlite3.Error:

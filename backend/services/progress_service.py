@@ -1,8 +1,12 @@
 """Student learning progress aggregation service."""
 
+import math
 
-def get_student_progress_overview(conn, student_id):
-    """Build completed/pending lessons, quiz scores, topic performance, and activity."""
+
+def get_student_progress_overview(
+    conn, student_id, activity_page=1, activity_limit=20
+):
+    """Build completed/pending lessons, quiz scores, topic performance, and paginated activity."""
     lesson_rows = conn.execute(
         """
         SELECT
@@ -136,15 +140,21 @@ def get_student_progress_overview(conn, student_id):
             }
         )
 
+    total_events = conn.execute(
+        "SELECT COUNT(*) AS cnt FROM activity_events WHERE student_id = ?;",
+        (student_id,),
+    ).fetchone()["cnt"]
+
+    offset = (activity_page - 1) * activity_limit
     activity_rows = conn.execute(
         """
         SELECT event_id, event_type, entity_type, entity_id, client_timestamp, sync_status
         FROM activity_events
         WHERE student_id = ?
         ORDER BY client_timestamp DESC, id DESC
-        LIMIT 20;
+        LIMIT ? OFFSET ?;
         """,
-        (student_id,),
+        (student_id, activity_limit, offset),
     ).fetchall()
 
     recent_activity = [
@@ -159,6 +169,8 @@ def get_student_progress_overview(conn, student_id):
         for r in activity_rows
     ]
 
+    total_pages = math.ceil(total_events / activity_limit) if total_events > 0 else 0
+
     return {
         "student_id": student_id,
         "completed_lessons": completed_lessons,
@@ -167,5 +179,13 @@ def get_student_progress_overview(conn, student_id):
         "quiz_scores": quiz_scores,
         "topic_performance": topic_performance,
         "recent_activity": recent_activity,
+        "activity_pagination": {
+            "current_page": activity_page,
+            "page_size": activity_limit,
+            "total_events": total_events,
+            "total_pages": total_pages,
+            "has_next": activity_page < total_pages,
+            "has_previous": activity_page > 1 and total_pages > 0,
+        },
         "revision_activity": revision_activity,
     }
