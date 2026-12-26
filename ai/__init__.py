@@ -37,6 +37,7 @@ from .response_handler import (
 from .response_validator import (
     parse_json_strict,
     validate_ai_response_payload,
+    validate_concept_explanation,
     validate_mcq_list,
     validate_revision_notes,
     validate_step_by_step,
@@ -76,6 +77,7 @@ __all__ = [
     "rule_based_offline_help",
     "search_downloaded_lessons",
     "validate_ai_response_payload",
+    "validate_concept_explanation",
     "validate_mcq_list",
     "validate_revision_notes",
     "validate_step_by_step",

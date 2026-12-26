@@ -109,7 +109,7 @@ class TestRound2HybridAssistant(unittest.TestCase):
         mock_client = _MockGeminiClient(exc=TimeoutError("Request timed out"))
         assistant = VidyaSetuAssistant(config=AIConfig(api_key="valid-key"), client=mock_client)
 
-        res = assistant.ask(question="Explain refraction of light", language="en", is_online=True).to_dict()
+        res = assistant.ask(question="Explain Doppler effect", language="en", is_online=True).to_dict()
         self.assertFalse(res["success"])
         self.assertEqual(res["error"]["code"], "API_TIMEOUT")
         self.assertTrue(res["error"]["offline_fallback"])
@@ -118,7 +118,7 @@ class TestRound2HybridAssistant(unittest.TestCase):
         mock_client = _MockGeminiClient(response_text="   ")
         assistant = VidyaSetuAssistant(config=AIConfig(api_key="valid-key"), client=mock_client)
 
-        res = assistant.ask(question="Explain reflection", language="en", is_online=True).to_dict()
+        res = assistant.ask(question="Explain Bernoulli principle", language="en", is_online=True).to_dict()
         self.assertFalse(res["success"])
         self.assertEqual(res["error"]["code"], "UNEXPECTED_RESPONSE")
         self.assertFalse(res["is_generative"])

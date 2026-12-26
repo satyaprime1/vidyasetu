@@ -31,6 +31,20 @@ def parse_json_strict(raw_text: str) -> Any:
         raise ValueError(f"Malformed JSON from AI: {exc.msg}") from exc
 
 
+def validate_concept_explanation(data: Any) -> dict[str, Any]:
+    """Validate structured concept explanation fields."""
+
+    if not isinstance(data, dict):
+        raise ValueError("Concept explanation must be a JSON object.")
+    for field in ("topic", "simple_explanation", "real_life_example", "summary"):
+        if not str(data.get(field) or "").strip():
+            raise ValueError(f"Concept explanation missing non-empty '{field}'.")
+    key_points = data.get("key_points")
+    if not isinstance(key_points, list) or len(key_points) == 0:
+        raise ValueError("Concept explanation 'key_points' must be a non-empty list.")
+    return data
+
+
 def validate_mcq_list(items: Any) -> list[dict[str, Any]]:
     """Validate structured multiple-choice questions (4 options, valid answer, explanation, difficulty)."""
 

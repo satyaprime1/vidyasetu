@@ -96,6 +96,37 @@ class TestIntegrationContract(unittest.TestCase):
         self.assertFalse(res["success"])
         self.assertEqual(res["error"]["code"], "INVALID_INPUT")
 
+    def test_repeated_online_question_hits_cache_without_duplicate_api_call(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            cache = AIResponseCache(Path(tmpdir) / "cache.json")
+            client = _FlakyClient(succeed_on_attempt=1, text="Force is a push or pull.")
+            assistant = VidyaSetuAssistant(config=AIConfig(api_key="valid-key"), client=client, cache=cache)
+
+            first = assistant.ask(question="What is force?", language="en", subject="Science", is_online=True).to_dict()
+            second = assistant.ask(question="  what is   force? ", language="en", subject="Science", is_online=True).to_dict()
+
+            self.assertEqual(first["source"], "gemini")
+            self.assertEqual(second["source"], "local_cache")
+            self.assertFalse(second["is_generative"])
+            self.assertEqual(client.models.attempt, 1)
+
+    def test_structured_explanation_json_validated_and_attached(self) -> None:
+        payload = json.dumps(
+            {
+                "topic": "Photosynthesis",
+                "simple_explanation": "Plants make food using sunlight.",
+                "real_life_example": "Green leaves in sunlight.",
+                "key_points": ["Uses chlorophyll", "Releases oxygen"],
+                "summary": "Sunlight powers plant food production.",
+            }
+        )
+        client = _FlakyClient(succeed_on_attempt=1, text=payload)
+        assistant = VidyaSetuAssistant(config=AIConfig(api_key="valid-key"), client=client)
+
+        res = assistant.ask(question="Explain photosynthesis", language="en", response_type="explanation", is_online=True).to_dict()
+        self.assertTrue(res["success"])
+        self.assertEqual(res["structured_data"]["topic"], "Photosynthesis")
+
 
 if __name__ == "__main__":
     unittest.main()

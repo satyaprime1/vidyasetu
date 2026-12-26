@@ -17,7 +17,13 @@ from ai.offline_engine import resolve_offline_hierarchy
 from ai.prompt_engine import PROMPT_TYPES, build_prompt, normalize_prompt_type
 from ai.quiz_generator import parse_practice_questions
 from ai.response_handler import AIResponse, build_error_response, build_success_response
-from ai.response_validator import validate_ai_response_payload
+from ai.response_validator import (
+    parse_json_strict,
+    validate_ai_response_payload,
+    validate_concept_explanation,
+    validate_revision_notes,
+    validate_step_by_step,
+)
 
 
 class VidyaSetuAssistant:
@@ -206,6 +212,9 @@ class VidyaSetuAssistant:
         )
         if gemini_result.ok:
             structured_data: Any | None = None
+            stripped = gemini_result.text.lstrip()
+            looks_like_json = stripped.startswith("[") or stripped.startswith("{") or stripped.startswith("```json")
+
             if clean_type == "practice_questions":
                 try:
                     structured_data = parse_practice_questions(
@@ -213,10 +222,7 @@ class VidyaSetuAssistant:
                         assessment_mode=assessment_mode,
                     )
                 except ValueError:
-                    # Keep text response if non-JSON, unless strict JSON was returned malformed;
-                    # if it starts with '[' or '{', treat malformed JSON as UNEXPECTED_RESPONSE.
-                    stripped = gemini_result.text.lstrip()
-                    if stripped.startswith("[") or stripped.startswith("{"):
+                    if looks_like_json:
                         return build_error_response(
                             code="UNEXPECTED_RESPONSE",
                             message="The AI service returned malformed quiz JSON.",
@@ -226,6 +232,25 @@ class VidyaSetuAssistant:
                             offline_fallback=True,
                             context_mode=ctx_mode,
                         )
+            elif looks_like_json and clean_type in {"explanation", "revision_notes", "step_by_step"}:
+                try:
+                    parsed_obj = parse_json_strict(gemini_result.text)
+                    if clean_type == "explanation":
+                        structured_data = validate_concept_explanation(parsed_obj)
+                    elif clean_type == "revision_notes":
+                        structured_data = validate_revision_notes(parsed_obj)
+                    elif clean_type == "step_by_step":
+                        structured_data = validate_step_by_step(parsed_obj)
+                except ValueError:
+                    return build_error_response(
+                        code="UNEXPECTED_RESPONSE",
+                        message=f"The AI service returned malformed {clean_type} JSON.",
+                        language=out_lang,
+                        response_type=clean_type,
+                        model=self.config.model_name,
+                        offline_fallback=True,
+                        context_mode=ctx_mode,
+                    )
 
             self.cache.set(
                 question=question,

@@ -57,6 +57,61 @@ PREDEFINED_EXPLANATIONS: tuple[dict[str, Any], ...] = (
             "two surfaces in contact. It helps us walk and hold objects."
         ),
     },
+    {
+        "keywords": ("sound", "vibration", "ధ్వని", "కంపనం"),
+        "te": (
+            "[ఆఫ్‌లైన్ పాఠ్య సారాంశం] ధ్వని (Sound) కంపించే వస్తువుల ద్వారా ఉత్పత్తి అవుతుంది. "
+            "ధ్వని ప్రయాణించడానికి గాలి, నీరు లేదా ఘనపదార్థం వంటి యానకం (Medium) అవసరం; శూన్యంలో ధ్వని ప్రయాణించదు."
+        ),
+        "en": (
+            "[Offline Study Summary] Sound is produced by vibrating objects and needs a medium "
+            "(solid, liquid, or gas) to travel. Sound cannot travel through a vacuum."
+        ),
+    },
+    {
+        "keywords": ("light", "reflection", "కాంతి", "పరావర్తనం"),
+        "te": (
+            "[ఆఫ్‌లైన్ పాఠ్య సారాంశం] కాంతి ఒక నునుపైన ఉపరితలంపై పడి తిరిగి వెనక్కి రావడాన్ని కాంతి పరావర్తనం "
+            "(Reflection of Light) అంటారు. పతన కోణం (Angle of Incidence) పరావర్తన కోణానికి (Angle of Reflection) సమానం."
+        ),
+        "en": (
+            "[Offline Study Summary] Reflection of light is the bouncing back of light from a smooth surface. "
+            "The angle of incidence is always equal to the angle of reflection."
+        ),
+    },
+    {
+        "keywords": ("metal", "metals", "non-metal", "malleability", "లోహం", "లోహాలు", "అలోహాలు"),
+        "te": (
+            "[ఆఫ్‌లైన్ పాఠ్య సారాంశం] లోహాలు (Metals) సాధారణంగా గట్టిగా, మెరిసేవిగా ఉంటాయి మరియు వేడిని, "
+            "విద్యుత్తును బాగా ప్రసరింపజేస్తాయి. లోహాలను పలుచని రేకులుగా కొట్టగల ధర్మాన్ని సంఘాతవర్ధనీయత (Malleability) అంటారు."
+        ),
+        "en": (
+            "[Offline Study Summary] Metals are generally hard, lustrous, and good conductors of heat and electricity. "
+            "The property by which metals can be beaten into thin sheets is called malleability."
+        ),
+    },
+    {
+        "keywords": ("microorganism", "microorganisms", "bacteria", "సూక్ష్మజీవులు", "బ్యాక్టీరియా"),
+        "te": (
+            "[ఆఫ్‌లైన్ పాఠ్య సారాంశం] కంటికి నేరుగా కనిపించని అతి చిన్న జీవులను సూక్ష్మజీవులు (Microorganisms) అంటారు. "
+            "వీటిలో బ్యాక్టీరియా, శిలీంధ్రాలు, ప్రోటోజోవా మరియు ఆల్గే ఉంటాయి."
+        ),
+        "en": (
+            "[Offline Study Summary] Microorganisms are tiny living organisms too small to be seen with the naked eye. "
+            "Major groups include bacteria, fungi, protozoa, and algae."
+        ),
+    },
+    {
+        "keywords": ("combustion", "flame", "fuel", "దహనం", "జ్వాల"),
+        "te": (
+            "[ఆఫ్‌లైన్ పాఠ్య సారాంశం] ఒక పదార్థం ఆక్సిజన్‌తో చర్య జరిపి వేడిని మరియు కాంతిని విడుదల చేసే ప్రక్రియను "
+            "దహనం (Combustion) అంటారు. దహనానికి ఇంధనం, ఆక్సిజన్ మరియు జ్వలన ఉష్ణోగ్రత అవసరం."
+        ),
+        "en": (
+            "[Offline Study Summary] Combustion is a chemical process in which a substance reacts with oxygen "
+            "to give off heat and light. Fuel, oxygen, and ignition temperature are required."
+        ),
+    },
 )
 
 RULE_BASED_GUIDES: tuple[dict[str, Any], ...] = (
@@ -90,6 +145,38 @@ RULE_BASED_GUIDES: tuple[dict[str, Any], ...] = (
             "1. Identify the part value and the total value.\n"
             "2. Formula: Percentage (%) = (Part / Total) x 100.\n"
             "3. Multiply and write the result with the % symbol."
+        ),
+    },
+    {
+        "keywords": ("linear equation", "equation", "solve for x", "సమీకరణం"),
+        "response_types": ("step_by_step", "explanation"),
+        "te": (
+            "[ఆఫ్‌లైన్ నియమ ఆధారిత సూచన]\n"
+            "1. చరరాశి (x) ఉన్న పదాలను ఒక వైపుకు, స్థిర సంఖ్యలను మరొక వైపుకు తీసుకురండి.\n"
+            "2. వైపు మార్చినప్పుడు + గుర్తు - గా, - గుర్తు + గా మారుతుంది.\n"
+            "3. చివరగా x గుణకంతో భాగించి x విలువను కనుగొనండి."
+        ),
+        "en": (
+            "[Offline Rule-Based Guide]\n"
+            "1. Move variable terms (e.g., x) to one side and constant numbers to the other side.\n"
+            "2. Flip signs when transposing across '=' (+ becomes -, x becomes /).\n"
+            "3. Divide both sides by the coefficient of x to find the solution."
+        ),
+    },
+    {
+        "keywords": ("area", "perimeter", "rectangle", "వైశాల్యం", "చుట్టుకొలత"),
+        "response_types": ("step_by_step", "explanation", "revision_notes"),
+        "te": (
+            "[ఆఫ్‌లైన్ నియమ ఆధారిత సూచన]\n"
+            "1. దీర్ఘచతురస్ర వైశాల్యం (Area) = పొడవు × వెడల్పు (l × b).\n"
+            "2. దీర్ఘచతురస్ర చుట్టుకొలత (Perimeter) = 2 × (పొడవు + వెడల్పు).\n"
+            "3. విలువలను ఒకే యూనిట్లలో (cm లేదా m) ఉంచి లెక్కించండి."
+        ),
+        "en": (
+            "[Offline Rule-Based Guide]\n"
+            "1. Area of a rectangle = length x breadth (l x b).\n"
+            "2. Perimeter of a rectangle = 2 x (length + breadth).\n"
+            "3. Ensure both dimensions use the same unit before multiplying or adding."
         ),
     },
 )

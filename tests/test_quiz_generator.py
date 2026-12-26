@@ -10,7 +10,11 @@ from ai.quiz_generator import (
     parse_practice_questions,
     recommend_revision_topics,
 )
-from ai.response_validator import validate_revision_notes, validate_step_by_step
+from ai.response_validator import (
+    validate_concept_explanation,
+    validate_revision_notes,
+    validate_step_by_step,
+)
 
 
 class TestQuizGeneratorAndValidation(unittest.TestCase):
@@ -100,6 +104,20 @@ class TestQuizGeneratorAndValidation(unittest.TestCase):
             }
         )
         self.assertEqual(steps["final_answer"], "5 Pa")
+
+    def test_concept_explanation_validator(self) -> None:
+        exp = validate_concept_explanation(
+            {
+                "topic": "Friction",
+                "simple_explanation": "A force that opposes motion.",
+                "real_life_example": "Brakes stopping a bicycle.",
+                "key_points": ["Acts between surfaces in contact"],
+                "summary": "Friction slows down moving objects.",
+            }
+        )
+        self.assertEqual(exp["topic"], "Friction")
+        with self.assertRaises(ValueError):
+            validate_concept_explanation({"topic": "Friction"})
 
 
 if __name__ == "__main__":

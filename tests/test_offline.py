@@ -43,6 +43,19 @@ class TestOfflineAssistant(unittest.TestCase):
         self.assertIsNotNone(guide_te)
         self.assertIn("వేగం", guide_te)
 
+    def test_expanded_class_8_science_and_math_offline_topics(self) -> None:
+        self.assertIn("vibrating", find_predefined_explanation("How is sound produced?", language="en") or "")
+        self.assertIn("పరావర్తనం", find_predefined_explanation("Explain reflection of light", language="te") or "")
+        self.assertIn("Combustion", find_predefined_explanation("What is combustion?", language="en") or "")
+        self.assertIn(
+            "length x breadth",
+            rule_based_offline_help("Find area of a rectangle", language="en", response_type="step_by_step") or "",
+        )
+        self.assertIn(
+            "చరరాశి",
+            rule_based_offline_help("Solve linear equation", language="te", response_type="step_by_step") or "",
+        )
+
     def test_downloaded_lesson_search_returns_none_for_unmatched_query(self) -> None:
         lessons = [
             {
