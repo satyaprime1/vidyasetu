@@ -1,4 +1,4 @@
-"""Offline learning assistance using predefined Class 8 explanations and downloaded lessons.
+"""Offline learning assistance using downloaded lessons, predefined summaries, and rules.
 
 This module NEVER calls the Gemini API and NEVER presents offline results as
 generative AI.
@@ -59,6 +59,49 @@ PREDEFINED_EXPLANATIONS: tuple[dict[str, Any], ...] = (
     },
 )
 
+RULE_BASED_GUIDES: tuple[dict[str, Any], ...] = (
+    {
+        "keywords": ("speed", "distance", "time", "వేగం", "దూరం"),
+        "response_types": ("step_by_step", "explanation", "revision_notes"),
+        "te": (
+            "[ఆఫ్‌లైన్ నియమ ఆధారిత సూచన]\n"
+            "1. సూత్రం: వేగం (Speed) = దూరం (Distance) / కాలం (Time).\n"
+            "2. ముందుగా ఇచ్చిన దూరం మరియు కాలాన్ని ఒకే ప్రమాణాల్లో (ఉదా: మీటర్లు, సెకన్లు) రాయండి.\n"
+            "3. దూరాన్ని కాలంతో భాగించి వేగాన్ని కనుగొనండి."
+        ),
+        "en": (
+            "[Offline Rule-Based Guide]\n"
+            "1. Formula: Speed = Distance / Time.\n"
+            "2. Convert distance and time into matching units (e.g., meters and seconds).\n"
+            "3. Divide Distance by Time to find Speed."
+        ),
+    },
+    {
+        "keywords": ("percentage", "percent", "శాతం"),
+        "response_types": ("step_by_step", "explanation"),
+        "te": (
+            "[ఆఫ్‌లైన్ నియమ ఆధారిత సూచన]\n"
+            "1. భాగం మరియు మొత్తం విలువలను గుర్తించండి.\n"
+            "2. సూత్రం: శాతం (%) = (భాగం / మొత్తం) × 100.\n"
+            "3. గుణకారం చేసి చివరగా % గుర్తు పెట్టండి."
+        ),
+        "en": (
+            "[Offline Rule-Based Guide]\n"
+            "1. Identify the part value and the total value.\n"
+            "2. Formula: Percentage (%) = (Part / Total) x 100.\n"
+            "3. Multiply and write the result with the % symbol."
+        ),
+    },
+)
+
+
+def _select_language_text(entry: dict[str, Any], language: str) -> str:
+    if language == "en":
+        return entry["en"]
+    if language == "bilingual":
+        return f"{entry['te']}\n\n{entry['en']}"
+    return entry["te"]
+
 
 def _tokenize(text: str) -> set[str]:
     return {tok for tok in re.findall(r"[\w\u0C00-\u0C7F]+", (text or "").lower()) if len(tok) >= 2}
@@ -73,11 +116,24 @@ def find_predefined_explanation(question: str, language: str = "te") -> str | No
 
     for entry in PREDEFINED_EXPLANATIONS:
         if any(kw in q_lower for kw in entry["keywords"]):
-            if language == "en":
-                return entry["en"]
-            if language == "bilingual":
-                return f"{entry['te']}\n\n{entry['en']}"
-            return entry["te"]
+            return _select_language_text(entry, language)
+    return None
+
+
+def rule_based_offline_help(
+    question: str,
+    language: str = "te",
+    response_type: str = "step_by_step",
+) -> str | None:
+    """Provide rule-based Class 8 study/problem-solving steps offline."""
+
+    q_lower = (question or "").strip().lower()
+    if not q_lower:
+        return None
+
+    for guide in RULE_BASED_GUIDES:
+        if response_type in guide["response_types"] and any(kw in q_lower for kw in guide["keywords"]):
+            return _select_language_text(guide, language)
     return None
 
 
@@ -103,14 +159,12 @@ def search_downloaded_lessons(
         summary = str(lesson.get("summary") or "").strip()
         sections = lesson.get("content", {}).get("sections", []) if isinstance(lesson.get("content"), dict) else []
 
-        # Score lesson-level match
         lesson_text = f"{title} {lesson.get('title', '')} {summary}"
         lesson_overlap = len(q_tokens & _tokenize(lesson_text))
         if lesson_overlap > best_score and summary:
             best_score = lesson_overlap
             best_snippet = f"[From Downloaded Lesson: {title or 'Lesson'}]\n{summary}"
 
-        # Score individual sections for a more specific match
         for sec in sections:
             if not isinstance(sec, dict):
                 continue
