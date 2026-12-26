@@ -240,7 +240,24 @@ class VidyaSetuAssistant:
                         assessment_mode=assessment_mode,
                     )
                 except ValueError:
-                    if looks_like_json:
+                    # One controlled regeneration attempt on invalid quiz structure
+                    regen = self.gemini_service.generate(
+                        system_instruction=system_instruction,
+                        user_prompt=(
+                            f"{user_prompt}\n\nIMPORTANT: Return ONLY a valid JSON array of MCQs "
+                            "with exactly 4 unique options and no duplicate questions."
+                        ),
+                    )
+                    if regen.ok:
+                        try:
+                            structured_data = parse_practice_questions(
+                                regen.text,
+                                assessment_mode=assessment_mode,
+                            )
+                            gemini_result = regen
+                        except ValueError:
+                            structured_data = None
+                    if structured_data is None and looks_like_json:
                         fallback_hit = resolve_offline_hierarchy(
                             question=question,
                             language=out_lang,
@@ -255,7 +272,7 @@ class VidyaSetuAssistant:
                             return fallback_hit
                         return build_error_response(
                             code="UNEXPECTED_RESPONSE",
-                            message="The AI service returned malformed quiz JSON.",
+                            message="The AI service returned invalid quiz JSON.",
                             language=out_lang,
                             response_type=clean_type,
                             model=self.config.model_name,

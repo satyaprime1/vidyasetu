@@ -217,6 +217,62 @@ class TestRound3EndToEndScenarios(unittest.TestCase):
         self.assertEqual(removed, 1)
         self.assertEqual(cache.get_stats()["entries"], 0)
 
+    def test_followup_conversation_context_structured_recs_and_quiz_regen(self) -> None:
+        valid_quiz = json.dumps(
+            [
+                {
+                    "question": "Which organelle makes food in plant cells?",
+                    "options": ["Mitochondria", "Chloroplast", "Ribosome", "Nucleus"],
+                    "correct_answer": "Chloroplast",
+                    "explanation": "Chloroplasts contain chlorophyll for photosynthesis.",
+                    "difficulty": "easy",
+                    "topic": "Cell Organelles",
+                }
+            ]
+        )
+        # First quiz response is invalid (3 options), second (regeneration) succeeds
+        client = _FakeClient(
+            [
+                "A cell is the basic unit of life.",
+                json.dumps([{"question": "Bad?", "options": ["A", "B", "C"], "correct_answer": "A", "explanation": "x", "difficulty": "easy", "topic": "Cell"}]),
+                valid_quiz,
+            ]
+        )
+        assistant = VidyaSetuAssistant(config=AIConfig(api_key="valid-key"), client=client)
+
+        followup = assistant.ask(
+            question="Give an example for this.",
+            language="en",
+            response_type="real_life_example",
+            lesson_id="BIO001",
+            lesson_content="Plant cells have cell walls and chloroplasts.",
+            conversation_history=[{"role": "user", "content": "What is a plant cell?"}],
+            is_online=True,
+        ).to_dict()
+        self.assertTrue(followup["success"])
+        self.assertEqual(followup["context_mode"], "lesson_based")
+
+        regen_quiz = assistant.ask(
+            question="Plant cells",
+            language="en",
+            response_type="practice_questions",
+            assessment_mode=True,
+            is_online=True,
+        ).to_dict()
+        self.assertTrue(regen_quiz["success"])
+        self.assertEqual(len(regen_quiz["structured_data"][0]["options"]), 4)
+
+        analysis = analyze_student_performance(
+            progress_records=[{"lesson_id": "BIO001", "status": "in_progress"}],
+            quiz_attempts=[
+                {"lesson_id": "BIO001", "score": 1, "total_questions": 5, "incorrect_topics": ["Chloroplast"]},
+                {"lesson_id": "BIO001", "score": 2, "total_questions": 5, "incorrect_topics": ["Chloroplast"]},
+            ],
+        )
+        rec = analysis["recommendations"][0]
+        for field in ("topic", "recommendation", "reason", "suggested_difficulty", "related_lesson"):
+            self.assertIn(field, rec)
+
 
 if __name__ == "__main__":
     unittest.main()

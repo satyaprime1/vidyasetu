@@ -29,6 +29,7 @@ def analyze_student_performance(
     topic_misses: dict[str, int] = {}
     lesson_scores: dict[str, list[float]] = {}
     lesson_subjects: dict[str, str] = {}
+    topic_to_lesson: dict[str, str] = {}
 
     for attempt in attempts_list:
         if not isinstance(attempt, dict):
@@ -48,6 +49,8 @@ def analyze_student_performance(
             t = str(wrong_topic).strip()
             if t:
                 topic_misses[t] = topic_misses.get(t, 0) + 1
+                if lesson_id:
+                    topic_to_lesson.setdefault(t, lesson_id)
 
     repeatedly_incorrect_topics = sorted(
         [topic for topic, count in topic_misses.items() if count >= 2]
@@ -102,6 +105,48 @@ def analyze_student_performance(
     if not suggestions:
         suggestions.append("No weak areas recorded yet. Continue practising downloaded lessons.")
 
+    structured_recommendations: list[dict[str, Any]] = []
+    for topic in repeatedly_incorrect_topics:
+        structured_recommendations.append(
+            {
+                "topic": topic,
+                "recommendation": f"Revise {topic} with a simpler step-by-step explanation and practice 5 easy questions.",
+                "reason": f"Repeated incorrect answers ({topic_misses[topic]}) recorded in recent quizzes.",
+                "suggested_difficulty": "easy",
+                "related_lesson": topic_to_lesson.get(topic),
+            }
+        )
+    for lid in sorted(weak_quiz_areas):
+        structured_recommendations.append(
+            {
+                "topic": lid,
+                "recommendation": f"Revisit lesson {lid} before attempting another quiz.",
+                "reason": "Average quiz score is below 60%.",
+                "suggested_difficulty": "easy",
+                "related_lesson": lid,
+            }
+        )
+    for lid in incomplete_lessons:
+        structured_recommendations.append(
+            {
+                "topic": lid,
+                "recommendation": f"Complete the remaining sections of lesson {lid}.",
+                "reason": "Lesson progress is not yet marked completed.",
+                "suggested_difficulty": recommended_difficulty,
+                "related_lesson": lid,
+            }
+        )
+    for lid in sorted(recently_improved_topics):
+        structured_recommendations.append(
+            {
+                "topic": lid,
+                "recommendation": f"You have improved in {lid}. Try a challenging question or move to the next topic.",
+                "reason": "Latest quiz score improved by at least 15 percentage points.",
+                "suggested_difficulty": "hard",
+                "related_lesson": lid,
+            }
+        )
+
     return {
         "repeatedly_incorrect_topics": repeatedly_incorrect_topics,
         "weak_quiz_areas": sorted(weak_quiz_areas),
@@ -111,4 +156,5 @@ def analyze_student_performance(
         "recommended_difficulty": recommended_difficulty,
         "suggested_practice_topics": repeatedly_incorrect_topics or topics_needing_revision[:3],
         "suggestions": suggestions,
+        "recommendations": structured_recommendations,
     }
