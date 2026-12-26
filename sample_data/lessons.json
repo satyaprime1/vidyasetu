@@ -1,0 +1,302 @@
+{
+  "schemaVersion": "1.0.0",
+  "dataset": "VidyaSetu Sample Learning Content",
+  "isIllustrativeSample": true,
+  "contentNotice": "Illustrative sample content created for the VidyaSetu hackathon prototype. This is not official textbook material.",
+  "offlineReady": true,
+  "externalDependencies": [],
+  "lessons": [
+    {
+      "lessonId": "SCI-G8-EN-001",
+      "translationGroupId": "SCI-G8-PHOTOSYNTHESIS",
+      "schemaVersion": "1.0.0",
+      "grade": 8,
+      "subject": "Science",
+      "topic": "Photosynthesis",
+      "language": "English",
+      "languageCode": "en",
+      "title": "Photosynthesis: How Plants Make Their Own Food",
+      "shortDescription": "Learn how green plants use sunlight, water, and carbon dioxide to prepare glucose and release oxygen through photosynthesis.",
+      "difficulty": "Class 8 - Foundation",
+      "estimatedMinutes": 15,
+      "isIllustrativeSample": true,
+      "contentNotice": "Illustrative sample content created for the VidyaSetu hackathon prototype. This is not official textbook material.",
+      "offlineReady": true,
+      "requiresInternet": false,
+      "externalDependencies": [],
+      "tags": [
+        "science",
+        "biology",
+        "plants",
+        "photosynthesis",
+        "class-8",
+        "english"
+      ],
+      "learningObjectives": [
+        "Define photosynthesis and explain why green plants are called autotrophs.",
+        "Identify the raw materials, energy source, and plant parts involved in photosynthesis.",
+        "Write and interpret the word equation and balanced chemical equation for photosynthesis.",
+        "Explain how photosynthesis supports life on Earth by providing food and oxygen."
+      ],
+      "contentSections": [
+        {
+          "sectionId": "sec-1",
+          "heading": "1. What Is Photosynthesis?",
+          "body": "Unlike animals, green plants do not need to move around to search for food. They prepare their own food using simple substances from their surroundings through a process called photosynthesis. The word 'photo' means light and 'synthesis' means putting together. Because plants make their own food, they are called autotrophs (producers).",
+          "keyPoints": [
+            "Photosynthesis happens mainly in the green leaves of plants.",
+            "Light energy is converted into chemical energy stored in glucose.",
+            "Green plants are known as autotrophs or producers."
+          ]
+        },
+        {
+          "sectionId": "sec-2",
+          "heading": "2. Raw Materials and Plant Parts Involved",
+          "body": "To carry out photosynthesis, a plant needs water, carbon dioxide, sunlight, and a green pigment called chlorophyll. Roots absorb water from the soil and carry it upward to the leaves through thin tube-like vessels called xylem. Carbon dioxide from the air enters the leaves through tiny pores called stomata, which are mostly located on the underside of each leaf. Inside leaf cells, chloroplasts contain chlorophyll, which absorbs light energy—mostly blue and red light—while reflecting green light, giving leaves their green color.",
+          "keyPoints": [
+            "Water (H₂O) enters through roots and travels up via xylem vessels.",
+            "Carbon dioxide (CO₂) enters leaves through tiny pores called stomata.",
+            "Chlorophyll inside chloroplasts captures sunlight energy for the reaction."
+          ]
+        },
+        {
+          "sectionId": "sec-3",
+          "heading": "3. The Process and Chemical Equation",
+          "body": "Using trapped sunlight energy, chlorophyll helps combine carbon dioxide and water inside the leaf cells to produce glucose (a simple sugar) and oxygen gas. The plant uses some glucose immediately for energy and growth, while extra glucose is usually converted into starch and stored in leaves, roots, stems, seeds, or fruits. Oxygen is released back into the air through the stomata.\n\nWord equation: Carbon dioxide + Water —(Sunlight, Chlorophyll)→ Glucose + Oxygen\nChemical equation: 6CO₂ + 6H₂O —(Sunlight, Chlorophyll)→ C₆H₁₂O₆ + 6O₂",
+          "keyPoints": [
+            "Reactants (inputs): carbon dioxide and water in the presence of sunlight and chlorophyll.",
+            "Products (outputs): glucose (C₆H₁₂O₆) and oxygen (O₂).",
+            "Excess glucose is commonly stored in the plant as starch."
+          ]
+        },
+        {
+          "sectionId": "sec-4",
+          "heading": "4. Why Photosynthesis Matters to Life on Earth",
+          "body": "Photosynthesis forms the foundation of most food chains on Earth. Humans and animals depend directly or indirectly on plants for food and energy. During daylight, photosynthesis produces more oxygen than plants use in cellular respiration, helping replenish the oxygen that living organisms need to breathe. Plants also absorb carbon dioxide from the atmosphere, helping maintain the balance of gases in the air. Note that plants still perform respiration day and night to release energy from glucose.",
+          "keyPoints": [
+            "Provides food and chemical energy for plants, animals, and humans.",
+            "Releases oxygen gas and helps balance carbon dioxide levels in the air.",
+            "Plants carry out photosynthesis in light, while cellular respiration continues day and night."
+          ]
+        }
+      ],
+      "keyConcepts": [
+        {
+          "term": "Photosynthesis",
+          "definition": "The process by which green plants use sunlight, water, and carbon dioxide to produce glucose (food) and oxygen."
+        },
+        {
+          "term": "Chlorophyll",
+          "definition": "The green pigment found in chloroplasts that absorbs sunlight energy needed for photosynthesis."
+        },
+        {
+          "term": "Chloroplast",
+          "definition": "A specialized structure (organelle) inside plant leaf cells where photosynthesis takes place."
+        },
+        {
+          "term": "Stomata",
+          "definition": "Tiny pores mainly on the underside of leaves that allow gases like carbon dioxide and oxygen to move in and out."
+        },
+        {
+          "term": "Xylem",
+          "definition": "Tube-like plant tissue that carries water and dissolved minerals from the roots up to the leaves."
+        },
+        {
+          "term": "Glucose and Starch",
+          "definition": "Glucose is the simple sugar immediately formed as plant food; excess glucose is commonly stored as starch."
+        }
+      ],
+      "summary": "Green plants are autotrophs that make their own food through photosynthesis, mostly in their leaves. Using sunlight captured by chlorophyll, they combine water (carried by xylem from the roots) and carbon dioxide (entering through stomata) to produce glucose and oxygen (6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂). Extra glucose is stored as starch, and the oxygen released helps support most living organisms on Earth.",
+      "practiceQuestions": [
+        {
+          "questionId": "q-1",
+          "type": "mcq",
+          "question": "Which gas do green plants take in from the air through stomata to perform photosynthesis?",
+          "options": [
+            "Oxygen",
+            "Nitrogen",
+            "Carbon dioxide",
+            "Hydrogen"
+          ],
+          "correctAnswerIndex": 2,
+          "correctAnswer": "Carbon dioxide",
+          "explanation": "Carbon dioxide (CO₂) enters the leaf through tiny pores called stomata and combines with water to form glucose during photosynthesis."
+        },
+        {
+          "questionId": "q-2",
+          "type": "mcq",
+          "question": "What is the main role of chlorophyll during photosynthesis?",
+          "options": [
+            "To absorb water from the soil",
+            "To absorb light energy from the sun",
+            "To transport food to the roots",
+            "To open and close the leaf pores"
+          ],
+          "correctAnswerIndex": 1,
+          "correctAnswer": "To absorb light energy from the sun",
+          "explanation": "Chlorophyll is the green pigment inside chloroplasts that captures sunlight energy needed to drive the chemical reaction of photosynthesis."
+        },
+        {
+          "questionId": "q-3",
+          "type": "mcq",
+          "question": "Which two products are directly formed during photosynthesis?",
+          "options": [
+            "Glucose and oxygen",
+            "Water and carbon dioxide",
+            "Nitrogen and starch",
+            "Carbon dioxide and oxygen"
+          ],
+          "correctAnswerIndex": 0,
+          "correctAnswer": "Glucose and oxygen",
+          "explanation": "Photosynthesis converts carbon dioxide and water into glucose (C₆H₁₂O₆), used as food (with excess stored as starch), and releases oxygen (O₂)."
+        }
+      ]
+    },
+    {
+      "lessonId": "SCI-G8-TE-001",
+      "translationGroupId": "SCI-G8-PHOTOSYNTHESIS",
+      "schemaVersion": "1.0.0",
+      "grade": 8,
+      "subject": "Science",
+      "topic": "మొక్కలలో ఆహార తయారీ (Photosynthesis)",
+      "language": "Telugu",
+      "languageCode": "te",
+      "title": "మొక్కలలో ఆహార తయారీ: కిరణజన్య సంయోగక్రియ",
+      "shortDescription": "ఆకుపచ్చని మొక్కలు సూర్యకాంతి, నీరు మరియు కార్బన్ డయాక్సైడ్‌ను ఉపయోగించి గ్లూకోజ్‌ను ఎలా తయారు చేస్తాయో మరియు ఆక్సిజన్‌ను ఎలా విడుదల చేస్తాయో తెలుసుకోండి.",
+      "difficulty": "Class 8 - Foundation",
+      "estimatedMinutes": 15,
+      "isIllustrativeSample": true,
+      "contentNotice": "విద్యాసేతు (VidyaSetu) హ్యాకథాన్ నమూనా కోసం రూపొందించిన ఉదాహరణ పాఠ్యాంశం. ఇది అధికారిక పాఠ్యపుస్తక పాఠం కాదు.",
+      "offlineReady": true,
+      "requiresInternet": false,
+      "externalDependencies": [],
+      "tags": [
+        "science",
+        "biology",
+        "plants",
+        "photosynthesis",
+        "class-8",
+        "telugu"
+      ],
+      "learningObjectives": [
+        "కిరణజన్య సంయోగక్రియను నిర్వచించి, ఆకుపచ్చని మొక్కలను స్వయంపోషకాలు అని ఎందుకు అంటారో వివరించడం.",
+        "కిరణజన్య సంయోగక్రియకు అవసరమైన ముడి పదార్థాలు, శక్తి వనరు మరియు మొక్క భాగాలను గుర్తించడం.",
+        "కిరణజన్య సంయోగక్రియ యొక్క పద సమీకరణం మరియు తుల్య రసాయన సమీకరణాన్ని రాసి అర్థం చేసుకోవడం.",
+        "ఆహారం మరియు ఆక్సిజన్ అందించడం ద్వారా కిరణజన్య సంయోగక్రియ భూమిపై జీవానికి ఎలా తోడ్పడుతుందో వివరించడం."
+      ],
+      "contentSections": [
+        {
+          "sectionId": "sec-1",
+          "heading": "1. కిరణజన్య సంయోగక్రియ అంటే ఏమిటి?",
+          "body": "జంతువుల వలె ఆకుపచ్చని మొక్కలు ఆహారం కోసం అటూ ఇటూ తిరగాల్సిన అవసరం లేదు. అవి తమ పరిసరాలలో లభించే సాధారణ పదార్థాలను ఉపయోగించి 'కిరణజన్య సంయోగక్రియ' (Photosynthesis) అనే ప్రక్రియ ద్వారా తమ ఆహారాన్ని తామే తయారు చేసుకుంటాయి. ఇందులో 'ఫోటో' అంటే కాంతి, 'సింథసిస్' అంటే కలిపి తయారు చేయడం అని అర్థం. మొక్కలు తమ ఆహారాన్ని తామే తయారు చేసుకుంటాయి కాబట్టి వాటిని స్వయంపోషకాలు (ఉత్పత్తిదారులు) అంటారు.",
+          "keyPoints": [
+            "కిరణజన్య సంయోగక్రియ ప్రధానంగా మొక్కల ఆకుపచ్చని ఆకులలో జరుగుతుంది.",
+            "కాంతి శక్తి రసాయన శక్తిగా మారి గ్లూకోజ్‌లో నిల్వ అవుతుంది.",
+            "ఆకుపచ్చని మొక్కలను స్వయంపోషకాలు లేదా ఉత్పత్తిదారులు అంటారు."
+          ]
+        },
+        {
+          "sectionId": "sec-2",
+          "heading": "2. అవసరమైన ముడి పదార్థాలు మరియు మొక్క భాగాలు",
+          "body": "కిరణజన్య సంయోగక్రియ జరగడానికి మొక్కకు నీరు, కార్బన్ డయాక్సైడ్, సూర్యకాంతి మరియు పత్రహరితం (Chlorophyll) అనే ఆకుపచ్చని వర్ణద్రవ్యం అవసరం. వేర్లు నేల నుండి నీటిని గ్రహించి, దారునాళాలు (Xylem) అనే సన్నని గొట్టాల ద్వారా ఆకులకు చేరవేస్తాయి. గాలిలోని కార్బన్ డయాక్సైడ్ ఆకుల అడుగు భాగంలో ఎక్కువగా ఉండే పత్రరంధ్రాలు (Stomata) అనే చిన్న రంధ్రాల ద్వారా ఆకులలోకి ప్రవేశిస్తుంది. ఆకు కణాలలో ఉండే హరితరేణువులు (Chloroplasts) పత్రహరితాన్ని కలిగి ఉంటాయి. ఇది సూర్యకాంతిలోని నీలం మరియు ఎరుపు కాంతిని ఎక్కువగా గ్రహించి, ఆకుపచ్చ కాంతిని పరావర్తనం చేస్తుంది; అందుకే ఆకులు ఆకుపచ్చగా కనిపిస్తాయి.",
+          "keyPoints": [
+            "నీరు (H₂O) వేర్ల ద్వారా గ్రహించబడి, దారునాళాల (Xylem) ద్వారా ఆకులకు చేరుతుంది.",
+            "కార్బన్ డయాక్సైడ్ (CO₂) పత్రరంధ్రాల (Stomata) ద్వారా ఆకులలోకి ప్రవేశిస్తుంది.",
+            "హరితరేణువులలోని పత్రహరితం (Chlorophyll) సూర్యకాంతి శక్తిని గ్రహిస్తుంది."
+          ]
+        },
+        {
+          "sectionId": "sec-3",
+          "heading": "3. ప్రక్రియ మరియు రసాయన సమీకరణం",
+          "body": "గ్రహించిన సూర్యకాంతి శక్తి సహాయంతో, పత్రహరితం ఆకు కణాలలో కార్బన్ డయాక్సైడ్ మరియు నీటిని కలిపి గ్లూకోజ్ (ఒక సాధారణ చక్కెర) మరియు ఆక్సిజన్ వాయువును తయారు చేస్తుంది. మొక్క కొంత గ్లూకోజ్‌ను వెంటనే శక్తి కోసం మరియు పెరుగుదల కోసం ఉపయోగించుకుంటుంది. అదనపు గ్లూకోజ్ సాధారణంగా పిండి పదార్థంగా (Starch) మారి ఆకులు, వేర్లు, కాండాలు, విత్తనాలు లేదా పండ్లలో నిల్వ చేయబడుతుంది. ఆక్సిజన్ వాయువు పత్రరంధ్రాల ద్వారా తిరిగి గాలిలోకి విడుదల అవుతుంది.\n\nపద సమీకరణం: కార్బన్ డయాక్సైడ్ + నీరు —(సూర్యకాంతి, పత్రహరితం)→ గ్లూకోజ్ + ఆక్సిజన్\nరసాయన సమీకరణం: 6CO₂ + 6H₂O —(సూర్యకాంతి, పత్రహరితం)→ C₆H₁₂O₆ + 6O₂",
+          "keyPoints": [
+            "ముడి పదార్థాలు (ఇన్‌పుట్): సూర్యకాంతి మరియు పత్రహరితం సమక్షంలో కార్బన్ డయాక్సైడ్ మరియు నీరు.",
+            "ఉత్పన్నాలు (అవుట్‌పుట్): గ్లూకోజ్ (C₆H₁₂O₆) మరియు ఆక్సిజన్ (O₂).",
+            "అదనపు గ్లూకోజ్ సాధారణంగా మొక్కలో పిండి పదార్థంగా (Starch) నిల్వ అవుతుంది."
+          ]
+        },
+        {
+          "sectionId": "sec-4",
+          "heading": "4. భూమిపై జీవానికి కిరణజన్య సంయోగక్రియ ప్రాముఖ్యత",
+          "body": "భూమిపై ఉన్న చాలా ఆహార గొలుసులకు కిరణజన్య సంయోగక్రియ పునాదిగా నిలుస్తుంది. మనుషులు మరియు జంతువులు ఆహారం, శక్తి కోసం ప్రత్యక్షంగా లేదా పరోక్షంగా మొక్కలపై ఆధారపడతారు. పగటిపూట మొక్కలు తమ శ్వాసక్రియలో ఉపయోగించుకునే ఆక్సిజన్ కంటే ఎక్కువ ఆక్సిజన్‌ను కిరణజన్య సంయోగక్రియ ద్వారా విడుదల చేస్తాయి; ఇది జీవులు శ్వాసించడానికి అవసరమైన ఆక్సిజన్‌ను తిరిగి గాలిలోకి అందిస్తుంది. మొక్కలు గాలిలోని కార్బన్ డయాక్సైడ్‌ను గ్రహించి వాయువుల సమతుల్యతను కాపాడతాయి. గమనించాల్సిన విషయం ఏమిటంటే, మొక్కలు గ్లూకోజ్ నుండి శక్తిని పొందడానికి రాత్రింబవళ్ళు శ్వాసక్రియను నిర్వహిస్తూనే ఉంటాయి.",
+          "keyPoints": [
+            "మొక్కలు, జంతువులు మరియు మనుషులకు ఆహారం మరియు రసాయన శక్తిని అందిస్తుంది.",
+            "ఆక్సిజన్ వాయువును విడుదల చేసి, గాలిలో కార్బన్ డయాక్సైడ్ సమతుల్యతకు సహాయపడుతుంది.",
+            "మొక్కలు కాంతిలో కిరణజన్య సంయోగక్రియ జరుపుతాయి; శ్వాసక్రియ మాత్రం రాత్రింబవళ్ళు కొనసాగుతుంది."
+          ]
+        }
+      ],
+      "keyConcepts": [
+        {
+          "term": "కిరణజన్య సంయోగక్రియ (Photosynthesis)",
+          "definition": "ఆకుపచ్చని మొక్కలు సూర్యకాంతి, నీరు మరియు కార్బన్ డయాక్సైడ్‌ను ఉపయోగించి గ్లూకోజ్ (ఆహారం) మరియు ఆక్సిజన్‌ను తయారు చేసే ప్రక్రియ."
+        },
+        {
+          "term": "పత్రహరితం (Chlorophyll)",
+          "definition": "కిరణజన్య సంయోగక్రియకు అవసరమైన సూర్యకాంతి శక్తిని గ్రహించే, హరితరేణువులలో ఉండే ఆకుపచ్చని వర్ణద్రవ్యం."
+        },
+        {
+          "term": "హరితరేణువు (Chloroplast)",
+          "definition": "కిరణజన్య సంయోగక్రియ జరిగే ఆకు కణాలలోని ప్రత్యేకమైన కణాంగం."
+        },
+        {
+          "term": "పత్రరంధ్రాలు (Stomata)",
+          "definition": "ప్రధానంగా ఆకుల అడుగు భాగంలో ఉండి, కార్బన్ డయాక్సైడ్ మరియు ఆక్సిజన్ వంటి వాయువులు లోపలికి, బయటికి వెళ్లడానికి సహాయపడే సూక్ష్మ రంధ్రాలు."
+        },
+        {
+          "term": "దారునాళాలు (Xylem)",
+          "definition": "వేర్ల నుండి నీటిని మరియు కరిగిన ఖనిజ లవణాలను ఆకులకు చేరవేసే గొట్టాల వంటి మొక్క కణజాలం."
+        },
+        {
+          "term": "గ్లూకోజ్ మరియు పిండి పదార్థం (Glucose and Starch)",
+          "definition": "గ్లూకోజ్ మొక్క ఆహారంగా వెంటనే తయారయ్యే సాధారణ చక్కెర; అదనపు గ్లూకోజ్ సాధారణంగా పిండి పదార్థంగా నిల్వ అవుతుంది."
+        }
+      ],
+      "summary": "ఆకుపచ్చని మొక్కలు స్వయంపోషకాలు; ఇవి ప్రధానంగా ఆకులలో జరిగే కిరణజన్య సంయోగక్రియ ద్వారా తమ ఆహారాన్ని తామే తయారు చేసుకుంటాయి. పత్రహరితం గ్రహించిన సూర్యకాంతి సహాయంతో, వేర్ల నుండి దారునాళాల ద్వారా వచ్చిన నీటిని మరియు పత్రరంధ్రాల ద్వారా వచ్చిన కార్బన్ డయాక్సైడ్‌ను కలిపి గ్లూకోజ్ మరియు ఆక్సిజన్‌ను (6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂) ఉత్పత్తి చేస్తాయి. అదనపు గ్లూకోజ్ పిండి పదార్థంగా నిల్వ అవుతుంది, మరియు విడుదలయ్యే ఆక్సిజన్ భూమిపై ఉన్న జీవులకు ప్రాణాధారంగా ఉపయోగపడుతుంది.",
+      "practiceQuestions": [
+        {
+          "questionId": "q-1",
+          "type": "mcq",
+          "question": "కిరణజన్య సంయోగక్రియ కోసం ఆకుపచ్చని మొక్కలు పత్రరంధ్రాల ద్వారా గాలి నుండి ఏ వాయువును తీసుకుంటాయి?",
+          "options": [
+            "ఆక్సిజన్",
+            "నైట్రోజన్",
+            "కార్బన్ డయాక్సైడ్",
+            "హైడ్రోజన్"
+          ],
+          "correctAnswerIndex": 2,
+          "correctAnswer": "కార్బన్ డయాక్సైడ్",
+          "explanation": "కార్బన్ డయాక్సైడ్ (CO₂) పత్రరంధ్రాల (Stomata) ద్వారా ఆకులోకి ప్రవేశించి, కిరణజన్య సంయోగక్రియలో నీటితో కలిసి గ్లూకోజ్‌ను తయారు చేస్తుంది."
+        },
+        {
+          "questionId": "q-2",
+          "type": "mcq",
+          "question": "కిరణజన్య సంయోగక్రియలో పత్రహరితం (Chlorophyll) యొక్క ప్రధాన పాత్ర ఏమిటి?",
+          "options": [
+            "నేల నుండి నీటిని గ్రహించడం",
+            "సూర్యకాంతి శక్తిని గ్రహించడం",
+            "ఆహారాన్ని వేర్లకు చేరవేయడం",
+            "ఆకు రంధ్రాలను తెరవడం మరియు మూయడం"
+          ],
+          "correctAnswerIndex": 1,
+          "correctAnswer": "సూర్యకాంతి శక్తిని గ్రహించడం",
+          "explanation": "పత్రహరితం అనేది హరితరేణువులలో ఉండే ఆకుపచ్చని వర్ణద్రవ్యం; ఇది కిరణజన్య సంయోగక్రియ జరగడానికి అవసరమైన సూర్యకాంతి శక్తిని గ్రహిస్తుంది."
+        },
+        {
+          "questionId": "q-3",
+          "type": "mcq",
+          "question": "కిరణజన్య సంయోగక్రియలో నేరుగా తయారయ్యే రెండు ఉత్పన్నాలు ఏవి?",
+          "options": [
+            "గ్లూకోజ్ మరియు ఆక్సిజన్",
+            "నీరు మరియు కార్బన్ డయాక్సైడ్",
+            "నైట్రోజన్ మరియు పిండి పదార్థం",
+            "కార్బన్ డయాక్సైడ్ మరియు ఆక్సిజన్"
+          ],
+          "correctAnswerIndex": 0,
+          "correctAnswer": "గ్లూకోజ్ మరియు ఆక్సిజన్",
+          "explanation": "కిరణజన్య సంయోగక్రియ కార్బన్ డయాక్సైడ్ మరియు నీటిని గ్లూకోజ్ (C₆H₁₂O₆) గా (అదనపు భాగం పిండి పదార్థంగా నిల్వ అవుతుంది) మరియు ఆక్సిజన్ (O₂) గా మారుస్తుంది."
+        }
+      ]
+    }
+  ]
+}
