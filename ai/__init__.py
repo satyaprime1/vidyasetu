@@ -41,7 +41,7 @@ from .offline_assistant import (
     search_downloaded_lessons,
 )
 from .offline_engine import resolve_offline_hierarchy
-from .personalisation import generate_learning_path
+from .personalisation import generate_learning_path, generate_offline_revision_notes
 from .profiling import analyze_topic_mastery, build_learner_profile, compute_performance_trend
 from .relevance_ranker import rank_lesson_matches
 from .safety_checker import check_grounding_risk, check_input_safety
@@ -125,6 +125,7 @@ __all__ = [
     "format_terminology_hint",
     "generate_corrective_explanation",
     "generate_learning_path",
+    "generate_offline_revision_notes",
     "get_ai_config",
     "get_offline_quiz",
     "grade_quiz_attempt",

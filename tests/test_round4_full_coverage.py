@@ -36,7 +36,7 @@ class TestRound4FullCoverage(unittest.TestCase):
     def test_offline_retrieval_across_class8_sample_lessons_te_and_en(self) -> None:
         raw = json.loads(LESSONS_PATH.read_text(encoding="utf-8"))
         lessons = raw["lessons"]
-        self.assertEqual(len(lessons), 5)
+        self.assertEqual(len(lessons), 8)
 
         assistant = VidyaSetuAssistant(config=AIConfig(api_key=None), client=None)
 

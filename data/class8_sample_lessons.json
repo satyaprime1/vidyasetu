@@ -206,6 +206,106 @@
           "topic": "Percentage"
         }
       ]
+    },
+    {
+      "id": "CHEM001",
+      "subject": "Science",
+      "chapter": "Chapter 5: Metals, Non-Metals and Combustion",
+      "title": "Metals, Non-Metals and Combustion",
+      "title_te": "లోహాలు, అలోహాలు మరియు దహనం",
+      "language": "bilingual",
+      "summary": "Metals are malleable and conduct heat and electricity. Combustion requires fuel, oxygen, and ignition temperature.",
+      "content": {
+        "sections": [
+          {
+            "section_id": "sec-1",
+            "heading_en": "Properties of Metals",
+            "heading_te": "లోహాల ధర్మాలు",
+            "body_en": "Metals are lustrous, malleable (beaten into thin sheets), ductile (drawn into wires), and good conductors.",
+            "body_te": "లోహాలు మెరుస్తాయి, పలుచని రేకులుగా సాగుతాయి (సంఘాతవర్ధనీయత) మరియు వేడిని, విద్యుత్తును ప్రసరింపజేస్తాయి."
+          },
+          {
+            "section_id": "sec-2",
+            "heading_en": "Conditions for Combustion",
+            "heading_te": "దహనానికి అవసరమైన పరిస్థితులు",
+            "body_en": "Combustion needs a combustible substance (fuel), oxygen supporter, and heating to ignition temperature.",
+            "body_te": "దహనానికి ఇంధనం, ఆక్సిజన్ మరియు జ్వలన ఉష్ణోగ్రత తప్పనిసరి."
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "question_id": "chem-q1",
+          "question": "Which property allows metals to be beaten into thin sheets?",
+          "options": ["Sonority", "Malleability", "Brittleness", "Insulation"],
+          "correct_answer": "Malleability",
+          "explanation": "Malleability is the property of metals to be hammered into thin sheets.",
+          "difficulty": "easy",
+          "topic": "Metals and Non-Metals"
+        }
+      ]
+    },
+    {
+      "id": "BIO002",
+      "subject": "Science",
+      "chapter": "Chapter 3: Microorganisms: Friend and Foe",
+      "title": "Microorganisms: Friend and Foe",
+      "title_te": "సూక్ష్మజీవులు: మిత్రులు మరియు శత్రువులు",
+      "language": "bilingual",
+      "summary": "Microorganisms include bacteria, fungi, protozoa, and algae. Some help make curd and vaccines, while others cause diseases.",
+      "content": {
+        "sections": [
+          {
+            "section_id": "sec-1",
+            "heading_en": "Useful Microorganisms",
+            "heading_te": "ఉపయోగకరమైన సూక్ష్మజీవులు",
+            "body_en": "Lactobacillus bacteria convert milk into curd. Yeast is used in baking and fermentation.",
+            "body_te": "లాక్టోబాసిల్లస్ బ్యాక్టీరియా పాలను పెరుగుగా మారుస్తుంది. ఈస్ట్ బేకింగ్‌లో ఉపయోగపడుతుంది."
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "question_id": "bio2-q1",
+          "question": "Which bacterium helps convert milk into curd?",
+          "options": ["Rhizobium", "Lactobacillus", "Amoeba", "Penicillium"],
+          "correct_answer": "Lactobacillus",
+          "explanation": "Lactobacillus multiplies in milk and converts it into curd.",
+          "difficulty": "easy",
+          "topic": "Microorganisms"
+        }
+      ]
+    },
+    {
+      "id": "MATH03",
+      "subject": "Mathematics",
+      "chapter": "Chapter 12: Exponents and Powers",
+      "title": "Exponents and Powers",
+      "title_te": "ఘాతాలు మరియు ఘాతాంకాలు",
+      "language": "bilingual",
+      "summary": "Exponents represent repeated multiplication. Key laws include a^m x a^n = a^(m+n) and a^0 = 1 (for a != 0).",
+      "content": {
+        "sections": [
+          {
+            "section_id": "sec-1",
+            "heading_en": "Laws of Exponents",
+            "heading_te": "ఘాతాంక నియమాలు",
+            "body_en": "When multiplying powers with the same base, add exponents: a^m x a^n = a^(m+n). Any non-zero number to power 0 equals 1.",
+            "body_te": "ఒకే భూమి ఉన్న ఘాతాలను గుణించేటప్పుడు ఘాతాంకాలను కలపాలి: a^m x a^n = a^(m+n)."
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "question_id": "math3-q1",
+          "question": "What is the value of 2^3 x 2^2?",
+          "options": ["2^5", "2^6", "4^5", "2^1"],
+          "correct_answer": "2^5",
+          "explanation": "Using a^m x a^n = a^(m+n), 2^3 x 2^2 = 2^(3+2) = 2^5.",
+          "difficulty": "medium",
+          "topic": "Exponents"
+        }
+      ]
     }
   ]
 }
