@@ -379,53 +379,62 @@ def sync_events():
                             )
 
                     try:
-                        with conn:
+                        conn.execute("BEGIN IMMEDIATE;")
+                        conn.executemany(
+                            """
+                            INSERT INTO activity_events (
+                                event_id, student_id, event_type, entity_type,
+                                entity_id, payload_json, client_timestamp, sync_status
+                            )
+                            VALUES (?, ?, ?, ?, ?, ?, ?, 'synced');
+                            """,
+                            activity_rows,
+                        )
+                        if progress_rows:
                             conn.executemany(
                                 """
-                                INSERT INTO activity_events (
-                                    event_id, student_id, event_type, entity_type,
-                                    entity_id, payload_json, client_timestamp, sync_status
+                                INSERT INTO learning_progress (
+                                    student_id, lesson_id, status, completion_percent,
+                                    last_accessed_at, sync_event_id
                                 )
-                                VALUES (?, ?, ?, ?, ?, ?, ?, 'synced');
+                                VALUES (?, ?, ?, ?, ?, ?)
+                                ON CONFLICT(student_id, lesson_id) DO UPDATE SET
+                                    status = excluded.status,
+                                    completion_percent = excluded.completion_percent,
+                                    last_accessed_at = excluded.last_accessed_at,
+                                    sync_event_id = excluded.sync_event_id,
+                                    updated_at = CURRENT_TIMESTAMP;
                                 """,
-                                activity_rows,
+                                progress_rows,
                             )
-                            if progress_rows:
-                                conn.executemany(
-                                    """
-                                    INSERT INTO learning_progress (
-                                        student_id, lesson_id, status, completion_percent,
-                                        last_accessed_at, sync_event_id
-                                    )
-                                    VALUES (?, ?, ?, ?, ?, ?)
-                                    ON CONFLICT(student_id, lesson_id) DO UPDATE SET
-                                        status = excluded.status,
-                                        completion_percent = excluded.completion_percent,
-                                        last_accessed_at = excluded.last_accessed_at,
-                                        sync_event_id = excluded.sync_event_id,
-                                        updated_at = CURRENT_TIMESTAMP;
-                                    """,
-                                    progress_rows,
+                        if note_rows:
+                            conn.executemany(
+                                """
+                                INSERT INTO notes (
+                                    student_id, lesson_id, title, body, language, sync_event_id
                                 )
-                            if note_rows:
-                                conn.executemany(
-                                    """
-                                    INSERT INTO notes (
-                                        student_id, lesson_id, title, body, language, sync_event_id
-                                    )
-                                    VALUES (?, ?, ?, ?, ?, ?);
-                                    """,
-                                    note_rows,
-                                )
+                                VALUES (?, ?, ?, ?, ?, ?);
+                                """,
+                                note_rows,
+                            )
+                        conn.commit()
                         applied_event_ids.extend(
                             item["event"]["event_id"] for item in ready_items
                         )
                     except sqlite3.IntegrityError:
+                        if conn.in_transaction:
+                            conn.rollback()
                         # Concurrent insert race: fall back to per-event savepoints.
-                        with conn:
+                        conn.execute("BEGIN IMMEDIATE;")
+                        try:
                             sp_applied, sp_skipped, sp_rejected = _sync_with_savepoints(
                                 conn, student_id, ready_items
                             )
+                            conn.commit()
+                        except Exception:
+                            if conn.in_transaction:
+                                conn.rollback()
+                            raise
                         applied_event_ids.extend(sp_applied)
                         skipped_duplicate_ids.extend(sp_skipped)
                         rejected_events.extend(sp_rejected)

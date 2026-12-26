@@ -3,6 +3,7 @@
 from routes.assistant import assistant_bp
 from routes.health import health_bp
 from routes.insights import insights_bp
+from routes.lesson_sync import lesson_sync_bp
 from routes.lessons import lessons_bp
 from routes.progress import progress_bp
 from routes.quiz import quiz_bp
@@ -14,6 +15,7 @@ ALL_BLUEPRINTS = [
     progress_bp,
     quiz_bp,
     sync_bp,
+    lesson_sync_bp,
     insights_bp,
     assistant_bp,
 ]
@@ -23,6 +25,7 @@ __all__ = [
     "assistant_bp",
     "health_bp",
     "insights_bp",
+    "lesson_sync_bp",
     "lessons_bp",
     "progress_bp",
     "quiz_bp",

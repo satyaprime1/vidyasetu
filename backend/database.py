@@ -147,6 +147,42 @@ SCHEMA_STATEMENTS = [
     CREATE INDEX IF NOT EXISTS idx_quiz_questions_quiz_id
         ON quiz_questions (quiz_id);
     """,
+    """
+    CREATE TABLE IF NOT EXISTS lesson_change_log (
+        version INTEGER PRIMARY KEY AUTOINCREMENT,
+        lesson_id INTEGER NOT NULL,
+        operation TEXT NOT NULL CHECK (operation IN ('upsert', 'delete')),
+        changed_at TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP)
+    );
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS idx_lesson_change_log_lesson_version
+        ON lesson_change_log (lesson_id, version);
+    """,
+    """
+    CREATE TRIGGER IF NOT EXISTS trg_lessons_after_insert
+    AFTER INSERT ON lessons
+    BEGIN
+        INSERT INTO lesson_change_log (lesson_id, operation, changed_at)
+        VALUES (NEW.id, 'upsert', CURRENT_TIMESTAMP);
+    END;
+    """,
+    """
+    CREATE TRIGGER IF NOT EXISTS trg_lessons_after_update
+    AFTER UPDATE ON lessons
+    BEGIN
+        INSERT INTO lesson_change_log (lesson_id, operation, changed_at)
+        VALUES (NEW.id, 'upsert', CURRENT_TIMESTAMP);
+    END;
+    """,
+    """
+    CREATE TRIGGER IF NOT EXISTS trg_lessons_after_delete
+    AFTER DELETE ON lessons
+    BEGIN
+        INSERT INTO lesson_change_log (lesson_id, operation, changed_at)
+        VALUES (OLD.id, 'delete', CURRENT_TIMESTAMP);
+    END;
+    """,
 ]
 
 ADDITIVE_COLUMN_MIGRATIONS = [
@@ -172,6 +208,21 @@ def _apply_additive_migrations(conn):
         }
         if column_name not in existing_columns:
             conn.execute(ddl)
+
+
+def _backfill_lesson_change_log(conn):
+    """Idempotently seed lesson_change_log for pre-existing lessons lacking history."""
+    conn.execute(
+        """
+        INSERT INTO lesson_change_log (lesson_id, operation, changed_at)
+        SELECT l.id, 'upsert', COALESCE(l.updated_at, l.created_at, CURRENT_TIMESTAMP)
+        FROM lessons l
+        WHERE NOT EXISTS (
+            SELECT 1 FROM lesson_change_log lcl WHERE lcl.lesson_id = l.id
+        )
+        ORDER BY l.id ASC;
+        """
+    )
 
 
 def get_db_connection(db_path=None):
@@ -202,6 +253,7 @@ def init_db(db_path=None):
             for statement in SCHEMA_STATEMENTS:
                 conn.execute(statement)
             _apply_additive_migrations(conn)
+            _backfill_lesson_change_log(conn)
     finally:
         conn.close()
 

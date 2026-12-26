@@ -22,6 +22,12 @@ class Config:
     DEFAULT_PAGE_SIZE = int(os.environ.get("DEFAULT_PAGE_SIZE", "10"))
     MAX_PAGE_SIZE = int(os.environ.get("MAX_PAGE_SIZE", "50"))
     MAX_SYNC_BATCH_SIZE = int(os.environ.get("MAX_SYNC_BATCH_SIZE", "1000"))
+    DEFAULT_LESSON_SYNC_LIMIT = int(
+        os.environ.get("DEFAULT_LESSON_SYNC_LIMIT", "100")
+    )
+    MAX_LESSON_SYNC_LIMIT = int(
+        os.environ.get("MAX_LESSON_SYNC_LIMIT", "500")
+    )
     SQLITE_TIMEOUT_SECONDS = float(
         os.environ.get("SQLITE_TIMEOUT_SECONDS", "30.0")
     )

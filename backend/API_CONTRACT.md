@@ -214,6 +214,76 @@ Processes batched offline activity events using bulk pre-fetching and `executema
 
 ---
 
+## 6A. `GET /api/sync/lessons/manifest` (Offline Content Versioning)
+Returns the current lesson synchronization state calculated from SQLite.
+
+- **Success Response (`200 OK`)**:
+  ```json
+  {
+    "success": true,
+    "current_version": 125,
+    "total_lessons": 50,
+    "generated_at": "2026-12-27T01:35:00+00:00"
+  }
+  ```
+- **Error Response**:
+  - `500 Internal Server Error`: Database failure (without exposing stack traces).
+
+---
+
+## 6B. `GET /api/sync/lessons/changes` (Incremental Lesson Sync)
+Returns paginated lesson changes (`upsert` or `delete`) after `since_version` inside a consistent SQLite read snapshot.
+
+- **Query Parameters (optional)**:
+  - `since_version` (`integer >= 0`, default: `0`)
+  - `limit` (`integer 1..500`, default: `100`, configurable via `DEFAULT_LESSON_SYNC_LIMIT` / `MAX_LESSON_SYNC_LIMIT`)
+- **Example Request**:
+  - `GET /api/sync/lessons/changes?since_version=0&limit=100`
+- **Success Response (`200 OK`)**:
+  ```json
+  {
+    "success": true,
+    "changes": [
+      {
+        "version": 1,
+        "lesson_id": 1,
+        "operation": "upsert",
+        "content_hash": "a3f1...",
+        "lesson": {
+          "id": 1,
+          "lesson_code": "SCI-8-01",
+          "subject": "Science",
+          "class": "Class 8",
+          "title": "Force and Pressure",
+          "telugu_title": "బలం మరియు పీడనం",
+          "summary": "...",
+          "content_en": "...",
+          "content_te": "...",
+          "version": 1,
+          "language": "bilingual",
+          "content_available": {"en": true, "te": true}
+        },
+        "changed_at": "2026-12-27 01:35:00"
+      },
+      {
+        "version": 2,
+        "lesson_id": 2,
+        "operation": "delete",
+        "content_hash": null,
+        "changed_at": "2026-12-27 01:36:00"
+      }
+    ],
+    "next_cursor": 2,
+    "current_version": 2,
+    "has_more": false
+  }
+  ```
+- **Error Responses**:
+  - `400 Bad Request`: Unsupported query parameter, negative/malformed `since_version`, or invalid/`limit > MAX_LESSON_SYNC_LIMIT`.
+  - `500 Internal Server Error`: Database failure.
+
+---
+
 ## 7. `GET /api/insights` (Round 2)
 Computes real learning insights from SQLite `lessons`, `learning_progress`, and `quiz_attempts`.
 

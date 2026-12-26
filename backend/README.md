@@ -16,12 +16,14 @@ backend/
 │   ├── lessons.py                      # GET /api/lessons, GET /api/lessons/<id>
 │   ├── progress.py                     # POST /api/progress
 │   ├── quiz.py                         # POST /api/quiz/submit (server-side grading)
-│   ├── sync.py                         # POST /api/sync (savepoint-isolated batch sync)
+│   ├── sync.py                         # POST /api/sync (bulk + savepoint-isolated sync)
+│   ├── lesson_sync.py                  # GET /api/sync/lessons/manifest & /changes
 │   ├── insights.py                     # GET /api/insights
 │   └── assistant.py                    # POST /api/assistant (AI provider interface)
 ├── services/
 │   ├── __init__.py
 │   ├── ai_provider.py                  # AssistantProvider interface for Sai Harshini's AI integration
+│   ├── lesson_sync.py                  # Content hashing, manifest, & incremental sync service
 │   └── validation.py                   # Reusable JSON/type validation and error helpers
 ├── tests/
 │   ├── test_health.py                        # Round 1 health & 404 tests
@@ -30,7 +32,9 @@ backend/
 │   ├── test_quiz_and_sync.py                 # Server quiz grading & batch sync tests
 │   ├── test_insights_and_assistant.py        # Insights calculation & AI interface tests
 │   ├── test_lesson_pagination.py             # Paginated lesson catalog & index tests
-│   └── test_sync_performance_and_concurrency.py # Batch limits, concurrency, WAL & sync tests
+│   ├── test_lesson_sync.py                   # Content versioning & incremental sync tests
+│   ├── test_sync_performance_and_concurrency.py # Batch limits, concurrency, WAL & sync tests
+│   └── benchmark_lesson_sync.py              # Initial vs incremental lesson sync benchmark
 ├── benchmark_sync.py                         # Reproducible sync performance benchmark
 ├── API_CONTRACT.md                           # Detailed endpoint request/response contract
 └── README.md                                 # Backend setup, optimizations, and benchmarks
@@ -92,3 +96,24 @@ Run `python benchmark_sync.py` (measures `time.perf_counter()`, SQLite trace ope
 | 1000 events | 6543.86 ms | 222.82 ms | 6001 | 2009 | 144.41 ms | 26.74 ms | 7 |
 
 *API Compatibility*: All Round 1 and Round 2 response fields and status codes remain unchanged, with `413 Payload Too Large` added when a batch exceeds `MAX_SYNC_BATCH_SIZE`.
+
+## Offline Content Versioning & Incremental Lesson Sync
+
+- **Schema & Triggers (`database.py`)**:
+  - `lesson_change_log (version INTEGER PRIMARY KEY AUTOINCREMENT, lesson_id, operation, changed_at)` with index `idx_lesson_change_log_lesson_version (lesson_id, version)`.
+  - SQLite `AFTER INSERT`, `AFTER UPDATE`, and `AFTER DELETE` triggers (`trg_lessons_after_insert`, `trg_lessons_after_update`, `trg_lessons_after_delete`) automatically record `'upsert'` and `'delete'` events whenever `lessons` changes.
+  - Idempotent `_backfill_lesson_change_log` seeds initial `'upsert'` entries for pre-existing lessons without creating duplicates on repeated `init_db()` calls.
+- **Deterministic Content Hashing (`services/lesson_sync.py`)**: Computes SHA-256 over canonical sorted JSON (`lesson_code`, `subject`, `grade`, `title`, `telugu_title`, `summary`, `content_en`, `content_te`, `version`), excluding transient timestamps.
+- **Client Synchronization Workflow**:
+  1. Call `GET /api/sync/lessons/manifest` to check `current_version`.
+  2. If `local_version < current_version`, loop `GET /api/sync/lessons/changes?since_version=<local_version>&limit=100` while `has_more` is `true`, applying `'upsert'` and `'delete'` operations and updating `local_version = next_cursor`.
+
+### Lesson Sync Benchmark Results (`tests/benchmark_lesson_sync.py`)
+
+Measured comparing initial full download vs. incremental sync after 5 changes (4 updates, 1 delete):
+
+| Catalog Size | Initial Full Sync Time | Full Payload Size | Incremental Sync Time (5 changes) | Incremental Payload Size |
+| :--- | :--- | :--- | :--- | :--- |
+| 100 lessons | 28.86 ms | 104.28 KB | 11.93 ms | 4.36 KB |
+| 500 lessons | 39.96 ms | 526.54 KB | 12.40 ms | 4.36 KB |
+| 1000 lessons | 67.25 ms | 1054.48 KB | 9.81 ms | 4.36 KB |
