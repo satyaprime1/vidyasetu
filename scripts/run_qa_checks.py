@@ -15,10 +15,11 @@ REPORT_PATH = ROOT_DIR / "docs" / "latest-qa-report.md"
 
 
 def discover_checks():
-    """Discover validator scripts in scripts/ (excluding self) and unittest suite in tests/."""
+    """Discover validator scripts in scripts/ (excluding runner & dashboard) and unittest suite in tests/."""
     checks = []
+    excluded = {Path(__file__).name, "generate_qa_dashboard.py"}
     for script in sorted(SCRIPTS_DIR.glob("*.py")):
-        if script.name == Path(__file__).name:
+        if script.name in excluded:
             continue
         checks.append(
             (
@@ -156,7 +157,23 @@ def main():
 
     write_markdown_report(timestamp_utc, results, audits)
     print(f"Report written to: {REPORT_PATH.relative_to(ROOT_DIR)}")
-    sys.exit(1 if failures else 0)
+
+    import generate_qa_dashboard
+
+    precomputed = [
+        {
+            "name": r["name"],
+            "status": "PASS" if r["returncode"] == 0 else "FAIL",
+            "returncode": r["returncode"],
+            "durationSeconds": round(r["elapsed"], 3),
+            "details": r["summary"],
+        }
+        for r in results
+    ]
+    dash_summary = generate_qa_dashboard.generate_dashboard(precomputed_checks=precomputed)
+    print(f"Dashboard written to: docs/qa-dashboard.html ({dash_summary['overallStatus']})")
+    print(f"Summary JSON written to: docs/qa-summary.json")
+    sys.exit(1 if failures or dash_summary["overallStatus"] != "PASS" else 0)
 
 
 if __name__ == "__main__":

@@ -67,3 +67,25 @@ OK
 - [ ] Offline quiz attempts persist locally and sync cleanly via `POST /api/sync` on reconnect (`TC-065`, `TC-069`).
 - [ ] Duplicate `event_id` retries are deduplicated idempotently in SQLite without inflating counts.
 - [ ] Lesson status updates respect monotonic precedence (`completed > in_progress > not_started`).
+
+---
+
+## 5. Offline QA Dashboard & Final R4 Verification
+
+- **Static Offline Dashboard:** [docs/qa-dashboard.html](file:///c:/Users/nagac/Downloads/Vidyasetu/docs/qa-dashboard.html) (single-file HTML with inline CSS, zero CDN/external links)
+- **Machine-Readable Summary:** [docs/qa-summary.json](file:///c:/Users/nagac/Downloads/Vidyasetu/docs/qa-summary.json)
+
+### Exact Output: `python -B scripts/generate_qa_dashboard.py` (Exit Code: `0`)
+```text
+[PASS] QA Dashboard generated: docs\qa-dashboard.html
+[PASS] QA Summary JSON saved: docs\qa-summary.json
+Checks: 4/4 passed | Core bundle: 156.36 KB / 500 KB | Total sample_data/: 163.19 KB
+```
+
+### Exact Output: `python -B scripts/run_qa_checks.py` (Exit Code: `0`)
+```text
+Total Checks: 4 | Passed: 4 | Failed: 0
+Report written to: docs\latest-qa-report.md
+Dashboard written to: docs/qa-dashboard.html (PASS)
+Summary JSON written to: docs/qa-summary.json
+```

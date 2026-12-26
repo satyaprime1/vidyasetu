@@ -1,0 +1,84 @@
+{
+  "generatedAtUtc": "2026-12-26T22:49:22Z",
+  "overallStatus": "PASS",
+  "checksTotal": 4,
+  "checksPassed": 4,
+  "checksFailed": 0,
+  "checks": [
+    {
+      "name": "Validator: audit_offline_readiness.py",
+      "status": "PASS",
+      "returncode": 0,
+      "durationSeconds": 0.049,
+      "details": "[PASS] Offline readiness audit: 4 files, core=160,110 bytes (156.36 KB / 500 KB budget)."
+    },
+    {
+      "name": "Validator: validate_lessons.py",
+      "status": "PASS",
+      "returncode": 0,
+      "durationSeconds": 0.045,
+      "details": "[PASS] Validated lessons.json (10 lessons, 127316 bytes)."
+    },
+    {
+      "name": "Validator: validate_quizzes.py",
+      "status": "PASS",
+      "returncode": 0,
+      "durationSeconds": 0.05,
+      "details": "[PASS] Validated quizzes.json (24 questions, 31280 bytes)."
+    },
+    {
+      "name": "Unit Tests: tests/",
+      "status": "PASS",
+      "returncode": 0,
+      "durationSeconds": 0.108,
+      "details": "Ran 36 tests in 0.016s"
+    }
+  ],
+  "sampleDataMetrics": {
+    "lessonsTotal": 10,
+    "lessonsEn": 5,
+    "lessonsTe": 5,
+    "quizzesTotal": 24,
+    "quizzesEn": 12,
+    "quizzesTe": 12,
+    "offlineCacheScenarios": 5,
+    "coreBundleBytes": 160110,
+    "coreBundleKB": 156.36,
+    "coreBudgetBytes": 512000,
+    "withinBudget": true,
+    "totalSampleDataBytes": 167111,
+    "totalSampleDataKB": 163.19,
+    "externalUrlsFound": 0,
+    "teluguUnicodeVerified": true,
+    "files": [
+      {
+        "file": "sample_data/lessons.json",
+        "sizeBytes": 128830,
+        "sizeKB": 125.81,
+        "externalUrls": 0,
+        "role": "10 lessons (5 EN, 5 TE)"
+      },
+      {
+        "file": "sample_data/offline_cache_scenarios.json",
+        "sizeBytes": 2426,
+        "sizeKB": 2.37,
+        "externalUrls": 0,
+        "role": "5 offline cache scenarios"
+      },
+      {
+        "file": "sample_data/qa_sync_fixtures.json",
+        "sizeBytes": 4575,
+        "sizeKB": 4.47,
+        "externalUrls": 0,
+        "role": "Offline/sync QA fixtures"
+      },
+      {
+        "file": "sample_data/quizzes.json",
+        "sizeBytes": 31280,
+        "sizeKB": 30.55,
+        "externalUrls": 0,
+        "role": "24 MCQs (12 EN, 12 TE)"
+      }
+    ]
+  }
+}

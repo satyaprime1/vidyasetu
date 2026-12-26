@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VidyaSetu – Offline QA Dashboard</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 1.5rem;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container { max-width: 1024px; margin: 0 auto; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1.5rem;
+    }
+    h1 { margin: 0; font-size: 1.5rem; }
+    .subtitle { color: var(--muted); font-size: 0.9rem; margin-top: 0.25rem; }
+    .overall-badge {
+      background: #166534;
+      color: #fff;
+      padding: 0.4rem 0.9rem;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1rem;
+    }
+    .metric-label { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    .metric-value { font-size: 1.5rem; font-weight: 700; margin: 0.25rem 0; color: var(--accent); }
+    .metric-sub { color: var(--muted); font-size: 0.85rem; }
+    section { margin-bottom: 1.5rem; }
+    h2 { font-size: 1.1rem; margin: 0 0 0.75rem; }
+    .table-wrap { overflow-x: auto; background: var(--card); border: 1px solid var(--border); border-radius: 0.75rem; }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem; }
+    th, td { padding: 0.75rem 1rem; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; }
+    tr:last-child td { border-bottom: none; }
+    .pill { padding: 0.2rem 0.55rem; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
+    .pill-pass { background: #14532d; color: #bbf7d0; }
+    .pill-fail { background: #7f1d1d; color: #fecaca; }
+    code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.85em; }
+    footer { color: var(--muted); font-size: 0.8rem; margin-top: 2rem; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>VidyaSetu – Offline QA Dashboard</h1>
+        <div class="subtitle">Generated (UTC): 2026-12-26T22:49:22Z | 100% Self-Contained Offline Report</div>
+      </div>
+      <span class="overall-badge">PASS (4/4 Checks)</span>
+    </header>
+
+    <main>
+      <div class="grid">
+        <div class="card">
+          <div class="metric-label">Bilingual Lessons</div>
+          <div class="metric-value">10</div>
+          <div class="metric-sub">5 English / 5 Telugu</div>
+        </div>
+        <div class="card">
+          <div class="metric-label">Quiz Question Bank</div>
+          <div class="metric-value">24</div>
+          <div class="metric-sub">12 English / 12 Telugu</div>
+        </div>
+        <div class="card">
+          <div class="metric-label">Offline Cache Scenarios</div>
+          <div class="metric-value">5</div>
+          <div class="metric-sub">Cold start, partial, corrupt, version, quota</div>
+        </div>
+        <div class="card">
+          <div class="metric-label">Core Bundle Budget</div>
+          <div class="metric-value">156.36 KB</div>
+          <div class="metric-sub">31.3% of 500 KB budget | 0 external URLs</div>
+        </div>
+      </div>
+
+      <section>
+        <h2>Automated Validators &amp; Unit Tests</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Check</th><th>Status</th><th>Duration</th><th>Details</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Validator: audit_offline_readiness.py</td><td><span class='pill pill-pass'>PASS</span></td><td>0.049s</td><td>[PASS] Offline readiness audit: 4 files, core=160,110 bytes (156.36 KB / 500 KB budget).</td></tr><tr><td>Validator: validate_lessons.py</td><td><span class='pill pill-pass'>PASS</span></td><td>0.045s</td><td>[PASS] Validated lessons.json (10 lessons, 127316 bytes).</td></tr><tr><td>Validator: validate_quizzes.py</td><td><span class='pill pill-pass'>PASS</span></td><td>0.050s</td><td>[PASS] Validated quizzes.json (24 questions, 31280 bytes).</td></tr><tr><td>Unit Tests: tests/</td><td><span class='pill pill-pass'>PASS</span></td><td>0.108s</td><td>Ran 36 tests in 0.016s</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section>
+        <h2>Sample Data &amp; Low-Bandwidth Footprint</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>File</th><th>Bytes</th><th>KB</th><th>External URLs</th><th>Contents</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>sample_data/lessons.json</code></td><td>128,830</td><td>125.81 KB</td><td>0</td><td>10 lessons (5 EN, 5 TE)</td></tr><tr><td><code>sample_data/offline_cache_scenarios.json</code></td><td>2,426</td><td>2.37 KB</td><td>0</td><td>5 offline cache scenarios</td></tr><tr><td><code>sample_data/qa_sync_fixtures.json</code></td><td>4,575</td><td>4.47 KB</td><td>0</td><td>Offline/sync QA fixtures</td></tr><tr><td><code>sample_data/quizzes.json</code></td><td>31,280</td><td>30.55 KB</td><td>0</td><td>24 MCQs (12 EN, 12 TE)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="metric-label">Offline &amp; Localization Invariants</div>
+        <p style="margin: 0.5rem 0 0;">
+          Telugu Unicode (U+0C00–U+0C7F): <strong>VERIFIED</strong> |
+          External Dependencies: <strong>0</strong> |
+          Total <code>sample_data/</code> Footprint: <strong>167,111 bytes (163.19 KB)</strong>
+        </p>
+      </section>
+    </main>
+
+    <footer>Team HEXO ELITE | QA &amp; Content Verification by Sai Harshini Eemani</footer>
+  </div>
+</body>
+</html>
