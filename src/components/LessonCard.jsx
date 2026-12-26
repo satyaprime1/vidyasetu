@@ -58,7 +58,7 @@ export default function LessonCard({
     : t.startLesson;
 
   return (
-    <article className="group flex flex-col justify-between rounded-2xl border border-[#EDE9FE] bg-white p-5 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[#8B5CF6]/40 hover:shadow-md">
+    <article className="vs-card-interactive group flex flex-col justify-between rounded-2xl border border-[#EDE9FE] bg-white p-5 hover:border-[#8B5CF6]/40">
       <div>
         {/* Top Row: Subject Icon + Subject Badge + Saved/Chapter */}
         <div className="flex items-start justify-between gap-3">

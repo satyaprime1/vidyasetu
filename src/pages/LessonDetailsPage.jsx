@@ -70,7 +70,7 @@ export default function LessonDetailsPage({
       </div>
 
       {/* Lesson Hero Header */}
-      <div className="rounded-3xl border border-[#EDE9FE] bg-white p-6 shadow-xs sm:p-8">
+      <div className="vs-card rounded-3xl border border-[#EDE9FE] bg-white p-6 sm:p-8">
         <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-start">
           <div className="max-w-3xl">
             <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">

@@ -69,7 +69,7 @@ export default function SettingsPage({ language, onToggleLanguage }) {
         {/* Appearance Section */}
         <section
           aria-labelledby="appearance-heading"
-          className="rounded-2xl border border-[#EDE9FE] bg-white p-6 shadow-xs"
+          className="vs-card rounded-2xl border border-[#EDE9FE] bg-white p-6"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">

@@ -151,7 +151,7 @@ export default function AIAssistantPage({ language }) {
       {/* Main Split: Contextual Lesson Panel + Chat */}
       <div className="grid min-h-0 flex-1 grid-cols-1 gap-5 lg:grid-cols-12">
         {/* Contextual Lesson Panel */}
-        <aside className="rounded-3xl border border-[#EDE9FE] bg-white p-5 shadow-xs lg:col-span-4">
+        <aside className="vs-card rounded-3xl border border-[#EDE9FE] bg-white p-5 lg:col-span-4">
           <div className="flex items-center gap-2">
             <BookOpen className="h-4 w-4 text-[#4338CA]" />
             <h2 className="text-sm font-bold text-[#172033]">
@@ -209,7 +209,7 @@ export default function AIAssistantPage({ language }) {
         </aside>
 
         {/* Chat Container */}
-        <div className="flex min-h-[440px] flex-col overflow-hidden rounded-3xl border border-[#EDE9FE] bg-white shadow-xs lg:col-span-8">
+        <div className="vs-card flex min-h-[440px] flex-col overflow-hidden rounded-3xl border border-[#EDE9FE] bg-white lg:col-span-8">
           <div className="flex-1 space-y-4 overflow-y-auto p-4 sm:p-6">
             {messages.length === 0 ? (
               <div className="flex h-full flex-col items-center justify-center px-4 text-center">

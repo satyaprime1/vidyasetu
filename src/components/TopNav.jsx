@@ -33,7 +33,7 @@ export default function TopNav({
   }, [showNotifications]);
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-[#EDE9FE] bg-white/90 px-4 backdrop-blur-md sm:px-6 lg:px-8">
+    <header className="vs-glass-nav sticky top-0 z-30 flex h-16 items-center justify-between border-b border-[#EDE9FE] px-4 sm:px-6 lg:px-8">
       {/* Left: Mobile menu + Welcome message */}
       <div className="flex items-center gap-3">
         <button
@@ -100,7 +100,7 @@ export default function TopNav({
           </button>
 
           {showNotifications && (
-            <div className="absolute right-0 mt-2 w-72 rounded-2xl border border-[#EDE9FE] bg-white p-3 shadow-lg sm:w-80">
+            <div className="vs-glass-popover absolute right-0 mt-2 w-72 rounded-2xl border border-[#EDE9FE] p-3 sm:w-80">
               <div className="mb-2 flex items-center justify-between px-1">
                 <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
                   Notifications

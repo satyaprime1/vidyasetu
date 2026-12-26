@@ -20,7 +20,7 @@ export default function StatCard({ id, label, value, subtext, trend, color }) {
   const iconStyle = COLOR_MAP[color] || COLOR_MAP.indigo;
 
   return (
-    <div className="group rounded-2xl border border-[#EDE9FE] bg-white p-5 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
+    <div className="vs-card-interactive group rounded-2xl border border-[#EDE9FE] bg-white p-5">
       <div className="flex items-start justify-between gap-3">
         <div
           className={`flex h-11 w-11 items-center justify-center rounded-xl transition-transform duration-200 group-hover:scale-105 ${iconStyle}`}

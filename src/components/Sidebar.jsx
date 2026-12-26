@@ -52,7 +52,7 @@ export default function Sidebar({
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex flex-col border-r border-[#EDE9FE] bg-white transition-all duration-300 ease-in-out lg:static lg:translate-x-0 ${
+        className={`vs-nav-elevated fixed inset-y-0 left-0 z-50 flex flex-col border-r border-[#EDE9FE] bg-white transition-all duration-300 ease-in-out lg:static lg:translate-x-0 ${
           mobileOpen ? 'translate-x-0 w-68' : '-translate-x-full'
         } ${collapsed ? 'lg:w-20' : 'lg:w-68'}`}
       >

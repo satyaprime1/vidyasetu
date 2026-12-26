@@ -90,7 +90,7 @@ export default function ConceptLabPage({
   return (
     <div className="space-y-6">
       {/* Lab Top Header + Switcher */}
-      <div className="rounded-3xl border border-[#EDE9FE] bg-white p-5 shadow-xs sm:p-6">
+      <div className="vs-card rounded-3xl border border-[#EDE9FE] bg-white p-5 sm:p-6">
         <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
           <div>
             <div className="inline-flex items-center gap-2 rounded-full bg-[#EDE9FE] px-3 py-1 text-xs font-semibold text-[#4338CA]">
@@ -200,7 +200,7 @@ export default function ConceptLabPage({
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Left: Instructions, Objectives & Bilingual Concept Note */}
         <aside className="space-y-4 lg:col-span-3">
-          <div className="rounded-2xl border border-[#EDE9FE] bg-white p-5 shadow-xs">
+          <div className="vs-card rounded-2xl border border-[#EDE9FE] bg-white p-5">
             <div className="flex items-center gap-2">
               <BookOpen className="h-4 w-4 text-[#4338CA]" />
               <h2 className="text-sm font-bold text-[#172033]">
@@ -245,7 +245,7 @@ export default function ConceptLabPage({
         </aside>
 
         {/* Center + Right: Simulator Workspace */}
-        <section className="rounded-3xl border border-[#EDE9FE] bg-white p-5 shadow-xs lg:col-span-9">
+        <section className="vs-card rounded-3xl border border-[#EDE9FE] bg-white p-5 lg:col-span-9">
           <SimulatorComponent language={labLang} />
         </section>
       </div>

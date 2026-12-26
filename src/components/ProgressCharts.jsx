@@ -8,7 +8,7 @@ export default function ProgressCharts({ language = 'en' }) {
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
       {/* Weekly Activity Bar Chart */}
-      <div className="rounded-2xl border border-[#EDE9FE] bg-white p-5 shadow-xs sm:p-6">
+      <div className="vs-card rounded-2xl border border-[#EDE9FE] bg-white p-5 sm:p-6">
         <div className="flex items-center justify-between gap-2">
           <div>
             <h3 className="text-base font-bold text-[#172033]">
@@ -53,7 +53,7 @@ export default function ProgressCharts({ language = 'en' }) {
       </div>
 
       {/* Subject-wise Progress */}
-      <div className="rounded-2xl border border-[#EDE9FE] bg-white p-5 shadow-xs sm:p-6">
+      <div className="vs-card rounded-2xl border border-[#EDE9FE] bg-white p-5 sm:p-6">
         <div className="flex items-center justify-between gap-2">
           <div>
             <h3 className="text-base font-bold text-[#172033]">
