@@ -1,0 +1,53 @@
+"""Tests for SQLite database initialization and connectivity."""
+
+import os
+import tempfile
+import unittest
+from database import check_db_connection, get_db_connection, init_db
+
+
+class TestDatabaseInitialization(unittest.TestCase):
+    """Verify SQLite schema creation and connectivity."""
+
+    EXPECTED_TABLES = {
+        "lessons",
+        "learning_progress",
+        "quiz_attempts",
+        "activity_events",
+        "notes",
+    }
+
+    def setUp(self):
+        self.temp_dir = tempfile.TemporaryDirectory()
+        self.db_path = os.path.join(self.temp_dir.name, "test_vidyasetu.db")
+
+    def tearDown(self):
+        self.temp_dir.cleanup()
+
+    def test_init_db_creates_all_required_tables(self):
+        init_db(self.db_path)
+        self.assertTrue(os.path.exists(self.db_path))
+
+        conn = get_db_connection(self.db_path)
+        try:
+            rows = conn.execute(
+                "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%';"
+            ).fetchall()
+            actual_tables = {row["name"] for row in rows}
+        finally:
+            conn.close()
+
+        self.assertEqual(actual_tables, self.EXPECTED_TABLES)
+
+    def test_check_db_connection_succeeds(self):
+        init_db(self.db_path)
+        self.assertTrue(check_db_connection(self.db_path))
+
+    def test_init_db_is_idempotent(self):
+        init_db(self.db_path)
+        init_db(self.db_path)
+        self.assertTrue(check_db_connection(self.db_path))
+
+
+if __name__ == "__main__":
+    unittest.main()
