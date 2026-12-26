@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import {
   Sparkles,
   ArrowRight,
@@ -38,11 +38,16 @@ export default function DashboardPage({
   const [challengeSubmitted, setChallengeSubmitted] = useState(dailyChallengeDone);
 
   const t = UI_TEXT[language];
-  const continueLessons = lessons.filter((l) => l.status === 'in_progress').slice(0, 3);
-  const recommendedSubjects = ['Mathematics', 'Science', 'English', 'Social Studies'];
-  const recommendedLessons = recommendedSubjects
-    .map((subj) => lessons.find((l) => l.subject === subj && l.recommended))
-    .filter(Boolean);
+  const continueLessons = useMemo(
+    () => lessons.filter((l) => l.status === 'in_progress').slice(0, 3),
+    [lessons]
+  );
+  const recommendedLessons = useMemo(() => {
+    const recommendedSubjects = ['Mathematics', 'Science', 'English', 'Social Studies'];
+    return recommendedSubjects
+      .map((subj) => lessons.find((l) => l.subject === subj && l.recommended))
+      .filter(Boolean);
+  }, [lessons]);
 
   const handleSubmitChallenge = () => {
     if (challengeChoice === null) return;

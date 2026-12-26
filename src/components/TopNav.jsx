@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
-import { Bell, Globe, Menu, Flame, CheckCircle2, Zap } from 'lucide-react';
+import React, { useState, useRef, useEffect } from 'react';
+import { Bell, Menu, Flame, CheckCircle2, Zap } from 'lucide-react';
 import { NOTIFICATIONS, STUDENT_PROFILE } from '../data/mockData';
+import LanguageToggle from './common/LanguageToggle';
 
 export default function TopNav({
   language,
@@ -10,7 +11,26 @@ export default function TopNav({
   xp = 240,
 }) {
   const [showNotifications, setShowNotifications] = useState(false);
+  const notifRef = useRef(null);
   const unreadCount = NOTIFICATIONS.filter((n) => n.unread).length;
+
+  useEffect(() => {
+    if (!showNotifications) return;
+    const handleClickOutside = (e) => {
+      if (notifRef.current && !notifRef.current.contains(e.target)) {
+        setShowNotifications(false);
+      }
+    };
+    const handleEscape = (e) => {
+      if (e.key === 'Escape') setShowNotifications(false);
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleEscape);
+    };
+  }, [showNotifications]);
 
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-[#EDE9FE] bg-white/90 px-4 backdrop-blur-md sm:px-6 lg:px-8">
@@ -58,38 +78,15 @@ export default function TopNav({
         </div>
 
         {/* Language Selector (English / తెలుగు) */}
-        <div
-          className="flex items-center rounded-xl border border-[#EDE9FE] bg-[#F8F7FF] p-1"
-          role="group"
-          aria-label="Language selector"
-        >
-          <Globe className="mx-1.5 hidden h-3.5 w-3.5 text-[#4338CA] sm:block" />
-          <button
-            type="button"
-            onClick={() => onToggleLanguage('en')}
-            className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition-all ${
-              language === 'en'
-                ? 'bg-[#4338CA] text-white shadow-2xs'
-                : 'text-slate-600 hover:text-[#172033]'
-            }`}
-          >
-            EN
-          </button>
-          <button
-            type="button"
-            onClick={() => onToggleLanguage('te')}
-            className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition-all ${
-              language === 'te'
-                ? 'bg-[#4338CA] text-white shadow-2xs'
-                : 'text-slate-600 hover:text-[#172033]'
-            }`}
-          >
-            తెలుగు
-          </button>
-        </div>
+        <LanguageToggle
+          value={language}
+          onChange={onToggleLanguage}
+          enLabel="EN"
+          teLabel="తెలుగు"
+        />
 
         {/* Notification Bell */}
-        <div className="relative">
+        <div className="relative" ref={notifRef}>
           <button
             type="button"
             onClick={() => setShowNotifications((prev) => !prev)}

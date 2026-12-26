@@ -5,7 +5,6 @@ import {
   Bot,
   User,
   Trash2,
-  Languages,
   BookOpen,
 } from 'lucide-react';
 import {
@@ -13,6 +12,7 @@ import {
   LESSONS,
   UI_TEXT,
 } from '../data/mockData';
+import LanguageToggle from '../components/common/LanguageToggle';
 
 const CONTEXT_ACTIONS = [
   { id: 'explain', label: 'Explain this concept', labelTe: 'ఈ అంశాన్ని వివరించండి' },
@@ -29,6 +29,7 @@ export default function AIAssistantPage({ language }) {
   const [isTyping, setIsTyping] = useState(false);
   const [contextLessonId, setContextLessonId] = useState(LESSONS[0].id);
   const bottomRef = useRef(null);
+  const replyTimerRef = useRef(null);
 
   useEffect(() => {
     setChatLang(language);
@@ -37,6 +38,12 @@ export default function AIAssistantPage({ language }) {
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, isTyping]);
+
+  useEffect(() => {
+    return () => {
+      if (replyTimerRef.current) clearTimeout(replyTimerRef.current);
+    };
+  }, []);
 
   const t = UI_TEXT[chatLang];
   const contextLesson =
@@ -84,7 +91,7 @@ export default function AIAssistantPage({ language }) {
     setInput('');
     setIsTyping(true);
 
-    setTimeout(() => {
+    replyTimerRef.current = setTimeout(() => {
       const replyMsg = {
         id: `a-${Date.now() + 1}`,
         sender: 'ai',
@@ -120,27 +127,13 @@ export default function AIAssistantPage({ language }) {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-1 rounded-xl border border-[#EDE9FE] bg-white p-1">
-            <Languages className="ml-1.5 h-3.5 w-3.5 text-[#4338CA]" />
-            <button
-              type="button"
-              onClick={() => setChatLang('en')}
-              className={`rounded-lg px-2.5 py-1 text-xs font-semibold ${
-                chatLang === 'en' ? 'bg-[#4338CA] text-white' : 'text-slate-600'
-              }`}
-            >
-              EN
-            </button>
-            <button
-              type="button"
-              onClick={() => setChatLang('te')}
-              className={`rounded-lg px-2.5 py-1 text-xs font-semibold ${
-                chatLang === 'te' ? 'bg-[#4338CA] text-white' : 'text-slate-600'
-              }`}
-            >
-              తెలుగు
-            </button>
-          </div>
+          <LanguageToggle
+            value={chatLang}
+            onChange={setChatLang}
+            enLabel="EN"
+            teLabel="తెలుగు"
+            ariaLabel="Assistant language selector"
+          />
 
           {messages.length > 0 && (
             <button

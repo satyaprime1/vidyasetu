@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { RotateCcw, Plus, Minus } from 'lucide-react';
 
 export default function FractionsVisualizer({ language = 'en' }) {
@@ -10,6 +10,26 @@ export default function FractionsVisualizer({ language = 'en' }) {
   const selectedPct = Math.round((numerator / denominator) * 100);
   const remainingPct = 100 - selectedPct;
   const decimal = (numerator / denominator).toFixed(2);
+
+  const sliceGeometry = useMemo(() => {
+    const cx = 120;
+    const cy = 120;
+    const r = 100;
+    return Array.from({ length: denominator }, (_, i) => {
+      const startAngle = (i * 2 * Math.PI) / denominator - Math.PI / 2;
+      const endAngle = ((i + 1) * 2 * Math.PI) / denominator - Math.PI / 2;
+      const x1 = cx + r * Math.cos(startAngle);
+      const y1 = cy + r * Math.sin(startAngle);
+      const x2 = cx + r * Math.cos(endAngle);
+      const y2 = cy + r * Math.sin(endAngle);
+      const largeArc = (2 * Math.PI) / denominator > Math.PI ? 1 : 0;
+      const d = `M ${cx} ${cy} L ${x1} ${y1} A ${r} ${r} 0 ${largeArc} 1 ${x2} ${y2} Z`;
+      const midAngle = (startAngle + endAngle) / 2;
+      const lx = cx + r * 0.62 * Math.cos(midAngle);
+      const ly = cy + r * 0.62 * Math.sin(midAngle);
+      return { i, d, lx, ly };
+    });
+  }, [denominator]);
 
   const handleDenominatorChange = (newDenom) => {
     const clamped = Math.max(2, Math.min(12, newDenom));
@@ -33,10 +53,6 @@ export default function FractionsVisualizer({ language = 'en' }) {
     setSelectedSlices([0, 1, 2]);
   };
 
-  const cx = 120;
-  const cy = 120;
-  const r = 100;
-
   return (
     <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
       {/* Center: Large Interactive Pizza + Remaining Fraction Visual */}
@@ -55,21 +71,9 @@ export default function FractionsVisualizer({ language = 'en' }) {
           aria-label="Interactive fraction pizza"
         >
           {/* Outer crust ring */}
-          <circle cx={cx} cy={cy} r={r + 6} fill="#FDE68A" stroke="#F59E0B" strokeWidth="2" />
-          {Array.from({ length: denominator }, (_, i) => {
-            const startAngle = (i * 2 * Math.PI) / denominator - Math.PI / 2;
-            const endAngle = ((i + 1) * 2 * Math.PI) / denominator - Math.PI / 2;
-            const x1 = cx + r * Math.cos(startAngle);
-            const y1 = cy + r * Math.sin(startAngle);
-            const x2 = cx + r * Math.cos(endAngle);
-            const y2 = cy + r * Math.sin(endAngle);
-            const largeArc = (2 * Math.PI) / denominator > Math.PI ? 1 : 0;
-            const d = `M ${cx} ${cy} L ${x1} ${y1} A ${r} ${r} 0 ${largeArc} 1 ${x2} ${y2} Z`;
+          <circle cx={120} cy={120} r={106} fill="#FDE68A" stroke="#F59E0B" strokeWidth="2" />
+          {sliceGeometry.map(({ i, d, lx, ly }) => {
             const isSelected = selectedSlices.includes(i);
-
-            const midAngle = (startAngle + endAngle) / 2;
-            const lx = cx + r * 0.62 * Math.cos(midAngle);
-            const ly = cy + r * 0.62 * Math.sin(midAngle);
 
             return (
               <g

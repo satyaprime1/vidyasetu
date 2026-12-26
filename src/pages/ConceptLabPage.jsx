@@ -7,7 +7,6 @@ import {
   CheckCircle2,
   Target,
   HelpCircle,
-  Languages,
   BookOpen,
 } from 'lucide-react';
 import { EXPERIMENTS } from '../data/conceptLabData';
@@ -16,6 +15,7 @@ import AlgebraBalanceSim from '../components/lab/AlgebraBalanceSim';
 import ForceMotionSim from '../components/lab/ForceMotionSim';
 import CircuitSimulator from '../components/lab/CircuitSimulator';
 import EmptyState from '../components/EmptyState';
+import LanguageToggle from '../components/common/LanguageToggle';
 
 const CATEGORIES = ['All', 'Mathematics', 'Science'];
 
@@ -104,27 +104,11 @@ export default function ConceptLabPage({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div className="flex items-center gap-1 rounded-xl border border-[#EDE9FE] bg-[#F8F7FF] p-1">
-              <Languages className="ml-1.5 h-3.5 w-3.5 text-[#4338CA]" />
-              <button
-                type="button"
-                onClick={() => setLabLang('en')}
-                className={`rounded-lg px-2.5 py-1 text-xs font-semibold ${
-                  labLang === 'en' ? 'bg-[#4338CA] text-white' : 'text-slate-600'
-                }`}
-              >
-                English
-              </button>
-              <button
-                type="button"
-                onClick={() => setLabLang('te')}
-                className={`rounded-lg px-2.5 py-1 text-xs font-semibold ${
-                  labLang === 'te' ? 'bg-[#4338CA] text-white' : 'text-slate-600'
-                }`}
-              >
-                తెలుగు
-              </button>
-            </div>
+            <LanguageToggle
+              value={labLang}
+              onChange={setLabLang}
+              ariaLabel="Lab language selector"
+            />
           </div>
         </div>
 

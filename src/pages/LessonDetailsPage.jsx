@@ -7,13 +7,13 @@ import {
   Circle,
   Sparkles,
   ClipboardCheck,
-  Languages,
   Target,
   Lightbulb,
   BookOpen,
 } from 'lucide-react';
 import { UI_TEXT } from '../data/mockData';
 import LessonIllustration from '../components/lessons/LessonIllustration';
+import LanguageToggle from '../components/common/LanguageToggle';
 
 export default function LessonDetailsPage({
   lesson,
@@ -62,35 +62,11 @@ export default function LessonDetailsPage({
           <span>{t.backToLessons}</span>
         </button>
 
-        <div
-          className="flex items-center gap-1.5 rounded-xl border border-[#EDE9FE] bg-white p-1"
-          role="group"
-          aria-label="Lesson content language"
-        >
-          <Languages className="ml-2 h-4 w-4 text-[#4338CA]" />
-          <button
-            type="button"
-            onClick={() => setViewLang('en')}
-            className={`rounded-lg px-3 py-1 text-xs font-semibold transition-colors ${
-              viewLang === 'en'
-                ? 'bg-[#4338CA] text-white'
-                : 'text-slate-600 hover:text-[#172033]'
-            }`}
-          >
-            English
-          </button>
-          <button
-            type="button"
-            onClick={() => setViewLang('te')}
-            className={`rounded-lg px-3 py-1 text-xs font-semibold transition-colors ${
-              viewLang === 'te'
-                ? 'bg-[#4338CA] text-white'
-                : 'text-slate-600 hover:text-[#172033]'
-            }`}
-          >
-            తెలుగు
-          </button>
-        </div>
+        <LanguageToggle
+          value={viewLang}
+          onChange={setViewLang}
+          ariaLabel="Lesson content language"
+        />
       </div>
 
       {/* Lesson Hero Header */}

@@ -17,6 +17,8 @@ export default function ForceMotionSim() {
 
   const velRef = useRef(velocity);
   velRef.current = velocity;
+  const posRef = useRef(positionM);
+  posRef.current = positionM;
 
   const maxFric = SURFACES[surface].frictionMax;
   const frictionForce = appliedForce > 0 ? Math.min(appliedForce, maxFric) : 0;
@@ -25,21 +27,33 @@ export default function ForceMotionSim() {
 
   useEffect(() => {
     if (!isRunning) return;
-    const dt = 0.05;
-    const interval = setInterval(() => {
-      const nextVel = Math.min(30, velRef.current + acceleration * dt);
-      setVelocity(nextVel);
-      setPositionM((prevPos) => {
-        const nextPos = prevPos + nextVel * dt;
-        if (nextPos >= 50) {
-          setIsRunning(false);
-          return 50;
-        }
-        return nextPos;
-      });
-    }, 50);
+    let frameId;
+    let lastTime = performance.now();
 
-    return () => clearInterval(interval);
+    const step = (now) => {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      const nextVel = Math.min(30, velRef.current + acceleration * dt);
+      const nextPos = posRef.current + nextVel * dt;
+
+      velRef.current = nextVel;
+      setVelocity(nextVel);
+
+      if (nextPos >= 50) {
+        posRef.current = 50;
+        setPositionM(50);
+        setIsRunning(false);
+        return;
+      }
+
+      posRef.current = nextPos;
+      setPositionM(nextPos);
+      frameId = requestAnimationFrame(step);
+    };
+
+    frameId = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frameId);
   }, [isRunning, acceleration]);
 
   const handleStart = () => {

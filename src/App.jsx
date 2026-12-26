@@ -1,16 +1,28 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback, useMemo, lazy, Suspense } from 'react';
 import Sidebar from './components/Sidebar';
 import TopNav from './components/TopNav';
 import DashboardPage from './pages/DashboardPage';
-import MyLearningPage from './pages/MyLearningPage';
-import ExploreLessonsPage from './pages/ExploreLessonsPage';
-import LessonDetailsPage from './pages/LessonDetailsPage';
-import ConceptLabPage from './pages/ConceptLabPage';
-import PracticeQuizzesPage from './pages/PracticeQuizzesPage';
-import AIAssistantPage from './pages/AIAssistantPage';
-import MyProgressPage from './pages/MyProgressPage';
-import SettingsPage from './pages/SettingsPage';
 import { LESSONS as INITIAL_LESSONS } from './data/mockData';
+
+const MyLearningPage = lazy(() => import('./pages/MyLearningPage'));
+const ExploreLessonsPage = lazy(() => import('./pages/ExploreLessonsPage'));
+const LessonDetailsPage = lazy(() => import('./pages/LessonDetailsPage'));
+const ConceptLabPage = lazy(() => import('./pages/ConceptLabPage'));
+const PracticeQuizzesPage = lazy(() => import('./pages/PracticeQuizzesPage'));
+const AIAssistantPage = lazy(() => import('./pages/AIAssistantPage'));
+const MyProgressPage = lazy(() => import('./pages/MyProgressPage'));
+const SettingsPage = lazy(() => import('./pages/SettingsPage'));
+
+function PageLoader() {
+  return (
+    <div className="flex min-h-[320px] items-center justify-center rounded-3xl border border-[#EDE9FE] bg-white p-8">
+      <div className="flex items-center gap-3 text-sm font-semibold text-[#4338CA]">
+        <span className="h-5 w-5 animate-spin rounded-full border-2 border-[#EDE9FE] border-t-[#4338CA]" />
+        <span>Loading VidyaSetu...</span>
+      </div>
+    </div>
+  );
+}
 
 export default function App() {
   const [activePage, setActivePage] = useState('dashboard');
@@ -23,34 +35,42 @@ export default function App() {
   const [dailyChallengeDone, setDailyChallengeDone] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const selectedLesson =
-    lessons.find((l) => l.id === selectedLessonId) || lessons[0];
+  const selectedLesson = useMemo(
+    () => lessons.find((l) => l.id === selectedLessonId) || lessons[0],
+    [lessons, selectedLessonId]
+  );
 
-  const handleOpenLesson = (lesson) => {
+  const handleOpenLesson = useCallback((lesson) => {
     setSelectedLessonId(lesson.id);
     setActivePage('lesson-details');
-  };
+  }, []);
 
-  const handleLaunchExperiment = (expId) => {
+  const handleLaunchExperiment = useCallback((expId) => {
     setSelectedExperimentId(expId);
     setActivePage('concept-lab');
-  };
+  }, []);
 
-  const handleCompleteExperiment = (expId, rewardXp) => {
-    if (!completedExperiments.includes(expId)) {
-      setCompletedExperiments((prev) => [...prev, expId]);
-      setXp((prev) => prev + rewardXp);
-    }
-  };
+  const handleCompleteExperiment = useCallback(
+    (expId, rewardXp) => {
+      if (completedExperiments.includes(expId)) return;
+      setCompletedExperiments((prev) =>
+        prev.includes(expId) ? prev : [...prev, expId]
+      );
+      setXp((currXp) => currXp + rewardXp);
+    },
+    [completedExperiments]
+  );
 
-  const handleCompleteDailyChallenge = (rewardXp) => {
-    if (!dailyChallengeDone) {
+  const handleCompleteDailyChallenge = useCallback(
+    (rewardXp) => {
+      if (dailyChallengeDone) return;
       setDailyChallengeDone(true);
-      setXp((prev) => prev + rewardXp);
-    }
-  };
+      setXp((currXp) => currXp + rewardXp);
+    },
+    [dailyChallengeDone]
+  );
 
-  const handleToggleSectionComplete = (lessonId, sectionId) => {
+  const handleToggleSectionComplete = useCallback((lessonId, sectionId) => {
     setLessons((prev) =>
       prev.map((l) => {
         if (l.id !== lessonId) return l;
@@ -68,12 +88,12 @@ export default function App() {
         return { ...l, sections: updatedSections, progress, status };
       })
     );
-  };
+  }, []);
 
-  const handleMarkLessonComplete = (lessonId) => {
+  const handleMarkLessonComplete = useCallback((lessonId) => {
     setLessons((prev) =>
       prev.map((l) => {
-        if (l.id !== lessonId) return l;
+        if (l.id !== lessonId || l.progress === 100) return l;
         const updatedSections = l.sections.map((s) => ({
           ...s,
           completed: true,
@@ -86,7 +106,7 @@ export default function App() {
         };
       })
     );
-  };
+  }, []);
 
   const renderPage = () => {
     switch (activePage) {
@@ -199,7 +219,7 @@ export default function App() {
         />
 
         <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
-          {renderPage()}
+          <Suspense fallback={<PageLoader />}>{renderPage()}</Suspense>
         </main>
       </div>
     </div>

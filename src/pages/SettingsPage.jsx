@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { User, Globe, Bell, CheckCircle2 } from 'lucide-react';
 import { STUDENT_PROFILE } from '../data/mockData';
 
@@ -7,11 +7,19 @@ export default function SettingsPage({ language, onToggleLanguage }) {
   const [reminders, setReminders] = useState(true);
   const [bilingualHints, setBilingualHints] = useState(true);
   const [savedToast, setSavedToast] = useState(false);
+  const toastTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    };
+  }, []);
 
   const handleSave = (e) => {
     e.preventDefault();
     setSavedToast(true);
-    setTimeout(() => setSavedToast(false), 2500);
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => setSavedToast(false), 2500);
   };
 
   return (
