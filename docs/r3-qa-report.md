@@ -47,7 +47,23 @@ OK
 - `Validator: validate_quizzes.py` — `PASS` (`24` questions, `31,280` bytes)
 - `Unit Tests: tests/` — `PASS` (`Ran 30 tests in 0.016s`)
 
-## 4. Blockers Waiting on Teammates
+## 4. Verification Checklist (Charan's Lesson API & Nihitha's Reader/Search UI)
+- [ ] **Charan – `GET /api/lessons`:** Returns HTTP `200` with all `10` UTF-8 lessons (`5` EN, `5` TE) and supports case-insensitive search.
+- [ ] **Charan – `GET /api/lessons/:id`:** Returns HTTP `200` for valid IDs (`SCI-G8-EN-001`, `SCI-G8-TE-001`) and structured `404` JSON for invalid IDs.
+- [ ] **Nihitha – Lesson Reader & Search UI:** Search bar filters English and Telugu titles/topics; clicking a lesson renders sections, glossary, and summary.
+- [ ] **Nihitha – Telugu Rendering & Offline Mode:** Telugu Unicode (`U+0C00–U+0C7F`) and subscripts (`CO₂`, `H₂O`) render cleanly on mobile (`360px`) and desktop offline.
+
+## 5. Defect Log (5-Row Ready-to-Fill Table)
+
+| Bug ID | Component | Steps to Reproduce | Expected | Actual | Severity | Owner | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `BUG-R3-001` | — | — | — | — | — | Charan / Nihitha | Open |
+| `BUG-R3-002` | — | — | — | — | — | Charan / Nihitha | Open |
+| `BUG-R3-003` | — | — | — | — | — | Charan / Nihitha | Open |
+| `BUG-R3-004` | — | — | — | — | — | Charan / Nihitha | Open |
+| `BUG-R3-005` | — | — | — | — | — | Charan / Nihitha | Open |
+
+## 6. Blockers Waiting on Teammates
 - **Charan (Backend):** `GET /api/lessons` and `GET /api/lessons/:id` endpoints are not yet on branch `Harshini` for live HTTP verification.
 - **Nihitha (Frontend):** Lesson list, lesson reader, search bar, and Telugu UI views are not yet on branch `Harshini` for live desktop/mobile viewport verification.
 - **Satya (Sync / Storage):** Offline sync endpoint & SQLite persistence are not yet on branch `Harshini` for end-to-end sync verification.
