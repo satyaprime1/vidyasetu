@@ -14,6 +14,8 @@ REQUIRED_TABLES = frozenset(
         "quiz_questions",
         "lesson_change_log",
         "backup_history",
+        "integrity_audits",
+        "recovery_audit_log",
     }
 )
 

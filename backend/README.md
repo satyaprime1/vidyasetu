@@ -95,6 +95,11 @@ Run `python benchmark_sync.py` (measures `time.perf_counter()`, SQLite trace ope
 | 500 events | 3325.01 ms | 137.52 ms | 3001 | 1008 | 65.13 ms | 18.39 ms | 6 |
 | 1000 events | 6543.86 ms | 222.82 ms | 6001 | 2009 | 144.41 ms | 26.74 ms | 7 |
 
+- **Learning Data Integrity & Safe Recovery Engine (`services/data_integrity.py`, `services/data_recovery.py`, `cli/integrity_cli.py`)**:
+  - Audits SQLite `PRAGMA integrity_check(1)`, `PRAGMA foreign_key_check`, required tables/columns, orphaned learner references, quiz score mismatches, stuck/unhashed sync events, and timestamps, persisting reports in `integrity_audits`.
+  - Safe recovery defaults to `--dry-run`, supports verified SQLite hot-backup snapshots, applies only deterministic repairs (`recalculate_quiz_score`, `recover_stuck_processing`, `backfill_payload_hash`, `backfill_processed_at`), and logs immutable before/after snapshots to `recovery_audit_log`.
+  - Protected Flask CLI commands: `flask integrity-audit [--json]` and `flask integrity-recovery [--dry-run | --apply] [--audit-id <id>]`.
+
 - **Round 4 Durable Offline Synchronization & Reliability Engine (`services/event_lifecycle.py`, `services/sync_reliability.py`, `routes/sync.py`)**:
   - Tracks persistent per-event lifecycle (`pending`, `processing`, `processed`, `duplicate`, `retryable`, `rejected`, `conflict`), SHA-256 `payload_hash`, bounded retries (`MAX_SYNC_EVENT_RETRIES=3`), `recover_stuck_processing_events`, per-event `event_results` acknowledgements, and `GET /api/sync/events/<event_id>?student_id=...`.
   - Attaches `request_id` to all JSON error responses (`services/validation.py`, `app.py`).

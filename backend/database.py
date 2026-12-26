@@ -239,6 +239,41 @@ SCHEMA_STATEMENTS = [
     CREATE INDEX IF NOT EXISTS idx_backup_history_student_created
         ON backup_history (student_id, created_at DESC, id DESC);
     """,
+    """
+    CREATE TABLE IF NOT EXISTS integrity_audits (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        audit_id TEXT NOT NULL UNIQUE,
+        executed_at TEXT NOT NULL,
+        overall_status TEXT NOT NULL CHECK (overall_status IN ('healthy', 'warning', 'critical')),
+        total_records_checked INTEGER NOT NULL DEFAULT 0,
+        issues_detected INTEGER NOT NULL DEFAULT 0,
+        report_json TEXT NOT NULL,
+        created_at TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP)
+    );
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS idx_integrity_audits_executed
+        ON integrity_audits (executed_at DESC, id DESC);
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS recovery_audit_log (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        recovery_id TEXT NOT NULL,
+        audit_id TEXT NOT NULL,
+        affected_table TEXT NOT NULL,
+        affected_record_id TEXT NOT NULL,
+        action_performed TEXT NOT NULL,
+        previous_value_json TEXT,
+        new_value_json TEXT,
+        executed_at TEXT NOT NULL,
+        recovery_status TEXT NOT NULL CHECK (recovery_status IN ('applied', 'rejected', 'dry_run')),
+        created_at TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP)
+    );
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS idx_recovery_audit_log_audit
+        ON recovery_audit_log (audit_id, executed_at DESC, id DESC);
+    """,
 ]
 
 ADDITIVE_COLUMN_MIGRATIONS = [

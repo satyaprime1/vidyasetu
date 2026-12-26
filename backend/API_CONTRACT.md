@@ -438,6 +438,15 @@ Backup, validation, and merge-restoration are provided through `services/backup_
 - `flask backup-validate --input <path> [--student-id <id>]`
 - `flask backup-restore --input <path> [--student-id <id>] [--dry-run]`
 
+---
+
+## 12. Learning Data Integrity & Safe Recovery (Protected Flask CLI)
+Integrity auditing and safe recovery are exposed via protected Flask CLI commands (`cli/integrity_cli.py`) rather than unauthenticated public HTTP endpoints:
+- `flask integrity-audit [--json]`
+- `flask integrity-recovery [--dry-run | --apply] [--audit-id <id>]`
+
+See `docs/round4/data_integrity_recovery.md` for integrity categories, severity levels, deterministic repair rules, and benchmark results.
+
 ### Backup Format (`format_version: "1.0"`, `schema_version: "3.2"`)
 ```json
 {

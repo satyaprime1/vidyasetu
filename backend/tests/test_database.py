@@ -20,6 +20,8 @@ class TestDatabaseInitialization(unittest.TestCase):
         "quiz_responses",
         "lesson_change_log",
         "backup_history",
+        "integrity_audits",
+        "recovery_audit_log",
     }
 
     def setUp(self):

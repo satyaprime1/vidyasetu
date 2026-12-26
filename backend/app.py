@@ -2,7 +2,7 @@
 
 from flask import Flask
 from flask_cors import CORS
-from cli import register_backup_commands
+from cli import register_backup_commands, register_integrity_commands
 from config import Config
 from database import init_db
 from routes import ALL_BLUEPRINTS
@@ -27,6 +27,7 @@ def create_app(config_class=Config, config_overrides=None):
     for blueprint in ALL_BLUEPRINTS:
         application.register_blueprint(blueprint)
     register_backup_commands(application)
+    register_integrity_commands(application)
     register_error_handlers(application)
 
     return application
