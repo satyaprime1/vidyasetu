@@ -43,6 +43,42 @@ KNOWN_MISCONCEPTIONS: tuple[dict[str, Any], ...] = (
         "example": "Aquatic plants release oxygen bubbles when kept in sunlight.",
         "follow_up": "Which gas do plants absorb from air during photosynthesis?",
     },
+    {
+        "id": "MISC-SOUND-VACUUM",
+        "topic": "Sound",
+        "triggers": ("sound travels in vacuum", "sound can travel through vacuum", "sound needs no medium"),
+        "misunderstanding": "Assuming sound waves can travel through empty space like light.",
+        "correct_concept": "Sound is a mechanical vibration and requires a medium (solid, liquid, or gas) to travel.",
+        "example": "Astronauts in space cannot hear each other directly without radios because space is a vacuum.",
+        "follow_up": "Does sound travel faster in steel or in air?",
+    },
+    {
+        "id": "MISC-REFLECTION-ANGLE",
+        "topic": "Reflection of Light",
+        "triggers": ("angle of reflection is greater", "angle of incidence is not equal", "i != r"),
+        "misunderstanding": "Thinking the angle of reflection differs from the angle of incidence on a smooth mirror.",
+        "correct_concept": "By the Law of Reflection, the angle of incidence always equals the angle of reflection (i = r).",
+        "example": "If light hits a plane mirror at 30 degrees to the normal, it reflects at 30 degrees.",
+        "follow_up": "If the angle of incidence is 45 degrees, what is the angle of reflection?",
+    },
+    {
+        "id": "MISC-LINEAR-SIGN",
+        "topic": "Linear Equations",
+        "triggers": ("keep same sign when transposing", "2x + 6 = 14 gives 2x = 20", "x = 10"),
+        "misunderstanding": "Forgetting to flip '+' to '-' when moving a constant across the '=' sign.",
+        "correct_concept": "When transposing a term across '=', its operation reverses (+ becomes -, - becomes +).",
+        "example": "In 2x + 6 = 14, moving +6 to the right gives 2x = 14 - 6 = 8, so x = 4.",
+        "follow_up": "What does x + 5 = 12 become when you move +5 to the right side?",
+    },
+    {
+        "id": "MISC-AREA-PERIMETER",
+        "topic": "Area and Perimeter",
+        "triggers": ("area is 2(l+b)", "perimeter is l*b", "area = length + breadth"),
+        "misunderstanding": "Swapping the formulas for area and perimeter of a rectangle.",
+        "correct_concept": "Area measures inside surface (l x b), while Perimeter measures outer boundary (2 x (l + b)).",
+        "example": "A 5 m by 3 m room has Area = 15 m^2 and Perimeter = 16 m.",
+        "follow_up": "Which measurement tells you how much fencing is needed around a garden: area or perimeter?",
+    },
 )
 
 

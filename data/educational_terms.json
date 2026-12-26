@@ -1,60 +1,29 @@
 {
   "terms": [
-    {
-      "en": "Cell",
-      "te": "కణం",
-      "subject": "Science",
-      "symbol": null,
-      "note": "Basic structural and functional unit of life."
-    },
-    {
-      "en": "Chloroplast",
-      "te": "హరితరేణువు",
-      "subject": "Science",
-      "symbol": null,
-      "note": "Organelle in plant cells where photosynthesis occurs."
-    },
-    {
-      "en": "Photosynthesis",
-      "te": "కిరణజన్య సంయోగక్రియ",
-      "subject": "Science",
-      "symbol": "6CO2 + 6H2O -> C6H12O6 + 6O2",
-      "note": "Process by which green plants prepare food using sunlight."
-    },
-    {
-      "en": "Friction",
-      "te": "ఘర్షణ",
-      "subject": "Science",
-      "symbol": null,
-      "note": "Force that opposes relative motion between two surfaces in contact."
-    },
-    {
-      "en": "Pressure",
-      "te": "పీడనం",
-      "subject": "Science",
-      "symbol": "P = F / A",
-      "note": "Force acting per unit area (SI unit: Pascal, Pa)."
-    },
-    {
-      "en": "Linear Equation",
-      "te": "రేఖీయ సమీకరణం",
-      "subject": "Mathematics",
-      "symbol": "ax + b = c",
-      "note": "An algebraic equation of degree 1."
-    },
-    {
-      "en": "Percentage",
-      "te": "శాతం",
-      "subject": "Mathematics",
-      "symbol": "%",
-      "note": "A ratio expressed as a fraction of 100."
-    },
-    {
-      "en": "Democracy",
-      "te": "ప్రజాస్వామ్యం",
-      "subject": "Social Studies",
-      "symbol": null,
-      "note": "System of government where power is vested in the people."
-    }
+    { "en": "Cell", "te": "కణం", "subject": "Science", "symbol": null, "note": "Basic structural and functional unit of life." },
+    { "en": "Cell Wall", "te": "కణ గోడ", "subject": "Science", "symbol": null, "note": "Rigid outer layer in plant cells." },
+    { "en": "Chloroplast", "te": "హరితరేణువు", "subject": "Science", "symbol": null, "note": "Organelle in plant cells where photosynthesis occurs." },
+    { "en": "Mitochondria", "te": "మైటోకాండ్రియా", "subject": "Science", "symbol": null, "note": "Organelle that releases cellular energy." },
+    { "en": "Nucleus", "te": "కేంద్రకం", "subject": "Science", "symbol": null, "note": "Control center of the cell." },
+    { "en": "Photosynthesis", "te": "కిరణజన్య సంయోగక్రియ", "subject": "Science", "symbol": "6CO2 + 6H2O -> C6H12O6 + 6O2", "note": "Process by which green plants prepare food using sunlight." },
+    { "en": "Force", "te": "బలం", "subject": "Science", "symbol": "F", "note": "A push or pull acting on an object (SI unit: Newton, N)." },
+    { "en": "Friction", "te": "ఘర్షణ", "subject": "Science", "symbol": null, "note": "Force that opposes relative motion between two surfaces in contact." },
+    { "en": "Pressure", "te": "పీడనం", "subject": "Science", "symbol": "P = F / A", "note": "Force acting per unit area (SI unit: Pascal, Pa)." },
+    { "en": "Sound", "te": "ధ్వని", "subject": "Science", "symbol": null, "note": "Form of energy produced by vibrating objects." },
+    { "en": "Vibration", "te": "కంపనం", "subject": "Science", "symbol": null, "note": "To-and-fro motion of an object." },
+    { "en": "Reflection", "te": "పరావర్తనం", "subject": "Science", "symbol": "i = r", "note": "Bouncing back of light from a smooth surface." },
+    { "en": "Malleability", "te": "సంఘాతవర్ధనీయత", "subject": "Science", "symbol": null, "note": "Property of metals to be beaten into thin sheets." },
+    { "en": "Combustion", "te": "దహనం", "subject": "Science", "symbol": null, "note": "Chemical process where a substance reacts with oxygen to release heat and light." },
+    { "en": "Microorganism", "te": "సూక్ష్మజీవి", "subject": "Science", "symbol": null, "note": "Tiny living organism visible only under a microscope." },
+    { "en": "Linear Equation", "te": "రేఖీయ సమీకరణం", "subject": "Mathematics", "symbol": "ax + b = c", "note": "An algebraic equation of degree 1." },
+    { "en": "Fraction", "te": "భిన్నం", "subject": "Mathematics", "symbol": "a / b", "note": "Part of a whole with numerator a and denominator b != 0." },
+    { "en": "Numerator", "te": "లవం", "subject": "Mathematics", "symbol": null, "note": "Top number in a fraction." },
+    { "en": "Denominator", "te": "హారం", "subject": "Mathematics", "symbol": null, "note": "Bottom number in a fraction showing total equal parts." },
+    { "en": "Percentage", "te": "శాతం", "subject": "Mathematics", "symbol": "%", "note": "A ratio expressed as a fraction of 100." },
+    { "en": "Area", "te": "వైశాల్యం", "subject": "Mathematics", "symbol": "A = l x b", "note": "Measure of surface enclosed by a closed figure." },
+    { "en": "Perimeter", "te": "చుట్టుకొలత", "subject": "Mathematics", "symbol": "P = 2(l + b)", "note": "Total length of the boundary of a closed figure." },
+    { "en": "Speed", "te": "వేగం", "subject": "Mathematics", "symbol": "v = d / t", "note": "Distance covered per unit time." },
+    { "en": "Democracy", "te": "ప్రజాస్వామ్యం", "subject": "Social Studies", "symbol": null, "note": "System of government where power is vested in the people." },
+    { "en": "Constitution", "te": "రాజ్యాంగం", "subject": "Social Studies", "symbol": null, "note": "Supreme law of a country." }
   ]
 }

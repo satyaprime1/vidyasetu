@@ -52,6 +52,42 @@ _OFFLINE_QUIZ_BANK: tuple[dict[str, Any], ...] = (
         "difficulty": "challenging",
         "topic": "Force and Pressure",
     },
+    {
+        "keywords": ("sound", "ధ్వని"),
+        "question": "Through which of the following can sound NOT travel?",
+        "options": ["Air", "Water", "Steel", "Vacuum"],
+        "correct_answer": "Vacuum",
+        "explanation": "Sound needs a material medium and cannot travel through a vacuum.",
+        "difficulty": "easy",
+        "topic": "Sound",
+    },
+    {
+        "keywords": ("light", "reflection", "కాంతి", "పరావర్తనం"),
+        "question": "If a light ray strikes a plane mirror at an incidence angle of 35 degrees, what is the angle of reflection?",
+        "options": ["55 degrees", "35 degrees", "70 degrees", "90 degrees"],
+        "correct_answer": "35 degrees",
+        "explanation": "By the Law of Reflection, angle of incidence equals angle of reflection.",
+        "difficulty": "medium",
+        "topic": "Reflection of Light",
+    },
+    {
+        "keywords": ("linear equation", "equation", "సమీకరణం"),
+        "question": "Solve for x: 2x + 6 = 14",
+        "options": ["x = 3", "x = 4", "x = 5", "x = 10"],
+        "correct_answer": "x = 4",
+        "explanation": "Subtract 6 from both sides: 2x = 8, then divide by 2: x = 4.",
+        "difficulty": "easy",
+        "topic": "Linear Equations",
+    },
+    {
+        "keywords": ("percentage", "percent", "శాతం"),
+        "question": "What is 25% of 80?",
+        "options": ["15", "20", "25", "40"],
+        "correct_answer": "20",
+        "explanation": "25% of 80 = (25 / 100) x 80 = 20.",
+        "difficulty": "medium",
+        "topic": "Percentage",
+    },
 )
 
 

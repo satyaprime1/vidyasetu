@@ -1,0 +1,211 @@
+{
+  "grade": 8,
+  "lessons": [
+    {
+      "id": "BIO001",
+      "subject": "Science",
+      "chapter": "Chapter 2: Cell Structure and Functions",
+      "title": "Cell Structure and Functions",
+      "title_te": "కణ నిర్మాణం మరియు విధులు",
+      "language": "bilingual",
+      "summary": "Cells are the basic structural and functional units of living organisms. Plant cells have a cell wall and chloroplasts, while animal cells do not.",
+      "content": {
+        "sections": [
+          {
+            "section_id": "sec-1",
+            "heading_en": "What is a Cell?",
+            "heading_te": "కణం అంటే ఏమిటి?",
+            "body_en": "A cell is the smallest living unit of an organism. Robert Hooke first observed cork cells in 1665.",
+            "body_te": "కణం అనేది జీవుల యొక్క అత్యంత చిన్న జీవ ప్రమాణం. 1665లో రాబర్ట్ హుక్ మొదటిసారిగా కార్క్ కణాలను గమనించారు."
+          },
+          {
+            "section_id": "sec-2",
+            "heading_en": "Plant Cell vs Animal Cell",
+            "heading_te": "మొక్క కణం మరియు జంతు కణం",
+            "body_en": "Plant cells contain a rigid cell wall outside the cell membrane and chloroplasts for photosynthesis. Animal cells lack both.",
+            "body_te": "మొక్క కణాలకు కణ త్వచం వెలుపల గట్టి కణ గోడ మరియు కిరణజన్య సంయోగక్రియ కోసం హరితరేణువులు ఉంటాయి. జంతు కణాలకు ఇవి ఉండవు."
+          },
+          {
+            "section_id": "sec-3",
+            "heading_en": "Nucleus and Mitochondria",
+            "heading_te": "కేంద్రకం మరియు మైటోకాండ్రియా",
+            "body_en": "The nucleus controls cell activities and stores genetic material. Mitochondria release energy for the cell.",
+            "body_te": "కేంద్రకం కణ కార్యకలాపాలను నియంత్రిస్తుంది. మైటోకాండ్రియా కణానికి అవసరమైన శక్తిని విడుదల చేస్తుంది."
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "question_id": "bio-q1",
+          "question": "Which organelle is present in plant cells but absent in animal cells?",
+          "options": ["Mitochondria", "Chloroplast", "Nucleus", "Ribosome"],
+          "correct_answer": "Chloroplast",
+          "explanation": "Chloroplasts perform photosynthesis in plant cells and are absent in animal cells.",
+          "difficulty": "easy",
+          "topic": "Cell Structure"
+        },
+        {
+          "question_id": "bio-q2",
+          "question": "Which part controls all activities of the cell?",
+          "options": ["Vacuole", "Nucleus", "Cell wall", "Cytoplasm"],
+          "correct_answer": "Nucleus",
+          "explanation": "The nucleus acts as the control center of the cell.",
+          "difficulty": "medium",
+          "topic": "Cell Organelles"
+        }
+      ]
+    },
+    {
+      "id": "PHY001",
+      "subject": "Science",
+      "chapter": "Chapter 4: Force, Friction and Pressure",
+      "title": "Force, Friction and Pressure",
+      "title_te": "బలం, ఘర్షణ మరియు పీడనం",
+      "language": "bilingual",
+      "summary": "Force is a push or pull. Friction opposes motion between surfaces in contact. Pressure equals force divided by area (P = F / A).",
+      "content": {
+        "sections": [
+          {
+            "section_id": "sec-1",
+            "heading_en": "Force and Pressure",
+            "heading_te": "బలం మరియు పీడనం",
+            "body_en": "Force can change the speed, direction, or shape of an object. Pressure is force per unit area: P = F / A, measured in Pascals (Pa).",
+            "body_te": "బలం ఒక వస్తువు వేగం, దిశ లేదా ఆకారాన్ని మార్చగలదు. యూనిట్ వైశాల్యంపై పనిచేసే బలాన్ని పీడనం (P = F / A) అంటారు."
+          },
+          {
+            "section_id": "sec-2",
+            "heading_en": "Friction in Daily Life",
+            "heading_te": "నిత్యజీవితంలో ఘర్షణ",
+            "body_en": "Friction opposes relative motion between two surfaces in contact. Rough surfaces have greater friction than smooth surfaces.",
+            "body_te": "రెండు స్పర్శిస్తున్న ఉపరితలాల మధ్య కదలికను వ్యతిరేకించే బలాన్ని ఘర్షణ అంటారు. గరుకైన ఉపరితలాలపై ఘర్షణ ఎక్కువగా ఉంటుంది."
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "question_id": "phy-q1",
+          "question": "If a force of 30 N acts on an area of 5 m^2, what is the pressure?",
+          "options": ["150 Pa", "6 Pa", "25 Pa", "35 Pa"],
+          "correct_answer": "6 Pa",
+          "explanation": "Pressure = Force / Area = 30 N / 5 m^2 = 6 Pa.",
+          "difficulty": "medium",
+          "topic": "Force and Pressure"
+        }
+      ]
+    },
+    {
+      "id": "PHY002",
+      "subject": "Science",
+      "chapter": "Chapter 6: Sound and Light",
+      "title": "Sound and Reflection of Light",
+      "title_te": "ధ్వని మరియు కాంతి పరావర్తనం",
+      "language": "bilingual",
+      "summary": "Sound is produced by vibrations and needs a medium. Light reflects from smooth surfaces with angle of incidence equal to angle of reflection.",
+      "content": {
+        "sections": [
+          {
+            "section_id": "sec-1",
+            "heading_en": "Production of Sound",
+            "heading_te": "ధ్వని ఉత్పత్తి",
+            "body_en": "Vibrating objects produce sound. Sound travels through solids, liquids, and gases, but cannot travel through a vacuum.",
+            "body_te": "కంపించే వస్తువులు ధ్వనిని ఉత్పత్తి చేస్తాయి. ధ్వని ఘన, ద్రవ, వాయు యానకాలలో ప్రయాణిస్తుంది కానీ శూన్యంలో ప్రయాణించదు."
+          },
+          {
+            "section_id": "sec-2",
+            "heading_en": "Laws of Reflection",
+            "heading_te": "కాంతి పరావర్తన నియమాలు",
+            "body_en": "The angle of incidence is always equal to the angle of reflection (i = r).",
+            "body_te": "పతన కోణం ఎల్లప్పుడూ పరావర్తన కోణానికి సమానంగా ఉంటుంది (i = r)."
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "question_id": "phy2-q1",
+          "question": "Through which of the following can sound NOT travel?",
+          "options": ["Air", "Water", "Steel", "Vacuum"],
+          "correct_answer": "Vacuum",
+          "explanation": "Sound requires a material medium and cannot travel through a vacuum.",
+          "difficulty": "easy",
+          "topic": "Sound"
+        }
+      ]
+    },
+    {
+      "id": "MATH01",
+      "subject": "Mathematics",
+      "chapter": "Chapter 2: Linear Equations and Fractions",
+      "title": "Linear Equations and Fractions",
+      "title_te": "రేఖీయ సమీకరణాలు మరియు భిన్నాలు",
+      "language": "bilingual",
+      "summary": "Linear equations have degree 1 and are solved by transposing terms. Unlike fractions require a common denominator before addition.",
+      "content": {
+        "sections": [
+          {
+            "section_id": "sec-1",
+            "heading_en": "Solving Linear Equations",
+            "heading_te": "రేఖీయ సమీకరణాల సాధన",
+            "body_en": "Move variable terms to one side and constants to the other, flipping signs when transposing across '='.",
+            "body_te": "చరరాశి పదాలను ఒక వైపుకు, స్థిర సంఖ్యలను మరొక వైపుకు మార్చి సమీకరణాన్ని సాధించాలి."
+          },
+          {
+            "section_id": "sec-2",
+            "heading_en": "Adding Unlike Fractions",
+            "heading_te": "అసజాతి భిన్నాల సంకలనం",
+            "body_en": "Convert fractions to equivalent fractions with a common denominator before adding numerators.",
+            "body_te": "భిన్నాలను కలిపే ముందు సమాన హారాలు (Equivalent Fractions) గా మార్చాలి."
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "question_id": "math-q1",
+          "question": "Solve for x: 2x + 6 = 14",
+          "options": ["x = 3", "x = 4", "x = 5", "x = 10"],
+          "correct_answer": "x = 4",
+          "explanation": "Subtract 6 from both sides: 2x = 8, then divide by 2: x = 4.",
+          "difficulty": "easy",
+          "topic": "Linear Equations"
+        }
+      ]
+    },
+    {
+      "id": "MATH02",
+      "subject": "Mathematics",
+      "chapter": "Chapter 8: Percentages and Mensuration",
+      "title": "Percentages, Area and Perimeter",
+      "title_te": "శాతాలు, వైశాల్యం మరియు చుట్టుకొలత",
+      "language": "bilingual",
+      "summary": "Percentage compares a part to 100. Area measures surface enclosed; perimeter measures boundary length.",
+      "content": {
+        "sections": [
+          {
+            "section_id": "sec-1",
+            "heading_en": "Percentage Formula",
+            "heading_te": "శాతం సూత్రం",
+            "body_en": "Percentage = (Part / Total) x 100.",
+            "body_te": "శాతం (%) = (భాగం / మొత్తం) × 100."
+          },
+          {
+            "section_id": "sec-2",
+            "heading_en": "Area and Perimeter of Rectangle",
+            "heading_te": "దీర్ఘచతురస్ర వైశాల్యం మరియు చుట్టుకొలత",
+            "body_en": "Area = length x breadth; Perimeter = 2 x (length + breadth).",
+            "body_te": "వైశాల్యం = పొడవు × వెడల్పు; చుట్టుకొలత = 2 × (పొడవు + వెడల్పు)."
+          }
+        ]
+      },
+      "quiz": [
+        {
+          "question_id": "math2-q1",
+          "question": "What is 25% of 80?",
+          "options": ["15", "20", "25", "40"],
+          "correct_answer": "20",
+          "explanation": "25% of 80 = (25 / 100) x 80 = 20.",
+          "difficulty": "easy",
+          "topic": "Percentage"
+        }
+      ]
+    }
+  ]
+}
