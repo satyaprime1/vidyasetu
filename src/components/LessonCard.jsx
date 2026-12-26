@@ -142,10 +142,10 @@ export default function LessonCard({
         <button
           type="button"
           onClick={() => onOpenLesson(lesson)}
-          className={`mt-4 flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold transition-all ${
+          className={`mt-4 flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold transition-all duration-150 active:scale-[0.98] ${
             isCompleted
               ? 'bg-[#F8F7FF] text-[#172033] hover:bg-[#EDE9FE] hover:text-[#4338CA]'
-              : 'bg-[#4338CA] text-white shadow-xs hover:bg-[#3730A3]'
+              : 'bg-[#4338CA] text-white shadow-xs hover:bg-[#3730A3] hover:shadow-sm'
           }`}
         >
           <span>{buttonLabel}</span>

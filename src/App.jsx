@@ -1,6 +1,7 @@
 import React, { useState, useCallback, useMemo, lazy, Suspense } from 'react';
 import Sidebar from './components/Sidebar';
 import TopNav from './components/TopNav';
+import AmbientBackground from './components/common/AmbientBackground';
 import DashboardPage from './pages/DashboardPage';
 import { LESSONS as INITIAL_LESSONS } from './data/mockData';
 
@@ -201,7 +202,9 @@ export default function App() {
   };
 
   return (
-    <div className="flex min-h-screen bg-[#F8F7FF] text-[#172033]">
+    <div className="relative flex min-h-screen text-[#172033]">
+      <AmbientBackground activePage={activePage} />
+
       <Sidebar
         activePage={activePage}
         onNavigate={setActivePage}
@@ -212,7 +215,7 @@ export default function App() {
         onToggleCollapse={() => setSidebarCollapsed((c) => !c)}
       />
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="relative z-10 flex min-w-0 flex-1 flex-col">
         <TopNav
           language={language}
           onToggleLanguage={setLanguage}

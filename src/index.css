@@ -29,6 +29,45 @@
   body {
     margin: 0;
     overflow-x: hidden;
+    background-image: radial-gradient(
+      circle at 12% 0%,
+      rgba(67, 56, 202, 0.045) 0%,
+      transparent 42%
+    ),
+    radial-gradient(
+      circle at 92% 14%,
+      rgba(139, 92, 246, 0.045) 0%,
+      transparent 38%
+    );
+    background-attachment: fixed;
+  }
+
+  html.dark body {
+    background-image: radial-gradient(
+      circle at 12% 0%,
+      rgba(129, 140, 248, 0.07) 0%,
+      transparent 42%
+    ),
+    radial-gradient(
+      circle at 92% 14%,
+      rgba(167, 139, 250, 0.06) 0%,
+      transparent 38%
+    );
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible {
+    outline: 2px solid #4338CA;
+    outline-offset: 2px;
+  }
+
+  html.dark button:focus-visible,
+  html.dark a:focus-visible,
+  html.dark input:focus-visible,
+  html.dark select:focus-visible {
+    outline-color: #818CF8;
   }
 }
 
@@ -55,8 +94,9 @@ html.dark header.bg-white\/90 {
 }
 
 html.dark .bg-\[\#EDE9FE\],
-html.dark .bg-\[\#EDE9FE\]\/50,
+html.dark .bg-\[\#EDE9FE\]\/70,
 html.dark .bg-\[\#EDE9FE\]\/60,
+html.dark .bg-\[\#EDE9FE\]\/50,
 html.dark .bg-\[\#EDE9FE\]\/40 {
   background-color: #262B3D !important;
 }
@@ -161,4 +201,57 @@ html.dark ::-webkit-scrollbar-thumb {
 
 html.dark ::-webkit-scrollbar-thumb:hover {
   background: #4B526E;
+}
+
+/* Ambient Background Animations (GPU-only transform & opacity) */
+@keyframes ambient-float-a {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(24px, -18px, 0) scale(1.06);
+  }
+}
+
+@keyframes ambient-float-b {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-22px, 20px, 0) scale(1.05);
+  }
+}
+
+@keyframes ambient-particle {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0.45;
+  }
+  50% {
+    transform: translate3d(14px, -22px, 0);
+    opacity: 0.9;
+  }
+}
+
+.ambient-blob-a {
+  animation: ambient-float-a 22s ease-in-out infinite;
+  will-change: transform;
+}
+
+.ambient-blob-b {
+  animation: ambient-float-b 28s ease-in-out infinite;
+  will-change: transform;
+}
+
+.ambient-particle {
+  animation: ambient-particle 14s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient-blob-a,
+  .ambient-blob-b,
+  .ambient-particle {
+    animation: none !important;
+  }
 }

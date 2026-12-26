@@ -20,18 +20,20 @@ export default function StatCard({ id, label, value, subtext, trend, color }) {
   const iconStyle = COLOR_MAP[color] || COLOR_MAP.indigo;
 
   return (
-    <div className="rounded-2xl border border-[#EDE9FE] bg-white p-5 shadow-xs transition-all hover:shadow-sm">
+    <div className="group rounded-2xl border border-[#EDE9FE] bg-white p-5 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
       <div className="flex items-start justify-between gap-3">
-        <div className={`flex h-11 w-11 items-center justify-center rounded-xl ${iconStyle}`}>
+        <div
+          className={`flex h-11 w-11 items-center justify-center rounded-xl transition-transform duration-200 group-hover:scale-105 ${iconStyle}`}
+        >
           <Icon className="h-5 w-5" />
         </div>
-        <span className="rounded-full bg-[#F8F7FF] px-2.5 py-1 text-[11px] font-semibold text-[#16A34A]">
+        <span className="rounded-full bg-[#F8F7FF] px-2.5 py-1 text-[11px] font-semibold tabular-nums text-[#16A34A]">
           {trend}
         </span>
       </div>
 
       <div className="mt-4">
-        <p className="text-2xl font-extrabold tracking-tight text-[#172033]">
+        <p className="text-2xl font-extrabold tracking-tight tabular-nums text-[#172033]">
           {value}
         </p>
         <p className="mt-0.5 text-sm font-semibold text-slate-700">{label}</p>
