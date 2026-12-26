@@ -1,6 +1,8 @@
 """VidyaSetu hybrid offline-first, context-aware, adaptive AI module."""
 
 from .adaptive_engine import analyze_student_performance
+from .analytics import analyze_learning_session
+from .assessment import analyze_submission_feedback, evaluate_mastery, plan_assessment
 from .assistant import VidyaSetuAssistant, ask_assistant
 from .cache_manager import AIResponseCache, DEFAULT_TTL_SECONDS, build_cache_key
 from .config import AIConfig, get_ai_config
@@ -13,13 +15,25 @@ from .context_manager import (
     trim_conversation_history,
 )
 from .evaluator import REPRESENTATIVE_BENCHMARK_QUESTIONS, evaluate_ai_response
+from .evaluation import (
+    check_repeated_consistency,
+    evaluate_round4_response,
+    measure_latency,
+    run_round4_benchmarks,
+)
 from .evaluation_runner import run_evaluation_suite
 from .gemini_service import GeminiResult, GeminiService
+from .language import adapt_explanation_style
 from .language_handler import (
     LanguageResolution,
     check_output_language_consistency,
     detect_language,
     resolve_language,
+)
+from .misconceptions import (
+    analyze_error_patterns,
+    detect_misconceptions,
+    generate_corrective_explanation,
 )
 from .offline_assistant import (
     find_predefined_explanation,
@@ -27,6 +41,8 @@ from .offline_assistant import (
     search_downloaded_lessons,
 )
 from .offline_engine import resolve_offline_hierarchy
+from .personalisation import generate_learning_path
+from .profiling import analyze_topic_mastery, build_learner_profile, compute_performance_trend
 from .relevance_ranker import rank_lesson_matches
 from .safety_checker import check_grounding_risk, check_input_safety
 from .terminology_manager import (
@@ -34,6 +50,7 @@ from .terminology_manager import (
     format_terminology_hint,
     load_educational_terms,
 )
+from .tutor import GuidedLearningEngine
 from .prompt_engine import (
     PROMPT_TYPES,
     SUPPORTED_LANGUAGES,
@@ -69,6 +86,7 @@ __all__ = [
     "DEFAULT_TTL_SECONDS",
     "GeminiResult",
     "GeminiService",
+    "GuidedLearningEngine",
     "LanguageResolution",
     "LearningContext",
     "MAX_CONVERSATION_TURNS",
@@ -76,38 +94,54 @@ __all__ = [
     "REPRESENTATIVE_BENCHMARK_QUESTIONS",
     "SUPPORTED_LANGUAGES",
     "VidyaSetuAssistant",
+    "adapt_explanation_style",
+    "analyze_error_patterns",
+    "analyze_learning_session",
     "analyze_student_performance",
+    "analyze_submission_feedback",
+    "analyze_topic_mastery",
     "ask_assistant",
     "build_adaptive_quiz_prompt",
     "build_cache_key",
     "build_context_from_dict",
     "build_error_response",
+    "build_learner_profile",
     "build_prompt",
     "build_success_response",
     "check_grounding_risk",
     "check_input_safety",
     "check_lesson_relevance",
     "check_output_language_consistency",
+    "check_repeated_consistency",
     "classify_gemini_exception",
+    "compute_performance_trend",
     "detect_language",
+    "detect_misconceptions",
     "evaluate_ai_response",
+    "evaluate_mastery",
+    "evaluate_round4_response",
     "find_matching_terms",
     "find_predefined_explanation",
     "format_terminology_hint",
+    "generate_corrective_explanation",
+    "generate_learning_path",
     "get_ai_config",
     "get_offline_quiz",
     "grade_quiz_attempt",
     "is_ambiguous_question",
     "load_educational_terms",
+    "measure_latency",
     "normalize_prompt_type",
     "parse_json_strict",
     "parse_practice_questions",
+    "plan_assessment",
     "rank_lesson_matches",
     "recommend_revision_topics",
     "resolve_language",
     "resolve_offline_hierarchy",
     "rule_based_offline_help",
     "run_evaluation_suite",
+    "run_round4_benchmarks",
     "search_downloaded_lessons",
     "trim_conversation_history",
     "validate_ai_response_payload",

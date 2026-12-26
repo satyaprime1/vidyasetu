@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import time
 from typing import Any
 
 from ai.cache_manager import AIResponseCache
@@ -68,6 +69,47 @@ class VidyaSetuAssistant:
         learning_progress: dict[str, Any] | None = None,
     ) -> AIResponse:
         """Serve hybrid online Gemini or 5-level offline local assistance safely."""
+
+        start_ts = time.perf_counter()
+        resp = self._ask_impl(
+            question=question,
+            language=language,
+            response_type=response_type,
+            lesson_context=lesson_context,
+            extra_context=extra_context,
+            is_online=is_online,
+            downloaded_lessons=downloaded_lessons,
+            class_level=class_level,
+            subject=subject,
+            chapter=chapter,
+            lesson_id=lesson_id,
+            lesson_content=lesson_content,
+            assessment_mode=assessment_mode,
+            conversation_history=conversation_history,
+            learning_progress=learning_progress,
+        )
+        resp.latency_ms = round((time.perf_counter() - start_ts) * 1000.0, 3)
+        return resp
+
+    def _ask_impl(
+        self,
+        *,
+        question: str,
+        language: str,
+        response_type: str,
+        lesson_context: str | None,
+        extra_context: str | None,
+        is_online: bool,
+        downloaded_lessons: list[dict[str, Any]] | None,
+        class_level: int,
+        subject: str | None,
+        chapter: str | None,
+        lesson_id: str | None,
+        lesson_content: str | None,
+        assessment_mode: bool,
+        conversation_history: list[dict[str, str]] | None,
+        learning_progress: dict[str, Any] | None,
+    ) -> AIResponse:
 
         clean_type = normalize_prompt_type(response_type)
 

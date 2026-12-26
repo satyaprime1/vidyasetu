@@ -3,24 +3,31 @@
 from __future__ import annotations
 
 import json
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
 DEFAULT_TERMS_PATH = Path(__file__).resolve().parent.parent / "data" / "educational_terms.json"
 
 
-def load_educational_terms(path: Path | str | None = None) -> list[dict[str, Any]]:
-    """Load curated Telugu/English educational terms from JSON safely."""
-
-    target = Path(path) if path is not None else DEFAULT_TERMS_PATH
+@lru_cache(maxsize=4)
+def _load_terms_cached(path_str: str) -> tuple[dict[str, Any], ...]:
+    target = Path(path_str)
     if not target.exists():
-        return []
+        return ()
     try:
         data = json.loads(target.read_text(encoding="utf-8"))
         terms = data.get("terms", []) if isinstance(data, dict) else []
-        return [t for t in terms if isinstance(t, dict)]
+        return tuple(t for t in terms if isinstance(t, dict))
     except (OSError, json.JSONDecodeError):
-        return []
+        return ()
+
+
+def load_educational_terms(path: Path | str | None = None) -> list[dict[str, Any]]:
+    """Load curated Telugu/English educational terms from JSON (cached per path)."""
+
+    target = Path(path) if path is not None else DEFAULT_TERMS_PATH
+    return list(_load_terms_cached(str(target.resolve())))
 
 
 def find_matching_terms(

@@ -21,6 +21,7 @@ class AIResponse:
     model: str = "offline-local"
     context_mode: str = "general"  # "lesson_based" | "general"
     structured_data: Any | None = None
+    latency_ms: float | None = None
 
     def to_dict(self) -> dict[str, Any]:
         """Serialize response to a JSON-compatible dictionary."""
@@ -39,6 +40,8 @@ class AIResponse:
         }
         if self.structured_data is not None:
             payload["structured_data"] = self.structured_data
+        if self.latency_ms is not None:
+            payload["latency_ms"] = self.latency_ms
         return payload
 
 
