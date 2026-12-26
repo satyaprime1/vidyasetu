@@ -1,6 +1,6 @@
 # VidyaSetu – Latest Automated QA Report
 
-- **Generated (UTC):** `2026-12-26T19:13:54Z`
+- **Generated (UTC):** `2026-12-26T21:25:07Z`
 - **Runner:** `scripts/run_qa_checks.py`
 - **Overall Result:** `PASS` (3/3 checks passed)
 
@@ -8,9 +8,9 @@
 
 | Check Name | Status | Exit Code | Duration (s) | Details |
 | :--- | :--- | :--- | :--- | :--- |
-| Validator: validate_lessons.py | PASS | 0 | 0.046 | [PASS] Validated lessons.json (10 lessons, 125867 bytes). |
-| Validator: validate_quizzes.py | PASS | 0 | 0.044 | [PASS] Validated quizzes.json (24 questions, 31280 bytes). |
-| Unit Tests: tests/ | PASS | 0 | 0.103 | Ran 23 tests in 0.014s |
+| Validator: validate_lessons.py | PASS | 0 | 0.045 | [PASS] Validated lessons.json (10 lessons, 125867 bytes). |
+| Validator: validate_quizzes.py | PASS | 0 | 0.045 | [PASS] Validated quizzes.json (24 questions, 31280 bytes). |
+| Unit Tests: tests/ | PASS | 0 | 0.100 | Ran 28 tests in 0.013s |
 
 ## 2. Low-Bandwidth Payload Audit (`sample_data/*.json`)
 
@@ -39,6 +39,11 @@
 
 ### Unit Tests: tests/
 ```text
+test_case_insensitive_bilingual_search_and_language_filter (test_lesson_and_quiz_contracts.TestLessonAndQuizContracts.test_case_insensitive_bilingual_search_and_language_filter) ... ok
+test_english_and_telugu_items_have_consistent_schemas (test_lesson_and_quiz_contracts.TestLessonAndQuizContracts.test_english_and_telugu_items_have_consistent_schemas) ... ok
+test_get_lesson_by_id_found_and_missing_404 (test_lesson_and_quiz_contracts.TestLessonAndQuizContracts.test_get_lesson_by_id_found_and_missing_404) ... ok
+test_get_lessons_response_shape (test_lesson_and_quiz_contracts.TestLessonAndQuizContracts.test_get_lessons_response_shape) ... ok
+test_quiz_scoring_correct_wrong_unanswered_and_duplicate (test_lesson_and_quiz_contracts.TestLessonAndQuizContracts.test_quiz_scoring_correct_wrong_unanswered_and_duplicate) ... ok
 test_both_lessons_have_three_practice_questions (test_lesson_data.TestLessonData.test_both_lessons_have_three_practice_questions) ... ok
 test_expected_languages_and_telugu_unicode (test_lesson_data.TestLessonData.test_expected_languages_and_telugu_unicode) ... ok
 test_json_loads_successfully (test_lesson_data.TestLessonData.test_json_loads_successfully) ... ok
@@ -64,7 +69,7 @@ test_quiz_json_loads_successfully (test_quiz_data.TestQuizData.test_quiz_json_lo
 test_required_fields_and_difficulties_present (test_quiz_data.TestQuizData.test_required_fields_and_difficulties_present) ... ok
 
 ----------------------------------------------------------------------
-Ran 23 tests in 0.014s
+Ran 28 tests in 0.013s
 
 OK
 ```
