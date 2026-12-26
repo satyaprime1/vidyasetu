@@ -1,12 +1,14 @@
 """Reusable request validation and error-response helpers."""
 
 from datetime import datetime
-from flask import jsonify, request
+from flask import g, has_request_context, jsonify, request
 
 
 def error_response(message, status_code, details=None):
-    """Build a consistent JSON error response."""
+    """Build a consistent JSON error response including request_id when available."""
     payload = {"status": "error", "message": message}
+    if has_request_context() and getattr(g, "request_id", None):
+        payload["request_id"] = g.request_id
     if details is not None:
         payload["details"] = details
     return jsonify(payload), status_code

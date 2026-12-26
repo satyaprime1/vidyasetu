@@ -1,10 +1,18 @@
-"""Conflict-safe, bulk-optimized batch synchronization route for VidyaSetu."""
+"""Durable, conflict-safe, bulk-optimized batch synchronization routes for VidyaSetu."""
 
 import json
 import sqlite3
 from datetime import datetime, timezone
-from flask import Blueprint, current_app, jsonify
-from database import get_db_connection
+from flask import Blueprint, current_app, jsonify, request
+from database import db_session, get_db_connection
+from services.event_lifecycle import (
+    build_event_result,
+    compute_event_payload_hash,
+)
+from services.sync_reliability import (
+    fetch_event_status_for_student,
+    upsert_retryable_event,
+)
 from services.validation import (
     error_response,
     is_valid_iso_timestamp,
@@ -37,13 +45,14 @@ def _parse_iso_dt(value):
 
 
 def _fetch_existing_events(conn, event_ids):
-    """Bulk-fetch already-synced event records in chunked IN queries."""
+    """Bulk-fetch already-recorded event records in chunked IN queries."""
     existing = {}
     unique_ids = list(dict.fromkeys(event_ids))
     for chunk in _chunked(unique_ids):
         placeholders = ",".join("?" for _ in chunk)
         rows = conn.execute(
-            f"SELECT event_id, entity_type, entity_id, payload_json "
+            f"SELECT event_id, student_id, entity_type, entity_id, payload_json, "
+            f"payload_hash, lifecycle_state, processing_attempts, conflict_reason "
             f"FROM activity_events WHERE event_id IN ({placeholders});",
             chunk,
         ).fetchall()
@@ -120,6 +129,7 @@ def _validate_event_shape(event):
         "entity_id": entity_id,
         "client_timestamp": client_timestamp.strip(),
         "payload": payload,
+        "payload_hash": compute_event_payload_hash(entity_type, entity_id, payload),
     }, None
 
 
@@ -175,11 +185,58 @@ def _validate_entity_payload(entity_type, entity_id, payload):
     return {}, None, None
 
 
-def _sync_with_savepoints(conn, student_id, candidates):
-    """Fallback per-event savepoint path used if bulk insert hits a concurrent IntegrityError."""
+def _apply_single_entity(conn, student_id, ev, parsed_payload):
+    """Apply entity-specific side effects for a single event."""
+    if ev["entity_type"] == "learning_progress":
+        conn.execute(
+            """
+            INSERT INTO learning_progress (
+                student_id, lesson_id, status, completion_percent,
+                last_accessed_at, sync_event_id
+            )
+            VALUES (?, ?, ?, ?, ?, ?)
+            ON CONFLICT(student_id, lesson_id) DO UPDATE SET
+                status = excluded.status,
+                completion_percent = excluded.completion_percent,
+                last_accessed_at = excluded.last_accessed_at,
+                sync_event_id = excluded.sync_event_id,
+                updated_at = CURRENT_TIMESTAMP;
+            """,
+            (
+                student_id,
+                parsed_payload["lesson_id"],
+                parsed_payload["status"],
+                parsed_payload["completion_percent"],
+                ev["client_timestamp"],
+                ev["event_id"],
+            ),
+        )
+    elif ev["entity_type"] == "notes":
+        conn.execute(
+            """
+            INSERT INTO notes (
+                student_id, lesson_id, title, body, language, sync_event_id
+            )
+            VALUES (?, ?, ?, ?, ?, ?);
+            """,
+            (
+                student_id,
+                parsed_payload["lesson_id"],
+                parsed_payload["title"],
+                parsed_payload["body"],
+                parsed_payload["language"],
+                ev["event_id"],
+            ),
+        )
+
+
+def _sync_with_savepoints(conn, student_id, candidates, now_iso, max_retries):
+    """Fallback per-event savepoint path used on concurrent IntegrityError or retryables."""
     applied_ids = []
     skipped_ids = []
     rejected = []
+    conflicts = []
+    results = []
 
     for item in candidates:
         idx = item["index"]
@@ -188,20 +245,97 @@ def _sync_with_savepoints(conn, student_id, candidates):
         sp = f"sp_event_{idx}"
         conn.execute(f"SAVEPOINT {sp};")
         try:
-            if conn.execute(
-                "SELECT 1 FROM activity_events WHERE event_id = ?;", (event_id,)
-            ).fetchone():
+            stored = conn.execute(
+                "SELECT student_id, entity_type, entity_id, payload_json, payload_hash, "
+                "lifecycle_state, processing_attempts "
+                "FROM activity_events WHERE event_id = ?;",
+                (event_id,),
+            ).fetchone()
+
+            if stored is not None:
+                if stored["student_id"] != student_id:
+                    conn.execute(f"RELEASE SAVEPOINT {sp};")
+                    reason = "event_id belongs to another student"
+                    conflicts.append(
+                        {"event_id": event_id, "reason": reason, "resolution": "preserved_server_state"}
+                    )
+                    results.append(
+                        build_event_result(
+                            event_id, "conflict", attempts=stored["processing_attempts"], conflict_reason=reason
+                        )
+                    )
+                    continue
+
+                if stored["lifecycle_state"] == "retryable":
+                    attempts = stored["processing_attempts"] + 1
+                    if attempts > max_retries:
+                        conn.execute(f"RELEASE SAVEPOINT {sp};")
+                        reason = "Maximum retry attempts exceeded"
+                        rejected.append({"index": idx, "event_id": event_id, "reason": reason})
+                        results.append(
+                            build_event_result(
+                                event_id, "rejected", retryable=False, attempts=stored["processing_attempts"], rejection_reason=reason
+                            )
+                        )
+                        continue
+                    _apply_single_entity(conn, student_id, ev, item["parsed_payload"])
+                    conn.execute(
+                        """
+                        UPDATE activity_events
+                        SET sync_status = 'synced',
+                            lifecycle_state = 'processed',
+                            processing_attempts = ?,
+                            last_attempt_at = ?,
+                            processed_at = ?,
+                            last_error_code = NULL,
+                            updated_at = CURRENT_TIMESTAMP
+                        WHERE event_id = ?;
+                        """,
+                        (attempts, now_iso, now_iso, event_id),
+                    )
+                    conn.execute(f"RELEASE SAVEPOINT {sp};")
+                    applied_ids.append(event_id)
+                    results.append(
+                        build_event_result(
+                            event_id, "processed", newly_processed=True, attempts=attempts
+                        )
+                    )
+                    continue
+
+                stored_hash = stored["payload_hash"] or compute_event_payload_hash(
+                    stored["entity_type"],
+                    stored["entity_id"],
+                    json.loads(stored["payload_json"] or "{}"),
+                )
                 conn.execute(f"RELEASE SAVEPOINT {sp};")
-                skipped_ids.append(event_id)
+                if stored_hash == ev["payload_hash"]:
+                    skipped_ids.append(event_id)
+                    results.append(
+                        build_event_result(
+                            event_id, "duplicate", already_processed=True, attempts=stored["processing_attempts"]
+                        )
+                    )
+                else:
+                    reason = "Conflicting payload for existing event_id"
+                    conflicts.append(
+                        {"event_id": event_id, "reason": reason, "resolution": "preserved_server_state"}
+                    )
+                    results.append(
+                        build_event_result(
+                            event_id, "conflict", attempts=stored["processing_attempts"], conflict_reason=reason
+                        )
+                    )
                 continue
 
             conn.execute(
                 """
                 INSERT INTO activity_events (
-                    event_id, student_id, event_type, entity_type,
-                    entity_id, payload_json, client_timestamp, sync_status
+                    event_id, student_id, event_type, entity_type, entity_id,
+                    payload_json, payload_hash, client_timestamp, sync_status,
+                    lifecycle_state, processing_attempts, received_at,
+                    last_attempt_at, processed_at
                 )
-                VALUES (?, ?, ?, ?, ?, ?, ?, 'synced');
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'synced', 'processed', 1, ?, ?, ?);
                 """,
                 (
                     event_id,
@@ -210,65 +344,81 @@ def _sync_with_savepoints(conn, student_id, candidates):
                     ev["entity_type"],
                     ev["entity_id"],
                     json.dumps(ev["payload"]),
+                    ev["payload_hash"],
                     ev["client_timestamp"],
+                    now_iso,
+                    now_iso,
+                    now_iso,
                 ),
             )
-            if ev["entity_type"] == "learning_progress":
-                p = item["parsed_payload"]
-                conn.execute(
-                    """
-                    INSERT INTO learning_progress (
-                        student_id, lesson_id, status, completion_percent,
-                        last_accessed_at, sync_event_id
-                    )
-                    VALUES (?, ?, ?, ?, ?, ?)
-                    ON CONFLICT(student_id, lesson_id) DO UPDATE SET
-                        status = excluded.status,
-                        completion_percent = excluded.completion_percent,
-                        last_accessed_at = excluded.last_accessed_at,
-                        sync_event_id = excluded.sync_event_id,
-                        updated_at = CURRENT_TIMESTAMP;
-                    """,
-                    (
-                        student_id,
-                        p["lesson_id"],
-                        p["status"],
-                        p["completion_percent"],
-                        ev["client_timestamp"],
-                        event_id,
-                    ),
-                )
-            elif ev["entity_type"] == "notes":
-                p = item["parsed_payload"]
-                conn.execute(
-                    """
-                    INSERT INTO notes (
-                        student_id, lesson_id, title, body, language, sync_event_id
-                    )
-                    VALUES (?, ?, ?, ?, ?, ?);
-                    """,
-                    (
-                        student_id,
-                        p["lesson_id"],
-                        p["title"],
-                        p["body"],
-                        p["language"],
-                        event_id,
-                    ),
-                )
+            _apply_single_entity(conn, student_id, ev, item["parsed_payload"])
             conn.execute(f"RELEASE SAVEPOINT {sp};")
             applied_ids.append(event_id)
-        except sqlite3.Error as exc:
+            results.append(
+                build_event_result(event_id, "processed", newly_processed=True, attempts=1)
+            )
+        except sqlite3.OperationalError:
             conn.execute(f"ROLLBACK TO SAVEPOINT {sp};")
             conn.execute(f"RELEASE SAVEPOINT {sp};")
-            rejected.append({"index": idx, "event_id": event_id, "reason": f"Database error: {exc}"})
+            state, attempts, can_retry = upsert_retryable_event(
+                conn,
+                event_id,
+                student_id,
+                ev["event_type"],
+                ev["entity_type"],
+                ev["entity_id"],
+                ev["payload"],
+                ev["payload_hash"],
+                ev["client_timestamp"],
+                now_iso,
+                "TRANSIENT_DB_ERROR",
+                max_retries=max_retries,
+            )
+            reason = "Transient database error; eligible for retry" if can_retry else "Maximum retry attempts exceeded"
+            rejected.append({"index": idx, "event_id": event_id, "reason": reason})
+            results.append(
+                build_event_result(
+                    event_id, state, retryable=can_retry, attempts=attempts, rejection_reason=reason
+                )
+            )
+        except sqlite3.Error:
+            conn.execute(f"ROLLBACK TO SAVEPOINT {sp};")
+            conn.execute(f"RELEASE SAVEPOINT {sp};")
+            reason = "Database constraint error"
+            rejected.append({"index": idx, "event_id": event_id, "reason": reason})
+            results.append(
+                build_event_result(event_id, "rejected", retryable=False, attempts=1, rejection_reason=reason)
+            )
 
-    return applied_ids, skipped_ids, rejected
+    return applied_ids, skipped_ids, rejected, conflicts, results
+
+
+@sync_bp.route("/sync/events/<event_id>", methods=["GET"])
+def get_sync_event_status(event_id):
+    """Retrieve persistent lifecycle metadata for a student's sync event."""
+    student_id = request.args.get("student_id")
+    if not isinstance(student_id, str) or not student_id.strip():
+        return error_response("'student_id' query parameter is required", 400)
+
+    try:
+        with db_session(current_app.config.get("DATABASE_PATH")) as conn:
+            event_info, outcome = fetch_event_status_for_student(
+                conn, event_id.strip(), student_id.strip()
+            )
+    except sqlite3.Error:
+        return error_response("Database error while retrieving sync event status", 500)
+
+    if outcome == "not_found":
+        return error_response("Sync event not found", 404)
+    if outcome == "forbidden":
+        return error_response("Sync event belongs to another student", 403)
+
+    return jsonify({"status": "success", "event": event_info}), 200
 
 
 @sync_bp.route("/sync", methods=["POST"])
 def sync_events():
-    """Process batched offline events with bulk SQLite operations and savepoint fallback."""
+    """Process batched offline events with durable lifecycle and savepoint safety."""
     data, err_resp = parse_json_body()
     if err_resp:
         return err_resp
@@ -288,12 +438,15 @@ def sync_events():
             413,
         )
 
+    max_retries = max(1, int(current_app.config.get("MAX_SYNC_EVENT_RETRIES", 3)))
+    now_iso = datetime.now(timezone.utc).isoformat()
+
     applied_event_ids = []
     skipped_duplicate_ids = []
     rejected_events = []
     conflicts = []
+    event_results = []
 
-    # Step 1: In-memory shape + payload validation and intra-batch duplicate/conflict detection
     seen_in_batch = {}
     candidates = []
     referenced_lesson_ids = []
@@ -305,24 +458,32 @@ def sync_events():
             rejected_events.append(
                 {"index": idx, "event_id": raw_event_id, "reason": validation_err}
             )
+            event_results.append(
+                build_event_result(
+                    raw_event_id, "rejected", retryable=False, attempts=1, rejection_reason=validation_err
+                )
+            )
             continue
 
         event_id = validated["event_id"]
         if event_id in seen_in_batch:
             prev = seen_in_batch[event_id]
-            if (
-                prev["entity_type"] == validated["entity_type"]
-                and prev["entity_id"] == validated["entity_id"]
-                and prev["payload"] == validated["payload"]
-            ):
+            if prev["payload_hash"] == validated["payload_hash"]:
                 skipped_duplicate_ids.append(event_id)
+                event_results.append(
+                    build_event_result(event_id, "duplicate", already_processed=True, attempts=1)
+                )
             else:
+                reason = "Conflicting payload for repeated event_id in batch"
                 conflicts.append(
                     {
                         "event_id": event_id,
-                        "reason": "Conflicting payload for repeated event_id in batch",
+                        "reason": reason,
                         "resolution": "preserved_first_event",
                     }
+                )
+                event_results.append(
+                    build_event_result(event_id, "conflict", attempts=1, conflict_reason=reason)
                 )
             continue
         seen_in_batch[event_id] = validated
@@ -333,6 +494,11 @@ def sync_events():
         if payload_err:
             rejected_events.append(
                 {"index": idx, "event_id": event_id, "reason": payload_err}
+            )
+            event_results.append(
+                build_event_result(
+                    event_id, "rejected", retryable=False, attempts=1, rejection_reason=payload_err
+                )
             )
             continue
 
@@ -372,36 +538,99 @@ def sync_events():
                 )
 
                 ready_items = []
+                retryable_items = []
                 conflict_event_rows = []
+
                 for item in candidates:
                     ev = item["event"]
                     event_id = ev["event_id"]
                     if event_id in existing_events:
                         stored = existing_events[event_id]
-                        stored_payload = json.loads(stored["payload_json"] or "{}")
-                        if (
-                            stored["entity_type"] == ev["entity_type"]
-                            and stored["entity_id"] == ev["entity_id"]
-                            and stored_payload == ev["payload"]
-                        ):
-                            skipped_duplicate_ids.append(event_id)
-                        else:
+                        if stored["student_id"] != student_id:
+                            reason = "event_id belongs to another student"
                             conflicts.append(
                                 {
                                     "event_id": event_id,
-                                    "reason": "Conflicting payload for existing event_id",
+                                    "reason": reason,
                                     "resolution": "preserved_server_state",
                                 }
                             )
+                            event_results.append(
+                                build_event_result(
+                                    event_id, "conflict", attempts=stored["processing_attempts"], conflict_reason=reason
+                                )
+                            )
+                            continue
+
+                        if stored["lifecycle_state"] == "retryable":
+                            if stored["processing_attempts"] >= max_retries:
+                                reason = "Maximum retry attempts exceeded"
+                                rejected_events.append(
+                                    {"index": item["index"], "event_id": event_id, "reason": reason}
+                                )
+                                event_results.append(
+                                    build_event_result(
+                                        event_id, "rejected", retryable=False, attempts=stored["processing_attempts"], rejection_reason=reason
+                                    )
+                                )
+                            else:
+                                retryable_items.append(item)
+                            continue
+
+                        if stored["lifecycle_state"] == "rejected":
+                            reason = "Event permanently rejected after earlier failure"
+                            rejected_events.append(
+                                {"index": item["index"], "event_id": event_id, "reason": reason}
+                            )
+                            event_results.append(
+                                build_event_result(
+                                    event_id, "rejected", retryable=False, attempts=stored["processing_attempts"], rejection_reason=reason
+                                )
+                            )
+                            continue
+
+                        stored_hash = stored["payload_hash"] or compute_event_payload_hash(
+                            stored["entity_type"],
+                            stored["entity_id"],
+                            json.loads(stored["payload_json"] or "{}"),
+                        )
+                        if stored_hash == ev["payload_hash"]:
+                            skipped_duplicate_ids.append(event_id)
+                            event_results.append(
+                                build_event_result(
+                                    event_id, "duplicate", already_processed=True, attempts=stored["processing_attempts"]
+                                )
+                            )
+                        else:
+                            reason = "Conflicting payload for existing event_id"
+                            conflicts.append(
+                                {
+                                    "event_id": event_id,
+                                    "reason": reason,
+                                    "resolution": "preserved_server_state",
+                                }
+                            )
+                            event_results.append(
+                                build_event_result(
+                                    event_id, "conflict", attempts=stored["processing_attempts"], conflict_reason=reason
+                                )
+                            )
                         continue
+
                     ref_lid = item["ref_lesson_id"]
                     if ref_lid is not None and ref_lid not in valid_lesson_ids:
+                        reason = f"Referenced lesson_id {ref_lid} does not exist"
                         rejected_events.append(
                             {
                                 "index": item["index"],
                                 "event_id": event_id,
-                                "reason": f"Referenced lesson_id {ref_lid} does not exist",
+                                "reason": reason,
                             }
+                        )
+                        event_results.append(
+                            build_event_result(
+                                event_id, "rejected", retryable=False, attempts=1, rejection_reason=reason
+                            )
                         )
                         continue
 
@@ -418,6 +647,11 @@ def sync_events():
                                     "resolution": "preserved_server_state",
                                 }
                             )
+                            event_results.append(
+                                build_event_result(
+                                    event_id, "conflict", attempts=1, conflict_reason=reason
+                                )
+                            )
                             conflict_event_rows.append(
                                 (
                                     event_id,
@@ -426,7 +660,10 @@ def sync_events():
                                     ev["entity_type"],
                                     ev["entity_id"],
                                     json.dumps(ev["payload"]),
+                                    ev["payload_hash"],
                                     ev["client_timestamp"],
+                                    now_iso,
+                                    now_iso,
                                     reason,
                                 )
                             )
@@ -440,13 +677,32 @@ def sync_events():
                         """
                         INSERT OR IGNORE INTO activity_events (
                             event_id, student_id, event_type, entity_type,
-                            entity_id, payload_json, client_timestamp, sync_status, conflict_reason
+                            entity_id, payload_json, payload_hash, client_timestamp,
+                            sync_status, lifecycle_state, processing_attempts,
+                            received_at, last_attempt_at, conflict_reason
                         )
-                        VALUES (?, ?, ?, ?, ?, ?, ?, 'conflict', ?);
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'conflict', 'conflict', 1, ?, ?, ?);
                         """,
                         conflict_event_rows,
                     )
                     conn.commit()
+
+                if retryable_items:
+                    conn.execute("BEGIN IMMEDIATE;")
+                    try:
+                        r_app, r_skip, r_rej, r_conf, r_res = _sync_with_savepoints(
+                            conn, student_id, retryable_items, now_iso, max_retries
+                        )
+                        conn.commit()
+                    except Exception:
+                        if conn.in_transaction:
+                            conn.rollback()
+                        raise
+                    applied_event_ids.extend(r_app)
+                    skipped_duplicate_ids.extend(r_skip)
+                    rejected_events.extend(r_rej)
+                    conflicts.extend(r_conf)
+                    event_results.extend(r_res)
 
                 if ready_items:
                     activity_rows = []
@@ -464,7 +720,11 @@ def sync_events():
                                 ev["entity_type"],
                                 ev["entity_id"],
                                 json.dumps(ev["payload"]),
+                                ev["payload_hash"],
                                 ev["client_timestamp"],
+                                now_iso,
+                                now_iso,
+                                now_iso,
                             )
                         )
                         if ev["entity_type"] == "learning_progress":
@@ -498,9 +758,11 @@ def sync_events():
                             """
                             INSERT INTO activity_events (
                                 event_id, student_id, event_type, entity_type,
-                                entity_id, payload_json, client_timestamp, sync_status
+                                entity_id, payload_json, payload_hash, client_timestamp,
+                                sync_status, lifecycle_state, processing_attempts,
+                                received_at, last_attempt_at, processed_at
                             )
-                            VALUES (?, ?, ?, ?, ?, ?, ?, 'synced');
+                            VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'synced', 'processed', 1, ?, ?, ?);
                             """,
                             activity_rows,
                         )
@@ -532,30 +794,34 @@ def sync_events():
                                 note_rows,
                             )
                         conn.commit()
-                        applied_event_ids.extend(
-                            item["event"]["event_id"] for item in ready_items
-                        )
+                        for item in ready_items:
+                            eid = item["event"]["event_id"]
+                            applied_event_ids.append(eid)
+                            event_results.append(
+                                build_event_result(eid, "processed", newly_processed=True, attempts=1)
+                            )
                     except sqlite3.IntegrityError:
                         if conn.in_transaction:
                             conn.rollback()
-                        # Concurrent insert race: fall back to per-event savepoints.
                         conn.execute("BEGIN IMMEDIATE;")
                         try:
-                            sp_applied, sp_skipped, sp_rejected = _sync_with_savepoints(
-                                conn, student_id, ready_items
+                            sp_app, sp_skip, sp_rej, sp_conf, sp_res = _sync_with_savepoints(
+                                conn, student_id, ready_items, now_iso, max_retries
                             )
                             conn.commit()
                         except Exception:
                             if conn.in_transaction:
                                 conn.rollback()
                             raise
-                        applied_event_ids.extend(sp_applied)
-                        skipped_duplicate_ids.extend(sp_skipped)
-                        rejected_events.extend(sp_rejected)
+                        applied_event_ids.extend(sp_app)
+                        skipped_duplicate_ids.extend(sp_skip)
+                        rejected_events.extend(sp_rej)
+                        conflicts.extend(sp_conf)
+                        event_results.extend(sp_res)
             finally:
                 conn.close()
-        except sqlite3.Error as exc:
-            return error_response(f"Database error during sync: {exc}", 500)
+        except sqlite3.Error:
+            return error_response("Database error during sync", 500)
 
     overall_status = (
         "partial"
@@ -580,6 +846,7 @@ def sync_events():
                 "skipped_duplicate_ids": skipped_duplicate_ids,
                 "rejected_events": rejected_events,
                 "conflicts": conflicts,
+                "event_results": event_results,
             }
         ),
         http_status,

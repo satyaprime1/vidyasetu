@@ -111,6 +111,10 @@ SCHEMA_STATEMENTS = [
         ON activity_events (student_id, client_timestamp DESC, id DESC);
     """,
     """
+    CREATE INDEX IF NOT EXISTS idx_activity_events_lifecycle
+        ON activity_events (student_id, lifecycle_state, processing_attempts);
+    """,
+    """
     CREATE TABLE IF NOT EXISTS notes (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         student_id TEXT NOT NULL,
@@ -278,6 +282,41 @@ ADDITIVE_COLUMN_MIGRATIONS = [
         "conflict_reason",
         "ALTER TABLE activity_events ADD COLUMN conflict_reason TEXT;",
     ),
+    (
+        "activity_events",
+        "payload_hash",
+        "ALTER TABLE activity_events ADD COLUMN payload_hash TEXT;",
+    ),
+    (
+        "activity_events",
+        "lifecycle_state",
+        "ALTER TABLE activity_events ADD COLUMN lifecycle_state TEXT NOT NULL DEFAULT 'processed';",
+    ),
+    (
+        "activity_events",
+        "processing_attempts",
+        "ALTER TABLE activity_events ADD COLUMN processing_attempts INTEGER NOT NULL DEFAULT 0;",
+    ),
+    (
+        "activity_events",
+        "received_at",
+        "ALTER TABLE activity_events ADD COLUMN received_at TEXT;",
+    ),
+    (
+        "activity_events",
+        "last_attempt_at",
+        "ALTER TABLE activity_events ADD COLUMN last_attempt_at TEXT;",
+    ),
+    (
+        "activity_events",
+        "processed_at",
+        "ALTER TABLE activity_events ADD COLUMN processed_at TEXT;",
+    ),
+    (
+        "activity_events",
+        "last_error_code",
+        "ALTER TABLE activity_events ADD COLUMN last_error_code TEXT;",
+    ),
 ]
 
 
@@ -363,8 +402,14 @@ def init_db(db_path=None):
             conn.execute("PRAGMA journal_mode = WAL;")
         with conn:
             for statement in SCHEMA_STATEMENTS:
+                if "idx_activity_events_lifecycle" in statement:
+                    continue
                 conn.execute(statement)
             _apply_additive_migrations(conn)
+            conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_activity_events_lifecycle "
+                "ON activity_events (student_id, lifecycle_state, processing_attempts);"
+            )
             _backfill_lesson_change_log(conn)
     finally:
         conn.close()

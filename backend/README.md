@@ -95,6 +95,11 @@ Run `python benchmark_sync.py` (measures `time.perf_counter()`, SQLite trace ope
 | 500 events | 3325.01 ms | 137.52 ms | 3001 | 1008 | 65.13 ms | 18.39 ms | 6 |
 | 1000 events | 6543.86 ms | 222.82 ms | 6001 | 2009 | 144.41 ms | 26.74 ms | 7 |
 
+- **Round 4 Durable Offline Synchronization & Reliability Engine (`services/event_lifecycle.py`, `services/sync_reliability.py`, `routes/sync.py`)**:
+  - Tracks persistent per-event lifecycle (`pending`, `processing`, `processed`, `duplicate`, `retryable`, `rejected`, `conflict`), SHA-256 `payload_hash`, bounded retries (`MAX_SYNC_EVENT_RETRIES=3`), `recover_stuck_processing_events`, per-event `event_results` acknowledgements, and `GET /api/sync/events/<event_id>?student_id=...`.
+  - Attaches `request_id` to all JSON error responses (`services/validation.py`, `app.py`).
+  - See `docs/round4/` for full Round 4 audit, database, sync, security, and testing reports.
+
 - **Backup, Restore & Recovery Engine (`services/backup_service.py`, `services/restore_service.py`, `cli/backup_cli.py`)**:
   - Exports student-isolated learning data (`learning_progress`, `quiz_attempts`, `quiz_responses`, `activity_events`, `notes`, `recommendations_snapshot`) with a deterministic SHA-256 checksum (`format_version="1.0"`, `schema_version="3.2"`).
   - Merge rules: skips duplicate `sync_event_id` / `event_id` / `(attempt_id, question_id)` records, preserves newer existing `learning_progress` and conflicting `activity_events` payloads, rejects missing FKs, and supports `--dry-run` rollback previews.

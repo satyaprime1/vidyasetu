@@ -228,13 +228,28 @@ Processes batched offline activity events using bulk pre-fetching and `executema
         "reason": "Referenced lesson_id 999 does not exist"
       }
     ],
-    "conflicts": []
+    "conflicts": [],
+    "event_results": [
+      {
+        "event_id": "evt_1",
+        "lifecycle_state": "processed",
+        "newly_processed": true,
+        "already_processed": false,
+        "retryable": false,
+        "attempts": 1,
+        "rejection_reason": null,
+        "conflict_reason": null
+      }
+    ]
   }
   ```
 - **Error Responses**:
   - `400 Bad Request`: Invalid top-level body, empty `events`, or all events in the batch rejected.
   - `413 Payload Too Large`: `events` array exceeds `MAX_SYNC_BATCH_SIZE`.
   - `500 Internal Server Error`: Database failure.
+
+### `GET /api/sync/events/<event_id>?student_id=<id>` (Round 4 Event Lifecycle Status)
+Returns persistent lifecycle metadata (`lifecycle_state`, `payload_hash`, `processing_attempts`, `received_at`, `last_attempt_at`, `processed_at`, `last_error_code`, `conflict_reason`) for an event owned by `student_id` (`403` if owned by another student, `404` if missing).
 
 ---
 

@@ -1,12 +1,13 @@
 """Flask application entrypoint for the VidyaSetu backend."""
 
-from flask import Flask, jsonify
+from flask import Flask
 from flask_cors import CORS
 from cli import register_backup_commands
 from config import Config
 from database import init_db
 from routes import ALL_BLUEPRINTS
 from services.observability import init_observability
+from services.validation import error_response
 
 
 def create_app(config_class=Config, config_overrides=None):
@@ -36,27 +37,27 @@ def register_error_handlers(application):
 
     @application.errorhandler(400)
     def bad_request(error):
-        return jsonify({"status": "error", "message": str(error.description)}), 400
+        return error_response(str(error.description), 400)
 
     @application.errorhandler(404)
     def not_found(_error):
-        return jsonify({"status": "error", "message": "Resource not found"}), 404
+        return error_response("Resource not found", 404)
 
     @application.errorhandler(405)
     def method_not_allowed(_error):
-        return jsonify({"status": "error", "message": "Method not allowed"}), 405
+        return error_response("Method not allowed", 405)
 
     @application.errorhandler(413)
     def payload_too_large(_error):
-        return jsonify({"status": "error", "message": "Request payload too large"}), 413
+        return error_response("Request payload too large", 413)
 
     @application.errorhandler(429)
     def too_many_requests(_error):
-        return jsonify({"status": "error", "message": "Rate limit exceeded"}), 429
+        return error_response("Rate limit exceeded", 429)
 
     @application.errorhandler(500)
     def internal_server_error(_error):
-        return jsonify({"status": "error", "message": "Internal server error"}), 500
+        return error_response("Internal server error", 500)
 
 
 if __name__ == "__main__":
