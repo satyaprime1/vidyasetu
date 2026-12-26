@@ -15,9 +15,14 @@ REPORT_PATH = ROOT_DIR / "docs" / "latest-qa-report.md"
 
 
 def discover_checks():
-    """Discover validator scripts in scripts/ (excluding runner & dashboard) and unittest suite in tests/."""
+    """Discover validator scripts in scripts/ (excluding runner & generators) and unittest suite in tests/."""
     checks = []
-    excluded = {Path(__file__).name, "generate_qa_dashboard.py"}
+    excluded = {
+        Path(__file__).name,
+        "generate_qa_dashboard.py",
+        "generate_content_preview.py",
+        "generate_study_packet.py",
+    }
     for script in sorted(SCRIPTS_DIR.glob("*.py")):
         if script.name in excluded:
             continue
@@ -173,6 +178,15 @@ def main():
     dash_summary = generate_qa_dashboard.generate_dashboard(precomputed_checks=precomputed)
     print(f"Dashboard written to: docs/qa-dashboard.html ({dash_summary['overallStatus']})")
     print(f"Summary JSON written to: docs/qa-summary.json")
+
+    import generate_content_preview
+    import generate_study_packet
+
+    l_cnt, q_cnt = generate_content_preview.generate_preview()
+    print(f"Previewer written to: docs/content-preview.html ({l_cnt} lessons, {q_cnt} quiz MCQs)")
+
+    c_cnt, s_cnt = generate_study_packet.generate_study_packet()
+    print(f"Study packet written to: docs/study-packet.html ({c_cnt} flashcards, {s_cnt} sheets)")
     sys.exit(1 if failures or dash_summary["overallStatus"] != "PASS" else 0)
 
 

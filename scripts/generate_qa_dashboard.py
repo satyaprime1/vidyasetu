@@ -268,7 +268,11 @@ def render_dashboard_html(summary):
         <h1>VidyaSetu – Offline QA Dashboard</h1>
         <div class="subtitle">Generated (UTC): {html.escape(summary['generatedAtUtc'])} | 100% Self-Contained Offline Report</div>
       </div>
-      <span class="overall-badge">{html.escape(overall)} ({summary['checksPassed']}/{summary['checksTotal']} Checks)</span>
+      <div style="display:flex; gap:0.75rem; align-items:center; flex-wrap:wrap;">
+        <a href="content-preview.html" style="color:var(--accent); text-decoration:none; border:1px solid var(--border); padding:0.4rem 0.85rem; border-radius:0.5rem; font-size:0.85rem;">Content Previewer &rarr;</a>
+        <a href="study-packet.html" style="color:var(--accent); text-decoration:none; border:1px solid var(--border); padding:0.4rem 0.85rem; border-radius:0.5rem; font-size:0.85rem;">Study Packet &rarr;</a>
+        <span class="overall-badge">{html.escape(overall)} ({summary['checksPassed']}/{summary['checksTotal']} Checks)</span>
+      </div>
     </header>
 
     <main>
