@@ -23,18 +23,18 @@ def resolve_offline_hierarchy(
     learning_context: LearningContext,
     downloaded_lessons: list[dict[str, Any]] | None = None,
 ) -> AIResponse | None:
-    """Execute the 5-level offline fallback hierarchy without ever calling Gemini.
+    """Execute the 5-level Round 3 offline fallback hierarchy without ever calling Gemini.
 
-    LEVEL 1: Cached answers matching question + language + type + lesson/subject context.
-    LEVEL 2: Downloaded lesson content search.
-    LEVEL 3: Predefined Telugu & English educational explanations.
-    LEVEL 4: Keyword/rule-based study & step-by-step assistance.
-    LEVEL 5: Return None so caller emits clear OFFLINE_INTERNET_REQUIRED message.
+    1. Exact cached answer (`local_cache`)
+    2. Relevant cached explanation (`local_cache`)
+    3. Downloaded lesson content (`local_content`)
+    4. Predefined educational explanation (`predefined`) & rule-based guides (`local_content`)
+    5. Return None so caller emits clear OFFLINE_INTERNET_REQUIRED message.
     """
 
     ctx_fp = learning_context.context_fingerprint()
 
-    # LEVEL 1: Cached answers for previously asked questions in compatible context.
+    # 1. Exact cached answer
     cached = cache.get(
         question=question,
         language=language,
@@ -52,16 +52,34 @@ def resolve_offline_hierarchy(
             model="offline-cache",
         )
 
+    # 2. Relevant cached explanation in compatible language/lesson/subject
+    relevant_cached = cache.find_relevant_cached(
+        question=question,
+        language=language,
+        response_type=response_type,
+        subject=learning_context.subject,
+        lesson_id=learning_context.lesson_id,
+    )
+    if relevant_cached is not None:
+        return build_success_response(
+            source="local_cache",
+            language=language,
+            response_type=response_type,
+            response=relevant_cached["response_text"],
+            model="offline-cache",
+        )
+
     if response_type not in {
         "explanation",
         "doubt_clarification",
         "revision_notes",
         "step_by_step",
+        "real_life_example",
         "chapter_summary",
     }:
         return None
 
-    # LEVEL 2: Search downloaded lesson content (and supplied lesson_content if present).
+    # 3. Downloaded lesson content (and supplied lesson_content if present)
     lessons_pool = list(downloaded_lessons or [])
     if learning_context.has_lesson_text():
         lessons_pool.insert(
@@ -88,7 +106,7 @@ def resolve_offline_hierarchy(
             model="offline-local",
         )
 
-    # LEVEL 3: Predefined Telugu and English explanations.
+    # 4a. Predefined Telugu and English explanations
     predefined = find_predefined_explanation(question=question, language=language)
     if predefined is not None:
         return build_success_response(
@@ -99,7 +117,7 @@ def resolve_offline_hierarchy(
             model="offline-predefined",
         )
 
-    # LEVEL 4: Keyword/rule-based learning assistance.
+    # 4b. Keyword/rule-based learning assistance
     rule_guide = rule_based_offline_help(
         question=question,
         language=language,
@@ -114,5 +132,5 @@ def resolve_offline_hierarchy(
             model="offline-rules",
         )
 
-    # LEVEL 5: No reliable local match exists.
+    # 5. Clear unavailable-answer signal
     return None

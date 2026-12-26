@@ -41,6 +41,31 @@ class TestOfflineEngine(unittest.TestCase):
             self.assertFalse(res.is_generative)
             self.assertEqual(res.response, "Cached Telugu explanation")
 
+    def test_level_2_relevant_cached_explanation_on_near_match(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            cache = AIResponseCache(Path(tmpdir) / "cache.json")
+            ctx = LearningContext(class_level=8, subject="Science", lesson_id="BIO001")
+            cache.set(
+                "Explain plant cell structure and wall",
+                "en",
+                "explanation",
+                "Plant cells have a rigid cell wall.",
+                "gemini-2.5-flash",
+                subject="Science",
+                lesson_id="BIO001",
+                context_fingerprint=ctx.context_fingerprint(),
+            )
+            res = resolve_offline_hierarchy(
+                question="What is plant cell structure?",
+                language="en",
+                response_type="explanation",
+                cache=cache,
+                learning_context=ctx,
+            )
+            self.assertIsNotNone(res)
+            self.assertEqual(res.source, "local_cache")
+            self.assertIn("rigid cell wall", res.response)
+
     def test_level_2_downloaded_lesson_content(self) -> None:
         cache = AIResponseCache()
         ctx = LearningContext(class_level=8, subject="Science")

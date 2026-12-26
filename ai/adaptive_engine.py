@@ -1,0 +1,111 @@
+"""Explainable rule-based adaptive learning engine grounded in real student records."""
+
+from __future__ import annotations
+
+from typing import Any
+
+
+def analyze_student_performance(
+    progress_records: list[dict[str, Any]] | None = None,
+    quiz_attempts: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
+    """Analyze actual backend progress & quiz attempts to produce explainable recommendations.
+
+    Never invents performance data and never claims psychological assessment.
+    """
+
+    progress_list = progress_records or []
+    attempts_list = quiz_attempts or []
+
+    incomplete_lessons: list[str] = []
+    for rec in progress_list:
+        if not isinstance(rec, dict):
+            continue
+        status = str(rec.get("status") or "").lower()
+        lesson_id = str(rec.get("lesson_id") or "").strip()
+        if lesson_id and status != "completed" and lesson_id not in incomplete_lessons:
+            incomplete_lessons.append(lesson_id)
+
+    topic_misses: dict[str, int] = {}
+    lesson_scores: dict[str, list[float]] = {}
+    lesson_subjects: dict[str, str] = {}
+
+    for attempt in attempts_list:
+        if not isinstance(attempt, dict):
+            continue
+        score = attempt.get("score")
+        total = attempt.get("total_questions")
+        lesson_id = str(attempt.get("lesson_id") or "").strip()
+        subject = str(attempt.get("subject") or "").strip()
+        if lesson_id and subject:
+            lesson_subjects[lesson_id] = subject
+
+        if isinstance(score, (int, float)) and isinstance(total, (int, float)) and total > 0 and lesson_id:
+            pct = (float(score) / float(total)) * 100.0
+            lesson_scores.setdefault(lesson_id, []).append(pct)
+
+        for wrong_topic in attempt.get("incorrect_topics") or []:
+            t = str(wrong_topic).strip()
+            if t:
+                topic_misses[t] = topic_misses.get(t, 0) + 1
+
+    repeatedly_incorrect_topics = sorted(
+        [topic for topic, count in topic_misses.items() if count >= 2]
+    )
+    topics_needing_revision = sorted(set(topic_misses.keys()))
+
+    weak_quiz_areas: list[str] = []
+    recently_improved_topics: list[str] = []
+    for lid, scores in lesson_scores.items():
+        avg = sum(scores) / len(scores)
+        if avg < 60.0:
+            weak_quiz_areas.append(lid)
+        if len(scores) >= 2 and scores[-1] - scores[0] >= 15.0:
+            recently_improved_topics.append(lid)
+
+    # Determine adaptive quiz difficulty from observed average quiz performance
+    all_scores = [s for scores in lesson_scores.values() for s in scores]
+    if not all_scores:
+        recommended_difficulty = "easy"
+    else:
+        overall_avg = sum(all_scores) / len(all_scores)
+        if overall_avg < 55.0:
+            recommended_difficulty = "easy"
+        elif overall_avg < 80.0:
+            recommended_difficulty = "medium"
+        else:
+            recommended_difficulty = "hard"
+
+    # Build explainable natural-language suggestions grounded in actual records
+    suggestions: list[str] = []
+    if repeatedly_incorrect_topics:
+        joined = ", ".join(repeatedly_incorrect_topics)
+        suggestions.append(
+            f"Your recent quizzes show repeated mistakes in {joined}. "
+            "Try revising these topics and practising 5 more questions."
+        )
+    if weak_quiz_areas:
+        joined = ", ".join(weak_quiz_areas)
+        suggestions.append(
+            f"Your average quiz score is below 60% in {joined}. "
+            "Review the lesson summary before retaking the quiz."
+        )
+    if incomplete_lessons:
+        joined = ", ".join(incomplete_lessons[:3])
+        suggestions.append(f"Continue your incomplete lessons: {joined}.")
+    if recently_improved_topics:
+        joined = ", ".join(recently_improved_topics)
+        suggestions.append(f"Good progress! Your quiz scores improved in {joined}.")
+    if not suggestions:
+        suggestions.append("No weak areas recorded yet. Continue practising downloaded lessons.")
+
+    return {
+        "repeatedly_incorrect_topics": repeatedly_incorrect_topics,
+        "weak_quiz_areas": sorted(weak_quiz_areas),
+        "uncompleted_lessons": incomplete_lessons,
+        "topics_needing_revision": topics_needing_revision,
+        "recently_improved_topics": sorted(recently_improved_topics),
+        "recommended_difficulty": recommended_difficulty,
+        "suggested_practice_topics": repeatedly_incorrect_topics or topics_needing_revision[:3],
+        "suggestions": suggestions,
+    }

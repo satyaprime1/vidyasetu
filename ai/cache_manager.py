@@ -133,6 +133,7 @@ class AIResponseCache:
             context_fingerprint=context_fingerprint,
         )
         self._entries[key] = {
+            "question_normalized": _normalize_question(question),
             "response_text": response_text.strip(),
             "language": language.strip().lower(),
             "response_type": response_type.strip().lower(),
@@ -144,6 +145,63 @@ class AIResponseCache:
             "expires_at": current_ts + self.ttl_seconds,
         }
         self._save()
+
+    def find_relevant_cached(
+        self,
+        question: str,
+        language: str,
+        response_type: str,
+        *,
+        subject: str | None = None,
+        lesson_id: str | None = None,
+        min_overlap: int = 2,
+        now_epoch: float | None = None,
+    ) -> dict[str, Any] | None:
+        """Find a relevant unexpired cached explanation in compatible language/lesson/subject."""
+
+        q_tokens = {
+            tok for tok in re.findall(r"[\w\u0C00-\u0C7F]+", _normalize_question(question))
+            if len(tok) >= 3
+        }
+        if not q_tokens:
+            return None
+
+        clean_lang = language.strip().lower()
+        clean_type = response_type.strip().lower()
+        clean_subj = (subject or "").strip().lower() or None
+        clean_lid = (lesson_id or "").strip().lower() or None
+        current_ts = time.time() if now_epoch is None else now_epoch
+
+        best_score = 0
+        best_entry: dict[str, Any] | None = None
+
+        for entry in self._entries.values():
+            if not isinstance(entry, dict) or not entry.get("response_text"):
+                continue
+            expires_at = entry.get("expires_at")
+            if isinstance(expires_at, (int, float)) and current_ts > expires_at:
+                continue
+            if entry.get("language") != clean_lang or entry.get("response_type") != clean_type:
+                continue
+
+            entry_lid = (entry.get("lesson_id") or "").strip().lower() or None
+            entry_subj = (entry.get("subject") or "").strip().lower() or None
+            if clean_lid and entry_lid and clean_lid != entry_lid:
+                continue
+            if clean_subj and entry_subj and clean_subj != entry_subj:
+                continue
+
+            cached_q = str(entry.get("question_normalized") or "")
+            c_tokens = {
+                tok for tok in re.findall(r"[\w\u0C00-\u0C7F]+", cached_q)
+                if len(tok) >= 3
+            }
+            overlap = len(q_tokens & c_tokens)
+            if overlap >= min_overlap and overlap > best_score:
+                best_score = overlap
+                best_entry = entry
+
+        return best_entry
 
     def invalidate(self, *, lesson_id: str | None = None, subject: str | None = None) -> int:
         """Invalidate cached entries matching lesson_id and/or subject; returns removed count."""

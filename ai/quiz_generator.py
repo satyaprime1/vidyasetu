@@ -1,10 +1,58 @@
-"""Structured quiz parsing, assessment-mode sanitization, and adaptive revision advisor."""
+"""Adaptive quiz generation, assessment sanitization, local grading, and recommendations."""
 
 from __future__ import annotations
 
 from typing import Any
 
+from ai.adaptive_engine import analyze_student_performance
 from ai.response_validator import parse_json_strict, validate_mcq_list
+
+VALID_QUIZ_TYPES = {"topic_assessment", "revision_quiz", "application_based"}
+
+# Curated offline Class 8 question bank for zero-connectivity revision quizzes.
+_OFFLINE_QUIZ_BANK: tuple[dict[str, Any], ...] = (
+    {
+        "keywords": ("cell", "కణం"),
+        "question": "Which part is present in a plant cell but absent in an animal cell?",
+        "options": ["Cell membrane", "Cell wall", "Nucleus", "Cytoplasm"],
+        "correct_answer": "Cell wall",
+        "explanation": "Plant cells have a rigid cell wall outside the cell membrane for support.",
+        "difficulty": "easy",
+        "topic": "Cell Structure",
+    },
+    {
+        "keywords": ("photosynthesis", "కిరణజన్య"),
+        "question": "Which gas is released by green plants during photosynthesis?",
+        "options": ["Nitrogen", "Carbon dioxide", "Oxygen", "Hydrogen"],
+        "correct_answer": "Oxygen",
+        "explanation": "Plants use carbon dioxide and water in sunlight to make food and release oxygen.",
+        "difficulty": "easy",
+        "topic": "Photosynthesis",
+    },
+    {
+        "keywords": ("friction", "ఘర్షణ"),
+        "question": "Why are grooves made on the soles of shoes?",
+        "options": [
+            "To reduce weight",
+            "To increase friction for better grip",
+            "To decrease pressure",
+            "To make shoes shiny",
+        ],
+        "correct_answer": "To increase friction for better grip",
+        "explanation": "Grooves increase friction between the shoe and the floor so we do not slip.",
+        "difficulty": "medium",
+        "topic": "Friction",
+    },
+    {
+        "keywords": ("force", "pressure", "బలం", "పీడనం"),
+        "question": "If a force of 20 N acts on an area of 4 m^2, what is the pressure?",
+        "options": ["80 Pa", "5 Pa", "16 Pa", "24 Pa"],
+        "correct_answer": "5 Pa",
+        "explanation": "Pressure = Force / Area = 20 N / 4 m^2 = 5 Pa.",
+        "difficulty": "challenging",
+        "topic": "Force and Pressure",
+    },
+)
 
 
 def parse_practice_questions(
@@ -20,17 +68,78 @@ def parse_practice_questions(
     if not assessment_mode:
         return validated
 
-    sanitized: list[dict[str, Any]] = []
-    for item in validated:
-        sanitized.append(
+    return [
+        {
+            "question": item["question"],
+            "options": item["options"],
+            "difficulty": item["difficulty"],
+            "topic": item["topic"],
+        }
+        for item in validated
+    ]
+
+
+def build_adaptive_quiz_prompt(
+    *,
+    topic: str,
+    difficulty: str = "medium",
+    quiz_type: str = "topic_assessment",
+    count: int = 3,
+    progress_records: list[dict[str, Any]] | None = None,
+    quiz_attempts: list[dict[str, Any]] | None = None,
+) -> str:
+    """Build an adaptive quiz generation prompt using actual student performance."""
+
+    clean_diff = difficulty.strip().lower()
+    if clean_diff not in {"easy", "medium", "hard", "challenging"}:
+        clean_diff = "medium"
+
+    clean_qtype = quiz_type.strip().lower()
+    if clean_qtype not in VALID_QUIZ_TYPES:
+        clean_qtype = "topic_assessment"
+
+    selected_topic = topic.strip()
+    if (progress_records or quiz_attempts) and not selected_topic:
+        analysis = analyze_student_performance(progress_records, quiz_attempts)
+        if analysis["suggested_practice_topics"]:
+            selected_topic = analysis["suggested_practice_topics"][0]
+        clean_diff = analysis["recommended_difficulty"]
+
+    return (
+        f"Generate {max(1, min(int(count), 10))} {clean_diff}-difficulty Class 8 "
+        f"{clean_qtype.replace('_', ' ')} questions on '{selected_topic}'."
+    )
+
+
+def get_offline_quiz(
+    topic: str,
+    *,
+    difficulty: str | None = None,
+    assessment_mode: bool = False,
+) -> list[dict[str, Any]]:
+    """Retrieve validated offline MCQs for core Class 8 topics without calling Gemini."""
+
+    q_lower = (topic or "").strip().lower()
+    matches: list[dict[str, Any]] = []
+    for item in _OFFLINE_QUIZ_BANK:
+        if q_lower and not any(kw in q_lower or q_lower in item["topic"].lower() for kw in item["keywords"]):
+            continue
+        if difficulty and item["difficulty"] != difficulty.strip().lower():
+            continue
+        matches.append(
             {
                 "question": item["question"],
                 "options": item["options"],
+                "correct_answer": item["correct_answer"],
+                "explanation": item["explanation"],
                 "difficulty": item["difficulty"],
                 "topic": item["topic"],
             }
         )
-    return sanitized
+
+    if not matches:
+        return []
+    return parse_practice_questions(matches, assessment_mode=assessment_mode)
 
 
 def grade_quiz_attempt(
@@ -73,50 +182,16 @@ def recommend_revision_topics(
     progress_records: list[dict[str, Any]] | None = None,
     quiz_attempts: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
-    """Rule-based revision recommendations from actual student progress & quiz attempts.
+    """Backward-compatible wrapper around analyze_student_performance."""
 
-    Never invents performance data and never diagnoses learning abilities.
-    """
-
-    progress_list = progress_records or []
-    attempts_list = quiz_attempts or []
-
-    incomplete_lessons: list[str] = []
-    for rec in progress_list:
-        if not isinstance(rec, dict):
-            continue
-        status = str(rec.get("status") or "").lower()
-        lesson_id = str(rec.get("lesson_id") or "").strip()
-        if lesson_id and status != "completed":
-            incomplete_lessons.append(lesson_id)
-
-    topic_misses: dict[str, int] = {}
-    low_score_lessons: list[str] = []
-
-    for attempt in attempts_list:
-        if not isinstance(attempt, dict):
-            continue
-        score = attempt.get("score", 0)
-        total = attempt.get("total_questions", 0)
-        lesson_id = str(attempt.get("lesson_id") or "").strip()
-        if isinstance(score, (int, float)) and isinstance(total, (int, float)) and total > 0:
-            if (score / total) < 0.6 and lesson_id and lesson_id not in low_score_lessons:
-                low_score_lessons.append(lesson_id)
-
-        for wrong_topic in attempt.get("incorrect_topics") or []:
-            t = str(wrong_topic).strip()
-            if t:
-                topic_misses[t] = topic_misses.get(t, 0) + 1
-
-    repeated_difficulty_topics = sorted(
-        [topic for topic, count in topic_misses.items() if count >= 2]
-    )
-    revision_topics = sorted(set(topic_misses.keys()))
-
+    analysis = analyze_student_performance(progress_records, quiz_attempts)
     return {
-        "topics_requiring_revision": revision_topics,
-        "repeated_difficulty_topics": repeated_difficulty_topics,
-        "low_score_lessons": low_score_lessons,
-        "incomplete_lessons": incomplete_lessons,
-        "suggested_practice_topics": repeated_difficulty_topics or revision_topics[:3],
+        "topics_requiring_revision": analysis["topics_needing_revision"],
+        "repeated_difficulty_topics": analysis["repeatedly_incorrect_topics"],
+        "low_score_lessons": analysis["weak_quiz_areas"],
+        "incomplete_lessons": analysis["uncompleted_lessons"],
+        "suggested_practice_topics": analysis["suggested_practice_topics"],
+        "recently_improved_topics": analysis["recently_improved_topics"],
+        "recommended_difficulty": analysis["recommended_difficulty"],
+        "suggestions": analysis["suggestions"],
     }

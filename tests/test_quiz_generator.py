@@ -5,7 +5,10 @@ from __future__ import annotations
 import json
 import unittest
 
+from ai.adaptive_engine import analyze_student_performance
 from ai.quiz_generator import (
+    build_adaptive_quiz_prompt,
+    get_offline_quiz,
     grade_quiz_attempt,
     parse_practice_questions,
     recommend_revision_topics,
@@ -82,6 +85,29 @@ class TestQuizGeneratorAndValidation(unittest.TestCase):
         self.assertEqual(recs["incomplete_lessons"], ["PHY002"])
         self.assertEqual(recs["low_score_lessons"], ["BIO001"])
         self.assertEqual(recs["repeated_difficulty_topics"], ["Chloroplast"])
+
+    def test_adaptive_engine_detects_improvement_and_offline_quiz_hides_answers(self) -> None:
+        analysis = analyze_student_performance(
+            progress_records=[{"lesson_id": "MATH01", "status": "in_progress"}],
+            quiz_attempts=[
+                {"lesson_id": "MATH01", "score": 2, "total_questions": 5, "incorrect_topics": ["Linear Equations"]},
+                {"lesson_id": "MATH01", "score": 4, "total_questions": 5, "incorrect_topics": ["Linear Equations"]},
+            ],
+        )
+        self.assertIn("MATH01", analysis["recently_improved_topics"])
+        self.assertIn("Linear Equations", analysis["repeatedly_incorrect_topics"])
+        self.assertTrue(any("Linear Equations" in s for s in analysis["suggestions"]))
+
+        prompt = build_adaptive_quiz_prompt(topic="", quiz_type="revision_quiz", quiz_attempts=[
+            {"lesson_id": "MATH01", "score": 1, "total_questions": 5, "incorrect_topics": ["Linear Equations"]},
+            {"lesson_id": "MATH01", "score": 1, "total_questions": 5, "incorrect_topics": ["Linear Equations"]},
+        ])
+        self.assertIn("Linear Equations", prompt)
+        self.assertIn("easy", prompt)
+
+        offline_quiz = get_offline_quiz("friction", assessment_mode=True)
+        self.assertEqual(len(offline_quiz), 1)
+        self.assertNotIn("correct_answer", offline_quiz[0])
 
     def test_revision_notes_and_step_by_step_validators(self) -> None:
         notes = validate_revision_notes(

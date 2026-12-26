@@ -11,12 +11,16 @@ PROMPT_TYPES: tuple[str, ...] = (
     "practice_questions",
     "revision_notes",
     "step_by_step",
+    "real_life_example",
     "quiz_feedback",
     "chapter_summary",
 )
 
 PROMPT_TYPE_ALIASES: dict[str, str] = {
     "concept_explanation": "explanation",
+    "explain_simply": "explanation",
+    "summarize": "chapter_summary",
+    "example": "real_life_example",
 }
 
 BASE_SYSTEM_INSTRUCTION = (
@@ -32,7 +36,7 @@ BASE_SYSTEM_INSTRUCTION = (
 
 PROMPT_TEMPLATES: dict[str, str] = {
     "explanation": (
-        "Task: Explain the concept below for a Class {class_level} student.\n"
+        "Task: Explain the concept simply for a Class {class_level} student.\n"
         "Include:\n"
         "- Topic & simple 1-2 sentence definition\n"
         "- Key points in clear steps\n"
@@ -46,7 +50,7 @@ PROMPT_TEMPLATES: dict[str, str] = {
         "Student Doubt: {question}"
     ),
     "practice_questions": (
-        "Task: Generate 2 Class {class_level} multiple-choice practice questions as a JSON array.\n"
+        "Task: Generate Class {class_level} multiple-choice practice questions as a JSON array.\n"
         "Each item MUST contain keys: question, options (array of exactly 4 strings), "
         "correct_answer (exact string matching one option), explanation, difficulty (easy|medium|hard), topic.\n"
         "Return ONLY valid JSON.\n"
@@ -62,6 +66,11 @@ PROMPT_TEMPLATES: dict[str, str] = {
         "Include: Problem understanding, Numbered solution steps, Final answer, and Short explanation.\n"
         "Problem / Question: {question}"
     ),
+    "real_life_example": (
+        "Task: Give 2 relatable, everyday real-life examples for a Class {class_level} student "
+        "to understand the concept below, and briefly connect each example back to the rule.\n"
+        "Concept: {question}"
+    ),
     "quiz_feedback": (
         "Task: Provide encouraging quiz feedback for a Class {class_level} student.\n"
         "Explain why the correct answer works, gently correct any misconception, and share a memory tip.\n"
@@ -76,7 +85,7 @@ PROMPT_TEMPLATES: dict[str, str] = {
 
 
 def normalize_prompt_type(prompt_type: str | None) -> str:
-    """Normalize prompt type names and support Round 1 aliases."""
+    """Normalize prompt type names and support Round 1/3 aliases."""
 
     clean = (prompt_type or "explanation").strip().lower()
     return PROMPT_TYPE_ALIASES.get(clean, clean)
@@ -126,6 +135,16 @@ def build_prompt(
             context_blocks.append(
                 "Supplied Lesson Content (prioritize this and do not invent missing facts):\n"
                 + learning_context.lesson_content.strip()
+            )
+        if learning_context.conversation_history:
+            history_lines = [
+                f"- {turn['role']}: {turn['content']}"
+                for turn in learning_context.conversation_history
+            ]
+            context_blocks.append("Recent Conversation Context:\n" + "\n".join(history_lines))
+        if learning_context.learning_progress:
+            context_blocks.append(
+                f"Student Progress Summary: {learning_context.learning_progress}"
             )
 
     if lesson_context and lesson_context.strip():

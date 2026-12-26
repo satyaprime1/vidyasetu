@@ -4,7 +4,11 @@ from __future__ import annotations
 
 import unittest
 
-from ai.language_handler import detect_language, resolve_language
+from ai.language_handler import (
+    check_output_language_consistency,
+    detect_language,
+    resolve_language,
+)
 
 
 class TestLanguageHandler(unittest.TestCase):
@@ -30,6 +34,11 @@ class TestLanguageHandler(unittest.TestCase):
     def test_rejects_unsupported_language(self) -> None:
         with self.assertRaises(ValueError):
             resolve_language("Hello", preferred_language="fr")
+
+    def test_output_language_consistency_checks(self) -> None:
+        self.assertTrue(check_output_language_consistency("కణం జీవుల ప్రమాణం", "te")[0])
+        self.assertFalse(check_output_language_consistency("Only English text", "te")[0])
+        self.assertTrue(check_output_language_consistency("కణం (Cell) is the basic unit", "bilingual")[0])
 
 
 if __name__ == "__main__":

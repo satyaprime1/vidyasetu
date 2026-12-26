@@ -8,7 +8,7 @@ from typing import Any
 
 from ai.language_handler import SUPPORTED_LANGUAGES
 
-VALID_DIFFICULTIES = {"easy", "medium", "hard"}
+VALID_DIFFICULTIES = {"easy", "medium", "hard", "challenging"}
 
 
 def strip_markdown_json_fence(raw_text: str) -> str:

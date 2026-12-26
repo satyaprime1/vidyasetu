@@ -9,6 +9,7 @@ from ai.context_manager import (
     build_context_from_dict,
     check_lesson_relevance,
     is_ambiguous_question,
+    trim_conversation_history,
 )
 
 
@@ -39,6 +40,12 @@ class TestContextManager(unittest.TestCase):
         self.assertTrue(is_ambiguous_question("explain"))
         self.assertTrue(is_ambiguous_question("?"))
         self.assertFalse(is_ambiguous_question("Explain cell wall"))
+
+    def test_conversation_history_is_bounded_to_recent_turns(self) -> None:
+        history = [{"role": "user", "content": f"Turn {i}"} for i in range(10)]
+        trimmed = trim_conversation_history(history, max_turns=4)
+        self.assertEqual(len(trimmed), 4)
+        self.assertEqual(trimmed[0]["content"], "Turn 6")
 
 
 if __name__ == "__main__":

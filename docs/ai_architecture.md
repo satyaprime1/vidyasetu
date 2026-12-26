@@ -16,12 +16,14 @@ VidyaSetu is an **offline-first** application. **Google Gemini API is never requ
 | --- | --- |
 | `ai/config.py` | Environment variable loading (`GEMINI_API_KEY`, `GEMINI_MODEL`, `GEMINI_TIMEOUT_SECONDS`, `AI_CACHE_PATH`) |
 | `ai/language_handler.py` | Telugu/English detection, `auto` resolution, mixed-script & mismatch detection |
-| `ai/context_manager.py` | `LearningContext` (`class_level`, `subject`, `chapter`, `lesson_id`, `lesson_content`), ambiguity & relevance checks |
-| `ai/prompt_engine.py` | Context-aware Class 8 tutor prompts (explanations, doubts, step-by-step, MCQs, revision notes, quiz feedback, chapter summary) |
+| `ai/context_manager.py` | `LearningContext` (`class_level`, `subject`, `chapter`, `lesson_id`, `lesson_content`, bounded `conversation_history`, `learning_progress`), ambiguity & relevance checks |
+| `ai/prompt_engine.py` | Context-aware Class 8 tutor prompts (explanations, doubts, step-by-step, `real_life_example`, MCQs, revision notes, quiz feedback, chapter summary) |
 | `ai/gemini_service.py` | Google GenAI SDK wrapper with timeout, quota (`429`), network error, and selective transient retry |
-| `ai/cache_manager.py` | Context-scoped, TTL-expiring persistent JSON cache with `lesson_id`/`subject` invalidation |
-| `ai/offline_engine.py` | 5-level offline intelligence hierarchy (cache → downloaded lessons → predefined → rule-based → internet-required notice) |
-| `ai/quiz_generator.py` | Structured MCQ validation, `assessment_mode` answer hiding, local grading, rule-based revision recommendations |
+| `ai/cache_manager.py` | Context-scoped, TTL-expiring persistent JSON cache with exact + relevant-match retrieval and `lesson_id`/`subject` invalidation |
+| `ai/offline_engine.py` | 5-level offline intelligence hierarchy (exact cache → relevant cache → downloaded lessons → predefined/rule-based → internet-required notice) |
+| `ai/adaptive_engine.py` | Explainable rule-based analyzer identifying repeated mistakes, weak quiz areas, incomplete lessons, and recently improved topics |
+| `ai/quiz_generator.py` | Adaptive quiz prompt builder, curated offline quiz bank, `assessment_mode` answer hiding, local grading |
+| `ai/evaluator.py` | AI response quality evaluation framework (relevance, language consistency, completeness, age appropriateness, human-review flags) |
 | `ai/response_validator.py` | Strict validation of JSON, 4-option MCQs, revision notes, step-by-step outputs, and `AIResponse` payloads |
 | `ai/response_handler.py` | Standardized JSON response envelope (`success`, `source`, `language`, `response_type`, `response`, `error`) |
 | `ai/assistant.py` | `VidyaSetuAssistant` hybrid orchestrator |

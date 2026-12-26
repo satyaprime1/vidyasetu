@@ -1,4 +1,4 @@
-"""Bilingual Telugu/English detection, validation, and language-consistency helpers."""
+"""Bilingual Telugu/English detection, validation, and output language-consistency checks."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from dataclasses import dataclass
 SUPPORTED_LANGUAGES: dict[str, str] = {
     "te": (
         "Respond in simple, natural Telugu suitable for a Class 8 student. "
-        "Keep scientific and mathematical symbols/terms accurate (with English terms in parentheses where helpful)."
+        "Preserve scientific terminology and mathematical notation accurately (with English terms in parentheses where helpful)."
     ),
     "en": (
         "Respond in simple, clear English suitable for a Class 8 student, "
@@ -44,7 +44,6 @@ def detect_language(text: str) -> str:
     en_count = len(_LATIN_CHAR_RE.findall(text))
 
     if te_count > 0 and en_count > 0:
-        # If both scripts appear significantly, mark as mixed
         total = te_count + en_count
         if te_count / total >= 0.2 and en_count / total >= 0.2:
             return "mixed"
@@ -54,6 +53,33 @@ def detect_language(text: str) -> str:
     if en_count > 0:
         return "en"
     return "unknown"
+
+
+def check_output_language_consistency(response_text: str, expected_language: str) -> tuple[bool, str]:
+    """Verify whether response_text matches the student's selected language."""
+
+    if not response_text or not response_text.strip():
+        return False, "empty_response"
+
+    te_count = len(_TELUGU_CHAR_RE.findall(response_text))
+    en_count = len(_LATIN_CHAR_RE.findall(response_text))
+    lang = (expected_language or "").strip().lower()
+
+    if lang == "te":
+        if te_count == 0:
+            return False, "missing_telugu_script"
+        return True, "consistent_te"
+    if lang == "en":
+        if en_count == 0:
+            return False, "missing_english_text"
+        if te_count > en_count:
+            return False, "unexpected_telugu_dominance"
+        return True, "consistent_en"
+    if lang == "bilingual":
+        if te_count > 0 and en_count > 0:
+            return True, "consistent_bilingual"
+        return False, "missing_bilingual_pair"
+    return False, "unsupported_language"
 
 
 def resolve_language(question: str, preferred_language: str | None = "te") -> LanguageResolution:

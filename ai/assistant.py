@@ -10,6 +10,7 @@ from ai.context_manager import (
     LearningContext,
     check_lesson_relevance,
     is_ambiguous_question,
+    trim_conversation_history,
 )
 from ai.gemini_service import GeminiService
 from ai.language_handler import resolve_language
@@ -60,6 +61,8 @@ class VidyaSetuAssistant:
         lesson_id: str | None = None,
         lesson_content: str | None = None,
         assessment_mode: bool = False,
+        conversation_history: list[dict[str, str]] | None = None,
+        learning_progress: dict[str, Any] | None = None,
     ) -> AIResponse:
         """Serve hybrid online Gemini or 5-level offline local assistance safely."""
 
@@ -97,6 +100,8 @@ class VidyaSetuAssistant:
                 lesson_content=lesson_content or lesson_context,
                 preferred_language=out_lang,
                 question_type=clean_type,
+                conversation_history=tuple(trim_conversation_history(conversation_history)),
+                learning_progress=learning_progress,
             )
             learning_ctx.validate()
         except ValueError as exc:
