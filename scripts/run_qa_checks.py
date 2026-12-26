@@ -1,30 +1,63 @@
-"""QA Runbook script: execute all local validators and unit test suites."""
+"""Unified QA runner: discovers validators and unit tests, audits sample_data sizes, and writes docs/latest-qa-report.md."""
 
+import json
 import subprocess
 import sys
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
+SCRIPTS_DIR = ROOT_DIR / "scripts"
+TESTS_DIR = ROOT_DIR / "tests"
+SAMPLE_DATA_DIR = ROOT_DIR / "sample_data"
+REPORT_PATH = ROOT_DIR / "docs" / "latest-qa-report.md"
 
-CHECKS = [
-    (
-        "Lesson Data Validator",
-        [sys.executable, str(ROOT_DIR / "scripts" / "validate_lessons.py")],
-    ),
-    (
-        "Quiz Bank Validator",
-        [sys.executable, str(ROOT_DIR / "scripts" / "validate_quizzes.py")],
-    ),
-    (
-        "Unit Test Suite (tests/)",
-        [sys.executable, "-B", "-m", "unittest", "discover", "-s", str(ROOT_DIR / "tests"), "-v"],
-    ),
-]
+
+def discover_checks():
+    """Discover validator scripts in scripts/ (excluding self) and unittest suite in tests/."""
+    checks = []
+    for script in sorted(SCRIPTS_DIR.glob("*.py")):
+        if script.name == Path(__file__).name:
+            continue
+        checks.append(
+            (
+                f"Validator: {script.name}",
+                [sys.executable, str(script)],
+            )
+        )
+    if TESTS_DIR.exists():
+        checks.append(
+            (
+                "Unit Tests: tests/",
+                [sys.executable, "-B", "-m", "unittest", "discover", "-s", str(TESTS_DIR), "-v"],
+            )
+        )
+    return checks
+
+
+def audit_sample_data():
+    """Measure byte sizes and record counts of sample_data/*.json files."""
+    audits = []
+    for json_file in sorted(SAMPLE_DATA_DIR.glob("*.json")):
+        size_bytes = json_file.stat().st_size
+        detail = f"{size_bytes:,} bytes ({size_bytes / 1024:.2f} KB)"
+        try:
+            data = json.loads(json_file.read_text(encoding="utf-8"))
+            if "lessons" in data:
+                detail += f" | {len(data['lessons'])} lessons"
+            elif "questions" in data:
+                detail += f" | {len(data['questions'])} questions"
+            elif data.get("isQaFixtureData"):
+                detail += " | QA sync fixtures"
+        except (OSError, json.JSONDecodeError) as exc:
+            detail += f" | JSON error: {exc}"
+        audits.append((json_file.name, size_bytes, detail))
+    return audits
 
 
 def run_check(name, command):
-    """Run a single QA check command and return result metadata."""
+    """Execute a single QA check and capture output, exit code, and duration."""
     start = time.perf_counter()
     proc = subprocess.run(
         command,
@@ -35,45 +68,94 @@ def run_check(name, command):
         errors="replace",
     )
     elapsed = time.perf_counter() - start
+    combined = "\n".join(part for part in (proc.stdout.strip(), proc.stderr.strip()) if part)
+    first_line = combined.splitlines()[0] if combined else "(no output)"
+    if name.startswith("Unit Tests:") and combined:
+        for line in reversed(combined.splitlines()):
+            if line.startswith("Ran "):
+                first_line = line
+                break
     return {
         "name": name,
         "returncode": proc.returncode,
         "elapsed": elapsed,
-        "stdout": proc.stdout.strip(),
-        "stderr": proc.stderr.strip(),
+        "summary": first_line,
+        "output": combined,
     }
 
 
-def main():
-    results = [run_check(name, cmd) for name, cmd in CHECKS]
+def write_markdown_report(timestamp_utc, results, audits):
+    """Persist the exact QA run results to docs/latest-qa-report.md."""
+    failures = [r for r in results if r["returncode"] != 0]
+    total_bytes = sum(item[1] for item in audits)
 
-    print("=" * 72)
-    print("VIDYASETU QA RUNBOOK SUMMARY")
-    print("=" * 72)
-    print(f"{'Check Name':<32} {'Status':<10} {'Exit':<6} {'Time (s)':<8}")
-    print("-" * 72)
-
-    failures = []
-    for res in results:
-        status = "PASS" if res["returncode"] == 0 else "FAIL"
-        print(
-            f"{res['name']:<32} {status:<10} {res['returncode']:<6} {res['elapsed']:<8.3f}"
+    lines = [
+        "# VidyaSetu – Latest Automated QA Report",
+        "",
+        f"- **Generated (UTC):** `{timestamp_utc}`",
+        f"- **Runner:** `scripts/run_qa_checks.py`",
+        f"- **Overall Result:** `{'PASS' if not failures else 'FAIL'}` ({len(results) - len(failures)}/{len(results)} checks passed)",
+        "",
+        "## 1. Checks Executed",
+        "",
+        "| Check Name | Status | Exit Code | Duration (s) | Details |",
+        "| :--- | :--- | :--- | :--- | :--- |",
+    ]
+    for r in results:
+        status = "PASS" if r["returncode"] == 0 else "FAIL"
+        lines.append(
+            f"| {r['name']} | {status} | {r['returncode']} | {r['elapsed']:.3f} | {r['summary']} |"
         )
-        if res["returncode"] != 0:
-            failures.append(res)
 
-    print("-" * 72)
-    print(
-        f"Total Checks: {len(results)} | Passed: {len(results) - len(failures)} | Failed: {len(failures)}"
+    lines.extend(
+        [
+            "",
+            "## 2. Low-Bandwidth Payload Audit (`sample_data/*.json`)",
+            "",
+            "| File | Size (Bytes) | Size (KB) | Notes |",
+            "| :--- | :--- | :--- | :--- |",
+        ]
     )
+    for fname, size_bytes, detail in audits:
+        notes = detail.split("|", 1)[1].strip() if "|" in detail else "JSON payload"
+        lines.append(f"| `sample_data/{fname}` | {size_bytes:,} | {size_bytes / 1024:.2f} KB | {notes} |")
+    lines.append(f"| **Total** | **{total_bytes:,}** | **{total_bytes / 1024:.2f} KB** | Offline-ready UTF-8 JSON |")
 
-    for res in results:
-        print(f"\n--- {res['name']} ---")
-        if res["stdout"]:
-            print(res["stdout"])
-        if res["stderr"]:
-            print(res["stderr"])
+    lines.extend(["", "## 3. Raw Check Outputs", ""])
+    for r in results:
+        lines.append(f"### {r['name']}")
+        lines.append("```text")
+        lines.append(r["output"] or "(no output)")
+        lines.append("```")
+        lines.append("")
 
+    REPORT_PATH.write_text("\n".join(lines), encoding="utf-8")
+
+
+def main():
+    timestamp_utc = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    checks = discover_checks()
+    audits = audit_sample_data()
+    results = [run_check(name, cmd) for name, cmd in checks]
+    failures = [r for r in results if r["returncode"] != 0]
+
+    print("=" * 84)
+    print(f"VIDYASETU AUTOMATED QA RUNBOOK ({timestamp_utc})")
+    print("=" * 84)
+    print(f"{'Check Name':<30} {'Status':<8} {'Duration':<10} {'Details'}")
+    print("-" * 84)
+    for r in results:
+        status = "PASS" if r["returncode"] == 0 else "FAIL"
+        print(f"{r['name']:<30} {status:<8} {r['elapsed']:<10.3f} {r['summary']}")
+    print("-" * 84)
+    print("Low-Bandwidth Sample Data Sizes:")
+    for fname, _, detail in audits:
+        print(f"  - sample_data/{fname}: {detail}")
+    print("-" * 84)
+    print(f"Total Checks: {len(results)} | Passed: {len(results) - len(failures)} | Failed: {len(failures)}")
+
+    write_markdown_report(timestamp_utc, results, audits)
+    print(f"Report written to: {REPORT_PATH.relative_to(ROOT_DIR)}")
     sys.exit(1 if failures else 0)
 
 

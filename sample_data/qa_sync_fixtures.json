@@ -1,0 +1,149 @@
+{
+  "schemaVersion": "1.0.0",
+  "dataset": "VidyaSetu QA Offline & Sync Test Fixtures",
+  "isQaFixtureData": true,
+  "fixtureNotice": "QA TEST FIXTURE DATA ONLY — non-production mock payloads used to verify offline queue, idempotency, timestamp ordering, and error rejection.",
+  "validLessonIds": [
+    "SCI-G8-EN-001",
+    "SCI-G8-TE-001",
+    "SCI-G8-EN-002",
+    "SCI-G8-TE-002",
+    "SCI-G8-EN-003",
+    "SCI-G8-TE-003",
+    "MATH-G8-EN-001",
+    "MATH-G8-TE-001",
+    "EVS-G8-EN-001",
+    "EVS-G8-TE-001"
+  ],
+  "validCompletionEvents": [
+    {
+      "event_id": "qa-evt-en-001",
+      "lesson_id": "SCI-G8-EN-001",
+      "event_type": "lesson_completion",
+      "language_code": "en",
+      "status": "completed",
+      "score": 3,
+      "max_score": 3,
+      "user_note": "Reviewed chlorophyll and stomata diagram offline.",
+      "client_timestamp_utc": "2026-12-27T00:10:00Z"
+    },
+    {
+      "event_id": "qa-evt-te-001",
+      "lesson_id": "SCI-G8-TE-001",
+      "event_type": "lesson_completion",
+      "language_code": "te",
+      "status": "completed",
+      "score": 3,
+      "max_score": 3,
+      "user_note": "కిరణజన్య సంయోగక్రియ సమీకరణం మరియు పత్రహరితం గురించి చదివాను.",
+      "client_timestamp_utc": "2026-12-27T00:12:00Z"
+    }
+  ],
+  "duplicateEventBatch": [
+    {
+      "event_id": "qa-evt-dup-100",
+      "lesson_id": "MATH-G8-EN-001",
+      "event_type": "quiz_attempt",
+      "language_code": "en",
+      "status": "completed",
+      "score": 2,
+      "max_score": 3,
+      "user_note": "First submission before network blip.",
+      "client_timestamp_utc": "2026-12-27T00:15:00Z"
+    },
+    {
+      "event_id": "qa-evt-dup-100",
+      "lesson_id": "MATH-G8-EN-001",
+      "event_type": "quiz_attempt",
+      "language_code": "en",
+      "status": "completed",
+      "score": 2,
+      "max_score": 3,
+      "user_note": "Duplicate retry submission with identical event_id.",
+      "client_timestamp_utc": "2026-12-27T00:15:05Z"
+    }
+  ],
+  "outOfOrderTimestampBatch": [
+    {
+      "event_id": "qa-evt-ooo-003",
+      "lesson_id": "EVS-G8-TE-001",
+      "event_type": "lesson_status",
+      "language_code": "te",
+      "status": "completed",
+      "user_note": "పాఠం పూర్తయింది.",
+      "client_timestamp_utc": "2026-12-27T00:25:00Z"
+    },
+    {
+      "event_id": "qa-evt-ooo-001",
+      "lesson_id": "EVS-G8-TE-001",
+      "event_type": "lesson_status",
+      "language_code": "te",
+      "status": "not_started",
+      "user_note": "Initial cached state.",
+      "client_timestamp_utc": "2026-12-27T00:05:00Z"
+    },
+    {
+      "event_id": "qa-evt-ooo-002",
+      "lesson_id": "EVS-G8-TE-001",
+      "event_type": "lesson_status",
+      "language_code": "te",
+      "status": "in_progress",
+      "user_note": "చదువుతున్నాను.",
+      "client_timestamp_utc": "2026-12-27T00:15:00Z"
+    }
+  ],
+  "interruptedBatch": [
+    {
+      "event_id": "qa-evt-int-001",
+      "lesson_id": "SCI-G8-EN-002",
+      "event_type": "lesson_status",
+      "language_code": "en",
+      "status": "in_progress",
+      "user_note": "Valid record before simulated connection drop.",
+      "client_timestamp_utc": "2026-12-27T00:30:00Z"
+    },
+    {
+      "event_id": "qa-evt-int-002",
+      "lesson_id": "UNKNOWN-LESSON-999",
+      "event_type": "lesson_status",
+      "language_code": "en",
+      "status": "completed",
+      "user_note": "Invalid lesson_id in partial batch.",
+      "client_timestamp_utc": "2026-12-27T00:31:00Z"
+    }
+  ],
+  "malformedPayloads": [
+    {
+      "case": "missing_event_id",
+      "payload": {
+        "lesson_id": "SCI-G8-EN-001",
+        "event_type": "lesson_completion",
+        "status": "completed",
+        "user_note": "Missing event_id field.",
+        "client_timestamp_utc": "2026-12-27T00:35:00Z"
+      }
+    },
+    {
+      "case": "invalid_lesson_id",
+      "payload": {
+        "event_id": "qa-evt-bad-002",
+        "lesson_id": "NON-EXISTENT-000",
+        "event_type": "lesson_completion",
+        "status": "completed",
+        "user_note": "References non-existent lesson.",
+        "client_timestamp_utc": "2026-12-27T00:36:00Z"
+      }
+    },
+    {
+      "case": "empty_user_note",
+      "payload": {
+        "event_id": "qa-evt-bad-003",
+        "lesson_id": "SCI-G8-TE-003",
+        "event_type": "study_note",
+        "status": "in_progress",
+        "user_note": "   ",
+        "client_timestamp_utc": "2026-12-27T00:37:00Z"
+      }
+    }
+  ]
+}

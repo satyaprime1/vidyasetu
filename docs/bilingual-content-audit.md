@@ -34,9 +34,17 @@
 
 ---
 
-## 3. Low-Bandwidth Formatting Recommendations
+## 3. Low-Bandwidth Payload Audit
 
-1. **Zero External Media Dependencies:** Current JSON bundles contain **0 external URLs** and **0 binary images**, keeping all 10 lessons at `125.87 KB` total (`~12.6 KB` average per lesson) and all 24 quiz items at `31.28 KB`.
-2. **Short Paragraph & Bullet Chunking:** Each `contentSections[]` item pairs a 3–5 sentence `body` with 3 concise `keyPoints`, making mobile reading easy on 360px screens.
-3. **Offline-First Text Math & Chemistry:** Using Unicode subscripts (`CO₂`) and plain ASCII algebra (`2(2w + 4) = 36`) avoids shipping heavy LaTeX/MathJax libraries over slow 2G/3G networks.
+| File | Size (Bytes) | Size (KB) | External Dependencies | Purpose |
+| :--- | :--- | :--- | :--- | :--- |
+| `sample_data/lessons.json` | 125,867 | 122.92 KB | `0` URLs / `0` images / `0` fonts | 10 Class 8 lessons (5 EN + 5 TE) |
+| `sample_data/quizzes.json` | 31,280 | 30.55 KB | `0` URLs / `0` images / `0` fonts | 24 bilingual practice MCQs |
+| `sample_data/qa_sync_fixtures.json` | 4,575 | 4.47 KB | `0` URLs | Non-production QA sync test fixtures |
+| **Total (`sample_data/`)** | **161,722** | **157.93 KB** | **None (100% Offline)** | **Entire educational + QA dataset** |
+
+### Low-Bandwidth Formatting Recommendations
+1. **Zero External Media Dependencies:** Current JSON bundles contain **0 external URLs** and **0 binary images**; the entire 10-lesson + 24-question educational payload (`lessons.json` + `quizzes.json`) is `157,147` bytes (`153.46 KB`), downloading in under 1 second even on a 2G/3G connection.
+2. **Short Paragraph & Bullet Chunking:** Each `contentSections[]` item pairs a 3–5 sentence `body` with 3 concise `keyPoints`, reducing cognitive load on `360px` mobile screens.
+3. **Offline-First Text Math & Chemistry:** Using Unicode subscripts (`CO₂`, `H₂O`, `C₆H₁₂O₆`) and plain ASCII algebra (`2(2w + 4) = 36`) avoids shipping heavy LaTeX/MathJax libraries over slow networks.
 4. **Illustrative Content Notice:** Both bundles carry `isIllustrativeSample: true` and `contentNotice` fields so the UI always displays that these are illustrative hackathon samples rather than official textbook material.

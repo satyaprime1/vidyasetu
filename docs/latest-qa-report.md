@@ -1,0 +1,70 @@
+# VidyaSetu – Latest Automated QA Report
+
+- **Generated (UTC):** `2026-12-26T19:13:54Z`
+- **Runner:** `scripts/run_qa_checks.py`
+- **Overall Result:** `PASS` (3/3 checks passed)
+
+## 1. Checks Executed
+
+| Check Name | Status | Exit Code | Duration (s) | Details |
+| :--- | :--- | :--- | :--- | :--- |
+| Validator: validate_lessons.py | PASS | 0 | 0.046 | [PASS] Validated lessons.json (10 lessons, 125867 bytes). |
+| Validator: validate_quizzes.py | PASS | 0 | 0.044 | [PASS] Validated quizzes.json (24 questions, 31280 bytes). |
+| Unit Tests: tests/ | PASS | 0 | 0.103 | Ran 23 tests in 0.014s |
+
+## 2. Low-Bandwidth Payload Audit (`sample_data/*.json`)
+
+| File | Size (Bytes) | Size (KB) | Notes |
+| :--- | :--- | :--- | :--- |
+| `sample_data/lessons.json` | 125,867 | 122.92 KB | 10 lessons |
+| `sample_data/qa_sync_fixtures.json` | 4,575 | 4.47 KB | QA sync fixtures |
+| `sample_data/quizzes.json` | 31,280 | 30.55 KB | 24 questions |
+| **Total** | **161,722** | **157.93 KB** | Offline-ready UTF-8 JSON |
+
+## 3. Raw Check Outputs
+
+### Validator: validate_lessons.py
+```text
+[PASS] Validated lessons.json (10 lessons, 125867 bytes).
+[PASS] Unique lesson IDs: SCI-G8-EN-001, SCI-G8-TE-001, SCI-G8-EN-002, SCI-G8-TE-002, SCI-G8-EN-003, SCI-G8-TE-003, MATH-G8-EN-001, MATH-G8-TE-001, EVS-G8-EN-001, EVS-G8-TE-001
+[PASS] Schema consistency, quiz integrity, offline constraints, and Telugu Unicode checks passed.
+```
+
+### Validator: validate_quizzes.py
+```text
+[PASS] Validated quizzes.json (24 questions, 31280 bytes).
+[PASS] All 24 question IDs are unique and reference valid lessons in lessons.json.
+[PASS] Languages: en, te | Difficulties: challenging, easy, medium.
+```
+
+### Unit Tests: tests/
+```text
+test_both_lessons_have_three_practice_questions (test_lesson_data.TestLessonData.test_both_lessons_have_three_practice_questions) ... ok
+test_expected_languages_and_telugu_unicode (test_lesson_data.TestLessonData.test_expected_languages_and_telugu_unicode) ... ok
+test_json_loads_successfully (test_lesson_data.TestLessonData.test_json_loads_successfully) ... ok
+test_lesson_ids_are_unique (test_lesson_data.TestLessonData.test_lesson_ids_are_unique) ... ok
+test_lesson_structures_are_consistent (test_lesson_data.TestLessonData.test_lesson_structures_are_consistent) ... ok
+test_lessons_exist_for_english_and_telugu (test_lesson_data.TestLessonData.test_lessons_exist_for_english_and_telugu) ... ok
+test_required_fields_are_present (test_lesson_data.TestLessonData.test_required_fields_are_present) ... ok
+test_duplicate_event_id_detection_catches_exact_duplicates (test_offline_and_sync_contracts.TestOfflineAndSyncContracts.test_duplicate_event_id_detection_catches_exact_duplicates) ... ok
+test_interrupted_batch_handles_partial_valid_and_invalid_records (test_offline_and_sync_contracts.TestOfflineAndSyncContracts.test_interrupted_batch_handles_partial_valid_and_invalid_records) ... ok
+test_malformed_json_rejected_by_validators (test_offline_and_sync_contracts.TestOfflineAndSyncContracts.test_malformed_json_rejected_by_validators) ... ok
+test_malformed_payloads_flagged_with_clear_error_reasons (test_offline_and_sync_contracts.TestOfflineAndSyncContracts.test_malformed_payloads_flagged_with_clear_error_reasons) ... ok
+test_out_of_order_timestamp_sorting_is_deterministic (test_offline_and_sync_contracts.TestOfflineAndSyncContracts.test_out_of_order_timestamp_sorting_is_deterministic) ... ok
+test_qa_sync_fixtures_load_cleanly_with_utf8 (test_offline_and_sync_contracts.TestOfflineAndSyncContracts.test_qa_sync_fixtures_load_cleanly_with_utf8) ... ok
+test_utf8_and_telugu_unicode_integrity_and_quiz_cross_references (test_offline_and_sync_contracts.TestOfflineAndSyncContracts.test_utf8_and_telugu_unicode_integrity_and_quiz_cross_references) ... ok
+test_valid_completion_events_accepted (test_offline_and_sync_contracts.TestOfflineAndSyncContracts.test_valid_completion_events_accepted) ... ok
+test_all_lesson_references_exist (test_quiz_data.TestQuizData.test_all_lesson_references_exist) ... ok
+test_all_question_ids_are_unique (test_quiz_data.TestQuizData.test_all_question_ids_are_unique) ... ok
+test_english_and_telugu_questions_are_available (test_quiz_data.TestQuizData.test_english_and_telugu_questions_are_available) ... ok
+test_every_question_has_four_options (test_quiz_data.TestQuizData.test_every_question_has_four_options) ... ok
+test_every_question_has_valid_answer (test_quiz_data.TestQuizData.test_every_question_has_valid_answer) ... ok
+test_explanations_are_not_empty (test_quiz_data.TestQuizData.test_explanations_are_not_empty) ... ok
+test_quiz_json_loads_successfully (test_quiz_data.TestQuizData.test_quiz_json_loads_successfully) ... ok
+test_required_fields_and_difficulties_present (test_quiz_data.TestQuizData.test_required_fields_and_difficulties_present) ... ok
+
+----------------------------------------------------------------------
+Ran 23 tests in 0.014s
+
+OK
+```
