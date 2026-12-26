@@ -130,6 +130,10 @@ SCHEMA_STATEMENTS = [
         ON notes (student_id, lesson_id);
     """,
     """
+    CREATE INDEX IF NOT EXISTS idx_notes_student_updated
+        ON notes (student_id, updated_at DESC, id DESC);
+    """,
+    """
     CREATE TABLE IF NOT EXISTS quizzes (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         lesson_id INTEGER NOT NULL UNIQUE,

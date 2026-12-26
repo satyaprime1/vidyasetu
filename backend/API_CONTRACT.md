@@ -31,6 +31,7 @@ Returns paginated lessons from SQLite ordered deterministically by `id ASC`, wit
   - `subject` (`string`, non-empty, case-insensitive)
   - `class` (`string`, non-empty, case-insensitive, e.g., `Class 8`)
   - `grade` (`string`, alias for `class`; returns `400` if both `class` and `grade` are provided with conflicting values)
+  - `q` (`string`, non-empty, max 100 chars; case-insensitive keyword search across `title`, `telugu_title`, `summary`, and `lesson_code`)
   - `page` (`integer >= 1`, default: `1`)
   - `limit` (`integer 1..50`, default: `10`, configurable via `DEFAULT_PAGE_SIZE` and `MAX_PAGE_SIZE`)
 - **Example Requests**:
@@ -403,3 +404,11 @@ Generates deterministic, ranked revision recommendations from stored `quiz_respo
   }
   ```
 - **Error Responses**: `400 Bad Request` (missing `student_id`), `500 Internal Server Error`.
+
+---
+
+## 10. `/api/notes` (Student Bilingual Study Notes CRUD)
+- `GET /api/notes?student_id=<id>&lesson_id=<id>&language=<en|te|bilingual>&page=1&limit=10`: Lists paginated notes ordered by `updated_at DESC, id DESC`.
+- `POST /api/notes`: Creates a note (`student_id`, `title`, `body`, optional `lesson_id`, `language`, `sync_event_id` with idempotent `200`/`409` handling).
+- `PUT / PATCH /api/notes/<id>`: Updates a note owned by `student_id` (`403` if owned by another student, `404` if missing).
+- `DELETE /api/notes/<id>?student_id=<id>`: Deletes a note owned by `student_id` (`403`/`404`).

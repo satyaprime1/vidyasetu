@@ -95,6 +95,10 @@ Run `python benchmark_sync.py` (measures `time.perf_counter()`, SQLite trace ope
 | 500 events | 3325.01 ms | 137.52 ms | 3001 | 1008 | 65.13 ms | 18.39 ms | 6 |
 | 1000 events | 6543.86 ms | 222.82 ms | 6001 | 2009 | 144.41 ms | 26.74 ms | 7 |
 
+- **Student Notes & Lesson Search (`routes/notes.py`, `services/notes_service.py`, `routes/lessons.py`)**:
+  - `GET/POST/PUT/PATCH/DELETE /api/notes` with ownership checks (`403`), idempotent `sync_event_id`, and `idx_notes_student_updated`.
+  - `GET /api/lessons?q=<keyword>` for bilingual keyword search across lesson titles, summaries, and codes.
+
 - **Round 3.1 Production Hardening & Observability**:
   - **Observability (`services/observability.py`)**: Assigns/propagates sanitized `X-Request-ID` headers on every request/response and logs structured latency (`request_id`, `method`, `path`, `status`, `duration_ms`) without logging secrets or answers.
   - **Database Lifecycle & Indexes (`database.py`, `services/database_health.py`)**: Added `db_session`/`db_transaction` context managers, `PRAGMA cache_size = -16000`, and composite indexes `idx_quiz_attempts_student_attempted` and `idx_activity_events_student_ts` (eliminating temp B-tree sorts).

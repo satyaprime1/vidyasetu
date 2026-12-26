@@ -9,7 +9,11 @@ from services.validation import error_response, parse_positive_int
 
 lessons_bp = Blueprint("lessons", __name__, url_prefix="/api")
 
-ALLOWED_LIST_PARAMS = {"subject", "class", "grade", "page", "limit"}
+ALLOWED_LIST_PARAMS = {"subject", "class", "grade", "page", "limit", "q"}
+
+
+def _escape_like(term):
+    return term.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
 
 
 def _derive_language_info(has_en, has_te):
@@ -71,6 +75,7 @@ def list_lessons():
     subject = request.args.get("subject")
     class_filter = request.args.get("class")
     grade_filter = request.args.get("grade")
+    search_q = request.args.get("q")
 
     if (
         class_filter is not None
@@ -88,6 +93,11 @@ def list_lessons():
         return error_response("'subject' query parameter cannot be empty", 400)
     if effective_class is not None and not effective_class.strip():
         return error_response("'class' query parameter cannot be empty", 400)
+    if search_q is not None:
+        if not search_q.strip():
+            return error_response("'q' query parameter cannot be empty", 400)
+        if len(search_q.strip()) > 100:
+            return error_response("'q' query parameter cannot exceed 100 characters", 400)
 
     where_clauses = ["1=1"]
     params = []
@@ -98,6 +108,15 @@ def list_lessons():
     if effective_class is not None:
         where_clauses.append("LOWER(grade) = LOWER(?)")
         params.append(effective_class.strip())
+    if search_q is not None:
+        like_pattern = f"%{_escape_like(search_q.strip().lower())}%"
+        where_clauses.append(
+            "(LOWER(title) LIKE ? ESCAPE '\\' "
+            "OR LOWER(COALESCE(telugu_title, '')) LIKE ? ESCAPE '\\' "
+            "OR LOWER(COALESCE(summary, '')) LIKE ? ESCAPE '\\' "
+            "OR LOWER(lesson_code) LIKE ? ESCAPE '\\')"
+        )
+        params.extend([like_pattern, like_pattern, like_pattern, like_pattern])
 
     where_sql = " AND ".join(where_clauses)
     offset = (page - 1) * limit
