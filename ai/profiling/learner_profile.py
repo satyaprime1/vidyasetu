@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from ai.profiling.evidence_analyzer import assess_evidence_confidence
 from ai.profiling.performance_trend import compute_performance_trend
 from ai.profiling.topic_mastery_analyzer import analyze_topic_mastery
 
@@ -45,11 +46,13 @@ def build_learner_profile(
         effective_status = (
             "improving" if trend_info["trend"] == "improving" and status == "developing" else status
         )
+        ev = assess_evidence_confidence(info["attempts"], info["misses"])
         topic_profiles.append(
             {
                 "topic": topic,
                 "status": effective_status,
                 "evidence": info["evidence"],
+                "confidence": ev["confidence"],
                 "trend": trend_info["trend"],
                 "recommended_action": action,
                 "accuracy_percent": info["accuracy_percent"],
