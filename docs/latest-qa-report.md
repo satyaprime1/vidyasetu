@@ -1,6 +1,6 @@
 # VidyaSetu – Latest Automated QA Report
 
-- **Generated (UTC):** `2026-12-26T22:49:22Z`
+- **Generated (UTC):** `2026-12-26T23:14:54Z`
 - **Runner:** `scripts/run_qa_checks.py`
 - **Overall Result:** `PASS` (4/4 checks passed)
 
@@ -8,10 +8,10 @@
 
 | Check Name | Status | Exit Code | Duration (s) | Details |
 | :--- | :--- | :--- | :--- | :--- |
-| Validator: audit_offline_readiness.py | PASS | 0 | 0.049 | [PASS] Offline readiness audit: 4 files, core=160,110 bytes (156.36 KB / 500 KB budget). |
-| Validator: validate_lessons.py | PASS | 0 | 0.045 | [PASS] Validated lessons.json (10 lessons, 127316 bytes). |
-| Validator: validate_quizzes.py | PASS | 0 | 0.050 | [PASS] Validated quizzes.json (24 questions, 31280 bytes). |
-| Unit Tests: tests/ | PASS | 0 | 0.108 | Ran 36 tests in 0.016s |
+| Validator: audit_offline_readiness.py | PASS | 0 | 0.045 | [PASS] Offline readiness audit: 4 files, core=160,110 bytes (156.36 KB / 500 KB budget). |
+| Validator: validate_lessons.py | PASS | 0 | 0.044 | [PASS] Validated lessons.json (10 lessons, 127316 bytes). |
+| Validator: validate_quizzes.py | PASS | 0 | 0.045 | [PASS] Validated quizzes.json (24 questions, 31280 bytes). |
+| Unit Tests: tests/ | PASS | 0 | 0.107 | Ran 36 tests in 0.016s |
 
 ## 2. Low-Bandwidth Payload Audit (`sample_data/*.json`)
 
