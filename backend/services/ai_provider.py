@@ -12,7 +12,9 @@ class AssistantProvider(ABC):
         """Return a short identifier for the provider (e.g., 'gemini')."""
 
     @abstractmethod
-    def generate_answer(self, question, language, lesson_context=None):
+    def generate_answer(
+        self, question, language, lesson_context=None, subject_context=None
+    ):
         """Generate an answer dict with keys: answer, language, source."""
 
 

@@ -31,6 +31,9 @@ class Config:
     SQLITE_TIMEOUT_SECONDS = float(
         os.environ.get("SQLITE_TIMEOUT_SECONDS", "30.0")
     )
+    AI_PROVIDER_TIMEOUT_SECONDS = float(
+        os.environ.get("AI_PROVIDER_TIMEOUT_SECONDS", "15.0")
+    )
     CORS_ORIGINS = [
         origin.strip()
         for origin in os.environ.get(

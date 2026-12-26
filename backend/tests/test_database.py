@@ -17,6 +17,7 @@ class TestDatabaseInitialization(unittest.TestCase):
         "notes",
         "quizzes",
         "quiz_questions",
+        "quiz_responses",
         "lesson_change_log",
     }
 

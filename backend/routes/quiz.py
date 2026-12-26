@@ -1,10 +1,15 @@
-"""Server-graded quiz submission route for VidyaSetu."""
+"""Server-graded quiz management, submission, and history routes."""
 
 import json
 import sqlite3
 import uuid
-from flask import Blueprint, current_app, jsonify
+from flask import Blueprint, current_app, jsonify, request
 from database import get_db_connection
+from services.quiz_service import (
+    fetch_quiz_attempt_history,
+    persist_generated_quiz,
+    validate_generated_quiz_payload,
+)
 from services.validation import (
     error_response,
     parse_json_body,
@@ -58,9 +63,71 @@ def _normalize_answers(raw_answers):
     return None, "'answers' must be an object mapping question_id to option or a list of answer objects"
 
 
+@quiz_bp.route("/quiz/generate", methods=["POST"])
+def store_generated_quiz():
+    """Validate and persist AI-generated quiz questions for a lesson."""
+    data, err_resp = parse_json_body()
+    if err_resp:
+        return err_resp
+
+    validated, err = validate_generated_quiz_payload(data)
+    if err:
+        return error_response(err, 400)
+
+    try:
+        conn = get_db_connection(current_app.config.get("DATABASE_PATH"))
+        try:
+            with conn:
+                quiz_payload, not_found_err = persist_generated_quiz(conn, validated)
+                if not_found_err:
+                    return error_response(not_found_err, 404)
+        finally:
+            conn.close()
+    except sqlite3.Error:
+        return error_response("Database error while saving generated quiz", 500)
+
+    return jsonify({"status": "success", "quiz": quiz_payload}), 201
+
+
+@quiz_bp.route("/quiz/attempts", methods=["GET"])
+def get_quiz_attempts():
+    """Return student quiz attempt history and topic-wise results."""
+    student_id = request.args.get("student_id")
+    if not isinstance(student_id, str) or not student_id.strip():
+        return error_response("'student_id' query parameter is required", 400)
+    student_id = student_id.strip()
+
+    lesson_id = None
+    raw_lesson_id = request.args.get("lesson_id")
+    if raw_lesson_id is not None:
+        lesson_id, err = parse_positive_int(raw_lesson_id, "lesson_id")
+        if err:
+            return error_response(err, 400)
+
+    try:
+        conn = get_db_connection(current_app.config.get("DATABASE_PATH"))
+        try:
+            history = fetch_quiz_attempt_history(conn, student_id, lesson_id)
+        finally:
+            conn.close()
+    except sqlite3.Error:
+        return error_response("Database error while fetching quiz attempts", 500)
+
+    return (
+        jsonify(
+            {
+                "status": "success",
+                "student_id": student_id,
+                **history,
+            }
+        ),
+        200,
+    )
+
+
 @quiz_bp.route("/quiz/submit", methods=["POST"])
 def submit_quiz():
-    """Validate answers, grade quiz on the server, and persist the attempt."""
+    """Validate answers, grade quiz on the server, persist attempt and responses."""
     data, err_resp = parse_json_body()
     if err_resp:
         return err_resp
@@ -97,8 +164,8 @@ def submit_quiz():
                     return error_response("Quiz not found", 404)
 
                 question_rows = conn.execute(
-                    "SELECT id, options_json, correct_option FROM quiz_questions "
-                    "WHERE quiz_id = ? ORDER BY id ASC;",
+                    "SELECT id, options_json, correct_option, explanation "
+                    "FROM quiz_questions WHERE quiz_id = ? ORDER BY id ASC;",
                     (quiz_id,),
                 ).fetchall()
                 if not question_rows:
@@ -141,6 +208,8 @@ def submit_quiz():
                                     "student_id": student_id,
                                     "score": existing_attempt["score"],
                                     "total_questions": existing_attempt["total_questions"],
+                                    "correct_count": existing_attempt["score"],
+                                    "incorrect_count": existing_attempt["total_questions"] - existing_attempt["score"],
                                     "percentage": percentage,
                                     "feedback": _build_feedback(percentage),
                                     "sync_event_id": sync_event_id,
@@ -152,6 +221,7 @@ def submit_quiz():
 
                 score = 0
                 results = []
+                response_rows = []
                 for q_id, q_row in questions_by_id.items():
                     valid_options = json.loads(q_row["options_json"])
                     chosen = submitted_answers[q_id]
@@ -163,7 +233,14 @@ def submit_quiz():
                     is_correct = chosen == q_row["correct_option"]
                     if is_correct:
                         score += 1
-                    results.append({"question_id": q_id, "is_correct": is_correct})
+                    results.append(
+                        {
+                            "question_id": q_id,
+                            "is_correct": is_correct,
+                            "explanation": q_row["explanation"],
+                        }
+                    )
+                    response_rows.append((q_id, chosen, 1 if is_correct else 0))
 
                 total_questions = len(questions_by_id)
                 percentage = round((score * 100.0) / total_questions, 2)
@@ -187,10 +264,18 @@ def submit_quiz():
                     ),
                 )
                 attempt_id = cursor.lastrowid
+
+                conn.executemany(
+                    """
+                    INSERT INTO quiz_responses (attempt_id, question_id, selected_option, is_correct)
+                    VALUES (?, ?, ?, ?);
+                    """,
+                    [(attempt_id, q_id, chosen, corr) for q_id, chosen, corr in response_rows],
+                )
         finally:
             conn.close()
-    except sqlite3.Error as exc:
-        return error_response(f"Database error while grading quiz: {exc}", 500)
+    except sqlite3.Error:
+        return error_response("Database error while grading quiz", 500)
 
     return (
         jsonify(
@@ -204,6 +289,8 @@ def submit_quiz():
                     "student_id": student_id,
                     "score": score,
                     "total_questions": total_questions,
+                    "correct_count": score,
+                    "incorrect_count": total_questions - score,
                     "percentage": percentage,
                     "feedback": _build_feedback(percentage),
                     "results": results,

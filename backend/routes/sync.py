@@ -2,6 +2,7 @@
 
 import json
 import sqlite3
+from datetime import datetime, timezone
 from flask import Blueprint, current_app, jsonify
 from database import get_db_connection
 from services.validation import (
@@ -25,18 +26,47 @@ def _chunked(seq, size=SQLITE_IN_CHUNK_SIZE):
         yield seq[i : i + size]
 
 
-def _fetch_existing_event_ids(conn, event_ids):
-    """Bulk-fetch already-synced event IDs in chunked IN queries."""
-    existing = set()
+def _parse_iso_dt(value):
+    normalized = value.strip()
+    if normalized.endswith("Z"):
+        normalized = normalized[:-1] + "+00:00"
+    dt = datetime.fromisoformat(normalized)
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    return dt
+
+
+def _fetch_existing_events(conn, event_ids):
+    """Bulk-fetch already-synced event records in chunked IN queries."""
+    existing = {}
     unique_ids = list(dict.fromkeys(event_ids))
     for chunk in _chunked(unique_ids):
         placeholders = ",".join("?" for _ in chunk)
         rows = conn.execute(
-            f"SELECT event_id FROM activity_events WHERE event_id IN ({placeholders});",
+            f"SELECT event_id, entity_type, entity_id, payload_json "
+            f"FROM activity_events WHERE event_id IN ({placeholders});",
             chunk,
         ).fetchall()
-        existing.update(row["event_id"] for row in rows)
+        for row in rows:
+            existing[row["event_id"]] = row
     return existing
+
+
+def _fetch_existing_progress_timestamps(conn, student_id, lesson_ids):
+    """Bulk-fetch existing last_accessed_at timestamps for student lessons."""
+    timestamps = {}
+    unique_ids = list(dict.fromkeys(lesson_ids))
+    for chunk in _chunked(unique_ids):
+        placeholders = ",".join("?" for _ in chunk)
+        rows = conn.execute(
+            f"SELECT lesson_id, last_accessed_at FROM learning_progress "
+            f"WHERE student_id = ? AND lesson_id IN ({placeholders});",
+            [student_id, *chunk],
+        ).fetchall()
+        for row in rows:
+            if row["last_accessed_at"]:
+                timestamps[row["lesson_id"]] = row["last_accessed_at"]
+    return timestamps
 
 
 def _fetch_valid_lesson_ids(conn, lesson_ids):
@@ -261,9 +291,10 @@ def sync_events():
     applied_event_ids = []
     skipped_duplicate_ids = []
     rejected_events = []
+    conflicts = []
 
-    # Step 1: In-memory shape + payload validation and intra-batch duplicate detection
-    seen_in_batch = set()
+    # Step 1: In-memory shape + payload validation and intra-batch duplicate/conflict detection
+    seen_in_batch = {}
     candidates = []
     referenced_lesson_ids = []
 
@@ -278,9 +309,23 @@ def sync_events():
 
         event_id = validated["event_id"]
         if event_id in seen_in_batch:
-            skipped_duplicate_ids.append(event_id)
+            prev = seen_in_batch[event_id]
+            if (
+                prev["entity_type"] == validated["entity_type"]
+                and prev["entity_id"] == validated["entity_id"]
+                and prev["payload"] == validated["payload"]
+            ):
+                skipped_duplicate_ids.append(event_id)
+            else:
+                conflicts.append(
+                    {
+                        "event_id": event_id,
+                        "reason": "Conflicting payload for repeated event_id in batch",
+                        "resolution": "preserved_first_event",
+                    }
+                )
             continue
-        seen_in_batch.add(event_id)
+        seen_in_batch[event_id] = validated
 
         parsed_payload, ref_lesson_id, payload_err = _validate_entity_payload(
             validated["entity_type"], validated["entity_id"], validated["payload"]
@@ -307,7 +352,7 @@ def sync_events():
         try:
             conn = get_db_connection(current_app.config.get("DATABASE_PATH"))
             try:
-                existing_ids = _fetch_existing_event_ids(
+                existing_events = _fetch_existing_events(
                     conn, [c["event"]["event_id"] for c in candidates]
                 )
                 valid_lesson_ids = (
@@ -315,12 +360,39 @@ def sync_events():
                     if referenced_lesson_ids
                     else set()
                 )
+                progress_lesson_ids = [
+                    c["parsed_payload"]["lesson_id"]
+                    for c in candidates
+                    if c["event"]["entity_type"] == "learning_progress"
+                ]
+                existing_progress_ts = (
+                    _fetch_existing_progress_timestamps(conn, student_id, progress_lesson_ids)
+                    if progress_lesson_ids
+                    else {}
+                )
 
                 ready_items = []
+                conflict_event_rows = []
                 for item in candidates:
-                    event_id = item["event"]["event_id"]
-                    if event_id in existing_ids:
-                        skipped_duplicate_ids.append(event_id)
+                    ev = item["event"]
+                    event_id = ev["event_id"]
+                    if event_id in existing_events:
+                        stored = existing_events[event_id]
+                        stored_payload = json.loads(stored["payload_json"] or "{}")
+                        if (
+                            stored["entity_type"] == ev["entity_type"]
+                            and stored["entity_id"] == ev["entity_id"]
+                            and stored_payload == ev["payload"]
+                        ):
+                            skipped_duplicate_ids.append(event_id)
+                        else:
+                            conflicts.append(
+                                {
+                                    "event_id": event_id,
+                                    "reason": "Conflicting payload for existing event_id",
+                                    "resolution": "preserved_server_state",
+                                }
+                            )
                         continue
                     ref_lid = item["ref_lesson_id"]
                     if ref_lid is not None and ref_lid not in valid_lesson_ids:
@@ -332,7 +404,49 @@ def sync_events():
                             }
                         )
                         continue
+
+                    if ev["entity_type"] == "learning_progress":
+                        lid = item["parsed_payload"]["lesson_id"]
+                        server_ts = existing_progress_ts.get(lid)
+                        if server_ts and _parse_iso_dt(ev["client_timestamp"]) < _parse_iso_dt(server_ts):
+                            reason = "Stale client_timestamp older than server progress"
+                            conflicts.append(
+                                {
+                                    "event_id": event_id,
+                                    "lesson_id": lid,
+                                    "reason": reason,
+                                    "resolution": "preserved_server_state",
+                                }
+                            )
+                            conflict_event_rows.append(
+                                (
+                                    event_id,
+                                    student_id,
+                                    ev["event_type"],
+                                    ev["entity_type"],
+                                    ev["entity_id"],
+                                    json.dumps(ev["payload"]),
+                                    ev["client_timestamp"],
+                                    reason,
+                                )
+                            )
+                            continue
+
                     ready_items.append(item)
+
+                if conflict_event_rows:
+                    conn.execute("BEGIN IMMEDIATE;")
+                    conn.executemany(
+                        """
+                        INSERT OR IGNORE INTO activity_events (
+                            event_id, student_id, event_type, entity_type,
+                            entity_id, payload_json, client_timestamp, sync_status, conflict_reason
+                        )
+                        VALUES (?, ?, ?, ?, ?, ?, ?, 'conflict', ?);
+                        """,
+                        conflict_event_rows,
+                    )
+                    conn.commit()
 
                 if ready_items:
                     activity_rows = []
@@ -445,11 +559,15 @@ def sync_events():
 
     overall_status = (
         "partial"
-        if rejected_events and (applied_event_ids or skipped_duplicate_ids)
+        if (rejected_events or conflicts) and (applied_event_ids or skipped_duplicate_ids)
         else (
-            "error"
-            if rejected_events and not applied_event_ids and not skipped_duplicate_ids
-            else "success"
+            "conflict"
+            if conflicts and not applied_event_ids and not skipped_duplicate_ids and not rejected_events
+            else (
+                "error"
+                if rejected_events and not applied_event_ids and not skipped_duplicate_ids
+                else "success"
+            )
         )
     )
     http_status = 400 if overall_status == "error" else 200
@@ -461,7 +579,7 @@ def sync_events():
                 "applied_event_ids": applied_event_ids,
                 "skipped_duplicate_ids": skipped_duplicate_ids,
                 "rejected_events": rejected_events,
-                "conflicts": [],
+                "conflicts": conflicts,
             }
         ),
         http_status,

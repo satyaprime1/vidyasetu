@@ -148,6 +148,27 @@ SCHEMA_STATEMENTS = [
         ON quiz_questions (quiz_id);
     """,
     """
+    CREATE TABLE IF NOT EXISTS quiz_responses (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        attempt_id INTEGER NOT NULL,
+        question_id INTEGER NOT NULL,
+        selected_option TEXT NOT NULL,
+        is_correct INTEGER NOT NULL CHECK (is_correct IN (0, 1)),
+        created_at TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP),
+        FOREIGN KEY (attempt_id) REFERENCES quiz_attempts (id) ON DELETE CASCADE,
+        FOREIGN KEY (question_id) REFERENCES quiz_questions (id) ON DELETE CASCADE,
+        UNIQUE (attempt_id, question_id)
+    );
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS idx_quiz_responses_attempt_id
+        ON quiz_responses (attempt_id);
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS idx_quiz_responses_question_correct
+        ON quiz_responses (question_id, is_correct);
+    """,
+    """
     CREATE TABLE IF NOT EXISTS lesson_change_log (
         version INTEGER PRIMARY KEY AUTOINCREMENT,
         lesson_id INTEGER NOT NULL,
@@ -192,9 +213,39 @@ ADDITIVE_COLUMN_MIGRATIONS = [
         "ALTER TABLE learning_progress ADD COLUMN verified_quiz_attempt_id INTEGER REFERENCES quiz_attempts (id) ON DELETE SET NULL;",
     ),
     (
+        "learning_progress",
+        "revision_count",
+        "ALTER TABLE learning_progress ADD COLUMN revision_count INTEGER NOT NULL DEFAULT 0;",
+    ),
+    (
         "quiz_attempts",
         "quiz_id",
         "ALTER TABLE quiz_attempts ADD COLUMN quiz_id INTEGER REFERENCES quizzes (id) ON DELETE SET NULL;",
+    ),
+    (
+        "quizzes",
+        "subject",
+        "ALTER TABLE quizzes ADD COLUMN subject TEXT;",
+    ),
+    (
+        "quizzes",
+        "difficulty",
+        "ALTER TABLE quizzes ADD COLUMN difficulty TEXT;",
+    ),
+    (
+        "quizzes",
+        "source",
+        "ALTER TABLE quizzes ADD COLUMN source TEXT NOT NULL DEFAULT 'manual';",
+    ),
+    (
+        "quiz_questions",
+        "question_type",
+        "ALTER TABLE quiz_questions ADD COLUMN question_type TEXT NOT NULL DEFAULT 'mcq';",
+    ),
+    (
+        "activity_events",
+        "conflict_reason",
+        "ALTER TABLE activity_events ADD COLUMN conflict_reason TEXT;",
     ),
 ]
 

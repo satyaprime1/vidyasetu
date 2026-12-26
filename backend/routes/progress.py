@@ -1,10 +1,12 @@
-"""Learning progress route for VidyaSetu."""
+"""Learning progress routes for VidyaSetu."""
 
+import json
 import sqlite3
 import uuid
 from datetime import datetime, timezone
-from flask import Blueprint, current_app, jsonify
+from flask import Blueprint, current_app, jsonify, request
 from database import get_db_connection
+from services.progress_service import get_student_progress_overview
 from services.validation import (
     error_response,
     is_valid_iso_timestamp,
@@ -21,6 +23,36 @@ DEFAULT_COMPLETION_BY_STATUS = {
     "in_progress": 50,
     "completed": 100,
 }
+
+
+@progress_bp.route("/progress", methods=["GET"])
+def get_progress_by_query():
+    """Retrieve full student progress overview via ?student_id=..."""
+    student_id = request.args.get("student_id")
+    if not isinstance(student_id, str) or not student_id.strip():
+        return error_response("'student_id' query parameter is required", 400)
+    return _fetch_student_progress(student_id.strip())
+
+
+@progress_bp.route("/progress/<student_id>", methods=["GET"])
+def get_progress_by_path(student_id):
+    """Retrieve full student progress overview via /api/progress/<student_id>."""
+    if not isinstance(student_id, str) or not student_id.strip():
+        return error_response("'student_id' must be a non-empty string", 400)
+    return _fetch_student_progress(student_id.strip())
+
+
+def _fetch_student_progress(student_id):
+    try:
+        conn = get_db_connection(current_app.config.get("DATABASE_PATH"))
+        try:
+            overview = get_student_progress_overview(conn, student_id)
+        finally:
+            conn.close()
+    except sqlite3.Error:
+        return error_response("Database error while retrieving student progress", 500)
+
+    return jsonify({"status": "success", **overview}), 200
 
 
 @progress_bp.route("/progress", methods=["POST"])
@@ -56,6 +88,10 @@ def record_progress():
             "'completion_percent' must be an integer between 0 and 100", 400
         )
 
+    is_revision = data.get("is_revision", False)
+    if not isinstance(is_revision, bool):
+        return error_response("'is_revision' must be a boolean", 400)
+
     activity_timestamp = data.get("activity_timestamp")
     if activity_timestamp is not None:
         if not is_valid_iso_timestamp(activity_timestamp):
@@ -82,6 +118,8 @@ def record_progress():
         )
         if err:
             return error_response(err, 400)
+
+    revision_increment = 1 if is_revision else 0
 
     try:
         conn = get_db_connection(current_app.config.get("DATABASE_PATH"))
@@ -124,14 +162,15 @@ def record_progress():
                     """
                     INSERT INTO learning_progress (
                         student_id, lesson_id, status, completion_percent,
-                        last_accessed_at, sync_event_id, verified_quiz_attempt_id
+                        last_accessed_at, sync_event_id, verified_quiz_attempt_id, revision_count
                     )
-                    VALUES (?, ?, ?, ?, ?, ?, ?)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                     ON CONFLICT(student_id, lesson_id) DO UPDATE SET
                         status = excluded.status,
                         completion_percent = excluded.completion_percent,
                         last_accessed_at = excluded.last_accessed_at,
                         sync_event_id = excluded.sync_event_id,
+                        revision_count = learning_progress.revision_count + excluded.revision_count,
                         verified_quiz_attempt_id = COALESCE(
                             excluded.verified_quiz_attempt_id,
                             learning_progress.verified_quiz_attempt_id
@@ -146,14 +185,39 @@ def record_progress():
                         activity_timestamp,
                         sync_event_id,
                         verified_attempt_id,
+                        revision_increment,
                     ),
                 )
+
+                rev_row = conn.execute(
+                    "SELECT revision_count FROM learning_progress WHERE student_id = ? AND lesson_id = ?;",
+                    (student_id, lesson_id),
+                ).fetchone()
+                current_revision_count = rev_row["revision_count"] if rev_row else revision_increment
+
+                if is_revision:
+                    conn.execute(
+                        """
+                        INSERT OR IGNORE INTO activity_events (
+                            event_id, student_id, event_type, entity_type,
+                            entity_id, payload_json, client_timestamp, sync_status
+                        )
+                        VALUES (?, ?, 'lesson_revision', 'learning_progress', ?, ?, ?, 'synced');
+                        """,
+                        (
+                            f"rev_{sync_event_id}",
+                            student_id,
+                            str(lesson_id),
+                            json.dumps({"lesson_id": lesson_id, "status": status}),
+                            activity_timestamp,
+                        ),
+                    )
         finally:
             conn.close()
     except sqlite3.IntegrityError as exc:
         return error_response(f"Progress conflict or duplicate sync_event_id: {exc}", 409)
-    except sqlite3.Error as exc:
-        return error_response(f"Database error while saving progress: {exc}", 500)
+    except sqlite3.Error:
+        return error_response("Database error while saving progress", 500)
 
     return (
         jsonify(
@@ -166,6 +230,7 @@ def record_progress():
                     "completion_percent": completion_percent,
                     "activity_timestamp": activity_timestamp,
                     "sync_event_id": sync_event_id,
+                    "revision_count": current_revision_count,
                     "verified_quiz_attempt_id": verified_attempt_id,
                     "verified_quiz_score": verified_quiz_score,
                 },

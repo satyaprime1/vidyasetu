@@ -119,8 +119,8 @@ Retrieves complete lesson information and associated quiz questions (excluding s
 
 ---
 
-## 4. `POST /api/quiz/submit` (Round 2 Addition)
-Grades a student's quiz submission on the server against `quiz_questions.correct_option` and persists the attempt in `quiz_attempts`. Any client-supplied `score` is ignored.
+## 4. `POST /api/quiz/submit` (Round 2 + Round 3 Explanations & Response Persistence)
+Grades a student's quiz submission on the server against `quiz_questions.correct_option`, persists the attempt in `quiz_attempts`, and persists per-question answers in `quiz_responses`. Any client-supplied `score` is ignored.
 
 - **Request Body (`application/json`)**:
   - Required: `student_id` (string), `quiz_id` (positive int), `answers` (object `{question_id: selected_option}` or list `[{"question_id": 1, "selected_option": "Newton"}]`)
@@ -137,16 +137,38 @@ Grades a student's quiz submission on the server against `quiz_questions.correct
       "student_id": "stu_101",
       "score": 1,
       "total_questions": 2,
+      "correct_count": 1,
+      "incorrect_count": 1,
       "percentage": 50.0,
       "feedback": "Needs revision. Revisit the lesson and try the quiz again.",
       "results": [
-        {"question_id": 1, "is_correct": true},
-        {"question_id": 2, "is_correct": false}
+        {"question_id": 1, "is_correct": true, "explanation": "..."},
+        {"question_id": 2, "is_correct": false, "explanation": "..."}
       ],
       "sync_event_id": "quiz_..."
     }
   }
   ```
+
+---
+
+## 4A. `POST /api/quiz/generate` (Round 3 AI-Generated Quiz Storage)
+Receives, validates, and stores AI-generated quiz questions for a lesson in `quizzes` and `quiz_questions` (keeping `correct_answer` and `explanation` on the server).
+
+- **Request Body (`application/json`)**:
+  - Required: `lesson_id` (positive int), `questions` (non-empty list of `{question_text, question_type ('mcq'|'multiple_choice'|'true_false'), options (>=2 unique strings), correct_answer, explanation}`)
+  - Optional: `title`, `subject` / `topic`, `difficulty` (`easy` | `medium` | `hard`)
+- **Success Response (`201 Created`)**: Returns `{"status": "success", "quiz": {"quiz_id": ..., "lesson_id": ..., "question_count": ..., "questions": [...]}}` (without answer keys).
+- **Error Responses**: `400 Bad Request`, `404 Not Found`, `500 Internal Server Error`.
+
+---
+
+## 4B. `GET /api/quiz/attempts` (Round 3 Quiz Attempt History)
+Returns past quiz attempts and topic-wise performance for a student without exposing unattempted answer keys.
+
+- **Query Parameters**: `student_id` (required), `lesson_id` (optional positive int)
+- **Success Response (`200 OK`)**: `{"status": "success", "student_id": "...", "attempts": [...], "topic_results": [...]}`
+- **Error Responses**: `400 Bad Request`, `500 Internal Server Error`.
 - **Error Responses**:
   - `400 Bad Request`: Missing/invalid fields, unknown or missing `question_id`, invalid answer option.
   - `404 Not Found`: `quiz_id` does not exist.
@@ -154,8 +176,9 @@ Grades a student's quiz submission on the server against `quiz_questions.correct
 
 ---
 
-## 5. `POST /api/progress` (Round 2)
-Persists student lesson progress in `learning_progress`. **Never trusts a client-submitted `quiz_score`**; instead links the authoritative server-graded `quiz_attempts` record for `(student_id, lesson_id)` (or optional `quiz_attempt_id`).
+## 5. `POST /api/progress` & `GET /api/progress[/<student_id>]` (Round 2 + Round 3)
+- `POST /api/progress` persists student lesson progress in `learning_progress`, supports `is_revision` (boolean, increments `revision_count` and logs `lesson_revision` activity), and links the authoritative server-graded `quiz_attempts` record.
+- `GET /api/progress?student_id=<id>` and `GET /api/progress/<student_id>` return `completed_lessons`, `pending_lessons`, `quiz_attempts_count`, `quiz_scores`, `topic_performance`, `recent_activity`, and `revision_activity`.
 
 - **Request Body (`application/json`)**:
   - Required: `student_id` (string), `lesson_id` (positive int), `status` (`not_started` | `in_progress` | `completed`)
@@ -350,3 +373,33 @@ Validates student question requests and delegates to a registered `AssistantProv
   - `404 Not Found`: Referenced `lesson_id` does not exist.
   - `502 Bad Gateway`: Registered AI provider raised an error.
   - `500 Internal Server Error`: Database failure while loading `lesson_context`.
+  - `502 Bad Gateway`: Registered AI provider connection error or malformed response (`AI_PROVIDER_INVALID_RESPONSE`).
+  - `504 Gateway Timeout`: Registered AI provider exceeded `AI_PROVIDER_TIMEOUT_SECONDS` (`AI_PROVIDER_TIMEOUT`).
+
+---
+
+## 9. `GET /api/recommendations` (Round 3 Adaptive Learning Recommendations)
+Generates deterministic, ranked revision recommendations from stored `quiz_responses`, `quiz_attempts`, `learning_progress`, and `activity_events`. Does not invoke Gemini (AI recommendation generation remains separate under Sai Harshini's module).
+
+- **Query Parameter**: `student_id` (required, non-empty string)
+- **Success Response (`200 OK`)**:
+  ```json
+  {
+    "status": "success",
+    "student_id": "stu_101",
+    "has_history": true,
+    "recommendations": [
+      {
+        "lesson_id": 1,
+        "topic_name": "Force and Pressure",
+        "subject": "Science",
+        "recommendation": "Revise 'Force and Pressure' and retake its practice quiz.",
+        "reason": "2 incorrect quiz answers recorded; average quiz score 0.0% is below 60.0%",
+        "priority": "high",
+        "score_percent": 0.0,
+        "incorrect_count": 2
+      }
+    ]
+  }
+  ```
+- **Error Responses**: `400 Bad Request` (missing `student_id`), `500 Internal Server Error`.
