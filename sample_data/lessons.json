@@ -106,6 +106,10 @@
           "definition": "Glucose is the simple sugar immediately formed as plant food; excess glucose is commonly stored as starch."
         }
       ],
+      "realLifeExamples": [
+        "A potted plant placed near a sunny window grows greener and healthier than one kept in a dark cupboard because sunlight powers photosynthesis.",
+        "Potatoes, rice grains, and sweet fruits store the starch and sugars that plants originally produced through photosynthesis."
+      ],
       "summary": "Green plants are autotrophs that make their own food through photosynthesis, mostly in their leaves. Using sunlight captured by chlorophyll, they combine water (carried by xylem from the roots) and carbon dioxide (entering through stomata) to produce glucose and oxygen (6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂). Extra glucose is stored as starch, and the oxygen released helps support most living organisms on Earth.",
       "practiceQuestions": [
         {
@@ -252,6 +256,10 @@
           "definition": "గ్లూకోజ్ మొక్క ఆహారంగా వెంటనే తయారయ్యే సాధారణ చక్కెర; అదనపు గ్లూకోజ్ సాధారణంగా పిండి పదార్థంగా నిల్వ అవుతుంది."
         }
       ],
+      "realLifeExamples": [
+        "ఎండ తగిలే కిటికీ దగ్గర ఉంచిన కుండీ మొక్క, చీకటి గదిలో ఉంచిన మొక్క కంటే పచ్చగా, ఆరోగ్యంగా పెరుగుతుంది.",
+        "బంగాళదుంపలు, బియ్యం గింజలు మరియు తీపి పండ్లలో నిల్వ ఉండే పిండి పదార్థం, చక్కెరలు మొక్కలు కిరణజన్య సంయోగక్రియ ద్వారా తయారు చేసినవే."
+      ],
       "summary": "ఆకుపచ్చని మొక్కలు స్వయంపోషకాలు; ఇవి ప్రధానంగా ఆకులలో జరిగే కిరణజన్య సంయోగక్రియ ద్వారా తమ ఆహారాన్ని తామే తయారు చేసుకుంటాయి. పత్రహరితం గ్రహించిన సూర్యకాంతి సహాయంతో, వేర్ల నుండి దారునాళాల ద్వారా వచ్చిన నీటిని మరియు పత్రరంధ్రాల ద్వారా వచ్చిన కార్బన్ డయాక్సైడ్‌ను కలిపి గ్లూకోజ్ మరియు ఆక్సిజన్‌ను (6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂) ఉత్పత్తి చేస్తాయి. అదనపు గ్లూకోజ్ పిండి పదార్థంగా నిల్వ అవుతుంది, మరియు విడుదలయ్యే ఆక్సిజన్ భూమిపై ఉన్న జీవులకు ప్రాణాధారంగా ఉపయోగపడుతుంది.",
       "practiceQuestions": [
         {
@@ -295,6 +303,1170 @@
           "correctAnswerIndex": 0,
           "correctAnswer": "గ్లూకోజ్ మరియు ఆక్సిజన్",
           "explanation": "కిరణజన్య సంయోగక్రియ కార్బన్ డయాక్సైడ్ మరియు నీటిని గ్లూకోజ్ (C₆H₁₂O₆) గా (అదనపు భాగం పిండి పదార్థంగా నిల్వ అవుతుంది) మరియు ఆక్సిజన్ (O₂) గా మారుస్తుంది."
+        }
+      ]
+    },
+    {
+      "lessonId": "SCI-G8-EN-002",
+      "translationGroupId": "SCI-G8-PLANT-NUTRITION-ADV",
+      "schemaVersion": "1.0.0",
+      "grade": 8,
+      "subject": "Science",
+      "topic": "Photosynthesis and Plant Nutrition (Advanced)",
+      "language": "English",
+      "languageCode": "en",
+      "title": "Photosynthesis Stages, Limiting Factors, and Special Plant Nutrition",
+      "shortDescription": "Explore the two main stages of photosynthesis, factors controlling its rate, essential soil minerals, and how non-green or insectivorous plants obtain nutrients.",
+      "difficulty": "Class 8 - Intermediate",
+      "estimatedMinutes": 20,
+      "isIllustrativeSample": true,
+      "contentNotice": "Illustrative sample content created for the VidyaSetu hackathon prototype. This is not official textbook material.",
+      "offlineReady": true,
+      "requiresInternet": false,
+      "externalDependencies": [],
+      "tags": [
+        "science",
+        "biology",
+        "plant-nutrition",
+        "photosynthesis",
+        "class-8",
+        "english"
+      ],
+      "learningObjectives": [
+        "Distinguish between the light-dependent stage and the light-independent (sugar-building) stage of photosynthesis.",
+        "Explain how light intensity, carbon dioxide concentration, and temperature act as limiting factors.",
+        "Describe the role of mineral nutrients (nitrogen, phosphorus, potassium, magnesium) and phloem transport.",
+        "Compare parasitic, saprotrophic, symbiotic, and insectivorous modes of plant nutrition."
+      ],
+      "contentSections": [
+        {
+          "sectionId": "sec-1",
+          "heading": "1. Two Stages Inside the Chloroplast",
+          "body": "Photosynthesis occurs in two linked stages inside the chloroplast. In the light-dependent stage, chlorophyll captures sunlight energy and uses it to split water (H₂O) molecules, releasing oxygen gas (O₂) and producing short-term energy carriers. In the light-independent stage (often called the Calvin cycle), those energy carriers power the conversion of carbon dioxide (CO₂) into glucose. Once formed, soluble sugars are transported from leaves to growing buds, roots, and fruits through living tube-like tissue called phloem.",
+          "keyPoints": [
+            "Light-dependent stage: splits water using sunlight and releases oxygen.",
+            "Light-independent stage: uses captured energy to turn CO₂ into glucose.",
+            "Phloem carries prepared food from leaves to all parts of the plant."
+          ]
+        },
+        {
+          "sectionId": "sec-2",
+          "heading": "2. Limiting Factors of Photosynthesis",
+          "body": "The speed (rate) of photosynthesis depends on whichever essential resource is in shortest supply—called a limiting factor. Increasing sunlight makes photosynthesis faster only up to a point, after which temperature or CO₂ limits the rate. Similarly, very cold or excessively hot temperatures slow down the enzymes that drive sugar-building reactions, and dry conditions cause stomata to close to save water, reducing CO₂ intake.",
+          "keyPoints": [
+            "Main limiting factors: light intensity, CO₂ concentration, and temperature.",
+            "Stomata close during water stress, which slows CO₂ entry.",
+            "Extreme heat or cold reduces enzyme activity inside chloroplasts."
+          ]
+        },
+        {
+          "sectionId": "sec-3",
+          "heading": "3. Mineral Nutrition from Soil",
+          "body": "Glucose contains carbon, hydrogen, and oxygen, but plants also need mineral salts dissolved in soil water to build proteins, DNA, and chlorophyll. Nitrogen helps form amino acids and proteins for leaf growth, magnesium sits at the center of every chlorophyll molecule, phosphorus supports root growth and energy transfer, and potassium helps regulate stomata opening and overall plant health.",
+          "keyPoints": [
+            "Nitrogen is essential for making plant proteins and healthy green leaves.",
+            "Magnesium is a core atom needed to build chlorophyll.",
+            "Phosphorus and potassium support roots, energy transfer, and water balance."
+          ]
+        },
+        {
+          "sectionId": "sec-4",
+          "heading": "4. Heterotrophic and Symbiotic Plant Nutrition",
+          "body": "Not all plants rely solely on photosynthesis. Parasitic plants like Cuscuta (dodder) lack chlorophyll and draw ready-made food from host plants. Insectivorous plants like the pitcher plant and Venus flytrap grow in nitrogen-poor soils; they still photosynthesize but trap insects to digest nitrogen compounds. In symbiotic nutrition, Rhizobium bacteria live in root nodules of leguminous plants (like peas and groundnuts), converting atmospheric nitrogen into usable forms in exchange for sugars from the plant.",
+          "keyPoints": [
+            "Cuscuta (dodder) is a total stem parasite that absorbs food from a host.",
+            "Pitcher plants trap insects mainly to supplement missing soil nitrogen.",
+            "Rhizobium bacteria and legumes share a mutually helpful symbiotic partnership."
+          ]
+        }
+      ],
+      "keyConcepts": [
+        {
+          "term": "Phloem",
+          "definition": "Vascular plant tissue that transports dissolved sugars made in leaves to stems, roots, flowers, and fruits."
+        },
+        {
+          "term": "Limiting Factor",
+          "definition": "The environmental condition (such as light, CO₂, or temperature) in shortest supply that restricts the rate of photosynthesis."
+        },
+        {
+          "term": "Magnesium",
+          "definition": "An essential soil mineral required by plants to build chlorophyll molecules."
+        },
+        {
+          "term": "Symbiosis",
+          "definition": "A close relationship between two organisms where both benefit, such as Rhizobium bacteria in legume root nodules."
+        },
+        {
+          "term": "Insectivorous Plant",
+          "definition": "A green plant (such as a pitcher plant) that photosynthesizes but traps insects to obtain extra nitrogen."
+        }
+      ],
+      "realLifeExamples": [
+        "Farmers grow pulses like green gram or groundnut in crop rotation so Rhizobium root nodules naturally enrich soil nitrogen.",
+        "When a plant's older leaves turn pale yellow due to magnesium or nitrogen deficiency, adding balanced compost or fertilizer restores green chlorophyll."
+      ],
+      "summary": "Photosynthesis consists of a light-dependent stage that splits water and releases oxygen, and a light-independent stage that builds glucose from CO₂. Its rate is governed by limiting factors like light, CO₂, and temperature. Beyond sugars, plants absorb soil minerals such as nitrogen and magnesium, while specialized plants use parasitic, insectivorous, or symbiotic partnerships to survive in nutrient-poor habitats.",
+      "practiceQuestions": [
+        {
+          "questionId": "q-1",
+          "type": "mcq",
+          "question": "Which plant tissue transports prepared sugars from the leaves to roots and fruits?",
+          "options": [
+            "Xylem",
+            "Phloem",
+            "Stomata",
+            "Root hair"
+          ],
+          "correctAnswerIndex": 1,
+          "correctAnswer": "Phloem",
+          "explanation": "Phloem transports dissolved food (sugars) from leaves to other plant organs, whereas xylem carries water and minerals upward."
+        },
+        {
+          "questionId": "q-2",
+          "type": "mcq",
+          "question": "Why do pitcher plants trap and digest insects even though they have green leaves?",
+          "options": [
+            "To obtain extra nitrogen lacking in their soil",
+            "To absorb carbon dioxide directly from insects",
+            "To replace sunlight during rainy days",
+            "To store extra water in their roots"
+          ],
+          "correctAnswerIndex": 0,
+          "correctAnswer": "To obtain extra nitrogen lacking in their soil",
+          "explanation": "Pitcher plants grow in nitrogen-poor soils and digest insects mainly to fulfill their nitrogen requirement for making proteins."
+        },
+        {
+          "questionId": "q-3",
+          "type": "mcq",
+          "question": "Which soil mineral is a central building block of the chlorophyll molecule?",
+          "options": [
+            "Calcium",
+            "Sodium",
+            "Magnesium",
+            "Chlorine"
+          ],
+          "correctAnswerIndex": 2,
+          "correctAnswer": "Magnesium",
+          "explanation": "Magnesium sits at the center of the chlorophyll molecule; without it, leaves cannot synthesize enough chlorophyll and turn yellow."
+        }
+      ]
+    },
+    {
+      "lessonId": "SCI-G8-TE-002",
+      "translationGroupId": "SCI-G8-PLANT-NUTRITION-ADV",
+      "schemaVersion": "1.0.0",
+      "grade": 8,
+      "subject": "Science",
+      "topic": "కిరణజన్య సంయోగక్రియ మరియు మొక్కలలో పోషణ (అధునాతనం)",
+      "language": "Telugu",
+      "languageCode": "te",
+      "title": "కిరణజన్య సంయోగక్రియ దశలు, పరిమిత కారకాలు మరియు ప్రత్యేక పోషణ",
+      "shortDescription": "కిరణజన్య సంయోగక్రియలోని రెండు దశలు, దాని వేగాన్ని నియంత్రించే కారకాలు, నేల ఖనిజాలు మరియు ప్రత్యేక మొక్కల పోషణ పద్ధతులను తెలుసుకోండి.",
+      "difficulty": "Class 8 - Intermediate",
+      "estimatedMinutes": 20,
+      "isIllustrativeSample": true,
+      "contentNotice": "విద్యాసేతు (VidyaSetu) హ్యాకథాన్ నమూనా కోసం రూపొందించిన ఉదాహరణ పాఠ్యాంశం. ఇది అధికారిక పాఠ్యపుస్తక పాఠం కాదు.",
+      "offlineReady": true,
+      "requiresInternet": false,
+      "externalDependencies": [],
+      "tags": [
+        "science",
+        "biology",
+        "plant-nutrition",
+        "photosynthesis",
+        "class-8",
+        "telugu"
+      ],
+      "learningObjectives": [
+        "కిరణజన్య సంయోగక్రియలోని కాంతి ఆధారిత దశ మరియు కాంతి నిరపేక్ష దశల మధ్య భేదాన్ని వివరించడం.",
+        "కాంతి తీవ్రత, కార్బన్ డయాక్సైడ్ గాఢత మరియు ఉష్ణోగ్రత పరిమిత కారకాలుగా ఎలా పనిచేస్తాయో తెలుసుకోవడం.",
+        "నత్రజని, భాస్వరం, పొటాషియం, మెగ్నీషియం వంటి ఖనిజాల పాత్రను మరియు పోషక నాళాల (Phloem) పనిని వివరించడం.",
+        "పరాన్నజీవి, పూతికాహార, సహజీవన మరియు కీటకాహార మొక్కల పోషణను పోల్చడం."
+      ],
+      "contentSections": [
+        {
+          "sectionId": "sec-1",
+          "heading": "1. హరితరేణువులో జరిగే రెండు దశలు",
+          "body": "హరితరేణువులో కిరణజన్య సంయోగక్రియ రెండు అనుసంధానమైన దశలలో జరుగుతుంది. కాంతి ఆధారిత దశలో, పత్రహరితం సూర్యకాంతి శక్తిని గ్రహించి నీటి (H₂O) అణువులను విడగొడుతుంది; దీనివల్ల ఆక్సిజన్ (O₂) విడుదలై, స్వల్పకాలిక శక్తి వాహకాలు ఏర్పడతాయి. కాంతి నిరపేక్ష దశలో (కాల్విన్ వలయం), ఆ శక్తి సహాయంతో కార్బన్ డయాక్సైడ్ (CO₂) గ్లూకోజ్‌గా మారుతుంది. తయారైన చక్కెరలు పోషక నాళాల (Phloem) ద్వారా మొక్కలోని అన్ని భాగాలకు చేరవేయబడతాయి.",
+          "keyPoints": [
+            "కాంతి ఆధారిత దశ: సూర్యకాంతితో నీటిని విడగొట్టి ఆక్సిజన్ విడుదల చేస్తుంది.",
+            "కాంతి నిరపేక్ష దశ: గ్రహించిన శక్తితో CO₂ను గ్లూకోజ్‌గా మారుస్తుంది.",
+            "పోషక నాళాలు (Phloem) ఆకుల నుండి ఆహారాన్ని మొక్క అంతటా సరఫరా చేస్తాయి."
+          ]
+        },
+        {
+          "sectionId": "sec-2",
+          "heading": "2. కిరణజన్య సంయోగక్రియను ప్రభావితం చేసే పరిమిత కారకాలు",
+          "body": "కిరణజన్య సంయోగక్రియ వేగం తక్కువ పరిమాణంలో ఉన్న ముఖ్య వనరుపై ఆధారపడుతుంది—దీనిని పరిమిత కారకం (Limiting factor) అంటారు. సూర్యకాంతిని పెంచితే ఒక స్థాయి వరకు మాత్రమే వేగం పెరుగుతుంది; ఆ తర్వాత ఉష్ణోగ్రత లేదా CO₂ వేగాన్ని పరిమితం చేస్తాయి. అతి తక్కువ లేదా అతి ఎక్కువ ఉష్ణోగ్రతలు ఎంజైమ్‌ల పనిని మందగిస్తాయి. నీటి కొరత ఉన్నప్పుడు ఆకులు నీటిని కాపాడుకోవడానికి పత్రరంధ్రాలను మూసివేయడం వల్ల CO₂ ప్రవేశం తగ్గుతుంది.",
+          "keyPoints": [
+            "ప్రధాన పరిమిత కారకాలు: కాంతి తీవ్రత, CO₂ గాఢత మరియు ఉష్ణోగ్రత.",
+            "నీటి ఎద్దడి ఉన్నప్పుడు పత్రరంధ్రాలు మూసుకుపోయి CO₂ లోపలికి రావడం తగ్గుతుంది.",
+            "అధిక వేడి లేదా చలి హరితరేణువులలోని ఎంజైమ్‌ల చర్యను తగ్గిస్తుంది."
+          ]
+        },
+        {
+          "sectionId": "sec-3",
+          "heading": "3. నేల నుండి ఖనిజ పోషణ",
+          "body": "గ్లూకోజ్‌లో కార్బన్, హైడ్రోజన్ మరియు ఆక్సిజన్ ఉంటాయి; కానీ ప్రోటీన్లు, DNA మరియు పత్రహరితం తయారు చేయడానికి మొక్కలకు నేల నీటిలో కరిగిన ఖనిజ లవణాలు అవసరం. నత్రజని (Nitrogen) ఆకుల పెరుగుదలకు మరియు ప్రోటీన్ల తయారీకి, మెగ్నీషియం పత్రహరితం అణువు నిర్మాణానికి, భాస్వరం (Phosphorus) వేర్ల బలానికి, మరియు పొటాషియం పత్రరంధ్రాల నియంత్రణకు తోడ్పడతాయి.",
+          "keyPoints": [
+            "ప్రోటీన్ల తయారీకి మరియు పచ్చని ఆకుల పెరుగుదలకు నత్రజని అవసరం.",
+            "పత్రహరితం అణువు మధ్య భాగంలో మెగ్నీషియం ఉంటుంది.",
+            "భాస్వరం మరియు పొటాషియం వేర్లు, శక్తి మార్పిడి మరియు నీటి సమతుల్యతకు సహాయపడతాయి."
+          ]
+        },
+        {
+          "sectionId": "sec-4",
+          "heading": "4. పరపోషక మరియు సహజీవన మొక్కల పోషణ",
+          "body": "అన్ని మొక్కలు కేవలం కిరణజన్య సంయోగక్రియపైనే ఆధారపడవు. కస్కుటా (బంగారు తీగ/Dodder) వంటి పరాన్నజీవి మొక్కలకు పత్రహరితం ఉండదు; ఇవి ఇతర మొక్కల నుండి ఆహారాన్ని గ్రహిస్తాయి. కూజా మొక్క (Pitcher plant) వంటి కీటకాహార మొక్కలు నత్రజని తక్కువగా ఉన్న నేలల్లో పెరుగుతాయి; ఇవి కిరణజన్య సంయోగక్రియ చేస్తూనే, నత్రజని కోసం కీటకాలను పట్టుకుంటాయి. సహజీవనంలో, రైజోబియం (Rhizobium) బ్యాక్టీరియా పప్పుదినుసు మొక్కల వేరు బుడిపెలలో నివసిస్తూ గాలిలోని నత్రజనిని మొక్కకు అందించి, ప్రతిగా చక్కెరలను పొందుతుంది.",
+          "keyPoints": [
+            "కస్కుటా అతిథేయి మొక్క నుండి ఆహారాన్ని తీసుకునే పూర్తి కాండ పరాన్నజీవి.",
+            "కూజా మొక్కలు ప్రధానంగా నేలలో లేని నత్రజనిని పొందడానికి కీటకాలను తింటాయి.",
+            "రైజోబియం బ్యాక్టీరియా మరియు పప్పుదినుసు మొక్కలు పరస్పర లాభదాయక సహజీవనం చేస్తాయి."
+          ]
+        }
+      ],
+      "keyConcepts": [
+        {
+          "term": "పోషక నాళాలు (Phloem)",
+          "definition": "ఆకులలో తయారైన చక్కెరలను వేర్లు, కాండాలు, పువ్వులు మరియు పండ్లకు చేరవేసే మొక్క కణజాలం."
+        },
+        {
+          "term": "పరిమిత కారకం (Limiting Factor)",
+          "definition": "తక్కువ పరిమాణంలో ఉండి కిరణజన్య సంయోగక్రియ వేగాన్ని నియంత్రించే పర్యావరణ కారకం (కాంతి, CO₂ లేదా ఉష్ణోగ్రత)."
+        },
+        {
+          "term": "మెగ్నీషియం (Magnesium)",
+          "definition": "పత్రహరితం అణువులను నిర్మించడానికి మొక్కలకు అవసరమైన ముఖ్యమైన నేల ఖనిజం."
+        },
+        {
+          "term": "సహజీవనం (Symbiosis)",
+          "definition": "రెండు జీవులు కలిసి ఉండి పరస్పరం లాభం పొందే సంబంధం (ఉదా: రైజోబియం మరియు పప్పుదినుసు మొక్కలు)."
+        },
+        {
+          "term": "కీటకాహార మొక్క (Insectivorous Plant)",
+          "definition": "కిరణజన్య సంయోగక్రియ జరుపుతూనే, అదనపు నత్రజని కోసం కీటకాలను పట్టుకునే ఆకుపచ్చ మొక్క."
+        }
+      ],
+      "realLifeExamples": [
+        "రైతులు పంట మార్పిడిలో పెసలు లేదా వేరుశనగ వంటి పప్పుదినుసులను సాగు చేయడం వల్ల వేరు బుడిపెలలోని రైజోబియం నేలలో నత్రజనిని సహజంగా పెంచుతుంది.",
+        "మెగ్నీషియం లేదా నత్రజని లోపం వల్ల పాత ఆకులు పసుపు రంగులోకి మారినప్పుడు, సేంద్రియ ఎరువు వేస్తే మళ్లీ పచ్చదనం వస్తుంది."
+      ],
+      "summary": "కిరణజన్య సంయోగక్రియలో నీటిని విడగొట్టి ఆక్సిజన్ విడుదల చేసే కాంతి ఆధారిత దశ, మరియు CO₂ నుండి గ్లూకోజ్ తయారు చేసే కాంతి నిరపేక్ష దశ ఉంటాయి. దీని వేగాన్ని కాంతి, CO₂, ఉష్ణోగ్రత వంటి పరిమిత కారకాలు నిర్ణయిస్తాయి. చక్కెరలతో పాటు మొక్కలు నేల నుండి నత్రజని, మెగ్నీషియం వంటి ఖనిజాలను గ్రహిస్తాయి; ప్రత్యేక పరిస్థితులలో పరాన్నజీవి, కీటకాహార లేదా సహజీవన పద్ధతులను ఉపయోగిస్తాయి.",
+      "practiceQuestions": [
+        {
+          "questionId": "q-1",
+          "type": "mcq",
+          "question": "ఆకులలో తయారైన చక్కెరలను వేర్లు మరియు పండ్లకు చేరవేసే మొక్క కణజాలం ఏది?",
+          "options": [
+            "దారునాళాలు (Xylem)",
+            "పోషక నాళాలు (Phloem)",
+            "పత్రరంధ్రాలు (Stomata)",
+            "వేరు రోమాలు"
+          ],
+          "correctAnswerIndex": 1,
+          "correctAnswer": "పోషక నాళాలు (Phloem)",
+          "explanation": "పోషక నాళాలు (Phloem) ఆకులలో తయారైన ఆహారాన్ని మొక్క భాగాలకు సరఫరా చేస్తాయి; దారునాళాలు నీరు మరియు ఖనిజాలను పైకి తీసుకెళ్తాయి."
+        },
+        {
+          "questionId": "q-2",
+          "type": "mcq",
+          "question": "ఆకుపచ్చ ఆకులు ఉన్నప్పటికీ కూజా మొక్కలు (Pitcher plants) కీటకాలను ఎందుకు పట్టుకుంటాయి?",
+          "options": [
+            "నేలలో తక్కువగా ఉన్న అదనపు నత్రజనిని పొందడానికి",
+            "కీటకాల నుండి నేరుగా కార్బన్ డయాక్సైడ్ తీసుకోవడానికి",
+            "వర్షాకాలంలో సూర్యకాంతికి బదులుగా ఉపయోగించడానికి",
+            "వేర్లలో అదనపు నీటిని నిల్వ చేయడానికి"
+          ],
+          "correctAnswerIndex": 0,
+          "correctAnswer": "నేలలో తక్కువగా ఉన్న అదనపు నత్రజనిని పొందడానికి",
+          "explanation": "కూజా మొక్కలు నత్రజని తక్కువగా ఉన్న నేలల్లో పెరుగుతాయి కాబట్టి ప్రోటీన్ల తయారీకి అవసరమైన నత్రజని కోసం కీటకాలను జీర్ణం చేసుకుంటాయి."
+        },
+        {
+          "questionId": "q-3",
+          "type": "mcq",
+          "question": "పత్రహరితం (Chlorophyll) అణువు నిర్మాణంలో కేంద్రకంగా ఉండే ఖనిజం ఏది?",
+          "options": [
+            "కాల్షియం",
+            "సోడియం",
+            "మెగ్నీషియం",
+            "క్లోరిన్"
+          ],
+          "correctAnswerIndex": 2,
+          "correctAnswer": "మెగ్నీషియం",
+          "explanation": "పత్రహరితం అణువు మధ్యలో మెగ్నీషియం ఉంటుంది; దీని లోపం వల్ల ఆకులు తగినంత పత్రహరితం తయారు చేయలేక పసుపు రంగులోకి మారతాయి."
+        }
+      ]
+    },
+    {
+      "lessonId": "SCI-G8-EN-003",
+      "translationGroupId": "SCI-G8-HUMAN-NUTRITION",
+      "schemaVersion": "1.0.0",
+      "grade": 8,
+      "subject": "Science",
+      "topic": "Human Body and Nutrition",
+      "language": "English",
+      "languageCode": "en",
+      "title": "Human Body and Nutrition: Nutrients, Digestion, and Balanced Diet",
+      "shortDescription": "Understand essential nutrients, how the human digestive system breaks down food, and how a balanced diet prevents deficiency diseases.",
+      "difficulty": "Class 8 - Foundation",
+      "estimatedMinutes": 18,
+      "isIllustrativeSample": true,
+      "contentNotice": "Illustrative sample content created for the VidyaSetu hackathon prototype. This is not official textbook material.",
+      "offlineReady": true,
+      "requiresInternet": false,
+      "externalDependencies": [],
+      "tags": [
+        "science",
+        "biology",
+        "human-body",
+        "nutrition",
+        "class-8",
+        "english"
+      ],
+      "learningObjectives": [
+        "Classify the main nutrients (carbohydrates, proteins, fats, vitamins, minerals, water, roughage) and their roles.",
+        "Trace the path of food through the human digestive tract and describe key digestive actions.",
+        "Explain the importance of a balanced diet for growth, energy, and immunity.",
+        "Identify common deficiency diseases and the nutrients that prevent them."
+      ],
+      "contentSections": [
+        {
+          "sectionId": "sec-1",
+          "heading": "1. Essential Nutrients and Their Functions",
+          "body": "The human body needs nutrients for energy, tissue repair, and protection against illness. Carbohydrates and fats provide energy; proteins are body-building nutrients needed for muscles and repair; vitamins and minerals protect the body and support bone, blood, and nerve health. Water helps transport nutrients and regulate body temperature, while dietary fiber (roughage) keeps bowel movements healthy.",
+          "keyPoints": [
+            "Energy-giving nutrients: carbohydrates and fats.",
+            "Body-building nutrients: proteins (found in pulses, eggs, milk, nuts).",
+            "Protective nutrients: vitamins and minerals, plus water and fiber."
+          ]
+        },
+        {
+          "sectionId": "sec-2",
+          "heading": "2. Journey of Food: The Digestive System",
+          "body": "Digestion breaks complex food into small, absorbable molecules. In the mouth, teeth chew food and salivary amylase starts breaking starch into simple sugars. Food moves down the esophagus into the stomach, where hydrochloric acid kills many germs and pepsin begins protein digestion. Most digestion and nutrient absorption occur in the small intestine, assisted by bile from the liver and enzymes from the pancreas; tiny finger-like villi absorb nutrients into the blood. The large intestine absorbs remaining water before waste is eliminated.",
+          "keyPoints": [
+            "Saliva begins starch digestion in the mouth.",
+            "Stomach acid helps kill germs and activates protein-digesting enzymes.",
+            "Small intestine villi absorb digested nutrients into the bloodstream."
+          ]
+        },
+        {
+          "sectionId": "sec-3",
+          "heading": "3. Balanced Diet and Healthy Habits",
+          "body": "A balanced diet supplies all essential nutrients in the right proportions according to age, activity level, and health needs. Eating only junk food high in sugar and oil can cause weight gain and tiredness while leaving the body short of vitamins and minerals. Combining local grains, pulses, seasonal vegetables, fruits, and clean drinking water ensures steady energy and strong immunity.",
+          "keyPoints": [
+            "A balanced diet includes variety rather than excess of one nutrient.",
+            "Local staples like millets, rice, dal, greens, and fruits work together well.",
+            "Washing hands and eating fresh, clean food prevents digestive infections."
+          ]
+        },
+        {
+          "sectionId": "sec-4",
+          "heading": "4. Deficiency Diseases",
+          "body": "Lack of a specific nutrient over a long period causes deficiency diseases. Iron deficiency reduces hemoglobin in red blood cells, causing anemia (tiredness and weakness). Iodine deficiency leads to goiter (swelling in the neck). Vitamin C deficiency causes scurvy (bleeding gums), while vitamin D deficiency weakens bones, causing rickets in children.",
+          "keyPoints": [
+            "Iron deficiency -> Anemia; Vitamin D deficiency -> Rickets.",
+            "Iodine deficiency -> Goiter; Vitamin C deficiency -> Scurvy.",
+            "Protein-energy deficiency in young children impairs healthy growth."
+          ]
+        }
+      ],
+      "keyConcepts": [
+        {
+          "term": "Balanced Diet",
+          "definition": "A daily diet that provides carbohydrates, proteins, fats, vitamins, minerals, water, and fiber in proper amounts."
+        },
+        {
+          "term": "Digestion",
+          "definition": "The mechanical and chemical breakdown of large food molecules into small soluble nutrients the blood can absorb."
+        },
+        {
+          "term": "Villi",
+          "definition": "Tiny finger-like projections inside the small intestine that increase surface area for absorbing nutrients."
+        },
+        {
+          "term": "Dietary Fiber (Roughage)",
+          "definition": "Plant-based material in whole grains, fruits, and vegetables that aids smooth digestion and prevents constipation."
+        },
+        {
+          "term": "Deficiency Disease",
+          "definition": "An illness caused by a prolonged shortage of one or more essential nutrients in the diet."
+        }
+      ],
+      "realLifeExamples": [
+        "A traditional meal of rice or ragi, lentil dal, leafy vegetables, curd, and a seasonal fruit provides carbohydrates, proteins, calcium, iron, and vitamins in one plate.",
+        "Adding a squeeze of lemon (vitamin C) to spinach or dal helps the body absorb plant-based iron more effectively."
+      ],
+      "summary": "Our body relies on carbohydrates, fats, proteins, vitamins, minerals, water, and roughage to stay active and healthy. The digestive system—from mouth and stomach to the small intestine's villi—breaks food down into absorbable nutrients. Eating a balanced diet with diverse local foods prevents deficiency diseases like anemia, goiter, scurvy, and rickets.",
+      "practiceQuestions": [
+        {
+          "questionId": "q-1",
+          "type": "mcq",
+          "question": "In which part of the human digestive system does most nutrient absorption into the blood take place?",
+          "options": [
+            "Esophagus",
+            "Stomach",
+            "Small intestine",
+            "Large intestine"
+          ],
+          "correctAnswerIndex": 2,
+          "correctAnswer": "Small intestine",
+          "explanation": "The small intestine completes chemical digestion and uses tiny finger-like villi to absorb digested nutrients into the bloodstream."
+        },
+        {
+          "questionId": "q-2",
+          "type": "mcq",
+          "question": "A shortage of iron in the diet commonly leads to which condition?",
+          "options": [
+            "Anemia",
+            "Goiter",
+            "Scurvy",
+            "Rickets"
+          ],
+          "correctAnswerIndex": 0,
+          "correctAnswer": "Anemia",
+          "explanation": "Iron is needed to make hemoglobin in red blood cells; low iron causes anemia, leading to fatigue and weakness."
+        },
+        {
+          "questionId": "q-3",
+          "type": "mcq",
+          "question": "Which group of nutrients is primarily responsible for body building and tissue repair?",
+          "options": [
+            "Carbohydrates",
+            "Proteins",
+            "Dietary fiber",
+            "Fats"
+          ],
+          "correctAnswerIndex": 1,
+          "correctAnswer": "Proteins",
+          "explanation": "Proteins supply amino acids needed to build muscles, repair tissues, and support healthy growth."
+        }
+      ]
+    },
+    {
+      "lessonId": "SCI-G8-TE-003",
+      "translationGroupId": "SCI-G8-HUMAN-NUTRITION",
+      "schemaVersion": "1.0.0",
+      "grade": 8,
+      "subject": "Science",
+      "topic": "మానవ శరీరం మరియు పోషణ (Human Body and Nutrition)",
+      "language": "Telugu",
+      "languageCode": "te",
+      "title": "మానవ శరీరం మరియు పోషణ: పోషకాలు, జీర్ణక్రియ మరియు సమతుల్య ఆహారం",
+      "shortDescription": "శరీరానికి అవసరమైన పోషకాలు, మానవ జీర్ణవ్యవస్థ పనిచేసే విధానం మరియు లోప వ్యాధులను సమతుల్య ఆహారం ఎలా నివారిస్తుందో తెలుసుకోండి.",
+      "difficulty": "Class 8 - Foundation",
+      "estimatedMinutes": 18,
+      "isIllustrativeSample": true,
+      "contentNotice": "విద్యాసేతు (VidyaSetu) హ్యాకథాన్ నమూనా కోసం రూపొందించిన ఉదాహరణ పాఠ్యాంశం. ఇది అధికారిక పాఠ్యపుస్తక పాఠం కాదు.",
+      "offlineReady": true,
+      "requiresInternet": false,
+      "externalDependencies": [],
+      "tags": [
+        "science",
+        "biology",
+        "human-body",
+        "nutrition",
+        "class-8",
+        "telugu"
+      ],
+      "learningObjectives": [
+        "ప్రధాన పోషకాలను (కార్బోహైడ్రేట్లు, ప్రోటీన్లు, కొవ్వులు, విటమిన్లు, ఖనిజాలు, నీరు, పీచు పదార్థం) వర్గీకరించి వాటి పాత్రలను వివరించడం.",
+        "మానవ జీర్ణనాళంలో ఆహారం ప్రయాణించే మార్గాన్ని మరియు ప్రధాన జీర్ణక్రియ దశలను వివరించడం.",
+        "పెరుగుదల, శక్తి మరియు రోగనిరోధక శక్తికి సమతుల్య ఆహారం ఎందుకు అవసరమో అర్థం చేసుకోవడం.",
+        "సాధారణ పోషక లోప వ్యాధులను మరియు వాటిని నివారించే పోషకాలను గుర్తించడం."
+      ],
+      "contentSections": [
+        {
+          "sectionId": "sec-1",
+          "heading": "1. అవసరమైన పోషకాలు మరియు వాటి విధులు",
+          "body": "మానవ శరీరానికి శక్తి, కణజాల మరమ్మత్తు మరియు వ్యాధుల నుండి రక్షణ కోసం పోషకాలు అవసరం. కార్బోహైడ్రేట్లు మరియు కొవ్వులు శక్తిని ఇస్తాయి; ప్రోటీన్లు కండరాల నిర్మాణానికి మరియు శరీర పెరుగుదలకు తోడ్పడతాయి; విటమిన్లు మరియు ఖనిజాలు శరీరాన్ని రక్షించి ఎముకలు, రక్తం మరియు నాడులను ఆరోగ్యంగా ఉంచుతాయి. నీరు పోషకాలను రవాణా చేసి శరీర ఉష్ణోగ్రతను నియంత్రిస్తుంది, పీచు పదార్థం (Roughage) జీర్ణక్రియ సాఫీగా జరగడానికి సహాయపడుతుంది.",
+          "keyPoints": [
+            "శక్తిని ఇచ్చే పోషకాలు: కార్బోహైడ్రేట్లు మరియు కొవ్వులు.",
+            "శరీర నిర్మాణ పోషకాలు: ప్రోటీన్లు (పప్పులు, గుడ్లు, పాలు, గింజలలో ఉంటాయి).",
+            "రక్షణ పోషకాలు: విటమిన్లు, ఖనిజాలు, నీరు మరియు పీచు పదార్థం."
+          ]
+        },
+        {
+          "sectionId": "sec-2",
+          "heading": "2. ఆహార ప్రయాణం: జీర్ణవ్యవస్థ",
+          "body": "జీర్ణక్రియ సంక్లిష్టమైన ఆహారాన్ని శరీరం గ్రహించగల చిన్న అణువులుగా విడగొడుతుంది. నోటిలో దంతాలు ఆహారాన్ని నమలగా, లాలాజలంలోని అమైలేజ్ (Amylase) పిండి పదార్థాన్ని చక్కెరలుగా మార్చడం ప్రారంభిస్తుంది. ఆహారం అన్నవాహిక ద్వారా జీర్ణాశయానికి చేరుతుంది; అక్కడి హైడ్రోక్లోరిక్ ఆమ్లం సూక్ష్మక్రిములను నాశనం చేసి ప్రోటీన్ల జీర్ణక్రియకు సహాయపడుతుంది. కాలేయం నుండి వచ్చే పిత్తరసం మరియు క్లోమ రసాల సహాయంతో చిన్న ప్రేగులో ప్రధాన జీర్ణక్రియ మరియు శోషణ జరుగుతుంది; చిన్న ప్రేగులోని చూషకాలు (Villi) పోషకాలను రక్తంలోకి గ్రహిస్తాయి. పెద్ద ప్రేగు మిగిలిన నీటిని గ్రహించిన తర్వాత వ్యర్థాలు బయటకు పంపబడతాయి.",
+          "keyPoints": [
+            "నోటిలోని లాలాజలం పిండి పదార్థ జీర్ణక్రియను ప్రారంభిస్తుంది.",
+            "జీర్ణాశయ ఆమ్లం క్రిములను చంపి ప్రోటీన్ జీర్ణ ఎంజైమ్‌లను ఉత్తేజితం చేస్తుంది.",
+            "చిన్న ప్రేగులోని చూషకాలు (Villi) జీర్ణమైన పోషకాలను రక్తంలోకి గ్రహిస్తాయి."
+          ]
+        },
+        {
+          "sectionId": "sec-3",
+          "heading": "3. సమతుల్య ఆహారం మరియు ఆరోగ్యకర అలవాట్లు",
+          "body": "వయసు, శారీరక శ్రమ మరియు ఆరోగ్య అవసరాలకు తగినట్లుగా అన్ని పోషకాలను సరైన నిష్పత్తిలో అందించే ఆహారాన్ని సమతుల్య ఆహారం అంటారు. చక్కెర మరియు నూనె ఎక్కువగా ఉండే జంక్ ఫుడ్ మాత్రమే తినడం వల్ల విటమిన్లు, ఖనిజాల లోపం ఏర్పడుతుంది. స్థానిక ధాన్యాలు, పప్పులు, ఆకుకూరలు, పండ్లు మరియు శుభ్రమైన నీరు తీసుకోవడం వల్ల నిరంతర శక్తి మరియు రోగనిరోధక శక్తి లభిస్తాయి.",
+          "keyPoints": [
+            "సమతుల్య ఆహారంలో ఒకే రకమైన ఆహారం కాకుండా వివిధ పోషకాల సమన్వయం ఉండాలి.",
+            "రాగులు, అన్నం, పప్పు, ఆకుకూరలు, పండ్లు కలిపి తినడం మంచి పోషణను ఇస్తుంది.",
+            "చేతులు శుభ్రంగా కడుక్కోవడం మరియు తాజా ఆహారం తీసుకోవడం జీర్ణ వ్యాధులను నివారిస్తుంది."
+          ]
+        },
+        {
+          "sectionId": "sec-4",
+          "heading": "4. పోషక లోప వ్యాధులు",
+          "body": "దీర్ఘకాలంగా ఒక పోషకం తక్కువైతే లోప వ్యాధులు వస్తాయి. ఇనుము (Iron) లోపం వల్ల రక్తంలోని హిమోగ్లోబిన్ తగ్గి రక్తహీనత (Anemia) కలుగుతుంది. అయోడిన్ లోపం వల్ల గొంతు వద్ద వాపు వచ్చే గాయిటర్ (Goiter) వస్తుంది. విటమిన్ C లోపం చిగుళ్లలో రక్తస్రావానికి కారణమయ్యే స్కర్వీ (Scurvy)ని, విటమిన్ D లోపం ఎముకలను బలహీనపరిచే రికెట్స్ (Rickets) వ్యాధిని కలిగిస్తాయి.",
+          "keyPoints": [
+            "ఇనుము లోపం -> రక్తహీనత (Anemia); విటమిన్ D లోపం -> రికెట్స్.",
+            "అయోడిన్ లోపం -> గాయిటర్; విటమిన్ C లోపం -> స్కర్వీ.",
+            "చిన్న పిల్లల్లో ప్రోటీన్-శక్తి లోపం ఆరోగ్యకరమైన పెరుగుదలను తగ్గిస్తుంది."
+          ]
+        }
+      ],
+      "keyConcepts": [
+        {
+          "term": "సమతుల్య ఆహారం (Balanced Diet)",
+          "definition": "కార్బోహైడ్రేట్లు, ప్రోటీన్లు, కొవ్వులు, విటమిన్లు, ఖనిజాలు, నీరు మరియు పీచు పదార్థాన్ని సరైన పరిమాణంలో అందించే రోజువారీ ఆహారం."
+        },
+        {
+          "term": "జీర్ణక్రియ (Digestion)",
+          "definition": "పెద్ద ఆహార అణువులను రక్తం గ్రహించగల చిన్న, కరిగే పోషకాలుగా విడగొట్టే ప్రక్రియ."
+        },
+        {
+          "term": "చూషకాలు (Villi)",
+          "definition": "పోషకాలను గ్రహించే ఉపరితల వైశాల్యాన్ని పెంచే, చిన్న ప్రేగు లోపలి భాగంలోని వేళ్ల వంటి సూక్ష్మ నిర్మాణాలు."
+        },
+        {
+          "term": "పీచు పదార్థం (Dietary Fiber / Roughage)",
+          "definition": "తృణధాన్యాలు, పండ్లు మరియు కూరగాయలలో ఉండి జీర్ణక్రియ సాఫీగా జరగడానికి తోడ్పడే మొక్కల భాగం."
+        },
+        {
+          "term": "పోషక లోప వ్యాధి (Deficiency Disease)",
+          "definition": "ఆహారంలో ఒకటి లేదా అంతకంటే ఎక్కువ పోషకాలు దీర్ఘకాలం లోపించడం వల్ల వచ్చే వ్యాధి."
+        }
+      ],
+      "realLifeExamples": [
+        "అన్నం లేదా రాగి సంగటి, పప్పు, ఆకుకూర, పెరుగు మరియు ఒక పండు ఉన్న భోజనంలో కార్బోహైడ్రేట్లు, ప్రోటీన్లు, కాల్షియం, ఇనుము మరియు విటమిన్లు అన్నీ లభిస్తాయి.",
+        "పాలకూర లేదా పప్పులో నిమ్మరసం (విటమిన్ C) కలుపుకోవడం వల్ల శరీరం ఇనుమును సులభంగా గ్రహిస్తుంది."
+      ],
+      "summary": "మన శరీరం చురుకుగా, ఆరోగ్యంగా ఉండటానికి కార్బోహైడ్రేట్లు, కొవ్వులు, ప్రోటీన్లు, విటమిన్లు, ఖనిజాలు, నీరు మరియు పీచు పదార్థం అవసరం. నోరు, జీర్ణాశయం నుండి చిన్న ప్రేగులోని చూషకాల వరకు జీర్ణవ్యవస్థ ఆహారాన్ని పోషకాలుగా మారుస్తుంది. సమతుల్య ఆహారం తీసుకోవడం వల్ల రక్తహీనత, గాయిటర్, స్కర్వీ మరియు రికెట్స్ వంటి లోప వ్యాధులను నివారించవచ్చు.",
+      "practiceQuestions": [
+        {
+          "questionId": "q-1",
+          "type": "mcq",
+          "question": "మానవ జీర్ణవ్యవస్థలో పోషకాలు రక్తంలోకి అత్యధికంగా ఏ భాగంలో శోషించబడతాయి?",
+          "options": [
+            "అన్నవాహిక",
+            "జీర్ణాశయం",
+            "చిన్న ప్రేగు",
+            "పెద్ద ప్రేగు"
+          ],
+          "correctAnswerIndex": 2,
+          "correctAnswer": "చిన్న ప్రేగు",
+          "explanation": "చిన్న ప్రేగులో జీర్ణక్రియ పూర్తయి, అందులోని చూషకాల (Villi) ద్వారా పోషకాలు రక్తంలోకి గ్రహించబడతాయి."
+        },
+        {
+          "questionId": "q-2",
+          "type": "mcq",
+          "question": "ఆహారంలో ఇనుము (Iron) లోపం సాధారణంగా ఏ వ్యాధికి దారితీస్తుంది?",
+          "options": [
+            "రక్తహీనత (Anemia)",
+            "గాయిటర్ (Goiter)",
+            "స్కర్వీ (Scurvy)",
+            "రికెట్స్ (Rickets)"
+          ],
+          "correctAnswerIndex": 0,
+          "correctAnswer": "రక్తహీనత (Anemia)",
+          "explanation": "ఎర్ర రక్త కణాలలో హిమోగ్లోబిన్ తయారీకి ఇనుము అవసరం; దీని లోపం వల్ల అలసట మరియు బలహీనతతో కూడిన రక్తహీనత కలుగుతుంది."
+        },
+        {
+          "questionId": "q-3",
+          "type": "mcq",
+          "question": "శరీర నిర్మాణానికి మరియు కణజాల మరమ్మత్తుకు ప్రధానంగా తోడ్పడే పోషకాలు ఏవి?",
+          "options": [
+            "కార్బోహైడ్రేట్లు",
+            "ప్రోటీన్లు",
+            "పీచు పదార్థం",
+            "కొవ్వులు"
+          ],
+          "correctAnswerIndex": 1,
+          "correctAnswer": "ప్రోటీన్లు",
+          "explanation": "ప్రోటీన్లు కండరాల నిర్మాణానికి, కణజాల మరమ్మత్తుకు మరియు ఆరోగ్యకరమైన పెరుగుదలకు అవసరమైన అమైనో ఆమ్లాలను అందిస్తాయి."
+        }
+      ]
+    },
+    {
+      "lessonId": "MATH-G8-EN-001",
+      "translationGroupId": "MATH-G8-LINEAR-EQUATIONS",
+      "schemaVersion": "1.0.0",
+      "grade": 8,
+      "subject": "Mathematics",
+      "topic": "Linear Equations",
+      "language": "English",
+      "languageCode": "en",
+      "title": "Linear Equations in One Variable: Solving and Applying Them",
+      "shortDescription": "Learn how to form, solve, and verify linear equations in one variable using balancing and transposition, and apply them to everyday word problems.",
+      "difficulty": "Class 8 - Foundation",
+      "estimatedMinutes": 20,
+      "isIllustrativeSample": true,
+      "contentNotice": "Illustrative sample content created for the VidyaSetu hackathon prototype. This is not official textbook material.",
+      "offlineReady": true,
+      "requiresInternet": false,
+      "externalDependencies": [],
+      "tags": [
+        "mathematics",
+        "algebra",
+        "linear-equations",
+        "class-8",
+        "english"
+      ],
+      "learningObjectives": [
+        "Distinguish an algebraic expression from a linear equation in one variable.",
+        "Solve linear equations using the balancing method and transposition rules.",
+        "Solve equations that have variables on both sides.",
+        "Translate everyday word problems into linear equations and verify solutions."
+      ],
+      "contentSections": [
+        {
+          "sectionId": "sec-1",
+          "heading": "1. What Is a Linear Equation in One Variable?",
+          "body": "An algebraic expression like 2x + 3 has no equals sign, whereas an equation states that two expressions are equal, such as 2x + 3 = 11. A linear equation in one variable has only one unknown letter (such as x) whose highest power is 1. The value of the variable that makes the left-hand side (LHS) equal to the right-hand side (RHS) is called the solution or root of the equation.",
+          "keyPoints": [
+            "Every equation has an equals sign (=) separating LHS and RHS.",
+            "In a linear equation, the highest exponent of the variable is 1.",
+            "Standard simple form: ax + b = c, where a ≠ 0."
+          ]
+        },
+        {
+          "sectionId": "sec-2",
+          "heading": "2. Balancing Method and Transposition",
+          "body": "Think of an equation like a balanced weighing scale: whatever operation you perform on one side, you must perform on the other side to keep it balanced. Using transposition, moving a term across the '=' sign reverses its operation: addition becomes subtraction, subtraction becomes addition, multiplication becomes division, and division becomes multiplication.\n\nExample: Solve 3x - 5 = 16.\nStep 1: Transpose -5 to RHS -> 3x = 16 + 5 -> 3x = 21.\nStep 2: Divide both sides by 3 -> x = 21 / 3 = 7.",
+          "keyPoints": [
+            "Keep both sides balanced by applying the same operation to LHS and RHS.",
+            "Transposing changes '+' to '-' and '×' to '÷' (and vice versa).",
+            "Always isolate the variable step by step."
+          ]
+        },
+        {
+          "sectionId": "sec-3",
+          "heading": "3. Variables on Both Sides and Verification",
+          "body": "When the variable appears on both sides, gather all variable terms on one side and constants on the other. Always check your answer by substituting it back into the original equation.\n\nExample: Solve 5x + 2 = 3x + 12.\nStep 1: Subtract 3x from both sides -> 5x - 3x + 2 = 12 -> 2x + 2 = 12.\nStep 2: Subtract 2 -> 2x = 10 -> x = 5.\nCheck: LHS = 5(5) + 2 = 27; RHS = 3(5) + 12 = 27. Since LHS = RHS, x = 5 is verified.",
+          "keyPoints": [
+            "Collect variable terms on LHS and constant terms on RHS.",
+            "Combine like terms carefully before dividing.",
+            "Substitute the answer into LHS and RHS to verify correctness."
+          ]
+        },
+        {
+          "sectionId": "sec-4",
+          "heading": "4. Solving Word Problems",
+          "body": "To solve a word problem, choose a letter (like x) for the unknown quantity, write relationships in math symbols, solve the equation, and check if the answer makes sense in the story.\n\nExample: A rectangle's perimeter is 36 cm. Its length is 4 cm more than its width. Let width = w. Then length = w + 4. Perimeter = 2(w + w + 4) = 36 -> 2(2w + 4) = 36 -> 2w + 4 = 18 -> 2w = 14 -> w = 7 cm, and length = 11 cm.",
+          "keyPoints": [
+            "Read carefully and define what the variable represents.",
+            "Translate phrases like 'more than' (+), 'less than' (-), and 'times' (×).",
+            "Check units and whether the result fits the real-world problem."
+          ]
+        }
+      ],
+      "keyConcepts": [
+        {
+          "term": "Linear Equation",
+          "definition": "An equation involving one or more variables where the highest power of any variable is 1."
+        },
+        {
+          "term": "Solution (Root)",
+          "definition": "The number that makes the left-hand side equal to the right-hand side when substituted for the variable."
+        },
+        {
+          "term": "Transposition",
+          "definition": "Moving a term from one side of an equation to the other while changing its sign or operation."
+        },
+        {
+          "term": "LHS and RHS",
+          "definition": "Left-Hand Side and Right-Hand Side of the equals sign in an equation."
+        },
+        {
+          "term": "Verification",
+          "definition": "Substituting the solved value back into the original equation to confirm LHS equals RHS."
+        }
+      ],
+      "realLifeExamples": [
+        "If 3 notebooks and a ₹10 pen cost ₹70 in total, writing 3x + 10 = 70 lets you quickly find the price of one notebook (x = ₹20).",
+        "Calculating how many liters of petrol or hours of travel are needed to reach a target budget or distance uses linear equations."
+      ],
+      "summary": "A linear equation in one variable sets two expressions equal with the variable's highest power equal to 1. By keeping both sides balanced through transposition and combining like terms, we isolate the variable, verify LHS = RHS, and solve practical problems involving prices, ages, and geometry.",
+      "practiceQuestions": [
+        {
+          "questionId": "q-1",
+          "type": "mcq",
+          "question": "Solve for x: 4x - 7 = 17",
+          "options": [
+            "x = 4",
+            "x = 5",
+            "x = 6",
+            "x = 8"
+          ],
+          "correctAnswerIndex": 2,
+          "correctAnswer": "x = 6",
+          "explanation": "Add 7 to both sides to get 4x = 24, then divide by 4 to get x = 6. Check: 4(6) - 7 = 24 - 7 = 17."
+        },
+        {
+          "questionId": "q-2",
+          "type": "mcq",
+          "question": "What is the solution to the equation 5x + 3 = 2x + 18?",
+          "options": [
+            "x = 3",
+            "x = 5",
+            "x = 7",
+            "x = 15"
+          ],
+          "correctAnswerIndex": 1,
+          "correctAnswer": "x = 5",
+          "explanation": "Subtract 2x from both sides: 3x + 3 = 18. Subtract 3: 3x = 15. Divide by 3: x = 5."
+        },
+        {
+          "questionId": "q-3",
+          "type": "mcq",
+          "question": "Twice a number increased by 9 equals 25. Which equation represents this statement?",
+          "options": [
+            "2x + 9 = 25",
+            "x + 18 = 25",
+            "2x - 9 = 25",
+            "9x + 2 = 25"
+          ],
+          "correctAnswerIndex": 0,
+          "correctAnswer": "2x + 9 = 25",
+          "explanation": "Let the number be x. 'Twice a number' is 2x, 'increased by 9' adds 9, giving 2x + 9 = 25."
+        }
+      ]
+    },
+    {
+      "lessonId": "MATH-G8-TE-001",
+      "translationGroupId": "MATH-G8-LINEAR-EQUATIONS",
+      "schemaVersion": "1.0.0",
+      "grade": 8,
+      "subject": "Mathematics",
+      "topic": "రేఖీయ సమీకరణాలు (Linear Equations)",
+      "language": "Telugu",
+      "languageCode": "te",
+      "title": "ఒక చరరాశిలో రేఖీయ సమీకరణాలు: సాధన మరియు అనువర్తనాలు",
+      "shortDescription": "సమతుల్య పద్ధతి మరియు పక్షాంతరం ద్వారా ఒక చరరాశిలో రేఖీయ సమీకరణాలను ఎలా సాధించాలో, సరిచూడాలో మరియు నిజజీవిత సమస్యలకు ఎలా వర్తింపజేయాలో నేర్చుకోండి.",
+      "difficulty": "Class 8 - Foundation",
+      "estimatedMinutes": 20,
+      "isIllustrativeSample": true,
+      "contentNotice": "విద్యాసేతు (VidyaSetu) హ్యాకథాన్ నమూనా కోసం రూపొందించిన ఉదాహరణ పాఠ్యాంశం. ఇది అధికారిక పాఠ్యపుస్తక పాఠం కాదు.",
+      "offlineReady": true,
+      "requiresInternet": false,
+      "externalDependencies": [],
+      "tags": [
+        "mathematics",
+        "algebra",
+        "linear-equations",
+        "class-8",
+        "telugu"
+      ],
+      "learningObjectives": [
+        "బీజీయ సమాసానికి మరియు ఒక చరరాశిలో రేఖీయ సమీకరణానికి మధ్య తేడాను గుర్తించడం.",
+        "సమతుల్య పద్ధతి మరియు పక్షాంతర నియమాలను ఉపయోగించి రేఖీయ సమీకరణాలను సాధించడం.",
+        "రెండు వైపులా చరరాశులు ఉన్న సమీకరణాలను సాధించడం.",
+        "రోజువారీ పద సమస్యలను రేఖీయ సమీకరణాలుగా మార్చి సమాధానాన్ని సరిచూసుకోవడం."
+      ],
+      "contentSections": [
+        {
+          "sectionId": "sec-1",
+          "heading": "1. ఒక చరరాశిలో రేఖీయ సమీకరణం అంటే ఏమిటి?",
+          "body": "2x + 3 వంటి బీజీయ సమాసానికి '=' గుర్తు ఉండదు; కానీ 2x + 3 = 11 వంటి సమీకరణం రెండు సమాసాలు సమానమని చెబుతుంది. ఒక చరరాశిలో రేఖీయ సమీకరణంలో కేవలం ఒకే ఒక తెలియని చరరాశి (ఉదా: x) ఉండి, దాని అత్యధిక ఘాతం 1 అవుతుంది. ఎడమ వైపు (LHS) మరియు కుడి వైపు (RHS) సమానమయ్యే చరరాశి విలువను ఆ సమీకరణం యొక్క సాధన (మూలం) అంటారు.",
+          "keyPoints": [
+            "ప్రతి సమీకరణంలో LHS మరియు RHSలను వేరు చేసే '=' గుర్తు ఉంటుంది.",
+            "రేఖీయ సమీకరణంలో చరరాశి అత్యధిక ఘాతం 1.",
+            "సాధారణ రూపం: ax + b = c, ఇక్కడ a ≠ 0."
+          ]
+        },
+        {
+          "sectionId": "sec-2",
+          "heading": "2. సమతుల్య పద్ధతి మరియు పక్షాంతరం (Transposition)",
+          "body": "సమీకరణాన్ని ఒక త్రాసులా ఊహించండి: ఒక వైపు చేసే మార్పునే రెండో వైపు కూడా చేస్తేనే అది సమతుల్యంగా ఉంటుంది. పక్షాంతరంలో, ఒక పదాన్ని '=' గుర్తు అవతలికి పంపినప్పుడు దాని గుర్తు/ప్రక్రియ మారుతుంది: కూడిక తీసివేతగా, తీసివేత కూడికగా, గుణకారం భాగహారంగా మారుతాయి.\n\nఉదాహరణ: 3x - 5 = 16 సాధించండి.\nదశ 1: -5ను RHSకి పంపితే -> 3x = 16 + 5 -> 3x = 21.\nదశ 2: ఇరువైపులా 3తో భాగిస్తే -> x = 21 / 3 = 7.",
+          "keyPoints": [
+            "LHS మరియు RHSలపై ఒకే గణిత ప్రక్రియ చేసి సమతుల్యతను కాపాడండి.",
+            "పక్షాంతరంలో '+' అనేది '-'గా, '×' అనేది '÷'గా మారుతుంది.",
+            "దశలవారీగా చరరాశిని ఒకవైపు వేరు చేయండి."
+          ]
+        },
+        {
+          "sectionId": "sec-3",
+          "heading": "3. రెండు వైపులా చరరాశులు మరియు సరిచూడటం",
+          "body": "సమీకరణంలో రెండు వైపులా చరరాశి ఉన్నప్పుడు, చరరాశి పదాలన్నింటినీ ఒక వైపుకు, స్థిరాంకాలను మరొక వైపుకు చేర్చండి. సమాధానాన్ని అసలు సమీకరణంలో ప్రతిక్షేపించి ఎల్లప్పుడూ సరిచూడండి.\n\nఉదాహరణ: 5x + 2 = 3x + 12 సాధించండి.\nదశ 1: ఇరువైపులా 3x తీసివేస్తే -> 2x + 2 = 12.\nదశ 2: 2 తీసివేస్తే -> 2x = 10 -> x = 5.\nసరిచూపు: LHS = 5(5) + 2 = 27; RHS = 3(5) + 12 = 27. LHS = RHS కాబట్టి x = 5 సరైనది.",
+          "keyPoints": [
+            "చరరాశి పదాలను LHSలో, సంఖ్యలను RHSలో చేర్చండి.",
+            "సజాతి పదాలను కలిపిన తర్వాత భాగహారం చేయండి.",
+            "వచ్చిన విలువను LHS, RHSలలో ఉంచి సరిచూసుకోండి."
+          ]
+        },
+        {
+          "sectionId": "sec-4",
+          "heading": "4. పద సమస్యల సాధన",
+          "body": "పద సమస్యను సాధించడానికి, తెలియని విలువకు ఒక అక్షరాన్ని (ఉదా: x) తీసుకుని, వాక్యాలను గణిత సమీకరణంగా రాయాలి.\n\nఉదాహరణ: ఒక దీర్ఘచతురస్రం చుట్టుకొలత 36 సెం.మీ. దాని పొడవు వెడల్పు కంటే 4 సెం.మీ ఎక్కువ. వెడల్పు = w అనుకుంటే, పొడవు = w + 4. చుట్టుకొలత = 2(w + w + 4) = 36 -> 2(2w + 4) = 36 -> 2w + 4 = 18 -> 2w = 14 -> w = 7 సెం.మీ, పొడవు = 11 సెం.మీ.",
+          "keyPoints": [
+            "సమస్యను జాగ్రత్తగా చదివి చరరాశి దేనిని సూచిస్తుందో నిర్ణయించండి.",
+            "'ఎక్కువ' (+), 'తక్కువ' (-), 'రెట్లు' (×) వంటి పదాలను గుర్తించండి.",
+            "వచ్చిన సమాధానం ప్రమాణాలు మరియు పరిస్థితికి సరిపోతుందో లేదో చూడండి."
+          ]
+        }
+      ],
+      "keyConcepts": [
+        {
+          "term": "రేఖీయ సమీకరణం (Linear Equation)",
+          "definition": "చరరాశి యొక్క అత్యధిక ఘాతం 1గా ఉండే సమీకరణం."
+        },
+        {
+          "term": "సాధన / మూలం (Solution / Root)",
+          "definition": "చరరాశి స్థానంలో ఉంచినప్పుడు సమీకరణం యొక్క LHS మరియు RHSలను సమానం చేసే సంఖ్య."
+        },
+        {
+          "term": "పక్షాంతరం (Transposition)",
+          "definition": "సమీకరణంలో ఒక పదాన్ని ఒక వైపు నుండి మరొక వైపుకు దాని గుర్తు మార్చి పంపే పద్ధతి."
+        },
+        {
+          "term": "LHS మరియు RHS",
+          "definition": "సమీకరణంలో '=' గుర్తుకు ఎడమ వైపు భాగం (LHS) మరియు కుడి వైపు భాగం (RHS)."
+        },
+        {
+          "term": "సరిచూపు (Verification)",
+          "definition": "కనుగొన్న విలువను అసలు సమీకరణంలో ఉంచి LHS = RHS అవుతుందో లేదో పరీక్షించడం."
+        }
+      ],
+      "realLifeExamples": [
+        "3 నోటుబుక్కులు మరియు ₹10 పెన్ను కలిపి ₹70 అయితే, 3x + 10 = 70 అని రాసి ఒక నోటుబుక్కు ధర x = ₹20 అని సులభంగా కనుగొనవచ్చు.",
+        "నిర్దిష్ట బడ్జెట్‌లో ఎన్ని లీటర్ల పెట్రోల్ వస్తుంది లేదా ప్రయాణానికి ఎంత సమయం పడుతుంది వంటి లెక్కలలో రేఖీయ సమీకరణాలు ఉపయోగపడతాయి."
+      ],
+      "summary": "ఒక చరరాశిలో రేఖీయ సమీకరణం రెండు సమాసాల సమానత్వాన్ని చూపుతుంది మరియు చరరాశి ఘాతం 1గా ఉంటుంది. పక్షాంతరం మరియు సమతుల్య పద్ధతితో చరరాశిని వేరు చేసి, LHS = RHS అని సరిచూసి, ధరలు, వయసులు మరియు జ్యామితి సమస్యలను సులభంగా సాధించవచ్చు.",
+      "practiceQuestions": [
+        {
+          "questionId": "q-1",
+          "type": "mcq",
+          "question": "4x - 7 = 17 సమీకరణంలో x విలువ ఎంత?",
+          "options": [
+            "x = 4",
+            "x = 5",
+            "x = 6",
+            "x = 8"
+          ],
+          "correctAnswerIndex": 2,
+          "correctAnswer": "x = 6",
+          "explanation": "ఇరువైపులా 7 కలిపితే 4x = 24 వస్తుంది; 4తో భాగిస్తే x = 6. సరిచూపు: 4(6) - 7 = 24 - 7 = 17."
+        },
+        {
+          "questionId": "q-2",
+          "type": "mcq",
+          "question": "5x + 3 = 2x + 18 సమీకరణం యొక్క సాధన ఏది?",
+          "options": [
+            "x = 3",
+            "x = 5",
+            "x = 7",
+            "x = 15"
+          ],
+          "correctAnswerIndex": 1,
+          "correctAnswer": "x = 5",
+          "explanation": "ఇరువైపులా 2x తీసివేస్తే 3x + 3 = 18; 3 తీసివేస్తే 3x = 15; 3తో భాగిస్తే x = 5."
+        },
+        {
+          "questionId": "q-3",
+          "type": "mcq",
+          "question": "'ఒక సంఖ్యకు రెట్టింపు చేసి 9 కలిపితే 25 వస్తుంది' అనే వాక్యాన్ని సూచించే సమీకరణం ఏది?",
+          "options": [
+            "2x + 9 = 25",
+            "x + 18 = 25",
+            "2x - 9 = 25",
+            "9x + 2 = 25"
+          ],
+          "correctAnswerIndex": 0,
+          "correctAnswer": "2x + 9 = 25",
+          "explanation": "ఆ సంఖ్య x అనుకుంటే, దాని రెట్టింపు 2x; దానికి 9 కలపడం వల్ల 2x + 9 = 25 అవుతుంది."
+        }
+      ]
+    },
+    {
+      "lessonId": "EVS-G8-EN-001",
+      "translationGroupId": "EVS-G8-WATER-CONSERVATION",
+      "schemaVersion": "1.0.0",
+      "grade": 8,
+      "subject": "Environmental Science",
+      "topic": "Water Conservation",
+      "language": "English",
+      "languageCode": "en",
+      "title": "Water Conservation: Protecting Freshwater and Harvesting Rain",
+      "shortDescription": "Learn why usable freshwater is limited, how groundwater depletes, and how rainwater harvesting, efficient irrigation, and daily habits conserve water.",
+      "difficulty": "Class 8 - Foundation",
+      "estimatedMinutes": 15,
+      "isIllustrativeSample": true,
+      "contentNotice": "Illustrative sample content created for the VidyaSetu hackathon prototype. This is not official textbook material.",
+      "offlineReady": true,
+      "requiresInternet": false,
+      "externalDependencies": [],
+      "tags": [
+        "environmental-science",
+        "water-conservation",
+        "rainwater-harvesting",
+        "class-8",
+        "english"
+      ],
+      "learningObjectives": [
+        "Explain why freshwater is a scarce resource despite Earth being covered mostly by water.",
+        "Identify major causes of groundwater depletion and water wastage.",
+        "Describe rainwater harvesting and watershed methods such as recharge pits and check dams.",
+        "Apply practical water-saving methods in agriculture and everyday household life."
+      ],
+      "contentSections": [
+        {
+          "sectionId": "sec-1",
+          "heading": "1. Why Freshwater Is Precious",
+          "body": "About 71% of Earth's surface is covered with water, yet roughly 97% of it is salty ocean water unsuitable for drinking or farming. Only around 3% is freshwater, and most of that is locked in glaciers and ice caps, leaving less than 1% easily accessible in rivers, lakes, and underground aquifers. Growing populations, pollution, and irregular rainfall make conserving every drop essential.",
+          "keyPoints": [
+            "Most water on Earth is salty ocean water, not usable freshwater.",
+            "Less than 1% of total water is readily available for human and ecosystem use.",
+            "Water conservation means using water wisely and preventing pollution."
+          ]
+        },
+        {
+          "sectionId": "sec-2",
+          "heading": "2. Groundwater Depletion and Water Stress",
+          "body": "Beneath soil and rock layers, rainwater slowly seeps down to fill underground spaces, forming the water table. When borewells pump out groundwater faster than rain can recharge it, the water table drops. Concrete roads and buildings also reduce open soil, causing rainwater to run off into drains instead of soaking into the ground.",
+          "keyPoints": [
+            "Over-pumping borewells lowers the underground water table.",
+            "Paved urban surfaces block natural rainwater infiltration.",
+            "Protecting soil and vegetation helps rainwater percolate underground."
+          ]
+        },
+        {
+          "sectionId": "sec-3",
+          "heading": "3. Rainwater Harvesting and Watershed Management",
+          "body": "Rainwater harvesting collects and stores rain where it falls instead of letting it wash away. In rooftop rainwater harvesting, rain from roofs flows through pipes and a simple sand-gravel filter into a storage tank or an underground recharge pit. In villages and farms, check dams, contour bunds, and percolation tanks slow down rainwater runoff so it replenishes wells and soil moisture.",
+          "keyPoints": [
+            "Rooftop harvesting can fill storage tanks or recharge dry borewells.",
+            "Check dams and percolation tanks slow runoff and raise nearby well levels.",
+            "Simple sand-gravel filters keep harvested recharge water clean."
+          ]
+        },
+        {
+          "sectionId": "sec-4",
+          "heading": "4. Smart Conservation in Farming and Daily Life",
+          "body": "Agriculture uses the largest share of freshwater. Replacing flood irrigation with drip irrigation delivers water drop by drop directly to plant roots, cutting evaporation loss. At home and school, fixing leaking taps, turning off taps while brushing, using a bucket instead of a hose, and reusing greywater (like vegetable-wash water) for garden plants save thousands of liters each year.",
+          "keyPoints": [
+            "Drip and sprinkler irrigation save far more water than open flood irrigation.",
+            "Fixing a single dripping tap prevents large daily water loss.",
+            "Reusing clean household rinse water for plants reduces freshwater demand."
+          ]
+        }
+      ],
+      "keyConcepts": [
+        {
+          "term": "Water Table",
+          "definition": "The upper level below the ground where soil and rock spaces are completely saturated with water."
+        },
+        {
+          "term": "Rainwater Harvesting",
+          "definition": "Collecting and storing rainwater from roofs or open ground for direct use or groundwater recharge."
+        },
+        {
+          "term": "Recharge Pit",
+          "definition": "A gravel-and-sand filled pit that filters collected rainwater and lets it soak into underground aquifers."
+        },
+        {
+          "term": "Drip Irrigation",
+          "definition": "An efficient farming method that delivers water slowly through narrow tubes directly to the roots of plants."
+        },
+        {
+          "term": "Check Dam",
+          "definition": "A small barrier built across a seasonal stream to slow water flow, reduce soil erosion, and recharge groundwater."
+        }
+      ],
+      "realLifeExamples": [
+        "Many rural schools channel monsoon roof water into a recharge pit next to their handpump so water stays available during summer.",
+        "Using a drip irrigation pipe in a vegetable or banana farm keeps the root zone moist while saving up to half the water compared to flooding the whole field."
+      ],
+      "summary": "Although Earth has abundant water, less than 1% is easily usable freshwater. Over-extraction of groundwater and paved surfaces lower the water table, but rainwater harvesting, recharge pits, check dams, drip irrigation, and simple household water-saving habits help keep freshwater sustainable for communities and future generations.",
+      "practiceQuestions": [
+        {
+          "questionId": "q-1",
+          "type": "mcq",
+          "question": "Which irrigation method delivers water directly to plant roots drop by drop to minimize evaporation loss?",
+          "options": [
+            "Flood irrigation",
+            "Drip irrigation",
+            "Canal overflow",
+            "Open furrow flooding"
+          ],
+          "correctAnswerIndex": 1,
+          "correctAnswer": "Drip irrigation",
+          "explanation": "Drip irrigation supplies water slowly right at the plant roots through narrow pipes, greatly reducing evaporation and runoff waste."
+        },
+        {
+          "questionId": "q-2",
+          "type": "mcq",
+          "question": "What is the main purpose of a rooftop rainwater recharge pit?",
+          "options": [
+            "To evaporate rainwater quickly",
+            "To send clean rainwater into the sea",
+            "To filter rainwater and replenish underground groundwater",
+            "To block rainwater from entering the soil"
+          ],
+          "correctAnswerIndex": 2,
+          "correctAnswer": "To filter rainwater and replenish underground groundwater",
+          "explanation": "A recharge pit filters rooftop rainwater through layers of sand and gravel so it safely soaks into the ground and raises the water table."
+        },
+        {
+          "questionId": "q-3",
+          "type": "mcq",
+          "question": "Why is freshwater considered scarce even though about 71% of Earth's surface is covered by water?",
+          "options": [
+            "Most of Earth's water is salty ocean water or locked in ice",
+            "Freshwater cannot participate in the water cycle",
+            "Rivers hold more water than all oceans combined",
+            "Rainwater is always too salty for plants"
+          ],
+          "correctAnswerIndex": 0,
+          "correctAnswer": "Most of Earth's water is salty ocean water or locked in ice",
+          "explanation": "About 97% of Earth's water is salty ocean water and most freshwater is frozen in glaciers, leaving under 1% easily accessible."
+        }
+      ]
+    },
+    {
+      "lessonId": "EVS-G8-TE-001",
+      "translationGroupId": "EVS-G8-WATER-CONSERVATION",
+      "schemaVersion": "1.0.0",
+      "grade": 8,
+      "subject": "Environmental Science",
+      "topic": "నీటి సంరక్షణ (Water Conservation)",
+      "language": "Telugu",
+      "languageCode": "te",
+      "title": "నీటి సంరక్షణ: మంచినీటి రక్షణ మరియు వర్షపు నీటి సంరక్షణ",
+      "shortDescription": "వినియోగించదగిన మంచినీరు ఎందుకు పరిమితంగా ఉందో, భూగర్భ జలాలు ఎలా తగ్గుతున్నాయో మరియు వర్షపు నీటి సంరక్షణ, సూక్ష్మ సేద్యంతో నీటిని ఎలా కాపాడుకోవాలో తెలుసుకోండి.",
+      "difficulty": "Class 8 - Foundation",
+      "estimatedMinutes": 15,
+      "isIllustrativeSample": true,
+      "contentNotice": "విద్యాసేతు (VidyaSetu) హ్యాకథాన్ నమూనా కోసం రూపొందించిన ఉదాహరణ పాఠ్యాంశం. ఇది అధికారిక పాఠ్యపుస్తక పాఠం కాదు.",
+      "offlineReady": true,
+      "requiresInternet": false,
+      "externalDependencies": [],
+      "tags": [
+        "environmental-science",
+        "water-conservation",
+        "rainwater-harvesting",
+        "class-8",
+        "telugu"
+      ],
+      "learningObjectives": [
+        "భూమిపై ఎక్కువ భాగం నీరు ఉన్నప్పటికీ మంచినీరు ఎందుకు అరుదైన వనరుగా ఉందో వివరించడం.",
+        "భూగర్భ జలాలు తగ్గిపోవడానికి మరియు నీటి వృథాకు ప్రధాన కారణాలను గుర్తించడం.",
+        "ఇంకుడు గుంతలు, చెక్ డ్యామ్‌లు మరియు పైకప్పు వర్షపు నీటి సంరక్షణ పద్ధతులను వివరించడం.",
+        "వ్యవసాయంలో మరియు రోజువారీ జీవితంలో ఆచరణాత్మక నీటి పొదుపు పద్ధతులను పాటించడం."
+      ],
+      "contentSections": [
+        {
+          "sectionId": "sec-1",
+          "heading": "1. మంచినీరు ఎందుకు విలువైనది?",
+          "body": "భూమి ఉపరితలంలో సుమారు 71% నీటితో కప్పబడి ఉన్నప్పటికీ, అందులో దాదాపు 97% ఉప్పు సముద్రపు నీరే. కేవలం 3% మాత్రమే మంచినీరు కాగా, అందులో ఎక్కువ భాగం హిమానీనదాలు మరియు మంచు పర్వతాలలో గడ్డకట్టి ఉంది. నదులు, సరస్సులు మరియు భూగర్భ జలాల రూపంలో మానవ వినియోగానికి సులభంగా అందుబాటులో ఉన్న నీరు 1% కంటే తక్కువే. అందువల్ల ప్రతి నీటి చుక్కను కాపాడుకోవడం ఎంతో అవసరం.",
+          "keyPoints": [
+            "భూమిపై ఉన్న నీటిలో అత్యధిక భాగం ఉప్పు సముద్రపు నీరు.",
+            "మొత్తం నీటిలో 1% కంటే తక్కువే సులభంగా ఉపయోగించడానికి అందుబాటులో ఉంది.",
+            "నీటి సంరక్షణ అంటే నీటిని పొదుపుగా వాడుతూ కాలుష్యాన్ని నివారించడం."
+          ]
+        },
+        {
+          "sectionId": "sec-2",
+          "heading": "2. భూగర్భ జలాల తగ్గుదల మరియు నీటి ఎద్దడి",
+          "body": "వర్షపు నీరు నేల మరియు రాతి పొరల గుండా నెమ్మదిగా ఇంకి భూగర్భ నీటి మట్టాన్ని (Water table) ఏర్పరుస్తుంది. వర్షాల ద్వారా తిరిగి నిండే దానికంటే వేగంగా బోరుబావుల ద్వారా నీటిని తోడితే భూగర్భ నీటి మట్టం పడిపోతుంది. సిమెంట్ రోడ్లు, భవనాలు పెరగడం వల్ల కూడా వర్షపు నీరు భూమిలోకి ఇంకకుండా కాలువల ద్వారా వృథాగా పోతోంది.",
+          "keyPoints": [
+            "బోరుబావుల నుండి అధికంగా నీరు తోడటం వల్ల భూగర్భ నీటి మట్టం తగ్గుతుంది.",
+            "కాంక్రీట్ ఉపరితలాలు వర్షపు నీరు భూమిలోకి ఇంకడాన్ని అడ్డుకుంటాయి.",
+            "మొక్కలు, మట్టిని కాపాడటం వల్ల వర్షపు నీరు భూమిలోకి బాగా ఇంకుతుంది."
+          ]
+        },
+        {
+          "sectionId": "sec-3",
+          "heading": "3. వర్షపు నీటి సంరక్షణ మరియు ఇంకుడు గుంతలు",
+          "body": "వర్షపు నీటిని పడిన చోటే నిల్వ చేయడం లేదా భూమిలోకి ఇంకించడమే వర్షపు నీటి సంరక్షణ. పైకప్పు వర్షపు నీటి సంరక్షణలో, ఇంటి పైకప్పు నుండి వచ్చే నీరు పైపులు మరియు ఇసుక-కంకర ఫిల్టర్ ద్వారా నిల్వ ట్యాంకులోకి లేదా ఇంకుడు గుంతలోకి వెళ్తుంది. గ్రామాలు మరియు పొలాలలో చెక్ డ్యామ్‌లు, కందకాలు మరియు ఇంకుడు చెరువులు నీటి ప్రవాహాన్ని నెమ్మదింపజేసి బావులలో నీటిని పెంచుతాయి.",
+          "keyPoints": [
+            "పైకప్పు నీటి సంరక్షణ ట్యాంకులను నింపడానికి లేదా ఎండిన బోర్లను రీఛార్జ్ చేయడానికి ఉపయోగపడుతుంది.",
+            "చెక్ డ్యామ్‌లు నీటి ప్రవాహాన్ని ఆపి సమీప బావుల నీటి మట్టాన్ని పెంచుతాయి.",
+            "ఇసుక-కంకర ఫిల్టర్లు భూమిలోకి వెళ్లే నీటిని శుభ్రంగా ఉంచుతాయి."
+          ]
+        },
+        {
+          "sectionId": "sec-4",
+          "heading": "4. వ్యవసాయంలో మరియు రోజువారీ జీవితంలో నీటి పొదుపు",
+          "body": "మంచినీటిలో అత్యధిక భాగం వ్యవసాయానికి ఉపయోగించబడుతుంది. పొలం అంతా నీరు కట్టే పద్ధతికి బదులుగా బిందు సేద్యం (Drip irrigation) ఉపయోగిస్తే నీరు నేరుగా మొక్కల వేర్ల వద్ద బొట్టు బొట్టుగా పడి ఆవిరి నష్టం తగ్గుతుంది. ఇళ్లు, పాఠశాలల్లో లీకయ్యే కుళాయిలను బాగుచేయడం, పళ్ళు తోమేటప్పుడు కుళాయి ఆపడం, కూరగాయలు కడిగిన నీటిని మొక్కలకు పోయడం ద్వారా ఏటా వేల లీటర్ల నీటిని ఆదా చేయవచ్చు.",
+          "keyPoints": [
+            "బిందు మరియు తుంపర సేద్యం సాధారణ నీటిపారుదల కంటే చాలా నీటిని ఆదా చేస్తాయి.",
+            "కారుతున్న ఒక కుళాయిని బాగుచేయడం వల్ల రోజువారీ భారీ నీటి వృథా తగ్గుతుంది.",
+            "వంటగదిలో శుభ్రమైన కడిగిన నీటిని మొక్కలకు తిరిగి ఉపయోగించవచ్చు."
+          ]
+        }
+      ],
+      "keyConcepts": [
+        {
+          "term": "భూగర్భ నీటి మట్టం (Water Table)",
+          "definition": "భూమి లోపల మట్టి మరియు రాతి ఖాళీలు పూర్తిగా నీటితో నిండి ఉండే పై స్థాయి."
+        },
+        {
+          "term": "వర్షపు నీటి సంరక్షణ (Rainwater Harvesting)",
+          "definition": "పైకప్పులు లేదా ఖాళీ స్థలాల నుండి వర్షపు నీటిని సేకరించి వినియోగానికి లేదా భూగర్భ జలాల పెంపుకు నిల్వ చేయడం."
+        },
+        {
+          "term": "ఇంకుడు గుంత (Recharge Pit)",
+          "definition": "సేకరించిన వర్షపు నీటిని వడపోసి భూగర్భ జల పొరల్లోకి పంపే కంకర మరియు ఇసుకతో నిండిన గుంత."
+        },
+        {
+          "term": "బిందు సేద్యం (Drip Irrigation)",
+          "definition": "సన్నని పైపుల ద్వారా మొక్కల వేర్ల వద్దకు నెమ్మదిగా నీటిని అందించే పొదుపైన వ్యవసాయ పద్ధతి."
+        },
+        {
+          "term": "చెక్ డ్యామ్ (Check Dam)",
+          "definition": "వాగులు లేదా చిన్న ప్రవాహాలకు అడ్డంగా కట్టి నీటి వేగాన్ని తగ్గించి భూగర్భ జలాలను పెంచే చిన్న అడ్డుకట్ట."
+        }
+      ],
+      "realLifeExamples": [
+        "అనేక గ్రామీణ పాఠశాలలు వర్షాకాలంలో పైకప్పు నీటిని చేతిపంపు పక్కనున్న ఇంకుడు గుంతలోకి మళ్లించి వేసవిలో కూడా నీరు ఉండేలా చూసుకుంటాయి.",
+        "కూరగాయలు లేదా అరటి తోటలో బిందు సేద్యం పైపులు వాడటం వల్ల పొలం అంతా తడిపే పద్ధతితో పోలిస్తే సగం వరకు నీరు ఆదా అవుతుంది."
+      ],
+      "summary": "భూమిపై నీరు ఎక్కువగా ఉన్నప్పటికీ ఉపయోగపడే మంచినీరు 1% కంటే తక్కువే. అధిక బోరుబావుల వాడకం మరియు సిమెంట్ ఉపరితలాలు నీటి మట్టాన్ని తగ్గిస్తున్నప్పటికీ, వర్షపు నీటి సంరక్షణ, ఇంకుడు గుంతలు, చెక్ డ్యామ్‌లు, బిందు సేద్యం మరియు రోజువారీ పొదుపు అలవాట్ల ద్వారా మంచినీటిని భవిష్యత్ తరాలకు కాపాడుకోవచ్చు.",
+      "practiceQuestions": [
+        {
+          "questionId": "q-1",
+          "type": "mcq",
+          "question": "ఆవిరి నష్టాన్ని తగ్గిస్తూ మొక్కల వేర్ల వద్దకు నేరుగా బొట్టు బొట్టుగా నీటిని అందించే సేద్యపు పద్ధతి ఏది?",
+          "options": [
+            "వరద పారుదల (Flood irrigation)",
+            "బిందు సేద్యం (Drip irrigation)",
+            "కాలువ పొంగిపొర్లడం",
+            "బహిరంగ కాలువ నీరు"
+          ],
+          "correctAnswerIndex": 1,
+          "correctAnswer": "బిందు సేద్యం (Drip irrigation)",
+          "explanation": "బిందు సేద్యం సన్నని పైపుల ద్వారా మొక్కల వేర్ల వద్దకు నెమ్మదిగా నీటిని అందించి ఆవిరి మరియు వృథాను బాగా తగ్గిస్తుంది."
+        },
+        {
+          "questionId": "q-2",
+          "type": "mcq",
+          "question": "పైకప్పు వర్షపు నీటి ఇంకుడు గుంత (Recharge pit) యొక్క ప్రధాన ఉద్దేశ్యం ఏమిటి?",
+          "options": [
+            "వర్షపు నీటిని త్వరగా ఆవిరి చేయడం",
+            "వర్షపు నీటిని సముద్రంలోకి పంపడం",
+            "వర్షపు నీటిని వడపోసి భూగర్భ జలాలను పెంచడం",
+            "నీరు నేలలోకి వెళ్లకుండా ఆపడం"
+          ],
+          "correctAnswerIndex": 2,
+          "correctAnswer": "వర్షపు నీటిని వడపోసి భూగర్భ జలాలను పెంచడం",
+          "explanation": "ఇంకుడు గుంత ఇసుక, కంకర పొరల ద్వారా వర్షపు నీటిని శుభ్రం చేసి భూమిలోకి ఇంకించడం ద్వారా భూగర్భ నీటి మట్టాన్ని పెంచుతుంది."
+        },
+        {
+          "questionId": "q-3",
+          "type": "mcq",
+          "question": "భూమి ఉపరితలంలో సుమారు 71% నీరు ఉన్నప్పటికీ మంచినీరు ఎందుకు అరుదుగా పరిగణించబడుతుంది?",
+          "options": [
+            "భూమిపై ఉన్న ఎక్కువ నీరు ఉప్పు సముద్రపు నీరు లేదా మంచులో గడ్డకట్టి ఉంది",
+            "మంచినీరు జలచక్రంలో పాల్గొనదు",
+            "నదులలో సముద్రాల కంటే ఎక్కువ నీరు ఉంటుంది",
+            "వర్షపు నీరు ఎప్పుడూ ఉప్పగా ఉంటుంది"
+          ],
+          "correctAnswerIndex": 0,
+          "correctAnswer": "భూమిపై ఉన్న ఎక్కువ నీరు ఉప్పు సముద్రపు నీరు లేదా మంచులో గడ్డకట్టి ఉంది",
+          "explanation": "భూమిపై ఉన్న నీటిలో సుమారు 97% ఉప్పు నీరు కాగా, మంచినీటిలో ఎక్కువ భాగం మంచులో గడ్డకట్టి ఉండటం వల్ల 1% కంటే తక్కువే సులభంగా లభిస్తుంది."
         }
       ]
     }

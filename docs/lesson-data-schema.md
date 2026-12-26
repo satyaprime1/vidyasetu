@@ -47,6 +47,7 @@ Every object inside `lessons[]` must follow the exact same structure regardless 
 | `learningObjectives` | `array<string>` | Yes | Non-empty list of measurable learning goals. |
 | `contentSections` | `array<ContentSection>` | Yes | Non-empty list of structured reading sections. |
 | `keyConcepts` | `array<KeyConcept>` | Yes | Non-empty list of glossary/concept pairs. |
+| `realLifeExamples` | `array<string>` | Yes | Non-empty list of everyday examples connecting the topic to real life. |
 | `summary` | `string` | Yes | Concise recap paragraph of the lesson. |
 | `practiceQuestions` | `array<PracticeQuestion>` | Yes | Exactly **3** practice questions for MVP lessons. |
 
@@ -130,6 +131,9 @@ Every object inside `lessons[]` must follow the exact same structure regardless 
       "term": "Chlorophyll",
       "definition": "The green pigment found in chloroplasts that absorbs sunlight energy."
     }
+  ],
+  "realLifeExamples": [
+    "A potted plant near a sunny window grows greener than one kept in the dark."
   ],
   "summary": "Green plants make glucose and release oxygen using sunlight, water, and carbon dioxide.",
   "practiceQuestions": [
