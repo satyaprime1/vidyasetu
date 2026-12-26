@@ -4,7 +4,7 @@ from flask import Flask, jsonify
 from flask_cors import CORS
 from config import Config
 from database import init_db
-from routes import health_bp
+from routes import ALL_BLUEPRINTS
 
 
 def create_app(config_class=Config, config_overrides=None):
@@ -20,7 +20,8 @@ def create_app(config_class=Config, config_overrides=None):
     )
 
     init_db(application.config["DATABASE_PATH"])
-    application.register_blueprint(health_bp)
+    for blueprint in ALL_BLUEPRINTS:
+        application.register_blueprint(blueprint)
     register_error_handlers(application)
 
     return application

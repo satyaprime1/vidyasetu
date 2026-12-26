@@ -1,15 +1,12 @@
-# VidyaSetu Backend API Contract
+# VidyaSetu Backend API Contract (Round 1 + Round 2)
 
-This document defines the Round 1 operational endpoint and the planned Round 2+ REST API contracts for **VidyaSetu – Offline-First AI Learning Companion**.
+This document describes all operational Round 1 and Round 2 REST API endpoints for **VidyaSetu – Offline-First AI Learning Companion**.
 
 ---
 
-## Operational in Round 1
-
-### `GET /api/health`
+## 1. `GET /api/health` (Round 1)
 Verifies that the Flask server is running and SQLite database connectivity is healthy.
 
-- **Request**: No parameters or body required.
 - **Success Response (`200 OK`)**:
   ```json
   {
@@ -27,14 +24,13 @@ Verifies that the Flask server is running and SQLite database connectivity is he
 
 ---
 
-## Planned Endpoints (Future Rounds — Not Implemented in Round 1)
-
-### 1. `GET /api/lessons`
-Retrieves available Class 8 curriculum lessons, optionally filtered by subject or grade.
+## 2. `GET /api/lessons` (Round 2)
+Returns available lessons from SQLite with optional filtering by `subject` and `class` (or `grade` alias).
 
 - **Query Parameters (optional)**:
-  - `subject` (`string`, e.g., `Science`, `Mathematics`)
-  - `grade` (`string`, default: `Class 8`)
+  - `subject` (`string`, non-empty)
+  - `class` (`string`, non-empty, e.g., `Class 8`)
+  - `grade` (`string`, alias for `class`; returns `400` if both `class` and `grade` are provided with conflicting values)
 - **Success Response (`200 OK`)**:
   ```json
   {
@@ -43,27 +39,31 @@ Retrieves available Class 8 curriculum lessons, optionally filtered by subject o
       {
         "id": 1,
         "lesson_code": "SCI-8-01",
-        "subject": "Science",
-        "grade": "Class 8",
         "title": "Force and Pressure",
         "telugu_title": "బలం మరియు పీడనం",
-        "summary": "Introduction to force, contact/non-contact forces, and pressure.",
+        "subject": "Science",
+        "class": "Class 8",
+        "language": "bilingual",
+        "content_available": {
+          "en": true,
+          "te": true
+        },
+        "summary": "Basics of force and pressure.",
         "version": 1
       }
     ]
   }
   ```
 - **Error Responses**:
-  - `400 Bad Request`: Invalid filter parameter.
-  - `500 Internal Server Error`: Unexpected database or server failure.
+  - `400 Bad Request`: Unsupported query parameter, empty filter value, or conflicting `class`/`grade`.
+  - `500 Internal Server Error`: Database failure.
 
 ---
 
-### 2. `GET /api/lessons/<id>`
-Retrieves full lesson content in English and Telugu for a specific lesson ID.
+## 3. `GET /api/lessons/<id>` (Round 2)
+Retrieves complete lesson information and associated quiz questions (excluding server-side `correct_option`).
 
-- **Path Parameter**:
-  - `id` (`integer`, required)
+- **Path Parameter**: `id` (positive integer)
 - **Success Response (`200 OK`)**:
   ```json
   {
@@ -71,39 +71,80 @@ Retrieves full lesson content in English and Telugu for a specific lesson ID.
     "lesson": {
       "id": 1,
       "lesson_code": "SCI-8-01",
-      "subject": "Science",
-      "grade": "Class 8",
       "title": "Force and Pressure",
       "telugu_title": "బలం మరియు పీడనం",
-      "summary": "Introduction to force, contact/non-contact forces, and pressure.",
+      "subject": "Science",
+      "class": "Class 8",
+      "language": "bilingual",
+      "content_available": {"en": true, "te": true},
+      "summary": "...",
       "content_en": "...",
       "content_te": "...",
       "version": 1,
       "created_at": "2026-12-26 17:00:00",
-      "updated_at": "2026-12-26 17:00:00"
+      "updated_at": "2026-12-26 17:00:00",
+      "quiz": {
+        "id": 1,
+        "title": "Force Quiz",
+        "questions": [
+          {
+            "id": 1,
+            "question_text": "What is the SI unit of force?",
+            "options": ["Newton", "Joule", "Watt", "Pascal"]
+          }
+        ]
+      }
     }
   }
   ```
 - **Error Responses**:
-  - `404 Not Found`: `{"status": "error", "message": "Lesson not found"}`
-  - `500 Internal Server Error`: Unexpected database or server failure.
+  - `400 Bad Request`: Non-integer or non-positive `lesson_id`.
+  - `404 Not Found`: Lesson does not exist.
+  - `500 Internal Server Error`: Database failure.
 
 ---
 
-### 3. `POST /api/progress`
-Records or updates a student's progress for a lesson.
+## 4. `POST /api/quiz/submit` (Round 2 Addition)
+Grades a student's quiz submission on the server against `quiz_questions.correct_option` and persists the attempt in `quiz_attempts`. Any client-supplied `score` is ignored.
 
 - **Request Body (`application/json`)**:
-  - Required fields: `student_id`, `lesson_id`, `status` (`not_started` | `in_progress` | `completed`), `completion_percent` (`0..100`), `sync_event_id`
+  - Required: `student_id` (string), `quiz_id` (positive int), `answers` (object `{question_id: selected_option}` or list `[{"question_id": 1, "selected_option": "Newton"}]`)
+  - Optional: `sync_event_id` (string; duplicate submissions with the same `sync_event_id` return `200 OK` with `duplicate_submission: true`)
+- **Success Response (`201 Created` for new attempt, `200 OK` for duplicate `sync_event_id`)**:
   ```json
   {
-    "student_id": "stu_101",
-    "lesson_id": 1,
-    "status": "in_progress",
-    "completion_percent": 60,
-    "sync_event_id": "evt_progress_001"
+    "status": "success",
+    "duplicate_submission": false,
+    "attempt": {
+      "attempt_id": 1,
+      "quiz_id": 1,
+      "lesson_id": 1,
+      "student_id": "stu_101",
+      "score": 1,
+      "total_questions": 2,
+      "percentage": 50.0,
+      "feedback": "Needs revision. Revisit the lesson and try the quiz again.",
+      "results": [
+        {"question_id": 1, "is_correct": true},
+        {"question_id": 2, "is_correct": false}
+      ],
+      "sync_event_id": "quiz_..."
+    }
   }
   ```
+- **Error Responses**:
+  - `400 Bad Request`: Missing/invalid fields, unknown or missing `question_id`, invalid answer option.
+  - `404 Not Found`: `quiz_id` does not exist.
+  - `500 Internal Server Error`: Database failure.
+
+---
+
+## 5. `POST /api/progress` (Round 2)
+Persists student lesson progress in `learning_progress`. **Never trusts a client-submitted `quiz_score`**; instead links the authoritative server-graded `quiz_attempts` record for `(student_id, lesson_id)` (or optional `quiz_attempt_id`).
+
+- **Request Body (`application/json`)**:
+  - Required: `student_id` (string), `lesson_id` (positive int), `status` (`not_started` | `in_progress` | `completed`)
+  - Optional: `completion_percent` (int `0..100`), `activity_timestamp` (valid ISO-8601 timestamp string, persisted to `learning_progress.last_accessed_at`; defaults to current UTC ISO-8601 if omitted), `sync_event_id` (string), `quiz_attempt_id` (positive int)
 - **Success Response (`200 OK`)**:
   ```json
   {
@@ -111,99 +152,114 @@ Records or updates a student's progress for a lesson.
     "progress": {
       "student_id": "stu_101",
       "lesson_id": 1,
-      "status": "in_progress",
-      "completion_percent": 60,
-      "sync_event_id": "evt_progress_001"
+      "status": "completed",
+      "completion_percent": 100,
+      "activity_timestamp": "2026-12-26T12:00:00Z",
+      "sync_event_id": "prog_...",
+      "verified_quiz_attempt_id": 1,
+      "verified_quiz_score": 50.0
     }
   }
   ```
 - **Error Responses**:
-  - `400 Bad Request`: Missing required field, invalid `status`, or `completion_percent` out of range.
-  - `404 Not Found`: Referenced `lesson_id` does not exist.
+  - `400 Bad Request`: Missing/invalid fields, invalid `status`, or invalid `completion_percent`.
+  - `404 Not Found`: Referenced `lesson_id` or `quiz_attempt_id` does not exist.
+  - `409 Conflict`: Conflicting `sync_event_id`.
+  - `500 Internal Server Error`: Database failure.
 
 ---
 
-### 4. `POST /api/sync`
-Accepts batched offline activity events from the client and performs idempotent, conflict-safe synchronization.
+## 6. `POST /api/sync` (Round 2)
+Processes batched offline activity events with SQLite `SAVEPOINT` isolation per event. Duplicate `event_id`s are safely skipped without creating duplicate rows; invalid events are rolled back and reported in `rejected_events`.
 
 - **Request Body (`application/json`)**:
-  - Required fields: `student_id`, `events` (array of event objects with `event_id`, `event_type`, `entity_type`, `entity_id`, `payload`, `client_timestamp`)
+  - Required: `student_id` (string), `events` (non-empty list of `{event_id, event_type, entity_type, entity_id, payload, client_timestamp}`)
+  - Supported `entity_type` values: `learning_progress`, `quiz_attempts`, `notes`, `activity`
+- **Success / Partial Response (`200 OK`)**:
   ```json
   {
-    "student_id": "stu_101",
-    "events": [
-      {
-        "event_id": "evt_uuid_1001",
-        "event_type": "quiz_submitted",
-        "entity_type": "quiz_attempts",
-        "entity_id": "quiz_1",
-        "payload": {
-          "lesson_id": 1,
-          "score": 8,
-          "total_questions": 10
-        },
-        "client_timestamp": "2026-12-26T10:30:00Z"
-      }
-    ]
-  }
-  ```
-- **Success Response (`200 OK`)**:
-  ```json
-  {
-    "status": "success",
-    "applied_event_ids": ["evt_uuid_1001"],
+    "status": "partial",
+    "applied_event_ids": ["evt_1"],
     "skipped_duplicate_ids": [],
+    "rejected_events": [
+      {
+        "index": 1,
+        "event_id": "evt_bad",
+        "reason": "Referenced lesson_id 999 does not exist"
+      }
+    ],
     "conflicts": []
   }
   ```
 - **Error Responses**:
-  - `400 Bad Request`: Missing `student_id`, malformed `events` array, or missing `event_id`.
-  - `409 Conflict`: Unresolvable state conflict reported in `conflicts`.
+  - `400 Bad Request`: Invalid top-level body, empty `events`, or all events in the batch rejected.
+  - `500 Internal Server Error`: Database failure.
 
 ---
 
-### 5. `GET /api/insights`
-Returns aggregated learning insights for a student based on lesson progress and quiz attempts.
+## 7. `GET /api/insights` (Round 2)
+Computes real learning insights from SQLite `lessons`, `learning_progress`, and `quiz_attempts`.
 
-- **Query Parameters**:
-  - `student_id` (`string`, required)
+- **Query Parameter**: `student_id` (required, non-empty string)
+- **Revision Threshold Assumption**: Configurable via `REVISION_SCORE_THRESHOLD` (default `60.0%`). Topics with average quiz percentage `< 60.0%` or `in_progress` lessons with `completion_percent < 60%` are flagged for revision.
 - **Success Response (`200 OK`)**:
   ```json
   {
     "status": "success",
     "student_id": "stu_101",
-    "completed_lessons": 3,
-    "average_quiz_score": 82.5,
-    "recommended_topics": ["Force and Pressure"]
+    "completed_lessons": 1,
+    "total_lessons": 2,
+    "quiz_attempts": 1,
+    "average_quiz_score": 50.0,
+    "revision_threshold_percent": 60.0,
+    "topics_requiring_revision": [
+      {
+        "lesson_id": 1,
+        "title": "Force and Pressure",
+        "subject": "Science",
+        "average_score": 50.0,
+        "reason": "Average quiz score below 60.0% threshold"
+      }
+    ]
   }
   ```
 - **Error Responses**:
-  - `400 Bad Request`: Missing `student_id` query parameter.
+  - `400 Bad Request`: Missing or empty `student_id`.
+  - `500 Internal Server Error`: Database failure.
 
 ---
 
-### 6. `POST /api/assistant`
-Generates Class 8 bilingual (Telugu and English) explanations for student questions.
+## 8. `POST /api/assistant` (Round 2 AI Provider Interface)
+Validates student question requests and delegates to a registered `AssistantProvider` (`services/ai_provider.py`). Does not fabricate AI answers when no provider is connected.
 
 - **Request Body (`application/json`)**:
-  - Required fields: `student_id`, `question`, `language` (`en` | `te` | `bilingual`)
-  - Optional fields: `lesson_id`
-  ```json
-  {
-    "student_id": "stu_101",
-    "lesson_id": 1,
-    "question": "What is the difference between force and pressure?",
-    "language": "bilingual"
-  }
-  ```
-- **Success Response (`200 OK`)**:
+  - Required: `question` (non-empty string)
+  - Optional: `language` / `preferred_language` (`en` | `te` | `bilingual`, default `bilingual`), `lesson_id` (positive int), `lesson_context` (string or object)
+- **Success Response (`200 OK`, when provider is registered)**:
   ```json
   {
     "status": "success",
-    "answer_en": "...",
-    "answer_te": "..."
+    "answer": "...",
+    "language": "bilingual",
+    "source": "gemini",
+    "error": null
+  }
+  ```
+- **Unavailable Provider Response (`503 Service Unavailable`, default when no AI provider is connected)**:
+  ```json
+  {
+    "status": "unavailable",
+    "answer": null,
+    "language": "bilingual",
+    "source": "none",
+    "error": {
+      "code": "AI_PROVIDER_UNAVAILABLE",
+      "message": "AI assistant provider is not connected yet."
+    }
   }
   ```
 - **Error Responses**:
-  - `400 Bad Request`: Missing `student_id` or `question`, or unsupported `language`.
-  - `503 Service Unavailable`: Upstream AI provider unavailable.
+  - `400 Bad Request`: Missing/invalid `question`, unsupported `language`, or invalid `lesson_id`.
+  - `404 Not Found`: Referenced `lesson_id` does not exist.
+  - `502 Bad Gateway`: Registered AI provider raised an error.
+  - `500 Internal Server Error`: Database failure while loading `lesson_context`.

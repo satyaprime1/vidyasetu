@@ -108,7 +108,58 @@ SCHEMA_STATEMENTS = [
     CREATE INDEX IF NOT EXISTS idx_notes_student_lesson
         ON notes (student_id, lesson_id);
     """,
+    """
+    CREATE TABLE IF NOT EXISTS quizzes (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        lesson_id INTEGER NOT NULL UNIQUE,
+        title TEXT NOT NULL,
+        created_at TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP),
+        updated_at TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP),
+        FOREIGN KEY (lesson_id) REFERENCES lessons (id) ON DELETE CASCADE
+    );
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS quiz_questions (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        quiz_id INTEGER NOT NULL,
+        question_text TEXT NOT NULL,
+        options_json TEXT NOT NULL,
+        correct_option TEXT NOT NULL,
+        explanation TEXT,
+        created_at TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP),
+        updated_at TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP),
+        FOREIGN KEY (quiz_id) REFERENCES quizzes (id) ON DELETE CASCADE
+    );
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS idx_quiz_questions_quiz_id
+        ON quiz_questions (quiz_id);
+    """,
 ]
+
+ADDITIVE_COLUMN_MIGRATIONS = [
+    (
+        "learning_progress",
+        "verified_quiz_attempt_id",
+        "ALTER TABLE learning_progress ADD COLUMN verified_quiz_attempt_id INTEGER REFERENCES quiz_attempts (id) ON DELETE SET NULL;",
+    ),
+    (
+        "quiz_attempts",
+        "quiz_id",
+        "ALTER TABLE quiz_attempts ADD COLUMN quiz_id INTEGER REFERENCES quizzes (id) ON DELETE SET NULL;",
+    ),
+]
+
+
+def _apply_additive_migrations(conn):
+    """Safely add Round 2 columns to existing Round 1 tables if missing."""
+    for table_name, column_name, ddl in ADDITIVE_COLUMN_MIGRATIONS:
+        existing_columns = {
+            row["name"]
+            for row in conn.execute(f"PRAGMA table_info({table_name});").fetchall()
+        }
+        if column_name not in existing_columns:
+            conn.execute(ddl)
 
 
 def get_db_connection(db_path=None):
@@ -130,6 +181,7 @@ def init_db(db_path=None):
         with conn:
             for statement in SCHEMA_STATEMENTS:
                 conn.execute(statement)
+            _apply_additive_migrations(conn)
     finally:
         conn.close()
 

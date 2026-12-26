@@ -1,5 +1,30 @@
 """API route blueprints for VidyaSetu."""
 
+from routes.assistant import assistant_bp
 from routes.health import health_bp
+from routes.insights import insights_bp
+from routes.lessons import lessons_bp
+from routes.progress import progress_bp
+from routes.quiz import quiz_bp
+from routes.sync import sync_bp
 
-__all__ = ["health_bp"]
+ALL_BLUEPRINTS = [
+    health_bp,
+    lessons_bp,
+    progress_bp,
+    quiz_bp,
+    sync_bp,
+    insights_bp,
+    assistant_bp,
+]
+
+__all__ = [
+    "ALL_BLUEPRINTS",
+    "assistant_bp",
+    "health_bp",
+    "insights_bp",
+    "lessons_bp",
+    "progress_bp",
+    "quiz_bp",
+    "sync_bp",
+]

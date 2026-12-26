@@ -15,6 +15,8 @@ class TestDatabaseInitialization(unittest.TestCase):
         "quiz_attempts",
         "activity_events",
         "notes",
+        "quizzes",
+        "quiz_questions",
     }
 
     def setUp(self):

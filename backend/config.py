@@ -16,6 +16,9 @@ class Config:
     HOST = os.environ.get("FLASK_HOST", "127.0.0.1")
     PORT = int(os.environ.get("FLASK_PORT", "5000"))
     DATABASE_PATH = os.environ.get("DATABASE_PATH", str(BASE_DIR / "vidyasetu.db"))
+    REVISION_SCORE_THRESHOLD = float(
+        os.environ.get("REVISION_SCORE_THRESHOLD", "60.0")
+    )
     CORS_ORIGINS = [
         origin.strip()
         for origin in os.environ.get(
