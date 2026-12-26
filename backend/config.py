@@ -21,6 +21,10 @@ class Config:
     )
     DEFAULT_PAGE_SIZE = int(os.environ.get("DEFAULT_PAGE_SIZE", "10"))
     MAX_PAGE_SIZE = int(os.environ.get("MAX_PAGE_SIZE", "50"))
+    MAX_SYNC_BATCH_SIZE = int(os.environ.get("MAX_SYNC_BATCH_SIZE", "1000"))
+    SQLITE_TIMEOUT_SECONDS = float(
+        os.environ.get("SQLITE_TIMEOUT_SECONDS", "30.0")
+    )
     CORS_ORIGINS = [
         origin.strip()
         for origin in os.environ.get(

@@ -55,6 +55,10 @@ SCHEMA_STATEMENTS = [
         ON learning_progress (student_id, status);
     """,
     """
+    CREATE INDEX IF NOT EXISTS idx_learning_progress_insights
+        ON learning_progress (student_id, status, completion_percent);
+    """,
+    """
     CREATE TABLE IF NOT EXISTS quiz_attempts (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         student_id TEXT NOT NULL,
@@ -171,11 +175,17 @@ def _apply_additive_migrations(conn):
 
 
 def get_db_connection(db_path=None):
-    """Open a SQLite connection with foreign keys enabled and dict-like rows."""
+    """Open a SQLite connection with WAL-friendly pragmas and dict-like rows."""
     target_path = db_path or Config.DATABASE_PATH
-    conn = sqlite3.connect(target_path)
+    conn = sqlite3.connect(
+        target_path,
+        timeout=getattr(Config, "SQLITE_TIMEOUT_SECONDS", 30.0),
+    )
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON;")
+    conn.execute("PRAGMA busy_timeout = 5000;")
+    conn.execute("PRAGMA synchronous = NORMAL;")
+    conn.execute("PRAGMA temp_store = MEMORY;")
     return conn
 
 
@@ -186,6 +196,8 @@ def init_db(db_path=None):
 
     conn = get_db_connection(str(target_path))
     try:
+        if str(target_path) != ":memory:":
+            conn.execute("PRAGMA journal_mode = WAL;")
         with conn:
             for statement in SCHEMA_STATEMENTS:
                 conn.execute(statement)

@@ -184,9 +184,10 @@ Persists student lesson progress in `learning_progress`. **Never trusts a client
 
 ---
 
-## 6. `POST /api/sync` (Round 2)
-Processes batched offline activity events with SQLite `SAVEPOINT` isolation per event. Duplicate `event_id`s are safely skipped without creating duplicate rows; invalid events are rolled back and reported in `rejected_events`.
+## 6. `POST /api/sync` (Round 2 + Bulk-Optimized)
+Processes batched offline activity events using bulk pre-fetching and `executemany` inside a single SQLite transaction, with per-event `SAVEPOINT` fallback on concurrent `IntegrityError`. Duplicate `event_id`s (both intra-batch and previously synced) are safely skipped without creating duplicate rows; invalid events are rejected and reported in `rejected_events`.
 
+- **Batch Limit**: Maximum `MAX_SYNC_BATCH_SIZE` events per request (default: `1000`). Requests exceeding this limit return `413 Payload Too Large`.
 - **Request Body (`application/json`)**:
   - Required: `student_id` (string), `events` (non-empty list of `{event_id, event_type, entity_type, entity_id, payload, client_timestamp}`)
   - Supported `entity_type` values: `learning_progress`, `quiz_attempts`, `notes`, `activity`
@@ -208,6 +209,7 @@ Processes batched offline activity events with SQLite `SAVEPOINT` isolation per 
   ```
 - **Error Responses**:
   - `400 Bad Request`: Invalid top-level body, empty `events`, or all events in the batch rejected.
+  - `413 Payload Too Large`: `events` array exceeds `MAX_SYNC_BATCH_SIZE`.
   - `500 Internal Server Error`: Database failure.
 
 ---

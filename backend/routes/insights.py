@@ -21,25 +21,25 @@ def get_insights():
     try:
         conn = get_db_connection(current_app.config.get("DATABASE_PATH"))
         try:
-            total_lessons = conn.execute(
-                "SELECT COUNT(*) AS cnt FROM lessons;"
-            ).fetchone()["cnt"]
-
-            completed_lessons = conn.execute(
-                "SELECT COUNT(*) AS cnt FROM learning_progress "
-                "WHERE student_id = ? AND status = 'completed';",
-                (student_id,),
-            ).fetchone()["cnt"]
-
-            quiz_summary = conn.execute(
-                "SELECT COUNT(*) AS attempts_count, "
-                "COALESCE(AVG((score * 100.0) / total_questions), 0.0) AS avg_score "
-                "FROM quiz_attempts WHERE student_id = ? AND total_questions > 0;",
-                (student_id,),
+            summary_row = conn.execute(
+                """
+                SELECT
+                    (SELECT COUNT(*) FROM lessons) AS total_lessons,
+                    (SELECT COUNT(*) FROM learning_progress
+                     WHERE student_id = ? AND status = 'completed') AS completed_lessons,
+                    COUNT(*) AS attempts_count,
+                    COALESCE(AVG((score * 100.0) / total_questions), 0.0) AS avg_score
+                FROM quiz_attempts
+                WHERE student_id = ? AND total_questions > 0;
+                """,
+                (student_id, student_id),
             ).fetchone()
-            quiz_attempts = quiz_summary["attempts_count"]
+
+            total_lessons = summary_row["total_lessons"]
+            completed_lessons = summary_row["completed_lessons"]
+            quiz_attempts = summary_row["attempts_count"]
             average_quiz_score = (
-                round(float(quiz_summary["avg_score"]), 2) if quiz_attempts > 0 else 0.0
+                round(float(summary_row["avg_score"]), 2) if quiz_attempts > 0 else 0.0
             )
 
             low_quiz_rows = conn.execute(
