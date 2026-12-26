@@ -16,6 +16,10 @@ TESTS_DIR = ROOT_DIR / "tests"
 DASHBOARD_HTML_PATH = ROOT_DIR / "docs" / "qa-dashboard.html"
 SUMMARY_JSON_PATH = ROOT_DIR / "docs" / "qa-summary.json"
 
+METRICS_CONTENT_PATH = ROOT_DIR / "docs" / "content-quality-metrics.json"
+QA_MATRIX_PATH = ROOT_DIR / "docs" / "qa-test-matrix.md"
+PROGRESS_TEST_PATH = ROOT_DIR / "tests" / "test_progress_persistence.py"
+
 CORE_BUDGET_BYTES = 500 * 1024
 EXTERNAL_URL_RE = re.compile(r"https?://", re.IGNORECASE)
 TELUGU_UNICODE_RE = re.compile(r"[\u0C00-\u0C7F]")
@@ -24,6 +28,7 @@ VALIDATOR_SCRIPTS = (
     "validate_lessons.py",
     "validate_quizzes.py",
     "audit_offline_readiness.py",
+    "audit_content_quality.py",
 )
 
 
@@ -101,6 +106,8 @@ def collect_sample_data_metrics():
             role = f"{offline_scenarios_count} offline cache scenarios"
         elif data.get("isQaFixtureData"):
             role = "Offline/sync QA fixtures"
+        elif "freshSession" in data.get("scenarios", {}):
+            role = f"{len(data['scenarios'])} progress persistence scenarios"
 
         files_info.append(
             {
@@ -112,6 +119,20 @@ def collect_sample_data_metrics():
             }
         )
 
+    qa_matrix_cases = 0
+    if QA_MATRIX_PATH.exists():
+        qa_matrix_cases = len(re.findall(r"`TC-\d+`", QA_MATRIX_PATH.read_text(encoding="utf-8")))
+
+    progress_tests_count = 0
+    if PROGRESS_TEST_PATH.exists():
+        progress_tests_count = len(
+            re.findall(r"^\s*def test_", PROGRESS_TEST_PATH.read_text(encoding="utf-8"), re.MULTILINE)
+        )
+
+    content_quality = {}
+    if METRICS_CONTENT_PATH.exists():
+        content_quality = json.loads(METRICS_CONTENT_PATH.read_text(encoding="utf-8"))
+
     return {
         "lessonsTotal": lessons_en + lessons_te,
         "lessonsEn": lessons_en,
@@ -120,6 +141,9 @@ def collect_sample_data_metrics():
         "quizzesEn": quizzes_en,
         "quizzesTe": quizzes_te,
         "offlineCacheScenarios": offline_scenarios_count,
+        "qaMatrixCases": qa_matrix_cases,
+        "progressPersistenceTests": progress_tests_count,
+        "contentQuality": content_quality,
         "coreBundleBytes": core_bytes,
         "coreBundleKB": round(core_bytes / 1024, 2),
         "coreBudgetBytes": CORE_BUDGET_BYTES,
@@ -268,6 +292,20 @@ def render_dashboard_html(summary):
           <div class="metric-label">Core Bundle Budget</div>
           <div class="metric-value">{metrics['coreBundleKB']:.2f} KB</div>
           <div class="metric-sub">{budget_pct}% of 500 KB budget | {metrics['externalUrlsFound']} external URLs</div>
+        </div>
+        <div class="card">
+          <div class="metric-label">QA Test Matrix</div>
+          <div class="metric-value">{metrics['qaMatrixCases']}</div>
+          <div class="metric-sub">{metrics['progressPersistenceTests']} Progress Persistence unit tests</div>
+        </div>
+        <div class="card">
+          <div class="metric-label">Content Quality Audit</div>
+          <div class="metric-value">{html.escape(metrics.get('contentQuality', {}).get('overallStatus', 'N/A'))}</div>
+          <div class="metric-sub">
+            Max answer share: {round(metrics.get('contentQuality', {}).get('maxAnswerOptionShare', 0) * 100, 1)}% |
+            Dup opts: {metrics.get('contentQuality', {}).get('duplicateOptionCount', 0)} |
+            TE ratio: {metrics.get('contentQuality', {}).get('averageTeluguUnicodeRatio', 0):.3f}
+          </div>
         </div>
       </div>
 

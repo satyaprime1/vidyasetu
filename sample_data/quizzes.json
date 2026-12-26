@@ -20,11 +20,11 @@
       "question": "Which living tissue in plants carries dissolved sugars from the leaves to stems, roots, and fruits?",
       "options": [
         "Xylem",
-        "Phloem",
         "Guard cell",
-        "Root cap"
+        "Root cap",
+        "Phloem"
       ],
-      "correctAnswerIndex": 1,
+      "correctAnswerIndex": 3,
       "correctAnswer": "Phloem",
       "explanation": "Phloem transports prepared soluble sugars from the leaves to other parts of the plant, whereas xylem moves water and minerals upward.",
       "isIllustrativeSample": true,
@@ -44,11 +44,11 @@
       "question": "During the light-dependent stage of photosynthesis, what happens to water molecules inside the chloroplast?",
       "options": [
         "They combine directly with starch",
-        "They split to release oxygen gas and energy carriers",
         "They turn into nitrogen for leaf proteins",
-        "They close the stomata permanently"
+        "They close the stomata permanently",
+        "They split to release oxygen gas and energy carriers"
       ],
-      "correctAnswerIndex": 1,
+      "correctAnswerIndex": 3,
       "correctAnswer": "They split to release oxygen gas and energy carriers",
       "explanation": "Captured sunlight energy splits water (H₂O) during the light-dependent stage, releasing oxygen (O₂) and forming energy carriers for sugar production.",
       "isIllustrativeSample": true,
@@ -67,12 +67,12 @@
       "type": "mcq",
       "question": "A farmer rotates a cereal crop with groundnut because Rhizobium bacteria in groundnut root nodules:",
       "options": [
-        "Replace chlorophyll in the leaves",
         "Convert atmospheric nitrogen into usable forms for plants",
+        "Replace chlorophyll in the leaves",
         "Eat harmful insects around the roots",
         "Block water from entering the xylem"
       ],
-      "correctAnswerIndex": 1,
+      "correctAnswerIndex": 0,
       "correctAnswer": "Convert atmospheric nitrogen into usable forms for plants",
       "explanation": "Rhizobium bacteria live symbiotically in legume root nodules and fix atmospheric nitrogen into soil-usable compounds in exchange for plant sugars.",
       "isIllustrativeSample": true,
@@ -92,13 +92,13 @@
       "question": "ఆకులలో తయారైన కరిగే చక్కెరలను కాండాలు, వేర్లు మరియు పండ్లకు చేరవేసే మొక్క కణజాలం ఏది?",
       "options": [
         "దారునాళాలు (Xylem)",
-        "పోషక నాళాలు (Phloem)",
         "రక్షక కణాలు",
-        "వేరు తొడుగు"
+        "వేరు తొడుగు",
+        "పోషక నాళాలు (Phloem)"
       ],
-      "correctAnswerIndex": 1,
+      "correctAnswerIndex": 3,
       "correctAnswer": "పోషక నాళాలు (Phloem)",
-      "explanation": "పోషక నాళాలు (Phloem) ఆకులలో తయారైన ఆహారాన్ని మొక్క భాగాలకు సరఫరా చేస్తాయి; దారునాళాలు నీరు మరియు ఖనిజాలను పైకి తీసుకెళ్తాయి.",
+      "explanation": "ఆకులలో తయారైన కరిగే చక్కెరలను మొక్కలోని కాండాలు, వేర్లు మరియు పండ్లకు చేరవేసే జీవకణజాలం పోషక నాళాలు (Phloem).",
       "isIllustrativeSample": true,
       "offlineReady": true
     },
@@ -116,11 +116,11 @@
       "question": "కిరణజన్య సంయోగక్రియ యొక్క కాంతి ఆధారిత దశలో హరితరేణువులోని నీటి అణువులకు ఏమి జరుగుతుంది?",
       "options": [
         "అవి నేరుగా పిండి పదార్థంతో కలుస్తాయి",
-        "అవి విడిపోయి ఆక్సిజన్ వాయువును మరియు శక్తి వాహకాలను విడుదల చేస్తాయి",
         "అవి ఆకు ప్రోటీన్ల కోసం నత్రజనిగా మారతాయి",
-        "అవి పత్రరంధ్రాలను శాశ్వతంగా మూసివేస్తాయి"
+        "అవి పత్రరంధ్రాలను శాశ్వతంగా మూసివేస్తాయి",
+        "అవి విడిపోయి ఆక్సిజన్ వాయువును మరియు శక్తి వాహకాలను విడుదల చేస్తాయి"
       ],
-      "correctAnswerIndex": 1,
+      "correctAnswerIndex": 3,
       "correctAnswer": "అవి విడిపోయి ఆక్సిజన్ వాయువును మరియు శక్తి వాహకాలను విడుదల చేస్తాయి",
       "explanation": "కాంతి ఆధారిత దశలో సూర్యకాంతి శక్తి నీటి (H₂O) అణువులను విడగొట్టి ఆక్సిజన్ (O₂) విడుదల చేస్తుంది మరియు చక్కెర తయారీకి శక్తి వాహకాలను ఏర్పరుస్తుంది.",
       "isIllustrativeSample": true,
@@ -139,12 +139,12 @@
       "type": "mcq",
       "question": "రైతు ధాన్యపు పంట తర్వాత వేరుశనగను సాగు చేస్తాడు, ఎందుకంటే వేరుశనగ వేరు బుడిపెలలోని రైజోబియం బ్యాక్టీరియా:",
       "options": [
-        "ఆకులలో పత్రహరితాన్ని భర్తీ చేస్తాయి",
         "గాలిలోని నత్రజనిని మొక్కలు ఉపయోగించుకోగల రూపాలుగా మారుస్తాయి",
+        "ఆకులలో పత్రహరితాన్ని భర్తీ చేస్తాయి",
         "వేర్ల చుట్టూ ఉన్న హానికరమైన కీటకాలను తింటాయి",
         "దారునాళాలలోకి నీరు రాకుండా అడ్డుకుంటాయి"
       ],
-      "correctAnswerIndex": 1,
+      "correctAnswerIndex": 0,
       "correctAnswer": "గాలిలోని నత్రజనిని మొక్కలు ఉపయోగించుకోగల రూపాలుగా మారుస్తాయి",
       "explanation": "రైజోబియం బ్యాక్టీరియా పప్పుదినుసు మొక్కల వేరు బుడిపెలలో సహజీవనం చేస్తూ గాలిలోని నత్రజనిని నేలలో మొక్కలకు ఉపయోగపడే రూపంలోకి మారుస్తుంది.",
       "isIllustrativeSample": true,
@@ -308,11 +308,11 @@
       "question": "Which of the following is a linear equation in one variable?",
       "options": [
         "x² + 3 = 12",
-        "3x + 5 = 14",
         "x + y = 9",
-        "4x + 7"
+        "4x + 7",
+        "3x + 5 = 14"
       ],
-      "correctAnswerIndex": 1,
+      "correctAnswerIndex": 3,
       "correctAnswer": "3x + 5 = 14",
       "explanation": "3x + 5 = 14 has an equals sign, one variable (x), and highest exponent 1. The others are quadratic, two-variable, or an expression.",
       "isIllustrativeSample": true,
@@ -380,11 +380,11 @@
       "question": "కింది వాటిలో ఒక చరరాశిలో రేఖీయ సమీకరణం ఏది?",
       "options": [
         "x² + 3 = 12",
-        "3x + 5 = 14",
         "x + y = 9",
-        "4x + 7"
+        "4x + 7",
+        "3x + 5 = 14"
       ],
-      "correctAnswerIndex": 1,
+      "correctAnswerIndex": 3,
       "correctAnswer": "3x + 5 = 14",
       "explanation": "3x + 5 = 14 లో '=' గుర్తు, ఒకే చరరాశి (x) మరియు గరిష్ట ఘాతం 1 ఉన్నాయి. మిగిలినవి వర్గ సమీకరణం, రెండు చరరాశుల సమీకరణం మరియు బీజీయ సమాసం.",
       "isIllustrativeSample": true,
@@ -452,11 +452,11 @@
       "question": "Which everyday household habit helps conserve freshwater?",
       "options": [
         "Leaving the tap running while brushing teeth",
-        "Fixing leaking taps promptly",
         "Washing a bicycle with a continuous open hose",
-        "Throwing plastic waste into village ponds"
+        "Throwing plastic waste into village ponds",
+        "Fixing leaking taps promptly"
       ],
-      "correctAnswerIndex": 1,
+      "correctAnswerIndex": 3,
       "correctAnswer": "Fixing leaking taps promptly",
       "explanation": "Repairing leaking taps prevents steady, unnecessary freshwater loss every day.",
       "isIllustrativeSample": true,
@@ -476,11 +476,11 @@
       "question": "How do check dams built across seasonal streams help nearby farms?",
       "options": [
         "They increase salty ocean tides",
-        "They slow runoff so water percolates underground and raises well levels",
         "They remove all moisture from crop roots",
+        "They slow runoff so water percolates underground and raises well levels",
         "They replace the need for soil nutrients"
       ],
-      "correctAnswerIndex": 1,
+      "correctAnswerIndex": 2,
       "correctAnswer": "They slow runoff so water percolates underground and raises well levels",
       "explanation": "Check dams slow fast-moving rainwater, reduce soil erosion, and allow water to soak into the ground to recharge nearby wells.",
       "isIllustrativeSample": true,
@@ -524,11 +524,11 @@
       "question": "కింది వాటిలో మంచినీటిని పొదుపు చేయడానికి సహాయపడే రోజువారీ అలవాటు ఏది?",
       "options": [
         "పళ్ళు తోమేటప్పుడు కుళాయిని అలాగే తెరిచి ఉంచడం",
-        "కారుతున్న కుళాయిలను వెంటనే బాగుచేయడం",
         "పైపుతో నిరంతరం నీరు పోస్తూ సైకిల్ కడగడం",
-        "గ్రామ చెరువులలో ప్లాస్టిక్ వ్యర్థాలు వేయడం"
+        "గ్రామ చెరువులలో ప్లాస్టిక్ వ్యర్థాలు వేయడం",
+        "కారుతున్న కుళాయిలను వెంటనే బాగుచేయడం"
       ],
-      "correctAnswerIndex": 1,
+      "correctAnswerIndex": 3,
       "correctAnswer": "కారుతున్న కుళాయిలను వెంటనే బాగుచేయడం",
       "explanation": "లీకయ్యే కుళాయిలను మరమ్మత్తు చేయడం వల్ల ప్రతిరోజూ వృథా అయ్యే మంచినీటిని నివారించవచ్చు.",
       "isIllustrativeSample": true,
@@ -548,11 +548,11 @@
       "question": "వాగులకు అడ్డంగా కట్టే చెక్ డ్యామ్‌లు సమీపంలోని పొలాలకు ఎలా సహాయపడతాయి?",
       "options": [
         "అవి సముద్రపు ఉప్పు అలలను పెంచుతాయి",
-        "నీటి ప్రవాహాన్ని నెమ్మదింపజేసి నీరు భూమిలోకి ఇంకి బావుల మట్టాన్ని పెంచుతాయి",
         "పంట వేర్ల నుండి తేమనంతా తొలగిస్తాయి",
+        "నీటి ప్రవాహాన్ని నెమ్మదింపజేసి నీరు భూమిలోకి ఇంకి బావుల మట్టాన్ని పెంచుతాయి",
         "నేల పోషకాల అవసరాన్ని పూర్తిగా భర్తీ చేస్తాయి"
       ],
-      "correctAnswerIndex": 1,
+      "correctAnswerIndex": 2,
       "correctAnswer": "నీటి ప్రవాహాన్ని నెమ్మదింపజేసి నీరు భూమిలోకి ఇంకి బావుల మట్టాన్ని పెంచుతాయి",
       "explanation": "చెక్ డ్యామ్‌లు వేగంగా పోయే వర్షపు నీటిని ఆపి, నేల కోతను తగ్గించి, భూగర్భ జలాలు మరియు బావుల నీటి మట్టాన్ని పెంచుతాయి.",
       "isIllustrativeSample": true,

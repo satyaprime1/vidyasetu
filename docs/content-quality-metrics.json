@@ -1,0 +1,21 @@
+{
+  "generatedAtUtc": "2026-12-26T23:32:19Z",
+  "overallStatus": "PASS",
+  "totalMcqsAudited": 54,
+  "duplicateOptionCount": 0,
+  "shortOrEmptyExplanationCount": 0,
+  "duplicateExplanationCount": 0,
+  "answerKeyDistribution": {
+    "0": 14,
+    "1": 16,
+    "2": 16,
+    "3": 8
+  },
+  "maxAnswerOptionShare": 0.296,
+  "answerBalancePass": true,
+  "englishAvgWordsPerSentence": 17.87,
+  "teluguAvgWordsPerSentence": 13.08,
+  "averageTeluguUnicodeRatio": 0.97,
+  "lowTeluguRatioItems": [],
+  "failures": []
+}

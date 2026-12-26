@@ -125,3 +125,23 @@
 | `TC-067` | `FR-1.1` | Offline Storage & SW | Cache sorted by `offline_cache_priority`. | 1. Seed vault on low-storage device. | `"high"` priority foundation lessons cache before `"medium"` lessons. | P2 | Nihitha | Pending Feature |
 | `TC-068` | `NFR-3` | Offline Storage & SW | Offline lesson `estimated_size_bytes` metadata checked. | 1. Run `validate_lessons.py`. | Every lesson has positive `estimated_size_bytes` matching serialized size. | P1 | Harshini | Ready to Run |
 | `TC-069` | `FR-3.2` | Offline Storage & SW | Device reconnects from Airplane Mode after 30 minutes offline. | 1. Disable Airplane Mode.<br>2. Observe `POST /api/sync` and UI badge. | Queued progress syncs to Charan's backend and badge switches to `Synced`. | P0 | Charan | Pending Feature |
+
+
+---
+
+## 8. Local Progress & Persistence Edge Cases (`TC-070` – `TC-081`)
+
+| Test ID | Req ID | Module | Precondition | Steps | Expected Result | Priority | Owner | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `TC-070` | `FR-2.1` | Progress Persistence | Fresh session (`PROG-001`) with 0 completed lessons. | 1. Open app.<br>2. Check progress bar and Insights. | Progress reads `0%` (`0/10`), zero notes, and `0` quiz attempts. | P0 | Nihitha | Pending Feature |
+| `TC-071` | `FR-2.4` | Progress Persistence | Mid-lesson checkpoint (`PROG-002`) on `SCI-G8-TE-001` `sec-2`. | 1. Scroll to `sec-2` offline.<br>2. Hard refresh page. | App restores `in_progress` state and scrolls/resumes at `sec-2`. | P0 | Nihitha | Pending Feature |
+| `TC-072` | `FR-2.3` | Progress Persistence | Unsaved Telugu note draft (`PROG-002`) typed offline. | 1. Type Telugu draft note.<br>2. Refresh tab before clicking Save. | Draft note recovers intact in UTF-8 Telugu script. | P1 | Nihitha | Pending Feature |
+| `TC-073` | `FR-5.4` | Progress Persistence | 3 quiz attempts (`1/3`, `3/3`, `2/3`) on `MATH-G8-EN-001` (`PROG-003`). | 1. Submit 3 attempts.<br>2. Inspect Insights history. | Best score = `3/3`, Latest = `2/3`, Average = `2.0` (`66.7%`). | P0 | Charan | Pending Feature |
+| `TC-074` | `FR-3.3` | Progress Persistence | User rapid-clicks "Mark Complete" 3 times (`PROG-004`). | 1. Click Complete 3x rapidly.<br>2. Inspect local queue and progress %. | Only `1` event recorded (`prog-evt-dup-001`); progress stays `10%`. | P0 | Nihitha | Pending Feature |
+| `TC-075` | `FR-3.4` | Progress Persistence | Offline `in_progress` (04:10Z) conflicts with server `completed` (04:20Z) (`PROG-005`). | 1. Sync conflict batch to `/api/progress`. | Server keeps `completed` (newer + higher precedence) deterministically. | P0 | Charan | Pending Feature |
+| `TC-076` | `FR-3.4` | Progress Persistence | Newer offline note (04:25Z) vs older server note (`PROG-005`). | 1. Sync offline note update. | Newer offline note wins without overwriting `completed` status. | P1 | Charan | Pending Feature |
+| `TC-077` | `FR-3.4` | Progress Persistence | Two updates share identical `04:30:00Z` timestamp (`evt-tie-a`, `evt-tie-b`). | 1. Resolve tie in contract test / backend. | Deterministic tie-breaker (`event_id` order) picks `sec-3` consistently. | P1 | Harshini | Ready to Run |
+| `TC-078` | `NFR-3` | Progress Persistence | Progress % calculation receives `15/10` or `0/0` (`PROG-006`). | 1. Run `test_progress_persistence.py`. | Percentage clamps safely to `[0.0%, 100.0%]` with zero `ZeroDivisionError`. | P0 | Harshini | Ready to Run |
+| `TC-079` | `NFR-3` | Progress Persistence | Corrupted JSON (`PROG-006`) in local storage. | 1. Read corrupted progress record. | Error caught safely without crashing UI; fallback empty state shown. | P0 | Harshini | Ready to Run |
+| `TC-080` | `NFR-6` | Progress Persistence | Progress payload missing `lesson_id` or whitespace note (`PROG-006`). | 1. Submit invalid payload to validator / `/api/progress`. | Rejected with explicit validation error (`400 Bad Request`). | P0 | Harshini | Ready to Run |
+| `TC-081` | `FR-2.3` | Progress Persistence | Device clock skewed backward by 2 hours while offline. | 1. Complete lesson offline with skewed clock.<br>2. Sync online. | Monotonic status precedence (`completed > in_progress`) still preserves completion. | P1 | Charan | Pending Feature |

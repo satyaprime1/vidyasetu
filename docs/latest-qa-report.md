@@ -1,17 +1,18 @@
 # VidyaSetu – Latest Automated QA Report
 
-- **Generated (UTC):** `2026-12-26T23:14:54Z`
+- **Generated (UTC):** `2026-12-26T23:32:19Z`
 - **Runner:** `scripts/run_qa_checks.py`
-- **Overall Result:** `PASS` (4/4 checks passed)
+- **Overall Result:** `PASS` (5/5 checks passed)
 
 ## 1. Checks Executed
 
 | Check Name | Status | Exit Code | Duration (s) | Details |
 | :--- | :--- | :--- | :--- | :--- |
-| Validator: audit_offline_readiness.py | PASS | 0 | 0.045 | [PASS] Offline readiness audit: 4 files, core=160,110 bytes (156.36 KB / 500 KB budget). |
+| Validator: audit_content_quality.py | PASS | 0 | 0.047 | [PASS] Content quality audit: 54 MCQs, 0 dup options, balance max=29.6%, avg TE ratio=0.970. |
+| Validator: audit_offline_readiness.py | PASS | 0 | 0.047 | [PASS] Offline readiness audit: 5 files, core=160,069 bytes (156.32 KB / 500 KB budget). |
 | Validator: validate_lessons.py | PASS | 0 | 0.044 | [PASS] Validated lessons.json (10 lessons, 127316 bytes). |
-| Validator: validate_quizzes.py | PASS | 0 | 0.045 | [PASS] Validated quizzes.json (24 questions, 31280 bytes). |
-| Unit Tests: tests/ | PASS | 0 | 0.107 | Ran 36 tests in 0.016s |
+| Validator: validate_quizzes.py | PASS | 0 | 0.042 | [PASS] Validated quizzes.json (24 questions, 31239 bytes). |
+| Unit Tests: tests/ | PASS | 0 | 0.106 | Ran 42 tests in 0.016s |
 
 ## 2. Low-Bandwidth Payload Audit (`sample_data/*.json`)
 
@@ -19,24 +20,33 @@
 | :--- | :--- | :--- | :--- |
 | `sample_data/lessons.json` | 128,830 | 125.81 KB | 10 lessons |
 | `sample_data/offline_cache_scenarios.json` | 2,426 | 2.37 KB | JSON payload |
+| `sample_data/progress_persistence_scenarios.json` | 4,573 | 4.47 KB | JSON payload |
 | `sample_data/qa_sync_fixtures.json` | 4,575 | 4.47 KB | QA sync fixtures |
-| `sample_data/quizzes.json` | 31,280 | 30.55 KB | 24 questions |
-| **Total** | **167,111** | **163.19 KB** | Offline-ready UTF-8 JSON |
+| `sample_data/quizzes.json` | 31,239 | 30.51 KB | 24 questions |
+| **Total** | **171,643** | **167.62 KB** | Offline-ready UTF-8 JSON |
 
 ## 3. Raw Check Outputs
 
+### Validator: audit_content_quality.py
+```text
+[PASS] Content quality audit: 54 MCQs, 0 dup options, balance max=29.6%, avg TE ratio=0.970.
+Readability (avg words/sentence): EN=17.87, TE=13.08 | Answer distribution: {'0': 14, '1': 16, '2': 16, '3': 8}
+Metrics saved to: docs\content-quality-metrics.json
+```
+
 ### Validator: audit_offline_readiness.py
 ```text
-[PASS] Offline readiness audit: 4 files, core=160,110 bytes (156.36 KB / 500 KB budget).
+[PASS] Offline readiness audit: 5 files, core=160,069 bytes (156.32 KB / 500 KB budget).
 --------------------------------------------------------------------------
 File                                        Bytes         KB   URLs   Status
 --------------------------------------------------------------------------
 sample_data/lessons.json                  128,830     125.81      0     PASS
 sample_data/offline_cache_scenarios.json      2,426       2.37      0     PASS
+sample_data/progress_persistence_scenarios.json      4,573       4.47      0     PASS
 sample_data/qa_sync_fixtures.json           4,575       4.47      0     PASS
-sample_data/quizzes.json                   31,280      30.55      0     PASS
+sample_data/quizzes.json                   31,239      30.51      0     PASS
 --------------------------------------------------------------------------
-Total sample_data/ footprint: 167,111 bytes (163.19 KB)
+Total sample_data/ footprint: 171,643 bytes (167.62 KB)
 Metrics saved to: docs\offline-readiness-metrics.json
 ```
 
@@ -49,7 +59,7 @@ Metrics saved to: docs\offline-readiness-metrics.json
 
 ### Validator: validate_quizzes.py
 ```text
-[PASS] Validated quizzes.json (24 questions, 31280 bytes).
+[PASS] Validated quizzes.json (24 questions, 31239 bytes).
 [PASS] All 24 question IDs are unique and reference valid lessons in lessons.json.
 [PASS] Languages: en (12), te (12) | Difficulties: challenging, easy, medium.
 
@@ -95,6 +105,12 @@ test_partial_cache_fallback_allows_lesson_without_quiz_bundle (test_offline_cach
 test_storage_budget_quota_and_unique_lesson_ids (test_offline_cache_scenarios.TestOfflineCacheScenarios.test_storage_budget_quota_and_unique_lesson_ids) ... ok
 test_version_mismatch_flags_stale_local_cache (test_offline_cache_scenarios.TestOfflineCacheScenarios.test_version_mismatch_flags_stale_local_cache) ... ok
 test_zero_external_url_invariant_across_offline_content (test_offline_cache_scenarios.TestOfflineCacheScenarios.test_zero_external_url_invariant_across_offline_content) ... ok
+test_corrupted_and_empty_payloads_rejected_safely (test_progress_persistence.TestProgressPersistence.test_corrupted_and_empty_payloads_rejected_safely) ... ok
+test_deterministic_timestamp_conflict_resolution (test_progress_persistence.TestProgressPersistence.test_deterministic_timestamp_conflict_resolution) ... ok
+test_duplicate_event_id_suppression_prevents_double_counting (test_progress_persistence.TestProgressPersistence.test_duplicate_event_id_suppression_prevents_double_counting) ... ok
+test_fixtures_parse_cleanly_with_utf8_and_telugu_draft (test_progress_persistence.TestProgressPersistence.test_fixtures_parse_cleanly_with_utf8_and_telugu_draft) ... ok
+test_progress_percentage_clamped_within_0_to_100 (test_progress_persistence.TestProgressPersistence.test_progress_percentage_clamped_within_0_to_100) ... ok
+test_quiz_best_latest_and_average_score_aggregations (test_progress_persistence.TestProgressPersistence.test_quiz_best_latest_and_average_score_aggregations) ... ok
 test_all_lesson_references_exist (test_quiz_data.TestQuizData.test_all_lesson_references_exist) ... ok
 test_all_question_ids_are_unique (test_quiz_data.TestQuizData.test_all_question_ids_are_unique) ... ok
 test_english_and_telugu_questions_are_available (test_quiz_data.TestQuizData.test_english_and_telugu_questions_are_available) ... ok
@@ -105,7 +121,7 @@ test_quiz_json_loads_successfully (test_quiz_data.TestQuizData.test_quiz_json_lo
 test_required_fields_and_difficulties_present (test_quiz_data.TestQuizData.test_required_fields_and_difficulties_present) ... ok
 
 ----------------------------------------------------------------------
-Ran 36 tests in 0.016s
+Ran 42 tests in 0.016s
 
 OK
 ```

@@ -1,0 +1,136 @@
+{
+  "schemaVersion": "1.0.0",
+  "dataset": "VidyaSetu Local Progress & Persistence QA Scenarios",
+  "isIllustrativeFixture": true,
+  "fixtureNotice": "ILLUSTRATIVE QA FIXTURE DATA ONLY — non-production mock progress, draft notes, quiz history, and conflict payloads for automated testing.",
+  "scenarios": {
+    "freshSession": {
+      "scenarioId": "PROG-001",
+      "description": "Fresh student session with zero progress, empty notes, and no quiz attempts.",
+      "totalLessons": 10,
+      "completedLessonIds": [],
+      "notes": {},
+      "quizAttempts": [],
+      "expectedProgressPercent": 0.0
+    },
+    "midLessonCheckpoint": {
+      "scenarioId": "PROG-002",
+      "description": "Mid-lesson checkpoint surviving hard refresh with unsaved Telugu note draft recovery.",
+      "lessonId": "SCI-G8-TE-001",
+      "status": "in_progress",
+      "lastViewedSectionId": "sec-2",
+      "draftNote": "పత్రహరితం సూర్యకాంతిని గ్రహిస్తుంది — తర్వాత పూర్తి చేయాలి.",
+      "savedAtUtc": "2026-12-27T04:15:00Z",
+      "survivesHardRefresh": true
+    },
+    "multipleQuizAttempts": {
+      "scenarioId": "PROG-003",
+      "description": "Multiple quiz attempts on the same lesson for best, latest, and average score aggregation.",
+      "lessonId": "MATH-G8-EN-001",
+      "attempts": [
+        {
+          "attemptId": "att-001",
+          "score": 1,
+          "maxScore": 3,
+          "submittedAtUtc": "2026-12-27T04:05:00Z"
+        },
+        {
+          "attemptId": "att-002",
+          "score": 3,
+          "maxScore": 3,
+          "submittedAtUtc": "2026-12-27T04:10:00Z"
+        },
+        {
+          "attemptId": "att-003",
+          "score": 2,
+          "maxScore": 3,
+          "submittedAtUtc": "2026-12-27T04:18:00Z"
+        }
+      ],
+      "expectedBestScore": 3,
+      "expectedLatestScore": 2,
+      "expectedAverageScore": 2.0
+    },
+    "rapidDuplicateClicks": {
+      "scenarioId": "PROG-004",
+      "description": "Rapid duplicate completion clicks sharing the same unique event_id.",
+      "totalLessons": 10,
+      "events": [
+        {
+          "event_id": "prog-evt-dup-001",
+          "lesson_id": "SCI-G8-EN-001",
+          "status": "completed",
+          "timestamp_utc": "2026-12-27T04:20:00Z"
+        },
+        {
+          "event_id": "prog-evt-dup-001",
+          "lesson_id": "SCI-G8-EN-001",
+          "status": "completed",
+          "timestamp_utc": "2026-12-27T04:20:00Z"
+        },
+        {
+          "event_id": "prog-evt-dup-001",
+          "lesson_id": "SCI-G8-EN-001",
+          "status": "completed",
+          "timestamp_utc": "2026-12-27T04:20:01Z"
+        }
+      ],
+      "expectedAcceptedCount": 1,
+      "expectedSuppressedCount": 2,
+      "expectedProgressPercent": 10.0
+    },
+    "timestampConflict": {
+      "scenarioId": "PROG-005",
+      "description": "Offline completion older than synced server record vs. newer offline note.",
+      "lessonId": "EVS-G8-EN-001",
+      "records": [
+        {
+          "event_id": "evt-server-002",
+          "field": "status",
+          "value": "completed",
+          "timestamp_utc": "2026-12-27T04:20:00Z"
+        },
+        {
+          "event_id": "evt-offline-001",
+          "field": "status",
+          "value": "in_progress",
+          "timestamp_utc": "2026-12-27T04:10:00Z"
+        },
+        {
+          "event_id": "evt-offline-003",
+          "field": "note",
+          "value": "Updated rooftop rainwater harvesting notes.",
+          "timestamp_utc": "2026-12-27T04:25:00Z"
+        },
+        {
+          "event_id": "evt-tie-a",
+          "field": "bookmark",
+          "value": "sec-2",
+          "timestamp_utc": "2026-12-27T04:30:00Z"
+        },
+        {
+          "event_id": "evt-tie-b",
+          "field": "bookmark",
+          "value": "sec-3",
+          "timestamp_utc": "2026-12-27T04:30:00Z"
+        }
+      ],
+      "expectedWinningStatus": "completed",
+      "expectedWinningNote": "Updated rooftop rainwater harvesting notes.",
+      "expectedWinningBookmark": "sec-3"
+    },
+    "corruptedRecordRecovery": {
+      "scenarioId": "PROG-006",
+      "description": "Corrupted JSON, missing lesson_id, empty note, and out-of-bounds progress recovery.",
+      "corruptedJson": "{\"lesson_id\": \"SCI-G8-EN-001\", \"status\": ",
+      "missingLessonIdPayload": {
+        "event_id": "evt-bad-001",
+        "status": "completed"
+      },
+      "emptyNotePayload": {
+        "lesson_id": "SCI-G8-TE-001",
+        "note": "   "
+      }
+    }
+  }
+}
