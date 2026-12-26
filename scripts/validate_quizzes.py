@@ -244,10 +244,23 @@ def validate_quizzes_file(
         return False, errors
 
     difficulties = sorted({q["difficulty"] for q in questions})
+    en_count = sum(1 for q in questions if q["languageCode"] == "en")
+    te_count = sum(1 for q in questions if q["languageCode"] == "te")
     info = [
         f"[PASS] Validated {quizzes_path.name} ({len(questions)} questions, {len(raw_text.encode('utf-8'))} bytes).",
         f"[PASS] All {len(q_ids)} question IDs are unique and reference valid lessons in {lessons_path.name}.",
-        f"[PASS] Languages: en, te | Difficulties: {', '.join(difficulties)}.",
+        f"[PASS] Languages: en ({en_count}), te ({te_count}) | Difficulties: {', '.join(difficulties)}.",
+        "",
+        "Quiz Validation Summary",
+        "--------------------------------------------------",
+        f"{'Metric':<28} {'Result'}",
+        "--------------------------------------------------",
+        f"{'Total Questions':<28} {len(questions)}",
+        f"{'English (en)':<28} {en_count}",
+        f"{'Telugu (te)':<28} {te_count}",
+        f"{'Unique IDs & Lesson Refs':<28} PASS",
+        f"{'Telugu Unicode (U+0C00-0C7F)':<28} PASS",
+        "--------------------------------------------------",
     ]
     return True, info
 

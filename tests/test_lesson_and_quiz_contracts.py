@@ -66,10 +66,14 @@ class MockLessonAndQuizApi:
         total = len(answers)
         correct = 0
         unanswered = 0
+        seen_q_ids = set()
         breakdown = []
 
         for item in answers:
             q_id = item.get("questionId")
+            if q_id in seen_q_ids:
+                return 400, {"error": "Duplicate questionId in submission", "questionId": q_id}
+            seen_q_ids.add(q_id)
             selected = item.get("selectedIndex")
             q = self.questions_by_id.get(q_id)
             if q is None:
@@ -140,6 +144,57 @@ class TestLessonAndQuizContracts(unittest.TestCase):
         self.assertEqual(status_te, 200)
         ids_te = {l["lessonId"] for l in body_te["lessons"]}
         self.assertEqual(ids_te, {"SCI-G8-TE-001", "SCI-G8-TE-002"})
+
+        status_empty, body_empty = self.api.get_lessons(search="   ")
+        self.assertEqual(status_empty, 200)
+        self.assertEqual(body_empty["count"], len(self.lessons))
+
+        status_none, body_none = self.api.get_lessons(search="xyznonexistent")
+        self.assertEqual(status_none, 200)
+        self.assertEqual(body_none["count"], 0)
+        self.assertEqual(body_none["lessons"], [])
+
+    def test_quiz_scoring_all_correct_and_all_wrong(self):
+        q1, q2, q3 = self.questions[0], self.questions[1], self.questions[2]
+        st_all, res_all = self.api.submit_quiz(
+            {
+                "submissionId": "sub-r3-all-correct",
+                "answers": [
+                    {"questionId": q1["questionId"], "selectedIndex": q1["correctAnswerIndex"]},
+                    {"questionId": q2["questionId"], "selectedIndex": q2["correctAnswerIndex"]},
+                    {"questionId": q3["questionId"], "selectedIndex": q3["correctAnswerIndex"]},
+                ],
+            }
+        )
+        self.assertEqual(st_all, 200)
+        self.assertEqual(res_all["score"], 3)
+
+        st_wrong, res_wrong = self.api.submit_quiz(
+            {
+                "submissionId": "sub-r3-all-wrong",
+                "answers": [
+                    {"questionId": q1["questionId"], "selectedIndex": (q1["correctAnswerIndex"] + 1) % 4},
+                    {"questionId": q2["questionId"], "selectedIndex": (q2["correctAnswerIndex"] + 1) % 4},
+                    {"questionId": q3["questionId"], "selectedIndex": (q3["correctAnswerIndex"] + 1) % 4},
+                ],
+            }
+        )
+        self.assertEqual(st_wrong, 200)
+        self.assertEqual(res_wrong["score"], 0)
+
+    def test_duplicate_question_id_in_single_submission_rejected(self):
+        q1 = self.questions[0]
+        st, body = self.api.submit_quiz(
+            {
+                "submissionId": "sub-r3-dup-q",
+                "answers": [
+                    {"questionId": q1["questionId"], "selectedIndex": q1["correctAnswerIndex"]},
+                    {"questionId": q1["questionId"], "selectedIndex": q1["correctAnswerIndex"]},
+                ],
+            }
+        )
+        self.assertEqual(st, 400)
+        self.assertEqual(body["error"], "Duplicate questionId in submission")
 
     def test_quiz_scoring_correct_wrong_unanswered_and_duplicate(self):
         q1, q2, q3 = self.questions[0], self.questions[1], self.questions[2]

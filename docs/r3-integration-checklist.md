@@ -32,6 +32,6 @@
 
 ## 3. Round 3 Defect Logging Table
 
-| Bug ID | Component | Steps to Reproduce | Expected | Actual | Severity | Owner |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `BUG-R3-001` | *(Ready for logging)* | — | — | — | — | — |
+| Bug ID | Component | Steps | Expected | Actual | Severity | Owner | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `BUG-R3-001` | *(Ready for logging)* | — | — | — | — | — | Open |
