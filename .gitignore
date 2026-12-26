@@ -2,3 +2,14 @@ node_modules/
 dist/
 .DS_Store
 *.local
+
+# Python & AI Cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+ai/.cache/
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example

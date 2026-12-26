@@ -41,13 +41,14 @@ def _parse_int(value: str | None, default: int) -> int:
 
 @dataclass(frozen=True)
 class AIConfig:
-    """Configuration values for Google Gemini integration."""
+    """Configuration values for Google Gemini integration and local caching."""
 
     api_key: str | None
     model_name: str = "gemini-2.5-flash"
     timeout_seconds: float = 15.0
     temperature: float = 0.4
     max_output_tokens: int = 1024
+    cache_path: str | None = None
 
     def is_configured(self) -> bool:
         """Return True when a non-placeholder GEMINI_API_KEY is present."""
@@ -65,11 +66,16 @@ class AIConfig:
             "timeout_seconds": self.timeout_seconds,
             "temperature": self.temperature,
             "max_output_tokens": self.max_output_tokens,
+            "cache_enabled": self.cache_path is not None,
         }
 
 
 def get_ai_config() -> AIConfig:
     """Load AI configuration from environment variables."""
+
+    default_cache = str(PROJECT_ROOT / "ai" / ".cache" / "responses.json")
+    raw_cache = os.getenv("AI_CACHE_PATH", default_cache).strip()
+    cache_path = None if raw_cache.lower() in {"none", "off", "disabled"} else raw_cache
 
     return AIConfig(
         api_key=os.getenv("GEMINI_API_KEY"),
@@ -77,4 +83,5 @@ def get_ai_config() -> AIConfig:
         timeout_seconds=_parse_float(os.getenv("GEMINI_TIMEOUT_SECONDS"), 15.0),
         temperature=_parse_float(os.getenv("GEMINI_TEMPERATURE"), 0.4),
         max_output_tokens=_parse_int(os.getenv("GEMINI_MAX_OUTPUT_TOKENS"), 1024),
+        cache_path=cache_path,
     )

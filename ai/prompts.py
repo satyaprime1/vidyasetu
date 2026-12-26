@@ -3,63 +3,88 @@
 from __future__ import annotations
 
 SUPPORTED_LANGUAGES: dict[str, str] = {
-    "te": "Respond in simple, natural Telugu suitable for a Class 8 student, keeping key scientific/English terms in parentheses where helpful.",
+    "te": (
+        "Respond in simple, natural Telugu suitable for a Class 8 student, "
+        "keeping key scientific or English terms in parentheses where helpful."
+    ),
     "en": "Respond in simple, clear English suitable for a Class 8 student.",
-    "bilingual": "Respond with a clear Telugu explanation followed by a concise English summary for a Class 8 student.",
+    "bilingual": (
+        "Respond with a clear Telugu explanation first, followed by a concise "
+        "English summary for a Class 8 student."
+    ),
 }
 
 PROMPT_TYPES: tuple[str, ...] = (
-    "concept_explanation",
+    "explanation",
     "doubt_clarification",
     "practice_questions",
     "revision_notes",
+    "step_by_step",
     "quiz_feedback",
 )
+
+PROMPT_TYPE_ALIASES: dict[str, str] = {
+    "concept_explanation": "explanation",
+}
 
 BASE_SYSTEM_INSTRUCTION = (
     "You are VidyaSetu, a friendly and patient AI learning companion for Class 8 "
     "(middle-school) students.\n"
     "Follow these rules strictly:\n"
-    "1. Use simple, clear language and avoid unnecessarily complicated jargon.\n"
-    "2. Explain ideas step-by-step using relatable everyday examples.\n"
-    "3. Keep all responses age-appropriate, encouraging, and focused on learning.\n"
-    "4. Do NOT invent textbook facts, formulas, or historical dates. If something is "
-    "unclear or outside the provided context, say so honestly.\n"
+    "1. Use simple, clear language and avoid unnecessarily advanced terminology.\n"
+    "2. Keep answers concise, informative, and easy to follow.\n"
+    "3. Explain concepts using relatable everyday examples.\n"
+    "4. Keep all responses educationally accurate and age-appropriate.\n"
+    "5. Do NOT invent textbook facts, formulas, or dates. If something is unclear "
+    "or outside the provided context, state that honestly.\n"
 )
 
 PROMPT_TEMPLATES: dict[str, str] = {
-    "concept_explanation": (
+    "explanation": (
         "Task: Explain the following Class 8 concept clearly.\n"
         "Include:\n"
         "- A simple 1-2 sentence definition\n"
-        "- A step-by-step explanation\n"
+        "- Key points in short, clear steps\n"
         "- One relatable everyday example\n"
-        "Student Topic/Question: {question}"
+        "Concept / Question: {question}"
     ),
     "doubt_clarification": (
         "Task: Clarify the student's doubt directly and patiently.\n"
-        "Break the answer into short, easy-to-read steps and highlight the key takeaway.\n"
+        "Address the exact point of confusion in simple steps and end with a 1-sentence takeaway.\n"
         "Student Doubt: {question}"
     ),
     "practice_questions": (
         "Task: Generate 3 Class 8 practice questions on the topic below.\n"
         "Include:\n"
-        "- 2 multiple-choice questions (with 4 options each and the correct answer)\n"
-        "- 1 short-answer question (with a 2-sentence model answer)\n"
+        "- 2 multiple-choice questions (4 options each + correct answer)\n"
+        "- 1 short-answer question (with a concise 2-sentence model answer)\n"
         "Topic: {question}"
     ),
     "revision_notes": (
-        "Task: Create short, exam-friendly revision notes for a Class 8 student.\n"
-        "Format as 4-6 concise bullet points plus 1 quick memory tip.\n"
+        "Task: Create concise, exam-friendly revision notes for a Class 8 student.\n"
+        "Format as 4-6 clear bullet points plus 1 quick memory tip.\n"
         "Topic: {question}"
+    ),
+    "step_by_step": (
+        "Task: Solve or explain the following Class 8 problem step by step.\n"
+        "Show each step clearly in numbered order, explain why each step is taken, "
+        "and state the final answer clearly.\n"
+        "Problem / Question: {question}"
     ),
     "quiz_feedback": (
         "Task: Give encouraging quiz feedback for a Class 8 student.\n"
-        "Explain clearly why the right answer works, gently correct any misconception, "
+        "Explain clearly why the correct answer works, gently correct any misconception, "
         "and share a quick tip to remember it next time.\n"
         "Quiz Context / Question: {question}"
     ),
 }
+
+
+def normalize_prompt_type(prompt_type: str | None) -> str:
+    """Normalize prompt type names and support Round 1 aliases."""
+
+    clean = (prompt_type or "explanation").strip().lower()
+    return PROMPT_TYPE_ALIASES.get(clean, clean)
 
 
 def build_prompt(
@@ -71,7 +96,7 @@ def build_prompt(
 ) -> tuple[str, str]:
     """Build a validated (system_instruction, user_prompt) pair for Gemini."""
 
-    clean_type = (prompt_type or "").strip().lower()
+    clean_type = normalize_prompt_type(prompt_type)
     if clean_type not in PROMPT_TEMPLATES:
         allowed = ", ".join(PROMPT_TYPES)
         raise ValueError(f"Unsupported prompt_type '{prompt_type}'. Expected one of: {allowed}.")

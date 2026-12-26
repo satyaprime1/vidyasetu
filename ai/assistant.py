@@ -1,10 +1,11 @@
-"""Hybrid offline-first AI assistant for VidyaSetu.
+"""Hybrid offline-first AI assistant for VidyaSetu (Round 2).
 
-- ONLINE MODE: Calls Google Gemini API for dynamic Telugu/English explanations,
-  practice questions, and revision notes, and caches useful responses locally.
-- OFFLINE MODE: Never calls Gemini API; serves cached explanations, predefined
-  Class 8 summaries, or downloaded lesson matches, and clearly informs the
-  student when a requested feature requires internet access.
+- ONLINE MODE: Checks connectivity, calls Google Gemini API for dynamic
+  Telugu/English explanations, practice questions, revision notes, and
+  step-by-step solutions, and caches suitable responses locally.
+- OFFLINE MODE: Never attempts Gemini API requests; searches locally cached
+  explanations, downloaded lesson content, and predefined Class 8 summaries,
+  and clearly reports when internet access is required for a new AI answer.
 """
 
 from __future__ import annotations
@@ -15,36 +16,41 @@ from typing import Any
 from ai.cache import AIResponseCache
 from ai.config import AIConfig, get_ai_config
 from ai.offline_assistant import find_predefined_explanation, search_downloaded_lessons
-from ai.prompts import PROMPT_TYPES, SUPPORTED_LANGUAGES, build_prompt
+from ai.prompts import (
+    PROMPT_TYPES,
+    SUPPORTED_LANGUAGES,
+    build_prompt,
+    normalize_prompt_type,
+)
 
 
 @dataclass
 class AIResponse:
-    """Standardized response envelope distinguishing live Gemini vs offline assistance."""
+    """Standardized JSON response contract for backend and frontend integration."""
 
     success: bool
-    response_text: str
+    source: str  # "gemini" | "local_cache" | "local_content" | "none"
     language: str
     response_type: str
-    model: str
-    source: str = "none"  # gemini_live | local_cache | predefined_offline | downloaded_lesson | none
+    response: str
+    error: dict[str, Any] | None = None
     is_generative: bool = False
     requires_internet: bool = False
-    error: dict[str, Any] | None = None
+    model: str = "offline-local"
 
     def to_dict(self) -> dict[str, Any]:
         """Serialize response to a JSON-compatible dictionary."""
 
         return {
             "success": self.success,
-            "response_text": self.response_text,
+            "source": self.source,
             "language": self.language,
             "response_type": self.response_type,
-            "model": self.model,
-            "source": self.source,
+            "response": self.response,
+            "error": self.error,
             "is_generative": self.is_generative,
             "requires_internet": self.requires_internet,
-            "error": self.error,
+            "model": self.model,
         }
 
 
@@ -59,18 +65,18 @@ def _error_response(
 ) -> AIResponse:
     return AIResponse(
         success=False,
-        response_text="",
+        source="none",
         language=language,
         response_type=response_type,
-        model=model,
-        source="none",
-        is_generative=False,
-        requires_internet=requires_internet,
+        response="",
         error={
             "code": code,
             "message": message,
             "offline_fallback": offline_fallback,
         },
+        is_generative=False,
+        requires_internet=requires_internet,
+        model=model,
     )
 
 
@@ -95,7 +101,7 @@ def _classify_exception(exc: Exception) -> tuple[str, str]:
 
 
 class VidyaSetuAssistant:
-    """Hybrid offline-first wrapper around local cache, offline lessons, and Gemini."""
+    """Hybrid offline-first AI assistant supporting Gemini + local cache + offline content."""
 
     def __init__(
         self,
@@ -105,7 +111,7 @@ class VidyaSetuAssistant:
     ) -> None:
         self.config = config or get_ai_config()
         self._client = client
-        self.cache = cache if cache is not None else AIResponseCache()
+        self.cache = cache if cache is not None else AIResponseCache(self.config.cache_path)
 
     def _get_client(self) -> Any:
         if self._client is not None:
@@ -113,10 +119,15 @@ class VidyaSetuAssistant:
 
         try:
             from google import genai  # type: ignore[import-not-found]
+            from google.genai import types  # type: ignore[import-not-found]
         except ImportError as exc:
             raise RuntimeError("SDK_NOT_INSTALLED") from exc
 
-        self._client = genai.Client(api_key=self.config.api_key)
+        timeout_ms = max(1000, int(self.config.timeout_seconds * 1000))
+        self._client = genai.Client(
+            api_key=self.config.api_key,
+            http_options=types.HttpOptions(timeout=timeout_ms),
+        )
         return self._client
 
     def _try_offline_assistance(
@@ -126,39 +137,25 @@ class VidyaSetuAssistant:
         response_type: str,
         downloaded_lessons: list[dict[str, Any]] | None,
     ) -> AIResponse | None:
-        """Resolve from local cache, predefined summaries, or downloaded lessons (never generative)."""
+        """Resolve from local cache, downloaded lessons, or predefined summaries (never generative)."""
 
         cached = self.cache.get(question=question, language=language, response_type=response_type)
         if cached is not None:
             return AIResponse(
                 success=True,
-                response_text=cached["response_text"],
+                source="local_cache",
                 language=language,
                 response_type=response_type,
-                model="offline-cache",
-                source="local_cache",
+                response=cached["response_text"],
+                error=None,
                 is_generative=False,
                 requires_internet=False,
-                error=None,
+                model="offline-cache",
             )
 
-        # Dynamic generation requests (e.g. fresh practice questions) should not pretend
-        # a static summary is a newly generated quiz, unless a cached copy existed above.
-        if response_type in {"concept_explanation", "doubt_clarification", "revision_notes"}:
-            predefined = find_predefined_explanation(question=question, language=language)
-            if predefined is not None:
-                return AIResponse(
-                    success=True,
-                    response_text=predefined,
-                    language=language,
-                    response_type=response_type,
-                    model="offline-local",
-                    source="predefined_offline",
-                    is_generative=False,
-                    requires_internet=False,
-                    error=None,
-                )
-
+        # Static local content can answer concept/doubt/revision/step queries offline,
+        # without pretending to generate brand-new practice quizzes.
+        if response_type in {"explanation", "doubt_clarification", "revision_notes", "step_by_step"}:
             lesson_match = search_downloaded_lessons(
                 question=question,
                 downloaded_lessons=downloaded_lessons,
@@ -167,14 +164,28 @@ class VidyaSetuAssistant:
             if lesson_match is not None:
                 return AIResponse(
                     success=True,
-                    response_text=lesson_match,
+                    source="local_content",
                     language=language,
                     response_type=response_type,
-                    model="offline-local",
-                    source="downloaded_lesson",
+                    response=lesson_match,
+                    error=None,
                     is_generative=False,
                     requires_internet=False,
+                    model="offline-local",
+                )
+
+            predefined = find_predefined_explanation(question=question, language=language)
+            if predefined is not None:
+                return AIResponse(
+                    success=True,
+                    source="local_content",
+                    language=language,
+                    response_type=response_type,
+                    response=predefined,
                     error=None,
+                    is_generative=False,
+                    requires_internet=False,
+                    model="offline-local",
                 )
 
         return None
@@ -183,7 +194,7 @@ class VidyaSetuAssistant:
         self,
         question: str,
         language: str = "te",
-        response_type: str = "concept_explanation",
+        response_type: str = "explanation",
         lesson_context: str | None = None,
         extra_context: str | None = None,
         is_online: bool = True,
@@ -192,7 +203,7 @@ class VidyaSetuAssistant:
         """Serve hybrid online Gemini or offline local assistance safely."""
 
         clean_lang = (language or "te").strip().lower()
-        clean_type = (response_type or "concept_explanation").strip().lower()
+        clean_type = normalize_prompt_type(response_type)
 
         if clean_lang not in SUPPORTED_LANGUAGES:
             return _error_response(
@@ -232,7 +243,7 @@ class VidyaSetuAssistant:
                 offline_fallback=False,
             )
 
-        # OFFLINE MODE: Never attempt Gemini API calls.
+        # OFFLINE MODE: Never attempt Gemini API requests.
         if not is_online:
             offline_hit = self._try_offline_assistance(
                 question=question,
@@ -246,8 +257,8 @@ class VidyaSetuAssistant:
             return _error_response(
                 code="OFFLINE_INTERNET_REQUIRED",
                 message=(
-                    "This AI feature requires an internet connection. "
-                    "Your downloaded lessons, notes, and quizzes remain available offline."
+                    "Internet connection is required for a new AI-generated response. "
+                    "Your downloaded lessons, cached explanations, and quizzes remain available offline."
                 ),
                 language=clean_lang,
                 response_type=clean_type,
@@ -334,7 +345,7 @@ class VidyaSetuAssistant:
         if not isinstance(response_text, str) or not response_text.strip():
             return _error_response(
                 code="UNEXPECTED_RESPONSE",
-                message="The AI service returned an empty or unexpected response.",
+                message="The AI service returned an empty or invalid response.",
                 language=clean_lang,
                 response_type=clean_type,
                 model=self.config.model_name,
@@ -352,21 +363,21 @@ class VidyaSetuAssistant:
 
         return AIResponse(
             success=True,
-            response_text=clean_text,
+            source="gemini",
             language=clean_lang,
             response_type=clean_type,
-            model=self.config.model_name,
-            source="gemini_live",
+            response=clean_text,
+            error=None,
             is_generative=True,
             requires_internet=False,
-            error=None,
+            model=self.config.model_name,
         )
 
 
 def ask_assistant(
     question: str,
     language: str = "te",
-    response_type: str = "concept_explanation",
+    response_type: str = "explanation",
     lesson_context: str | None = None,
     extra_context: str | None = None,
     is_online: bool = True,
