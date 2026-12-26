@@ -14,6 +14,7 @@ import {
 import { DAILY_CHALLENGE } from '../data/conceptLabData';
 import StatCard from '../components/StatCard';
 import LessonCard from '../components/LessonCard';
+import DailyGoalRing from '../components/progress/DailyGoalRing';
 
 export default function DashboardPage({
   lessons = LESSONS,
@@ -24,6 +25,8 @@ export default function DashboardPage({
   completedExperiments = [],
   dailyChallengeDone = false,
   onCompleteDailyChallenge,
+  todayMinutes = 35,
+  dailyGoalTarget = 45,
 }) {
   const [challengeChoice, setChallengeChoice] = useState(null);
   const [challengeSubmitted, setChallengeSubmitted] = useState(dailyChallengeDone);
@@ -96,9 +99,22 @@ export default function DashboardPage({
               id={stat.id}
               label={t[stat.key]}
               value={stat.value}
-              subtext={stat.subtext}
+              subtext={
+                stat.id === 'hours'
+                  ? `${todayMinutes}/${dailyGoalTarget}m today`
+                  : stat.subtext
+              }
               trend={stat.trend}
               color={stat.color}
+              rightSlot={
+                stat.id === 'hours' ? (
+                  <DailyGoalRing
+                    minutesToday={todayMinutes}
+                    targetMinutes={dailyGoalTarget}
+                    compact
+                  />
+                ) : undefined
+              }
             />
           ))}
         </div>

@@ -11,8 +11,21 @@ export default function TopNav({
   xp = 240,
 }) {
   const [showNotifications, setShowNotifications] = useState(false);
+  const [xpDelta, setXpDelta] = useState(null);
   const notifRef = useRef(null);
+  const prevXpRef = useRef(xp);
   const unreadCount = NOTIFICATIONS.filter((n) => n.unread).length;
+
+  useEffect(() => {
+    if (xp > prevXpRef.current) {
+      const diff = xp - prevXpRef.current;
+      setXpDelta(diff);
+      const timer = setTimeout(() => setXpDelta(null), 1800);
+      prevXpRef.current = xp;
+      return () => clearTimeout(timer);
+    }
+    prevXpRef.current = xp;
+  }, [xp]);
 
   useEffect(() => {
     if (!showNotifications) return;
@@ -59,21 +72,26 @@ export default function TopNav({
 
       {/* Right: XP, Streak, Language Selector, Notifications, Profile */}
       <div className="flex items-center gap-2 sm:gap-3">
-        {/* XP pill */}
+        {/* XP pill with floating +XP feedback */}
         <div
-          className="hidden items-center gap-1 rounded-full bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-700 sm:flex"
+          className="relative hidden items-center gap-1 rounded-full bg-amber-50 px-3 py-1.5 text-xs font-bold tabular-nums text-amber-700 sm:flex"
           title="Total XP earned"
         >
           <Zap className="h-3.5 w-3.5 text-amber-500" />
           <span>{xp} XP</span>
+          {xpDelta !== null && (
+            <span className="vs-xp-pop pointer-events-none absolute top-full left-1/2 mt-1 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#4338CA] px-2 py-0.5 text-[10px] font-extrabold text-white shadow-sm">
+              +{xpDelta} XP
+            </span>
+          )}
         </div>
 
-        {/* Streak pill */}
+        {/* Streak pill with gentle flame pulse */}
         <div
           className="hidden items-center gap-1.5 rounded-full bg-[#EDE9FE] px-3 py-1.5 text-xs font-semibold text-[#4338CA] md:flex"
           title="Current learning streak"
         >
-          <Flame className="h-3.5 w-3.5 text-[#8B5CF6]" />
+          <Flame className="vs-flame-pulse h-3.5 w-3.5 text-[#8B5CF6]" />
           <span>{STUDENT_PROFILE.streakDays}d streak</span>
         </div>
 

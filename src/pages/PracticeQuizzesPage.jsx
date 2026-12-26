@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { QUIZZES, UI_TEXT } from '../data/mockData';
 
-export default function PracticeQuizzesPage({ language }) {
+export default function PracticeQuizzesPage({ language, onQuizComplete }) {
   const [selectedQuiz, setSelectedQuiz] = useState(QUIZZES[0]);
   const [currentIdx, setCurrentIdx] = useState(0);
   const [answers, setAnswers] = useState({});
@@ -340,7 +340,10 @@ export default function PracticeQuizzesPage({ language }) {
                 <button
                   type="button"
                   disabled={answeredCount === 0}
-                  onClick={() => setSubmitted(true)}
+                  onClick={() => {
+                    setSubmitted(true);
+                    onQuizComplete?.(selectedQuiz.id, accuracyPct);
+                  }}
                   className="rounded-xl bg-[#16A34A] px-5 py-2.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-40"
                 >
                   {t.submitQuiz}

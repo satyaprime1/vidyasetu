@@ -470,6 +470,118 @@ export const LESSONS = [
       },
     ],
   },
+  {
+    id: 'soc-minerals',
+    subject: 'Social Studies',
+    subjectTe: 'సాంఘిక శాస్త్రం',
+    title: 'Mineral & Power Resources',
+    titleTe: 'ఖనిజ మరియు శక్తి వనరులు',
+    difficulty: 'Intermediate',
+    duration: '24 mins',
+    progress: 40,
+    status: 'in_progress',
+    recommended: false,
+    saved: true,
+    chapter: 'Geography Unit 3',
+    summaryEn:
+      'Discover metallic and non-metallic minerals, coal and solar energy in Telangana & India, and sustainable conservation.',
+    summaryTe:
+      'లోహ మరియు అలోహ ఖనిజాలు, బొగ్గు మరియు సౌరశక్తి వనరులు మరియు వాటి సంరక్షణ గురించి నేర్చుకోండి.',
+    objectivesEn: [
+      'Classify metallic and non-metallic minerals.',
+      'Compare conventional vs renewable energy sources.',
+    ],
+    objectivesTe: [
+      'లోహ మరియు అలోహ ఖనిజాలను వర్గీకరించడం.',
+      'సంప్రదాయ మరియు పునరుత్పాదక శక్తి వనరులను పోల్చడం.',
+    ],
+    sections: [
+      {
+        id: 's1',
+        title: 'Renewable Energy in Telangana',
+        titleTe: 'తెలంగాణలో సౌర మరియు పవన శక్తి',
+        completed: true,
+        contentEn:
+          'Solar and wind energy are renewable, clean alternatives that never run out.',
+        contentTe:
+          'సౌర మరియు పవన శక్తి ఎప్పటికీ తరగని స్వచ్ఛమైన శక్తి వనరులు.',
+        exampleEn: 'Solar panels on school roofs convert sunlight directly into electricity.',
+        exampleTe: 'పాఠశాల పైకప్పులపై ఉన్న సోలార్ ప్యానెల్లు సూర్యరశ్మిని విద్యుత్‌గా మారుస్తాయి.',
+        takeawayEn: 'Conserving minerals today protects future generations.',
+        takeawayTe: 'ఖనిజాలను పొదుపుగా వాడటం భవిష్యత్ తరాలకు మేలు చేస్తుంది.',
+      },
+      {
+        id: 's2',
+        title: 'Metallic vs Non-Metallic Minerals',
+        titleTe: 'లోహ మరియు అలోహ ఖనిజాలు',
+        completed: false,
+        contentEn:
+          'Iron ore and bauxite are metallic minerals; limestone and mica are non-metallic minerals.',
+        contentTe:
+          'ఇనుప ఖనిజం మరియు బాక్సైట్ లోహ ఖనిజాలు; సున్నపురాయి మరియు మైకా అలోహ ఖనిజాలు.',
+        exampleEn: 'Bauxite is refined to make lightweight aluminium used in aircrafts.',
+        exampleTe: 'బాక్సైట్ నుండి అల్యూమినియం తయారు చేస్తారు.',
+        takeawayEn: 'Metallic minerals are good conductors of heat and electricity.',
+        takeawayTe: 'లోహ ఖనిజాలు ఉష్ణాన్ని మరియు విద్యుత్‌ను ప్రసరింపజేస్తాయి.',
+      },
+    ],
+  },
+  {
+    id: 'tel-poetry',
+    subject: 'Telugu',
+    subjectTe: 'తెలుగు',
+    title: 'తెలుగు పద్య సౌరభం & వ్యాకరణం',
+    titleTe: 'తెలుగు పద్య సౌరభం & వ్యాకరణం',
+    difficulty: 'Beginner',
+    duration: '20 mins',
+    progress: 60,
+    status: 'in_progress',
+    recommended: false,
+    saved: true,
+    chapter: 'పాఠం 4',
+    summaryEn:
+      'Explore classic Class 8 Telugu poems, moral values, and foundational sandhi & samasa grammar rules.',
+    summaryTe:
+      '8వ తరగతి తెలుగు పద్యాల భావం, నీతి సూత్రాలు మరియు సంధులు, సమాసాల వ్యాకరణాన్ని సులభంగా నేర్చుకోండి.',
+    objectivesEn: [
+      'Understand the meaning and moral of Class 8 Telugu padyalu.',
+      'Identify basic Telugu sandhi rules.',
+    ],
+    objectivesTe: [
+      'తెలుగు పద్యాల ప్రతిపదార్థం మరియు భావాన్ని అర్థం చేసుకోవడం.',
+      'సవర్ణదీర్ఘ సంధి మరియు గుణ సంధి నియమాలను గుర్తించడం.',
+    ],
+    sections: [
+      {
+        id: 's1',
+        title: 'శతక సుధ – నీతి పద్యాలు',
+        titleTe: 'శతక సుధ – నీతి పద్యాలు',
+        completed: true,
+        contentEn:
+          'Sataka poems teach kindness, truthfulness, and perseverance in simple Telugu meter.',
+        contentTe:
+          'శతక పద్యాలు దయ, సత్యం మరియు పట్టుదల వంటి విలువలను సరళమైన తెలుగులో బోధిస్తాయి.',
+        exampleEn: 'విద్యార్థి నిత్యం మంచి పుస్తకాలు చదవాలి.',
+        exampleTe: 'ఉదాహరణ: "వినదగు నెవ్వరు చెప్పిన..." పద్యం ఆలోచించి నిర్ణయం తీసుకోవాలని చెబుతుంది.',
+        takeawayEn: 'Reading Telugu padyalu builds strong vocabulary and values.',
+        takeawayTe: 'తెలుగు పద్యాలు భాషా నైపుణ్యాన్ని మరియు విలువలను పెంచుతాయి.',
+      },
+      {
+        id: 's2',
+        title: 'సంధులు – ప్రాథమిక నియమాలు',
+        titleTe: 'సంధులు – ప్రాథమిక నియమాలు',
+        completed: false,
+        contentEn:
+          'Joining two words smoothly by combining the final vowel of the first word with the initial vowel of the second.',
+        contentTe:
+          'పూర్వ పర స్వరాలకు పరస్వరం ఏకాదేశమవడాన్ని సంధి అంటారు.',
+        exampleEn: 'రామ + ఆలయం = రామాలయం (సవర్ణదీర్ఘ సంధి).',
+        exampleTe: 'విద్యా + అర్థి = విద్యార్థి (సవర్ణదీర్ఘ సంధి).',
+        takeawayEn: 'Practice splitting compound words to master sandhi.',
+        takeawayTe: 'పదాలను విడదీసి అభ్యాసం చేయడం వల్ల సంధులు సులభమవుతాయి.',
+      },
+    ],
+  },
 ];
 
 export const WEEKLY_ACTIVITY = [

@@ -3,6 +3,7 @@ import { Search } from 'lucide-react';
 import { LESSONS, UI_TEXT } from '../data/mockData';
 import LessonCard from '../components/LessonCard';
 import EmptyState from '../components/EmptyState';
+import SubjectPieCard from '../components/progress/SubjectPieCard';
 
 const TABS = [
   { id: 'in_progress', label: 'In Progress' },
@@ -37,7 +38,7 @@ export default function MyLearningPage({ lessons = LESSONS, language, onOpenLess
             {language === 'te' ? 'నా అభ్యాసం' : 'My Learning'}
           </h1>
           <p className="mt-1 text-sm text-slate-500">
-            Track your active, completed, and saved Class 8 lessons.
+            Track your active, completed, and saved Class 8 lessons across all subjects.
           </p>
         </div>
 
@@ -72,25 +73,34 @@ export default function MyLearningPage({ lessons = LESSONS, language, onOpenLess
         ))}
       </div>
 
-      {filtered.length === 0 ? (
-        <EmptyState
-          title="No matching lessons"
-          description="You don't have any lessons matching this filter yet."
-          actionLabel="Explore All Lessons"
-          onAction={() => onNavigate('explore')}
-        />
-      ) : (
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
-          {filtered.map((lesson) => (
-            <LessonCard
-              key={lesson.id}
-              lesson={lesson}
-              language={language}
-              onOpenLesson={onOpenLesson}
+      {/* Lessons + Combined Subject Pie Chart */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <div className="lg:col-span-8 xl:col-span-9">
+          {filtered.length === 0 ? (
+            <EmptyState
+              title="No matching lessons"
+              description="You don't have any lessons matching this filter yet."
+              actionLabel="Explore All Lessons"
+              onAction={() => onNavigate('explore')}
             />
-          ))}
+          ) : (
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+              {filtered.map((lesson) => (
+                <LessonCard
+                  key={lesson.id}
+                  lesson={lesson}
+                  language={language}
+                  onOpenLesson={onOpenLesson}
+                />
+              ))}
+            </div>
+          )}
         </div>
-      )}
+
+        <aside className="lg:col-span-4 xl:col-span-3">
+          <SubjectPieCard lessons={lessons} language={language} />
+        </aside>
+      </div>
     </div>
   );
 }

@@ -4,13 +4,31 @@ import { ACHIEVEMENTS, DASHBOARD_STATS, UI_TEXT } from '../data/mockData';
 import { LEARNING_ROADMAP } from '../data/conceptLabData';
 import StatCard from '../components/StatCard';
 import ProgressCharts from '../components/ProgressCharts';
+import DailyGoalRing from '../components/progress/DailyGoalRing';
 
 export default function MyProgressPage({
   language,
+  lessons,
   xp = 240,
   completedExperiments = [],
+  todayMinutes = 35,
+  todayBonusMinutes = 0,
+  dailyGoalTarget = 45,
 }) {
   const t = UI_TEXT[language];
+
+  const dynamicRoadmap = LEARNING_ROADMAP.map((node) => {
+    if (node.id === 'r2' && completedExperiments.length >= 1) {
+      return { ...node, status: 'completed' };
+    }
+    if (node.id === 'r3' && completedExperiments.length >= 2) {
+      return { ...node, status: 'current' };
+    }
+    if (node.id === 'r4' && completedExperiments.length >= 4) {
+      return { ...node, status: 'completed' };
+    }
+    return node;
+  });
 
   return (
     <div className="space-y-8">
@@ -20,14 +38,14 @@ export default function MyProgressPage({
             {language === 'te' ? 'నా పురోగతి' : 'My Learning Progress'}
           </h1>
           <p className="mt-1 text-sm text-slate-500">
-            Review your weekly study consistency, XP, learning roadmap, and subject mastery.
+            Review your weekly study consistency, daily goal, XP, and subject mastery.
           </p>
         </div>
         <div className="flex items-center gap-2 text-xs font-bold">
-          <span className="rounded-xl bg-amber-50 px-3.5 py-2 text-amber-700">
+          <span className="rounded-xl bg-amber-50 px-3.5 py-2 tabular-nums text-amber-700">
             {xp} Total XP
           </span>
-          <span className="rounded-xl bg-[#EDE9FE] px-3.5 py-2 text-[#4338CA]">
+          <span className="rounded-xl bg-[#EDE9FE] px-3.5 py-2 tabular-nums text-[#4338CA]">
             {completedExperiments.length}/4 Concept Labs
           </span>
         </div>
@@ -41,15 +59,38 @@ export default function MyProgressPage({
             id={stat.id}
             label={t[stat.key]}
             value={stat.value}
-            subtext={stat.subtext}
+            subtext={
+              stat.id === 'hours'
+                ? `${todayMinutes}/${dailyGoalTarget}m today`
+                : stat.subtext
+            }
             trend={stat.trend}
             color={stat.color}
+            rightSlot={
+              stat.id === 'hours' ? (
+                <DailyGoalRing
+                  minutesToday={todayMinutes}
+                  targetMinutes={dailyGoalTarget}
+                  compact
+                />
+              ) : undefined
+            }
           />
         ))}
       </div>
 
+      {/* Daily Learning Goal */}
+      <DailyGoalRing
+        minutesToday={todayMinutes}
+        targetMinutes={dailyGoalTarget}
+      />
+
       {/* Charts */}
-      <ProgressCharts language={language} />
+      <ProgressCharts
+        language={language}
+        lessons={lessons}
+        todayBonusMinutes={todayBonusMinutes}
+      />
 
       {/* Student Learning Roadmap */}
       <section className="vs-card rounded-3xl border border-[#EDE9FE] bg-white p-6">
@@ -60,16 +101,16 @@ export default function MyProgressPage({
               {language === 'te' ? 'మీ అభ్యాస ప్రయాణం' : 'Your Learning Journey'}
             </h2>
           </div>
-          <span className="rounded-full bg-[#EDE9FE] px-3 py-1 text-xs font-semibold text-[#4338CA]">
+          <span className="rounded-full bg-[#EDE9FE] px-3 py-1 text-xs font-semibold tabular-nums text-[#4338CA]">
             {completedExperiments.length}/4 Labs Done
           </span>
         </div>
 
         <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {LEARNING_ROADMAP.map((node) => (
+          {dynamicRoadmap.map((node) => (
             <div
               key={node.id}
-              className={`rounded-2xl border p-4 ${
+              className={`rounded-2xl border p-4 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-sm ${
                 node.status === 'completed'
                   ? 'border-emerald-200 bg-emerald-50/40'
                   : node.status === 'current'
@@ -80,7 +121,7 @@ export default function MyProgressPage({
               <div className="flex items-center justify-between text-xs font-bold">
                 <span className="text-[#4338CA]">Milestone {node.step}</span>
                 {node.status === 'completed' && (
-                  <CheckCircle2 className="h-4 w-4 text-[#16A34A]" />
+                  <CheckCircle2 className="h-4 w-4 text-[#16A34A] transition-transform duration-300 scale-105" />
                 )}
               </div>
               <p className="mt-1.5 text-sm font-bold text-[#172033]">
@@ -105,7 +146,7 @@ export default function MyProgressPage({
           {ACHIEVEMENTS.map((badge) => (
             <div
               key={badge.id}
-              className={`rounded-2xl border p-4 ${
+              className={`rounded-2xl border p-4 transition-all duration-200 hover:-translate-y-0.5 ${
                 badge.earned
                   ? 'border-[#EDE9FE] bg-[#F8F7FF]'
                   : 'border-slate-200 bg-slate-50 opacity-75'

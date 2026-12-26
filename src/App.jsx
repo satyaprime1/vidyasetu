@@ -1,9 +1,18 @@
-import React, { useState, useCallback, useMemo, lazy, Suspense } from 'react';
+import React, {
+  useState,
+  useCallback,
+  useMemo,
+  useRef,
+  useEffect,
+  lazy,
+  Suspense,
+} from 'react';
 import Sidebar from './components/Sidebar';
 import TopNav from './components/TopNav';
 import AmbientBackground from './components/common/AmbientBackground';
+import AchievementToast from './components/achievements/AchievementToast';
 import DashboardPage from './pages/DashboardPage';
-import { LESSONS as INITIAL_LESSONS } from './data/mockData';
+import { LESSONS as INITIAL_LESSONS, STUDENT_PROFILE } from './data/mockData';
 
 const MyLearningPage = lazy(() => import('./pages/MyLearningPage'));
 const ExploreLessonsPage = lazy(() => import('./pages/ExploreLessonsPage'));
@@ -33,9 +42,29 @@ export default function App() {
   const [selectedExperimentId, setSelectedExperimentId] = useState(null);
   const [xp, setXp] = useState(240);
   const [completedExperiments, setCompletedExperiments] = useState([]);
+  const [completedQuizzes, setCompletedQuizzes] = useState([]);
   const [dailyChallengeDone, setDailyChallengeDone] = useState(false);
+  const [todayBonusMinutes, setTodayBonusMinutes] = useState(0);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [activeAchievement, setActiveAchievement] = useState(null);
+
+  const shownAchievementsRef = useRef(new Set());
+  const toastTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    };
+  }, []);
+
+  const triggerAchievement = useCallback((id, payload) => {
+    if (shownAchievementsRef.current.has(id)) return;
+    shownAchievementsRef.current.add(id);
+    setActiveAchievement(payload);
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => setActiveAchievement(null), 4000);
+  }, []);
 
   const selectedLesson = useMemo(
     () => lessons.find((l) => l.id === selectedLessonId) || lessons[0],
@@ -59,8 +88,15 @@ export default function App() {
         prev.includes(expId) ? prev : [...prev, expId]
       );
       setXp((currXp) => currXp + rewardXp);
+      setTodayBonusMinutes((m) => m + 10);
+      triggerAchievement(`exp-${expId}`, {
+        level: 3,
+        title: 'Concept Lab Mastered',
+        message: 'Excellent! You completed an interactive experiment.',
+        xpGain: rewardXp,
+      });
     },
-    [completedExperiments]
+    [completedExperiments, triggerAchievement]
   );
 
   const handleCompleteDailyChallenge = useCallback(
@@ -68,47 +104,110 @@ export default function App() {
       if (dailyChallengeDone) return;
       setDailyChallengeDone(true);
       setXp((currXp) => currXp + rewardXp);
+      setTodayBonusMinutes((m) => m + 5);
+      triggerAchievement('daily-challenge', {
+        level: 2,
+        title: 'Daily Challenge Solved',
+        message: 'Your practice is paying off! Keep the momentum going.',
+        xpGain: rewardXp,
+      });
     },
-    [dailyChallengeDone]
+    [dailyChallengeDone, triggerAchievement]
   );
 
-  const handleToggleSectionComplete = useCallback((lessonId, sectionId) => {
-    setLessons((prev) =>
-      prev.map((l) => {
-        if (l.id !== lessonId) return l;
-        const updatedSections = l.sections.map((s) =>
-          s.id === sectionId ? { ...s, completed: !s.completed } : s
-        );
-        const doneCount = updatedSections.filter((s) => s.completed).length;
-        const progress = Math.round((doneCount / updatedSections.length) * 100);
-        const status =
-          progress === 100
-            ? 'completed'
-            : progress > 0
-            ? 'in_progress'
-            : 'not_started';
-        return { ...l, sections: updatedSections, progress, status };
-      })
-    );
-  }, []);
+  const handleQuizComplete = useCallback(
+    (quizId, accuracyPct) => {
+      if (completedQuizzes.includes(quizId)) return;
+      setCompletedQuizzes((prev) => [...prev, quizId]);
+      setTodayBonusMinutes((m) => m + 8);
+      if (accuracyPct >= 70) {
+        setXp((curr) => curr + 30);
+        triggerAchievement(`quiz-${quizId}`, {
+          level: 2,
+          title: 'Quiz Completed',
+          message: `You scored ${accuracyPct}%! Your practice is paying off!`,
+          xpGain: 30,
+        });
+      }
+    },
+    [completedQuizzes, triggerAchievement]
+  );
 
-  const handleMarkLessonComplete = useCallback((lessonId) => {
-    setLessons((prev) =>
-      prev.map((l) => {
-        if (l.id !== lessonId || l.progress === 100) return l;
-        const updatedSections = l.sections.map((s) => ({
-          ...s,
-          completed: true,
-        }));
-        return {
-          ...l,
-          sections: updatedSections,
-          progress: 100,
-          status: 'completed',
-        };
-      })
-    );
-  }, []);
+  const handleToggleSectionComplete = useCallback(
+    (lessonId, sectionId) => {
+      setLessons((prev) =>
+        prev.map((l) => {
+          if (l.id !== lessonId) return l;
+          const target = l.sections.find((s) => s.id === sectionId);
+          const markingDone = target && !target.completed;
+          const updatedSections = l.sections.map((s) =>
+            s.id === sectionId ? { ...s, completed: !s.completed } : s
+          );
+          const doneCount = updatedSections.filter((s) => s.completed).length;
+          const progress = Math.round((doneCount / updatedSections.length) * 100);
+          const status =
+            progress === 100
+              ? 'completed'
+              : progress > 0
+              ? 'in_progress'
+              : 'not_started';
+
+          if (markingDone) {
+            setTodayBonusMinutes((m) => m + 5);
+            if (progress === 100) {
+              setXp((curr) => curr + 20);
+              triggerAchievement(`lesson-${lessonId}`, {
+                level: 2,
+                title: 'Lesson Completed',
+                message: 'Nice work! Another Class 8 lesson completed!',
+                xpGain: 20,
+              });
+            } else {
+              triggerAchievement(`sec-${lessonId}-${sectionId}`, {
+                level: 1,
+                title: 'Topic Completed',
+                message: "You're making steady progress!",
+                xpGain: 0,
+              });
+            }
+          }
+          return { ...l, sections: updatedSections, progress, status };
+        })
+      );
+    },
+    [triggerAchievement]
+  );
+
+  const handleMarkLessonComplete = useCallback(
+    (lessonId) => {
+      setLessons((prev) =>
+        prev.map((l) => {
+          if (l.id !== lessonId || l.progress === 100) return l;
+          const updatedSections = l.sections.map((s) => ({
+            ...s,
+            completed: true,
+          }));
+          return {
+            ...l,
+            sections: updatedSections,
+            progress: 100,
+            status: 'completed',
+          };
+        })
+      );
+      setXp((curr) => curr + 20);
+      setTodayBonusMinutes((m) => m + 10);
+      triggerAchievement(`lesson-${lessonId}`, {
+        level: 2,
+        title: 'Lesson Completed',
+        message: 'Nice work! Keep going on your Class 8 journey!',
+        xpGain: 20,
+      });
+    },
+    [triggerAchievement]
+  );
+
+  const todayMinutes = 35 + todayBonusMinutes;
 
   const renderPage = () => {
     switch (activePage) {
@@ -119,11 +218,12 @@ export default function App() {
             language={language}
             onNavigate={setActivePage}
             onOpenLesson={handleOpenLesson}
-            onLaunchExperiment={handleLaunchExperiment}
             xp={xp}
             completedExperiments={completedExperiments}
             dailyChallengeDone={dailyChallengeDone}
             onCompleteDailyChallenge={handleCompleteDailyChallenge}
+            todayMinutes={todayMinutes}
+            dailyGoalTarget={STUDENT_PROFILE.dailyGoalMinutes}
           />
         );
       case 'my-learning':
@@ -166,15 +266,24 @@ export default function App() {
           />
         );
       case 'quizzes':
-        return <PracticeQuizzesPage language={language} />;
+        return (
+          <PracticeQuizzesPage
+            language={language}
+            onQuizComplete={handleQuizComplete}
+          />
+        );
       case 'ai-assistant':
         return <AIAssistantPage language={language} />;
       case 'progress':
         return (
           <MyProgressPage
             language={language}
+            lessons={lessons}
             xp={xp}
             completedExperiments={completedExperiments}
+            todayMinutes={todayMinutes}
+            todayBonusMinutes={todayBonusMinutes}
+            dailyGoalTarget={STUDENT_PROFILE.dailyGoalMinutes}
           />
         );
       case 'settings':
@@ -191,11 +300,12 @@ export default function App() {
             language={language}
             onNavigate={setActivePage}
             onOpenLesson={handleOpenLesson}
-            onLaunchExperiment={handleLaunchExperiment}
             xp={xp}
             completedExperiments={completedExperiments}
             dailyChallengeDone={dailyChallengeDone}
             onCompleteDailyChallenge={handleCompleteDailyChallenge}
+            todayMinutes={todayMinutes}
+            dailyGoalTarget={STUDENT_PROFILE.dailyGoalMinutes}
           />
         );
     }
@@ -228,6 +338,11 @@ export default function App() {
           <Suspense fallback={<PageLoader />}>{renderPage()}</Suspense>
         </main>
       </div>
+
+      <AchievementToast
+        achievement={activeAchievement}
+        onDismiss={() => setActiveAchievement(null)}
+      />
     </div>
   );
 }

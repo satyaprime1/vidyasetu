@@ -4,12 +4,13 @@ function getVariant(activePage) {
   if (activePage === 'dashboard') return 'dashboard';
   if (activePage === 'concept-lab') return 'concept-lab';
   if (activePage === 'ai-assistant') return 'ai-assistant';
+  if (activePage === 'my-learning') return 'my-learning';
   return 'calm';
 }
 
 export default function AmbientBackground({ activePage }) {
   const variant = getVariant(activePage);
-  const showMarginSTEM = variant === 'dashboard' || variant === 'concept-lab';
+  const showMarginSTEM = variant !== 'calm';
 
   const blobOpacity =
     variant === 'concept-lab'

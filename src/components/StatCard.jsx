@@ -15,7 +15,15 @@ const COLOR_MAP = {
   amber: 'bg-amber-50 text-amber-600',
 };
 
-export default function StatCard({ id, label, value, subtext, trend, color }) {
+export default function StatCard({
+  id,
+  label,
+  value,
+  subtext,
+  trend,
+  color,
+  rightSlot,
+}) {
   const Icon = ICON_MAP[id] || BookCheck;
   const iconStyle = COLOR_MAP[color] || COLOR_MAP.indigo;
 
@@ -27,9 +35,13 @@ export default function StatCard({ id, label, value, subtext, trend, color }) {
         >
           <Icon className="h-5 w-5" />
         </div>
-        <span className="rounded-full bg-[#F8F7FF] px-2.5 py-1 text-[11px] font-semibold tabular-nums text-[#16A34A]">
-          {trend}
-        </span>
+        {rightSlot ? (
+          rightSlot
+        ) : (
+          <span className="rounded-full bg-[#F8F7FF] px-2.5 py-1 text-[11px] font-semibold tabular-nums text-[#16A34A]">
+            {trend}
+          </span>
+        )}
       </div>
 
       <div className="mt-4">

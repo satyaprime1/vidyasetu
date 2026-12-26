@@ -36,6 +36,12 @@ const SUBJECT_META = {
     badgeText: 'text-amber-700',
     iconBg: 'bg-amber-50 text-amber-600',
   },
+  Telugu: {
+    icon: BookText,
+    badgeBg: 'bg-amber-50',
+    badgeText: 'text-amber-700',
+    iconBg: 'bg-amber-50 text-amber-600',
+  },
 };
 
 export default function LessonCard({
