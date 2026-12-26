@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 from typing import Any
@@ -52,6 +53,9 @@ def validate_mcq_list(items: Any) -> list[dict[str, Any]]:
         raise ValueError("Quiz output must be a non-empty list of questions.")
 
     validated: list[dict[str, Any]] = []
+    seen_ids: set[str] = set()
+    seen_questions: set[str] = set()
+
     for idx, item in enumerate(items, start=1):
         if not isinstance(item, dict):
             raise ValueError(f"Question {idx} must be a JSON object.")
@@ -65,6 +69,18 @@ def validate_mcq_list(items: Any) -> list[dict[str, Any]]:
 
         if not question:
             raise ValueError(f"Question {idx} is missing non-empty 'question'.")
+
+        norm_q = re.sub(r"\s+", " ", question.lower())
+        if norm_q in seen_questions:
+            raise ValueError(f"Duplicate question detected in quiz at item {idx}.")
+        seen_questions.add(norm_q)
+
+        raw_qid = str(item.get("question_id") or "").strip()
+        question_id = raw_qid or f"q-{hashlib.sha256(norm_q.encode('utf-8')).hexdigest()[:8]}"
+        if question_id in seen_ids:
+            raise ValueError(f"Duplicate question_id '{question_id}' in quiz.")
+        seen_ids.add(question_id)
+
         if not isinstance(options, list) or len(options) != 4 or any(not str(o).strip() for o in options):
             raise ValueError(f"Question {idx} must have exactly 4 non-empty options.")
         clean_options = [str(o).strip() for o in options]
@@ -80,6 +96,7 @@ def validate_mcq_list(items: Any) -> list[dict[str, Any]]:
 
         validated.append(
             {
+                "question_id": question_id,
                 "question": question,
                 "options": clean_options,
                 "correct_answer": correct_answer.strip(),

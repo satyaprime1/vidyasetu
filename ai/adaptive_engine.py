@@ -81,8 +81,7 @@ def analyze_student_performance(
     if repeatedly_incorrect_topics:
         joined = ", ".join(repeatedly_incorrect_topics)
         suggestions.append(
-            f"Your recent quizzes show repeated mistakes in {joined}. "
-            "Try revising these topics and practising 5 more questions."
+            f"You made repeated mistakes in {joined}. Try a simpler explanation and practice 5 more questions."
         )
     if weak_quiz_areas:
         joined = ", ".join(weak_quiz_areas)
@@ -96,7 +95,7 @@ def analyze_student_performance(
     if recently_improved_topics:
         joined = ", ".join(recently_improved_topics)
         suggestions.append(
-            f"Good progress in {joined}! You are ready to move to the next topic."
+            f"You have improved in {joined}. Try a challenging question or move to the next topic."
         )
     elif all_scores and not weak_quiz_areas and not repeatedly_incorrect_topics:
         suggestions.append("Strong quiz performance! You are ready to move to the next topic.")

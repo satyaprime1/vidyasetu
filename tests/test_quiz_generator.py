@@ -107,7 +107,36 @@ class TestQuizGeneratorAndValidation(unittest.TestCase):
 
         offline_quiz = get_offline_quiz("friction", assessment_mode=True)
         self.assertEqual(len(offline_quiz), 1)
+        self.assertIn("question_id", offline_quiz[0])
         self.assertNotIn("correct_answer", offline_quiz[0])
+
+    def test_rejects_duplicate_questions_and_supports_numerical_type(self) -> None:
+        dup_json = json.dumps(
+            [
+                {
+                    "question": "What is force?",
+                    "options": ["Push/pull", "Mass", "Time", "Speed"],
+                    "correct_answer": "Push/pull",
+                    "explanation": "Force is a push or pull.",
+                    "difficulty": "easy",
+                    "topic": "Force",
+                },
+                {
+                    "question": "what   is force?",
+                    "options": ["Push/pull", "Mass", "Time", "Speed"],
+                    "correct_answer": "Push/pull",
+                    "explanation": "Force is a push or pull.",
+                    "difficulty": "easy",
+                    "topic": "Force",
+                },
+            ]
+        )
+        with self.assertRaises(ValueError):
+            parse_practice_questions(dup_json)
+
+        num_prompt = build_adaptive_quiz_prompt(topic="Pressure", difficulty="challenging", quiz_type="numerical", count=2)
+        self.assertIn("numerical", num_prompt)
+        self.assertIn("challenging", num_prompt)
 
     def test_revision_notes_and_step_by_step_validators(self) -> None:
         notes = validate_revision_notes(

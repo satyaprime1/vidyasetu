@@ -7,7 +7,7 @@ from typing import Any
 from ai.adaptive_engine import analyze_student_performance
 from ai.response_validator import parse_json_strict, validate_mcq_list
 
-VALID_QUIZ_TYPES = {"concept_based", "topic_assessment", "revision_quiz", "application_based"}
+VALID_QUIZ_TYPES = {"concept_based", "application_based", "numerical", "revision_quiz", "topic_assessment"}
 
 # Curated offline Class 8 question bank for zero-connectivity revision quizzes.
 _OFFLINE_QUIZ_BANK: tuple[dict[str, Any], ...] = (
@@ -70,6 +70,7 @@ def parse_practice_questions(
 
     return [
         {
+            "question_id": item["question_id"],
             "question": item["question"],
             "options": item["options"],
             "difficulty": item["difficulty"],
