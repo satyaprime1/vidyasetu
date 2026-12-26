@@ -39,6 +39,7 @@ REQUIRED_LESSON_TYPES = {
     "learningObjectives": list,
     "contentSections": list,
     "keyConcepts": list,
+    "realLifeExamples": list,
     "summary": str,
     "practiceQuestions": list,
 }
@@ -148,6 +149,11 @@ def validate_lesson(lesson, index, errors):
             continue
         validate_non_empty_str(concept["term"], f"{c_prefix}.term", errors)
         validate_non_empty_str(concept["definition"], f"{c_prefix}.definition", errors)
+
+    if not lesson["realLifeExamples"] or not all(
+        isinstance(ex, str) and ex.strip() for ex in lesson["realLifeExamples"]
+    ):
+        errors.append(f"{prefix}.realLifeExamples must be a non-empty list of strings.")
 
     questions = lesson["practiceQuestions"]
     if len(questions) != 3:

@@ -30,9 +30,12 @@ REQUIRED_LESSON_FIELDS = (
     "learningObjectives",
     "contentSections",
     "keyConcepts",
+    "realLifeExamples",
     "summary",
     "practiceQuestions",
 )
+
+VALID_SUBJECTS = {"Science", "Mathematics", "Environmental Science"}
 
 
 def schema_signature(value):
@@ -60,8 +63,12 @@ class TestLessonData(unittest.TestCase):
         self.assertTrue(self.data["offlineReady"])
         self.assertEqual(self.data["externalDependencies"], [])
 
-    def test_both_lessons_exist(self):
-        self.assertEqual(len(self.lessons), 2)
+    def test_lessons_exist_for_english_and_telugu(self):
+        self.assertGreaterEqual(len(self.lessons), 10)
+        en_lessons = [lesson for lesson in self.lessons if lesson["languageCode"] == "en"]
+        te_lessons = [lesson for lesson in self.lessons if lesson["languageCode"] == "te"]
+        self.assertEqual(len(en_lessons), len(te_lessons))
+        self.assertGreaterEqual(len(en_lessons), 5)
 
     def test_lesson_ids_are_unique(self):
         lesson_ids = [lesson["lessonId"] for lesson in self.lessons]
@@ -72,8 +79,9 @@ class TestLessonData(unittest.TestCase):
             for field in REQUIRED_LESSON_FIELDS:
                 self.assertIn(field, lesson, f"Missing field '{field}' in {lesson.get('lessonId')}")
             self.assertEqual(lesson["grade"], 8)
-            self.assertEqual(lesson["subject"], "Science")
+            self.assertIn(lesson["subject"], VALID_SUBJECTS)
             self.assertGreater(lesson["estimatedMinutes"], 0)
+            self.assertTrue(lesson["realLifeExamples"])
             self.assertTrue(lesson["isIllustrativeSample"])
             self.assertTrue(lesson["offlineReady"])
             self.assertFalse(lesson["requiresInternet"])
@@ -90,31 +98,39 @@ class TestLessonData(unittest.TestCase):
                 self.assertTrue(q["explanation"].strip())
 
     def test_expected_languages_and_telugu_unicode(self):
-        en_lesson, te_lesson = self.lessons
-        self.assertEqual(en_lesson["language"], "English")
-        self.assertEqual(en_lesson["languageCode"], "en")
-        self.assertIsNone(
-            TELUGU_UNICODE_RE.search(json.dumps(en_lesson, ensure_ascii=False)),
-            "English lesson should not contain Telugu Unicode characters.",
-        )
-
-        self.assertEqual(te_lesson["language"], "Telugu")
-        self.assertEqual(te_lesson["languageCode"], "te")
-        self.assertIsNotNone(TELUGU_UNICODE_RE.search(te_lesson["topic"]))
-        self.assertIsNotNone(TELUGU_UNICODE_RE.search(te_lesson["title"]))
-        self.assertIsNotNone(TELUGU_UNICODE_RE.search(te_lesson["summary"]))
+        for lesson in self.lessons:
+            if lesson["languageCode"] == "en":
+                self.assertEqual(lesson["language"], "English")
+                self.assertIsNone(
+                    TELUGU_UNICODE_RE.search(json.dumps(lesson, ensure_ascii=False)),
+                    f"English lesson {lesson['lessonId']} should not contain Telugu Unicode characters.",
+                )
+            elif lesson["languageCode"] == "te":
+                self.assertEqual(lesson["language"], "Telugu")
+                self.assertIsNotNone(TELUGU_UNICODE_RE.search(lesson["topic"]))
+                self.assertIsNotNone(TELUGU_UNICODE_RE.search(lesson["title"]))
+                self.assertIsNotNone(TELUGU_UNICODE_RE.search(lesson["summary"]))
+            else:
+                self.fail(f"Unexpected languageCode: {lesson['languageCode']}")
 
     def test_lesson_structures_are_consistent(self):
-        en_lesson, te_lesson = self.lessons
-        self.assertEqual(schema_signature(en_lesson), schema_signature(te_lesson))
-        self.assertEqual(en_lesson["translationGroupId"], te_lesson["translationGroupId"])
-        self.assertEqual(len(en_lesson["learningObjectives"]), len(te_lesson["learningObjectives"]))
-        self.assertEqual(len(en_lesson["contentSections"]), len(te_lesson["contentSections"]))
-        self.assertEqual(len(en_lesson["keyConcepts"]), len(te_lesson["keyConcepts"]))
-        self.assertEqual(
-            [q["correctAnswerIndex"] for q in en_lesson["practiceQuestions"]],
-            [q["correctAnswerIndex"] for q in te_lesson["practiceQuestions"]],
-        )
+        base_schema = schema_signature(self.lessons[0])
+        groups = {}
+        for lesson in self.lessons:
+            self.assertEqual(schema_signature(lesson), base_schema)
+            groups.setdefault(lesson["translationGroupId"], {})[lesson["languageCode"]] = lesson
+
+        for group_id, pair in groups.items():
+            self.assertEqual(set(pair.keys()), {"en", "te"}, f"Incomplete bilingual pair for {group_id}")
+            en_lesson, te_lesson = pair["en"], pair["te"]
+            self.assertEqual(len(en_lesson["learningObjectives"]), len(te_lesson["learningObjectives"]))
+            self.assertEqual(len(en_lesson["contentSections"]), len(te_lesson["contentSections"]))
+            self.assertEqual(len(en_lesson["keyConcepts"]), len(te_lesson["keyConcepts"]))
+            self.assertEqual(len(en_lesson["realLifeExamples"]), len(te_lesson["realLifeExamples"]))
+            self.assertEqual(
+                [q["correctAnswerIndex"] for q in en_lesson["practiceQuestions"]],
+                [q["correctAnswerIndex"] for q in te_lesson["practiceQuestions"]],
+            )
 
 
 if __name__ == "__main__":
