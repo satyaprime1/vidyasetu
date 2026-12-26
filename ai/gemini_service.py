@@ -1,4 +1,4 @@
-"""Reusable Google GenAI SDK service wrapper for VidyaSetu."""
+"""Reusable Google GenAI SDK service wrapper with selective transient retry."""
 
 from __future__ import annotations
 
@@ -7,6 +7,8 @@ from typing import Any
 
 from ai.config import AIConfig, get_ai_config
 from ai.response_handler import classify_gemini_exception
+
+TRANSIENT_ERROR_CODES = {"API_TIMEOUT", "NETWORK_ERROR"}
 
 
 @dataclass(frozen=True)
@@ -17,14 +19,21 @@ class GeminiResult:
     text: str = ""
     error_code: str | None = None
     error_message: str | None = None
+    attempts: int = 1
 
 
 class GeminiService:
     """Encapsulates Google GenAI SDK calls, model config, timeouts, and error handling."""
 
-    def __init__(self, config: AIConfig | None = None, client: Any | None = None) -> None:
+    def __init__(
+        self,
+        config: AIConfig | None = None,
+        client: Any | None = None,
+        max_retries: int = 1,
+    ) -> None:
         self.config = config or get_ai_config()
         self._client = client
+        self.max_retries = max(0, int(max_retries))
 
     def _get_client(self) -> Any:
         if self._client is not None:
@@ -44,13 +53,14 @@ class GeminiService:
         return self._client
 
     def generate(self, *, system_instruction: str, user_prompt: str) -> GeminiResult:
-        """Send a prompt to Gemini and return a normalized GeminiResult."""
+        """Send a prompt to Gemini, retrying only transient timeout/network failures."""
 
         if self._client is None and not self.config.is_configured():
             return GeminiResult(
                 ok=False,
                 error_code="API_KEY_MISSING",
                 error_message="AI assistant is unavailable because GEMINI_API_KEY is not configured.",
+                attempts=0,
             )
 
         try:
@@ -61,29 +71,50 @@ class GeminiService:
                     ok=False,
                     error_code="SDK_NOT_INSTALLED",
                     error_message="The 'google-genai' package is not installed in this environment.",
+                    attempts=0,
                 )
             raise
 
-        try:
-            raw_response = client.models.generate_content(
-                model=self.config.model_name,
-                contents=user_prompt,
-                config={
-                    "system_instruction": system_instruction,
-                    "temperature": self.config.temperature,
-                    "max_output_tokens": self.config.max_output_tokens,
-                },
-            )
-        except Exception as exc:
-            code, message = classify_gemini_exception(exc)
-            return GeminiResult(ok=False, error_code=code, error_message=message)
+        total_attempts = 1 + self.max_retries
+        last_code = "API_ERROR"
+        last_message = "The AI service could not process this request right now."
 
-        response_text = getattr(raw_response, "text", None)
-        if not isinstance(response_text, str) or not response_text.strip():
-            return GeminiResult(
-                ok=False,
-                error_code="UNEXPECTED_RESPONSE",
-                error_message="The AI service returned an empty or invalid response.",
-            )
+        for attempt in range(1, total_attempts + 1):
+            try:
+                raw_response = client.models.generate_content(
+                    model=self.config.model_name,
+                    contents=user_prompt,
+                    config={
+                        "system_instruction": system_instruction,
+                        "temperature": self.config.temperature,
+                        "max_output_tokens": self.config.max_output_tokens,
+                    },
+                )
+            except Exception as exc:
+                last_code, last_message = classify_gemini_exception(exc)
+                if last_code in TRANSIENT_ERROR_CODES and attempt < total_attempts:
+                    continue
+                return GeminiResult(
+                    ok=False,
+                    error_code=last_code,
+                    error_message=last_message,
+                    attempts=attempt,
+                )
 
-        return GeminiResult(ok=True, text=response_text.strip())
+            response_text = getattr(raw_response, "text", None)
+            if not isinstance(response_text, str) or not response_text.strip():
+                return GeminiResult(
+                    ok=False,
+                    error_code="UNEXPECTED_RESPONSE",
+                    error_message="The AI service returned an empty or invalid response.",
+                    attempts=attempt,
+                )
+
+            return GeminiResult(ok=True, text=response_text.strip(), attempts=attempt)
+
+        return GeminiResult(
+            ok=False,
+            error_code=last_code,
+            error_message=last_message,
+            attempts=total_attempts,
+        )

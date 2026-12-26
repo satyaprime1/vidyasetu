@@ -1,40 +1,27 @@
-"""Hybrid offline-first AI assistant for VidyaSetu (Round 2).
-
-Coordinates:
-- Input validation and prompt building (`ai/prompts.py`)
-- Online Gemini generation (`ai/gemini_service.py`)
-- Local caching (`ai/cache.py`)
-- Offline lesson search, predefined summaries, and rule-based guides (`ai/offline_assistant.py`)
-- Standardized JSON responses (`ai/response_handler.py`)
-"""
+"""Hybrid offline-first, context-aware AI assistant orchestrator for VidyaSetu."""
 
 from __future__ import annotations
 
 from typing import Any
 
-from ai.cache import AIResponseCache
+from ai.cache_manager import AIResponseCache
 from ai.config import AIConfig, get_ai_config
+from ai.context_manager import (
+    LearningContext,
+    check_lesson_relevance,
+    is_ambiguous_question,
+)
 from ai.gemini_service import GeminiService
-from ai.offline_assistant import (
-    find_predefined_explanation,
-    rule_based_offline_help,
-    search_downloaded_lessons,
-)
-from ai.prompts import (
-    PROMPT_TYPES,
-    SUPPORTED_LANGUAGES,
-    build_prompt,
-    normalize_prompt_type,
-)
-from ai.response_handler import (
-    AIResponse,
-    build_error_response,
-    build_success_response,
-)
+from ai.language_handler import resolve_language
+from ai.offline_engine import resolve_offline_hierarchy
+from ai.prompt_engine import PROMPT_TYPES, build_prompt, normalize_prompt_type
+from ai.quiz_generator import parse_practice_questions
+from ai.response_handler import AIResponse, build_error_response, build_success_response
+from ai.response_validator import validate_ai_response_payload
 
 
 class VidyaSetuAssistant:
-    """Hybrid offline-first orchestrator for VidyaSetu AI learning assistance."""
+    """Context-aware, bilingual, offline-first AI assistant for Class 8 learning."""
 
     def __init__(
         self,
@@ -51,66 +38,6 @@ class VidyaSetuAssistant:
             else GeminiService(config=self.config, client=client)
         )
 
-    def _try_offline_assistance(
-        self,
-        question: str,
-        language: str,
-        response_type: str,
-        downloaded_lessons: list[dict[str, Any]] | None,
-    ) -> AIResponse | None:
-        """Resolve from cache, downloaded lessons, predefined summaries, or rule-based guides."""
-
-        cached = self.cache.get(question=question, language=language, response_type=response_type)
-        if cached is not None:
-            return build_success_response(
-                source="local_cache",
-                language=language,
-                response_type=response_type,
-                response=cached["response_text"],
-                model="offline-cache",
-            )
-
-        if response_type in {"explanation", "doubt_clarification", "revision_notes", "step_by_step"}:
-            lesson_match = search_downloaded_lessons(
-                question=question,
-                downloaded_lessons=downloaded_lessons,
-                language=language,
-            )
-            if lesson_match is not None:
-                return build_success_response(
-                    source="local_content",
-                    language=language,
-                    response_type=response_type,
-                    response=lesson_match,
-                    model="offline-local",
-                )
-
-            predefined = find_predefined_explanation(question=question, language=language)
-            if predefined is not None:
-                return build_success_response(
-                    source="local_content",
-                    language=language,
-                    response_type=response_type,
-                    response=predefined,
-                    model="offline-local",
-                )
-
-            rule_guide = rule_based_offline_help(
-                question=question,
-                language=language,
-                response_type=response_type,
-            )
-            if rule_guide is not None:
-                return build_success_response(
-                    source="local_content",
-                    language=language,
-                    response_type=response_type,
-                    response=rule_guide,
-                    model="offline-local",
-                )
-
-        return None
-
     def ask(
         self,
         question: str,
@@ -120,17 +47,26 @@ class VidyaSetuAssistant:
         extra_context: str | None = None,
         is_online: bool = True,
         downloaded_lessons: list[dict[str, Any]] | None = None,
+        *,
+        class_level: int = 8,
+        subject: str | None = None,
+        chapter: str | None = None,
+        lesson_id: str | None = None,
+        lesson_content: str | None = None,
+        assessment_mode: bool = False,
     ) -> AIResponse:
-        """Serve hybrid online Gemini or offline local assistance safely."""
+        """Serve hybrid online Gemini or 5-level offline local assistance safely."""
 
-        clean_lang = (language or "te").strip().lower()
         clean_type = normalize_prompt_type(response_type)
 
-        if clean_lang not in SUPPORTED_LANGUAGES:
+        try:
+            lang_res = resolve_language(question, preferred_language=language)
+            out_lang = lang_res.output_language
+        except ValueError as exc:
             return build_error_response(
                 code="INVALID_INPUT",
-                message=f"Unsupported language '{language}'. Use one of: {', '.join(sorted(SUPPORTED_LANGUAGES))}.",
-                language=clean_lang or "te",
+                message=str(exc),
+                language="te",
                 response_type=clean_type,
                 model=self.config.model_name,
                 offline_fallback=False,
@@ -140,39 +76,84 @@ class VidyaSetuAssistant:
             return build_error_response(
                 code="INVALID_INPUT",
                 message=f"Unsupported response_type '{response_type}'. Use one of: {', '.join(PROMPT_TYPES)}.",
-                language=clean_lang,
+                language=out_lang,
                 response_type=clean_type,
                 model=self.config.model_name,
                 offline_fallback=False,
             )
 
         try:
-            system_instruction, user_prompt = build_prompt(
-                prompt_type=clean_type,
-                question=question,
-                language=clean_lang,
-                lesson_context=lesson_context,
-                extra_context=extra_context,
+            learning_ctx = LearningContext(
+                class_level=class_level,
+                subject=subject,
+                chapter=chapter,
+                lesson_id=lesson_id,
+                lesson_content=lesson_content or lesson_context,
+                preferred_language=out_lang,
+                question_type=clean_type,
             )
+            learning_ctx.validate()
         except ValueError as exc:
             return build_error_response(
                 code="INVALID_INPUT",
                 message=str(exc),
-                language=clean_lang,
+                language=out_lang,
                 response_type=clean_type,
                 model=self.config.model_name,
                 offline_fallback=False,
             )
 
-        # OFFLINE MODE: Never attempt Gemini API requests.
-        if not is_online:
-            offline_hit = self._try_offline_assistance(
-                question=question,
-                language=clean_lang,
+        ctx_mode = learning_ctx.context_mode()
+
+        if not (question or "").strip():
+            return build_error_response(
+                code="INVALID_INPUT",
+                message="Question or topic must be a non-empty string.",
+                language=out_lang,
                 response_type=clean_type,
+                model=self.config.model_name,
+                offline_fallback=False,
+                context_mode=ctx_mode,
+            )
+
+        if is_ambiguous_question(question):
+            clarification_msg = (
+                "దయచేసి మీ ప్రశ్నను కొంచెం వివరంగా అడగండి (ఉదాహరణకు పాఠం లేదా అంశం పేరు చెప్పండి)."
+                if out_lang == "te"
+                else "Please clarify your question by including the specific topic or concept you want help with."
+            )
+            return build_error_response(
+                code="CLARIFICATION_NEEDED",
+                message=clarification_msg,
+                language=out_lang,
+                response_type=clean_type,
+                model="offline-local",
+                offline_fallback=False,
+                context_mode=ctx_mode,
+            )
+
+        system_instruction, user_prompt = build_prompt(
+            prompt_type=clean_type,
+            question=question,
+            language=out_lang,
+            lesson_context=None if learning_ctx.has_lesson_text() else lesson_context,
+            extra_context=extra_context,
+            learning_context=learning_ctx,
+        )
+
+        # OFFLINE MODE: Strictly 5-level offline hierarchy, zero Gemini calls.
+        if not is_online:
+            offline_hit = resolve_offline_hierarchy(
+                question=question,
+                language=out_lang,
+                response_type=clean_type,
+                cache=self.cache,
+                learning_context=learning_ctx,
                 downloaded_lessons=downloaded_lessons,
             )
             if offline_hit is not None:
+                offline_hit.context_mode = ctx_mode
+                validate_ai_response_payload(offline_hit.to_dict())
                 return offline_hit
 
             return build_error_response(
@@ -181,52 +162,117 @@ class VidyaSetuAssistant:
                     "Internet connection is required for a new AI-generated response. "
                     "Your downloaded lessons, cached explanations, and quizzes remain available offline."
                 ),
-                language=clean_lang,
+                language=out_lang,
                 response_type=clean_type,
                 model="offline-local",
                 offline_fallback=True,
                 requires_internet=True,
+                context_mode=ctx_mode,
             )
 
-        # ONLINE MODE: Attempt Gemini API, with graceful fallback if unavailable.
+        # ONLINE MODE: Check cache first to avoid duplicate/unnecessary Gemini requests.
+        ctx_fp = learning_ctx.context_fingerprint()
+        cached_hit = self.cache.get(
+            question=question,
+            language=out_lang,
+            response_type=clean_type,
+            subject=learning_ctx.subject,
+            lesson_id=learning_ctx.lesson_id,
+            context_fingerprint=ctx_fp,
+        )
+        if cached_hit is not None:
+            resp = build_success_response(
+                source="local_cache",
+                language=out_lang,
+                response_type=clean_type,
+                response=cached_hit["response_text"],
+                model="offline-cache",
+                context_mode=ctx_mode,
+            )
+            validate_ai_response_payload(resp.to_dict())
+            return resp
+
+        # Check relevance when lesson_content is supplied to warn if outside lesson scope.
+        relevant, relevance_reason = check_lesson_relevance(question, learning_ctx.lesson_content)
+        if not relevant and relevance_reason == "outside_supplied_lesson":
+            user_prompt = (
+                f"{user_prompt}\n\nNote: The student's question may be outside the supplied lesson "
+                "content. State clearly if the supplied lesson does not cover it."
+            )
+
         gemini_result = self.gemini_service.generate(
             system_instruction=system_instruction,
             user_prompt=user_prompt,
         )
         if gemini_result.ok:
+            structured_data: Any | None = None
+            if clean_type == "practice_questions":
+                try:
+                    structured_data = parse_practice_questions(
+                        gemini_result.text,
+                        assessment_mode=assessment_mode,
+                    )
+                except ValueError:
+                    # Keep text response if non-JSON, unless strict JSON was returned malformed;
+                    # if it starts with '[' or '{', treat malformed JSON as UNEXPECTED_RESPONSE.
+                    stripped = gemini_result.text.lstrip()
+                    if stripped.startswith("[") or stripped.startswith("{"):
+                        return build_error_response(
+                            code="UNEXPECTED_RESPONSE",
+                            message="The AI service returned malformed quiz JSON.",
+                            language=out_lang,
+                            response_type=clean_type,
+                            model=self.config.model_name,
+                            offline_fallback=True,
+                            context_mode=ctx_mode,
+                        )
+
             self.cache.set(
                 question=question,
-                language=clean_lang,
+                language=out_lang,
                 response_type=clean_type,
                 response_text=gemini_result.text,
                 model=self.config.model_name,
+                subject=learning_ctx.subject,
+                lesson_id=learning_ctx.lesson_id,
+                context_fingerprint=ctx_fp,
             )
-            return build_success_response(
+            resp = build_success_response(
                 source="gemini",
-                language=clean_lang,
+                language=out_lang,
                 response_type=clean_type,
                 response=gemini_result.text,
                 model=self.config.model_name,
+                context_mode=ctx_mode,
+                structured_data=structured_data,
             )
+            validate_ai_response_payload(resp.to_dict())
+            return resp
 
-        offline_hit = self._try_offline_assistance(
+        # Graceful offline fallback when Gemini fails online.
+        offline_hit = resolve_offline_hierarchy(
             question=question,
-            language=clean_lang,
+            language=out_lang,
             response_type=clean_type,
+            cache=self.cache,
+            learning_context=learning_ctx,
             downloaded_lessons=downloaded_lessons,
         )
         if offline_hit is not None:
+            offline_hit.context_mode = ctx_mode
+            validate_ai_response_payload(offline_hit.to_dict())
             return offline_hit
 
         error_code = gemini_result.error_code or "API_ERROR"
         return build_error_response(
             code=error_code,
             message=gemini_result.error_message or "The AI service could not process this request right now.",
-            language=clean_lang,
+            language=out_lang,
             response_type=clean_type,
             model=self.config.model_name,
             offline_fallback=True,
             requires_internet=(error_code == "NETWORK_ERROR"),
+            context_mode=ctx_mode,
         )
 
 
@@ -238,6 +284,7 @@ def ask_assistant(
     extra_context: str | None = None,
     is_online: bool = True,
     downloaded_lessons: list[dict[str, Any]] | None = None,
+    **kwargs: Any,
 ) -> dict[str, Any]:
     """Convenience function returning a serialized AIResponse dictionary."""
 
@@ -250,4 +297,5 @@ def ask_assistant(
         extra_context=extra_context,
         is_online=is_online,
         downloaded_lessons=downloaded_lessons,
+        **kwargs,
     ).to_dict()

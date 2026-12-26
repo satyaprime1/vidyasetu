@@ -164,7 +164,7 @@ class TestRound2HybridAssistant(unittest.TestCase):
             is_online=False,
         ).to_dict()
         self.assertTrue(res_predefined["success"])
-        self.assertEqual(res_predefined["source"], "local_content")
+        self.assertEqual(res_predefined["source"], "predefined")
         self.assertFalse(res_predefined["is_generative"])
 
     def test_08_cached_response_retrieval(self) -> None:
@@ -249,7 +249,7 @@ class TestRound2HybridAssistant(unittest.TestCase):
         ).to_dict()
 
         self.assertTrue(res["success"])
-        self.assertEqual(res["source"], "local_content")
+        self.assertEqual(res["source"], "predefined")
         self.assertFalse(res["is_generative"])
         self.assertIn("Friction", res["response"])
 

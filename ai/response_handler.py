@@ -11,7 +11,7 @@ class AIResponse:
     """Standardized JSON response contract for backend and frontend integration."""
 
     success: bool
-    source: str  # "gemini" | "local_cache" | "local_content" | "none"
+    source: str  # "gemini" | "local_cache" | "local_content" | "predefined" | "none"
     language: str
     response_type: str
     response: str
@@ -19,11 +19,13 @@ class AIResponse:
     is_generative: bool = False
     requires_internet: bool = False
     model: str = "offline-local"
+    context_mode: str = "general"  # "lesson_based" | "general"
+    structured_data: Any | None = None
 
     def to_dict(self) -> dict[str, Any]:
         """Serialize response to a JSON-compatible dictionary."""
 
-        return {
+        payload: dict[str, Any] = {
             "success": self.success,
             "source": self.source,
             "language": self.language,
@@ -33,7 +35,11 @@ class AIResponse:
             "is_generative": self.is_generative,
             "requires_internet": self.requires_internet,
             "model": self.model,
+            "context_mode": self.context_mode,
         }
+        if self.structured_data is not None:
+            payload["structured_data"] = self.structured_data
+        return payload
 
 
 def build_success_response(
@@ -43,6 +49,8 @@ def build_success_response(
     response_type: str,
     response: str,
     model: str,
+    context_mode: str = "general",
+    structured_data: Any | None = None,
 ) -> AIResponse:
     """Create a successful AIResponse with honest generative attribution."""
 
@@ -56,6 +64,8 @@ def build_success_response(
         is_generative=(source == "gemini"),
         requires_internet=False,
         model=model,
+        context_mode=context_mode,
+        structured_data=structured_data,
     )
 
 
@@ -68,6 +78,7 @@ def build_error_response(
     model: str,
     offline_fallback: bool = True,
     requires_internet: bool = False,
+    context_mode: str = "general",
 ) -> AIResponse:
     """Create a safe, structured error AIResponse without leaking internal details."""
 
@@ -85,6 +96,7 @@ def build_error_response(
         is_generative=False,
         requires_internet=requires_internet,
         model=model,
+        context_mode=context_mode,
     )
 
 

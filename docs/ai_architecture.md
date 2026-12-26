@@ -1,8 +1,8 @@
-# VidyaSetu Hybrid Offline-First AI Architecture (`ai/`)
+# VidyaSetu Hybrid AI Engine Architecture (`ai/`)
 
 **Event:** HyperLearningTech Winter Hackathon 2026  
 **Team:** HEXO ELITE  
-**Module Owner:** Sai Harshini Eemani (AI Integration & Quality Assurance)
+**Module Owner:** Sai Harshini Eemani (AI Development & Quality Assurance)
 
 ---
 
@@ -10,51 +10,33 @@
 
 VidyaSetu is an **offline-first** application. **Google Gemini API is never required for the core learning experience** (reading lessons, completing quizzes, saving notes, or viewing local explanations).
 
-| Mode | Behavior | `source` | `is_generative` |
-| --- | --- | --- | --- |
-| **Online Mode (`is_online=True`)** | Calls Gemini API via `GeminiService` for dynamic Telugu/English explanations, practice questions, revision notes, and step-by-step solutions; caches useful responses locally | `"gemini"` | `true` |
-| **Offline Mode (`is_online=False`)** | **Never calls Gemini API.** Searches local cache (`AIResponseCache`) -> downloaded lesson content -> predefined Class 8 explanations -> rule-based study guides | `"local_cache"` or `"local_content"` | `false` |
-| **Offline Uncached Request** | Returns `OFFLINE_INTERNET_REQUIRED` with `requires_internet=true` | `"none"` | `false` |
+## 2. Module Responsibilities
 
----
+| Module | Responsibility |
+| --- | --- |
+| `ai/config.py` | Environment variable loading (`GEMINI_API_KEY`, `GEMINI_MODEL`, `GEMINI_TIMEOUT_SECONDS`, `AI_CACHE_PATH`) |
+| `ai/language_handler.py` | Telugu/English detection, `auto` resolution, mixed-script & mismatch detection |
+| `ai/context_manager.py` | `LearningContext` (`class_level`, `subject`, `chapter`, `lesson_id`, `lesson_content`), ambiguity & relevance checks |
+| `ai/prompt_engine.py` | Context-aware Class 8 tutor prompts (explanations, doubts, step-by-step, MCQs, revision notes, quiz feedback, chapter summary) |
+| `ai/gemini_service.py` | Google GenAI SDK wrapper with timeout, quota (`429`), network error, and selective transient retry |
+| `ai/cache_manager.py` | Context-scoped, TTL-expiring persistent JSON cache with `lesson_id`/`subject` invalidation |
+| `ai/offline_engine.py` | 5-level offline intelligence hierarchy (cache → downloaded lessons → predefined → rule-based → internet-required notice) |
+| `ai/quiz_generator.py` | Structured MCQ validation, `assessment_mode` answer hiding, local grading, rule-based revision recommendations |
+| `ai/response_validator.py` | Strict validation of JSON, 4-option MCQs, revision notes, step-by-step outputs, and `AIResponse` payloads |
+| `ai/response_handler.py` | Standardized JSON response envelope (`success`, `source`, `language`, `response_type`, `response`, `error`) |
+| `ai/assistant.py` | `VidyaSetuAssistant` hybrid orchestrator |
 
-## 2. Module Breakdown (`ai/`)
+## 3. 5-Level Offline Intelligence Hierarchy
 
-- `config.py` — Environment config (`GEMINI_API_KEY`, `GEMINI_MODEL`, `GEMINI_TIMEOUT_SECONDS`, `AI_CACHE_PATH`).
-- `prompts.py` — Class 8 system instructions and 6 educational templates (`explanation`, `doubt_clarification`, `practice_questions`, `revision_notes`, `step_by_step`, `quiz_feedback`).
-- `gemini_service.py` — Google GenAI SDK wrapper with timeout, quota (`QUOTA_EXCEEDED`), network, key, and empty-response handling.
-- `response_handler.py` — Standardized `AIResponse` JSON contract and exception classifier.
-- `cache.py` — Persistent JSON cache (`AIResponseCache`).
-- `offline_assistant.py` — Downloaded lesson search, predefined Telugu/English explanations, and rule-based offline guides.
-- `assistant.py` — `VidyaSetuAssistant` hybrid orchestrator.
+1. **Level 1 (`local_cache`):** Context-aware cached response matching normalized question, language, type, `subject`, and `lesson_id`.
+2. **Level 2 (`local_content`):** Downloaded lesson content and active `lesson_content` search.
+3. **Level 3 (`predefined`):** Curated Class 8 Telugu and English baseline explanations.
+4. **Level 4 (`local_content`):** Keyword/rule-based educational study and formula guides.
+5. **Level 5 (`none`):** Clear `OFFLINE_INTERNET_REQUIRED` response (`requires_internet=true`).
 
----
+## 4. API Integration & Security
 
-## 3. Hybrid Architecture Diagram
-
-```mermaid
-flowchart TB
-    Req["Student Request (question, language, response_type, is_online)"]
-    Req --> CheckOnline{"is_online == True?"}
-
-    CheckOnline -- "Yes (Online Mode)" --> Gemini["GeminiService (ai/gemini_service.py)"]
-    Gemini -- "Success" --> SaveCache["Save to AIResponseCache (ai/cache.py)"]
-    SaveCache --> LiveOut["Return source='gemini', is_generative=true"]
-    Gemini -- "Timeout / Quota / Network / Key Error" --> OfflinePipe
-
-    CheckOnline -- "No (Offline Mode - Zero API Calls)" --> OfflinePipe["Offline Assistance Pipeline"]
-    OfflinePipe --> CacheHit{"1. Local Cache Hit?"}
-    CacheHit -- "Yes" --> CacheOut["Return source='local_cache', is_generative=false"]
-    CacheHit -- "No" --> ContentHit{"2. Lesson / Predefined / Rule-Based Match?"}
-    ContentHit -- "Yes" --> ContentOut["Return source='local_content', is_generative=false"]
-    ContentHit -- "No" --> NetReq["Return OFFLINE_INTERNET_REQUIRED (requires_internet=true)"]
-```
-
----
-
-## 4. API Key Security & Integration
-
+- `POST /api/assistant` integration details are documented in [ai_integration_guide.md](ai_integration_guide.md).
 - `.env` and `ai/.cache/` are excluded in `.gitignore`.
-- `GEMINI_API_KEY` is loaded strictly from environment variables via `python-dotenv`.
-- Placeholder keys are rejected by `AIConfig.is_configured()`, and `AIConfig.safe_summary()` never exposes secrets.
-- For backend/frontend integration details, see [ai_integration_guide.md](ai_integration_guide.md).
+- Offline responses always set `is_generative: false` and never claim to be generated by Gemini.
+- **Known Limitations:** Live Gemini API calls require `google-genai` and a valid `GEMINI_API_KEY`; predefined offline explanations cover core Class 8 topics while other topics rely on downloaded lessons or cached online responses.

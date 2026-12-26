@@ -1,27 +1,24 @@
-# VidyaSetu Hybrid Offline-First AI Module (`ai/`)
+# VidyaSetu Hybrid AI Engine (`ai/`)
 
-Offline-first Google Gemini + local learning assistance module for Class 8 Telugu and English students.
+Context-aware, bilingual (Telugu & English), offline-first AI learning assistant for Class 8 students.
 
-## Core Guarantee
+## Architecture Overview
 
-**Gemini API is never required for core learning.**
-- **Online Mode (`is_online=True`):** Calls Google Gemini API via `GeminiService` (`source="gemini"`, `is_generative=True`) and caches suitable responses locally.
-- **Offline Mode (`is_online=False`):** Never attempts Gemini API calls; resolves from local cache (`source="local_cache"`), downloaded lessons, predefined Class 8 summaries, or rule-based study guides (`source="local_content"`), or returns `OFFLINE_INTERNET_REQUIRED` (`requires_internet=True`).
+- `config.py` — Environment configuration (`GEMINI_API_KEY`, `GEMINI_MODEL`, `GEMINI_TIMEOUT_SECONDS`, `AI_CACHE_PATH`).
+- `language_handler.py` — Explicit selection (`te`, `en`, `bilingual`, `auto`), Telugu/English script detection, mixed-language and mismatch detection.
+- `context_manager.py` — `LearningContext` (`class_level`, `subject`, `chapter`, `lesson_id`, `lesson_content`), ambiguity detection, and lightweight lesson-relevance checks.
+- `prompt_engine.py` (and `prompts.py` alias) — Class 8 educational tutor prompts for explanations, doubt clarification, step-by-step solving, practice questions, revision notes, quiz feedback, and chapter summaries.
+- `gemini_service.py` — Google GenAI SDK wrapper with timeout management, quota (`QUOTA_EXCEEDED`) handling, and selective transient retry (`API_TIMEOUT`, `NETWORK_ERROR`).
+- `cache_manager.py` (and `cache.py` alias) — Context-aware, TTL-enabled persistent JSON cache with invalidation by `lesson_id` / `subject`.
+- `offline_engine.py` & `offline_assistant.py` — 5-level offline assistance hierarchy (cache → downloaded lessons → predefined Telugu/English → rule-based guides → clear internet-required notice).
+- `quiz_generator.py` — Structured MCQ parser, `assessment_mode` answer-hiding, local grading, and rule-based revision recommendations.
+- `response_validator.py` & `response_handler.py` — Strict JSON/MCQ/notes/step validation and standardized `AIResponse` serialization.
+- `assistant.py` — `VidyaSetuAssistant` orchestrator.
 
-## Files
-
-- `config.py` — Loads `GEMINI_API_KEY`, `GEMINI_MODEL`, `GEMINI_TIMEOUT_SECONDS`, and `AI_CACHE_PATH` from environment variables.
-- `prompts.py` — Reusable Class 8 educational prompt templates (`explanation`, `doubt_clarification`, `practice_questions`, `revision_notes`, `step_by_step`, `quiz_feedback`).
-- `gemini_service.py` — Reusable Google GenAI SDK wrapper handling timeouts, quota (`429`), network errors, and invalid responses.
-- `response_handler.py` — Standardized `AIResponse` JSON serializer and exception classifier.
-- `cache.py` — Local JSON cache (`AIResponseCache`) for offline access to previously fetched explanations.
-- `offline_assistant.py` — Predefined Class 8 Telugu/English explanations, downloaded lesson search, and rule-based study guides.
-- `assistant.py` — `VidyaSetuAssistant` hybrid orchestrator.
-
-## Required Dependencies
+## Dependencies
 
 ```bash
 pip install google-genai python-dotenv
 ```
 
-*(Note: `python-dotenv` is installed; `google-genai` is required when enabling live Gemini requests. Unit tests use mock clients and run without live credentials.)*
+*(Unit & integration tests run with `python -m unittest discover -s tests -v` using mocked Gemini clients when live credentials are unavailable.)*
