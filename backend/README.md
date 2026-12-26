@@ -95,6 +95,12 @@ Run `python benchmark_sync.py` (measures `time.perf_counter()`, SQLite trace ope
 | 500 events | 3325.01 ms | 137.52 ms | 3001 | 1008 | 65.13 ms | 18.39 ms | 6 |
 | 1000 events | 6543.86 ms | 222.82 ms | 6001 | 2009 | 144.41 ms | 26.74 ms | 7 |
 
+- **Cross-Device Student Data Portability (`services/student_data_export.py`, `services/student_data_import.py`, `cli/student_data_cli.py`)**:
+  - Exports student-isolated learning records using natural keys (`lesson_code`, `sync_event_id`, `event_id`, `question_text`) so packages migrate across installations with differing auto-increment primary keys.
+  - Excludes `correct_option` answer keys and enforces `MAX_PORTABILITY_EXPORT_BYTES` (10 MB default).
+  - Prevents duplicate package imports via SQLite `UNIQUE(backup_id)` and `UNIQUE(student_id, package_checksum)` on `student_data_imports`, logging per-record mappings in `student_data_import_records`.
+  - Exposed via protected Flask CLI (`flask student-export`, `flask student-import-preview`, `flask student-import [--apply]`).
+
 - **Learning Data Integrity & Safe Recovery Engine (`services/data_integrity.py`, `services/data_recovery.py`, `cli/integrity_cli.py`)**:
   - Audits SQLite `PRAGMA integrity_check(1)`, `PRAGMA foreign_key_check`, required tables/columns, orphaned learner references, quiz score mismatches, stuck/unhashed sync events, and timestamps, persisting reports in `integrity_audits`.
   - Safe recovery defaults to `--dry-run`, supports verified SQLite hot-backup snapshots, applies only deterministic repairs (`recalculate_quiz_score`, `recover_stuck_processing`, `backfill_payload_hash`, `backfill_processed_at`), and logs immutable before/after snapshots to `recovery_audit_log`.

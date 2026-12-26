@@ -274,6 +274,41 @@ SCHEMA_STATEMENTS = [
     CREATE INDEX IF NOT EXISTS idx_recovery_audit_log_audit
         ON recovery_audit_log (audit_id, executed_at DESC, id DESC);
     """,
+    """
+    CREATE TABLE IF NOT EXISTS student_data_imports (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        backup_id TEXT NOT NULL UNIQUE,
+        student_id TEXT NOT NULL,
+        package_checksum TEXT NOT NULL,
+        imported_at TEXT NOT NULL,
+        import_status TEXT NOT NULL CHECK (import_status IN ('applied', 'partial', 'rejected', 'dry_run')),
+        imported_count INTEGER NOT NULL DEFAULT 0,
+        skipped_count INTEGER NOT NULL DEFAULT 0,
+        rejected_count INTEGER NOT NULL DEFAULT 0,
+        created_at TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP),
+        UNIQUE (student_id, package_checksum)
+    );
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS idx_student_data_imports_student
+        ON student_data_imports (student_id, imported_at DESC, id DESC);
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS student_data_import_records (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        import_id INTEGER NOT NULL,
+        source_table TEXT NOT NULL,
+        source_record_id TEXT NOT NULL,
+        target_record_id TEXT,
+        import_action TEXT NOT NULL CHECK (import_action IN ('imported', 'skipped', 'conflicting', 'rejected')),
+        created_at TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP),
+        FOREIGN KEY (import_id) REFERENCES student_data_imports (id) ON DELETE CASCADE
+    );
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS idx_student_data_import_records_import
+        ON student_data_import_records (import_id, source_table);
+    """,
 ]
 
 ADDITIVE_COLUMN_MIGRATIONS = [

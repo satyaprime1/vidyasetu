@@ -68,6 +68,11 @@ class Config:
     SCHEMA_VERSION = "3.2"
     SUPPORTED_BACKUP_VERSIONS = frozenset({"1.0"})
     SUPPORTED_SCHEMA_VERSIONS = frozenset({"3.2"})
+    PORTABILITY_FORMAT_VERSION = "1.0"
+    SUPPORTED_PORTABILITY_VERSIONS = frozenset({"1.0"})
+    MAX_PORTABILITY_EXPORT_BYTES = int(
+        os.environ.get("MAX_PORTABILITY_EXPORT_BYTES", str(10 * 1024 * 1024))
+    )
     CORS_ORIGINS = [
         origin.strip()
         for origin in os.environ.get(

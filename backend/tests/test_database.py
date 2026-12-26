@@ -22,6 +22,8 @@ class TestDatabaseInitialization(unittest.TestCase):
         "backup_history",
         "integrity_audits",
         "recovery_audit_log",
+        "student_data_imports",
+        "student_data_import_records",
     }
 
     def setUp(self):

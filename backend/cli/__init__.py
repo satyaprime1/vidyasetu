@@ -2,5 +2,10 @@
 
 from cli.backup_cli import register_backup_commands
 from cli.integrity_cli import register_integrity_commands
+from cli.student_data_cli import register_student_portability_commands
 
-__all__ = ["register_backup_commands", "register_integrity_commands"]
+__all__ = [
+    "register_backup_commands",
+    "register_integrity_commands",
+    "register_student_portability_commands",
+]

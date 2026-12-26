@@ -447,6 +447,18 @@ Integrity auditing and safe recovery are exposed via protected Flask CLI command
 
 See `docs/round4/data_integrity_recovery.md` for integrity categories, severity levels, deterministic repair rules, and benchmark results.
 
+---
+
+## 13. Student Data Portability & Cross-Device Migration (Protected Flask CLI)
+Because VidyaSetu does not yet have student authentication/authorization, `GET /api/students/<student_id>/export`, `POST /api/students/<student_id>/import/preview`, and `POST /api/students/<student_id>/import` are reserved for future authenticated integration and are **not exposed publicly**.
+
+Protected Flask CLI commands (`cli/student_data_cli.py`):
+- `flask student-export --student-id <id> --output <path>`
+- `flask student-import-preview --input <path> [--student-id <id>]`
+- `flask student-import --input <path> [--student-id <id>] [--apply]`
+
+See `docs/round4/student_data_portability.md` for package format, deterministic SHA-256 checksum rules, natural-key parent-child mapping (`lesson_code`, `sync_event_id`, `question_text`), and benchmark results.
+
 ### Backup Format (`format_version: "1.0"`, `schema_version: "3.2"`)
 ```json
 {
