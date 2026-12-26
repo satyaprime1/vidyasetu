@@ -1,0 +1,11 @@
+[
+  {
+    "id": "QZ-01",
+    "subject": "Science",
+    "topic": "Cell Structure",
+    "difficulty": "easy",
+    "question": "Generate quiz on Cell Structure",
+    "language": "en",
+    "mock_response": "[{\"question\": \"Which organelle performs photosynthesis?\", \"options\": [\"Mitochondria\", \"Chloroplast\", \"Ribosome\", \"Vacuole\"], \"correct_answer\": \"Chloroplast\", \"explanation\": \"Chloroplasts contain chlorophyll.\", \"difficulty\": \"easy\", \"topic\": \"Cell Structure\"}]"
+  }
+]

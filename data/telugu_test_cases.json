@@ -1,0 +1,16 @@
+[
+  {
+    "id": "TE-01",
+    "subject": "Science",
+    "question": "కిరణజన్య సంయోగక్రియ అంటే ఏమిటి?",
+    "language": "te",
+    "mock_response": "కిరణజన్య సంయోగక్రియ ద్వారా మొక్కలు సూర్యకాంతి సహాయంతో ఆహారాన్ని తయారు చేస్తాయి."
+  },
+  {
+    "id": "TE-02",
+    "subject": "Science",
+    "question": "ఘర్షణ (friction) అంటే ఏమిటి? Explain simply",
+    "language": "bilingual",
+    "mock_response": "ఘర్షణ అనేది కదలికను వ్యతిరేకించే బలం. In English: Friction opposes motion between two surfaces."
+  }
+]

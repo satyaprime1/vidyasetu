@@ -9,8 +9,8 @@ from ai.context_manager import LearningContext
 from ai.offline_assistant import (
     find_predefined_explanation,
     rule_based_offline_help,
-    search_downloaded_lessons,
 )
+from ai.relevance_ranker import rank_lesson_matches
 from ai.response_handler import AIResponse, build_success_response
 
 
@@ -92,17 +92,19 @@ def resolve_offline_hierarchy(
             },
         )
 
-    lesson_match = search_downloaded_lessons(
+    ranked = rank_lesson_matches(
         question=question,
-        downloaded_lessons=lessons_pool,
+        lessons=lessons_pool,
         language=language,
+        subject=learning_context.subject,
+        lesson_id=learning_context.lesson_id,
     )
-    if lesson_match is not None:
+    if ranked:
         return build_success_response(
             source="local_content",
             language=language,
             response_type=response_type,
-            response=lesson_match,
+            response=ranked[0]["snippet"],
             model="offline-local",
         )
 

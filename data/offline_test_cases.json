@@ -1,0 +1,16 @@
+[
+  {
+    "id": "OFF-01",
+    "subject": "Science",
+    "question": "Explain photosynthesis",
+    "language": "te",
+    "expected_source": "predefined"
+  },
+  {
+    "id": "OFF-02",
+    "subject": "Science",
+    "question": "Explain black holes in detail",
+    "language": "en",
+    "expected_source": "none"
+  }
+]

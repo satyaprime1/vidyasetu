@@ -1,0 +1,6 @@
+{
+  "TUT-01": { "expected_keywords": ["chloroplast", "photosynthesis"], "language": "en" },
+  "TUT-02": { "expected_keywords": ["x = 3", "step"], "language": "en" },
+  "TE-01": { "expected_keywords": ["కిరణజన్య", "మొక్కలు"], "language": "te" },
+  "TE-02": { "expected_keywords": ["ఘర్షణ", "friction"], "language": "bilingual" }
+}

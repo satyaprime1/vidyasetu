@@ -25,6 +25,7 @@ from ai.response_validator import (
     validate_revision_notes,
     validate_step_by_step,
 )
+from ai.safety_checker import check_input_safety
 
 MAX_QUESTION_LENGTH = 2000
 
@@ -133,6 +134,18 @@ class VidyaSetuAssistant:
             return build_error_response(
                 code="INVALID_INPUT",
                 message=f"Question exceeds maximum allowed length of {MAX_QUESTION_LENGTH} characters.",
+                language=out_lang,
+                response_type=clean_type,
+                model=self.config.model_name,
+                offline_fallback=False,
+                context_mode=ctx_mode,
+            )
+
+        safe_ok, safe_msg = check_input_safety(question)
+        if not safe_ok:
+            return build_error_response(
+                code="INVALID_INPUT",
+                message=safe_msg or "Invalid educational question.",
                 language=out_lang,
                 response_type=clean_type,
                 model=self.config.model_name,

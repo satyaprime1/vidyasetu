@@ -8,8 +8,9 @@
 
 ## 1. Execution Summary
 
-- **Total AI & QA Tests Executed:** 80 across 14 AI test modules (`test_assistant.py`, `test_bilingual_dataset.py`, `test_cache.py`, `test_context.py`, `test_e2e_scenarios.py`, `test_evaluator.py`, `test_gemini.py`, `test_integration.py`, `test_language.py`, `test_offline.py`, `test_offline_engine.py`, `test_prompts.py`, `test_quiz_generator.py`, `test_responses.py`)
-- **Result:** **80 Passed, 0 Failed** (`0.055s`)
+- **Total AI & QA Tests Executed:** 84 across 15 AI test modules (`test_assistant.py`, `test_bilingual_dataset.py`, `test_cache.py`, `test_context.py`, `test_e2e_scenarios.py`, `test_evaluator.py`, `test_gemini.py`, `test_integration.py`, `test_language.py`, `test_offline.py`, `test_offline_engine.py`, `test_prompts.py`, `test_quiz_generator.py`, `test_responses.py`, `test_terminology_and_eval.py`)
+- **Result:** **84 Passed, 0 Failed** (`0.074s`)
+- **Benchmark Dataset Runner (`ai/evaluation_runner.py`):** **100.0% pass rate** across `tutor_test_cases.json`, `telugu_test_cases.json`, `quiz_test_cases.json`, and `offline_test_cases.json`.
 - **Backend Test Files (`test_backend_api.py`, `test_backend_sync_db.py`):** Not executable while `backend/` is absent from the working tree (`ModuleNotFoundError: No module named 'backend'`).
 - **Live Gemini API Verification:** **NOT EXECUTED** (`google-genai` is not installed and `GEMINI_API_KEY` is not set)
 - **Browser / Flask Live E2E:** **NOT EXECUTED** (awaiting integration with Boga's Flask backend and Nihitha's React PWA)

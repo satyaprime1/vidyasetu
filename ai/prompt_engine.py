@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from ai.context_manager import LearningContext
 from ai.language_handler import SUPPORTED_LANGUAGES
+from ai.terminology_manager import format_terminology_hint
 
 PROMPT_TYPES: tuple[str, ...] = (
     "explanation",
@@ -151,6 +152,11 @@ def build_prompt(
         context_blocks.append(f"Lesson Context:\n{lesson_context.strip()}")
     if extra_context and extra_context.strip():
         context_blocks.append(f"Additional Context:\n{extra_context.strip()}")
+
+    subject = learning_context.subject if learning_context else None
+    term_hint = format_terminology_hint(clean_question, subject=subject)
+    if term_hint:
+        context_blocks.append(term_hint)
 
     if context_blocks:
         user_prompt = f"{user_prompt}\n\n" + "\n\n".join(context_blocks)

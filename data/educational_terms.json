@@ -1,0 +1,60 @@
+{
+  "terms": [
+    {
+      "en": "Cell",
+      "te": "కణం",
+      "subject": "Science",
+      "symbol": null,
+      "note": "Basic structural and functional unit of life."
+    },
+    {
+      "en": "Chloroplast",
+      "te": "హరితరేణువు",
+      "subject": "Science",
+      "symbol": null,
+      "note": "Organelle in plant cells where photosynthesis occurs."
+    },
+    {
+      "en": "Photosynthesis",
+      "te": "కిరణజన్య సంయోగక్రియ",
+      "subject": "Science",
+      "symbol": "6CO2 + 6H2O -> C6H12O6 + 6O2",
+      "note": "Process by which green plants prepare food using sunlight."
+    },
+    {
+      "en": "Friction",
+      "te": "ఘర్షణ",
+      "subject": "Science",
+      "symbol": null,
+      "note": "Force that opposes relative motion between two surfaces in contact."
+    },
+    {
+      "en": "Pressure",
+      "te": "పీడనం",
+      "subject": "Science",
+      "symbol": "P = F / A",
+      "note": "Force acting per unit area (SI unit: Pascal, Pa)."
+    },
+    {
+      "en": "Linear Equation",
+      "te": "రేఖీయ సమీకరణం",
+      "subject": "Mathematics",
+      "symbol": "ax + b = c",
+      "note": "An algebraic equation of degree 1."
+    },
+    {
+      "en": "Percentage",
+      "te": "శాతం",
+      "subject": "Mathematics",
+      "symbol": "%",
+      "note": "A ratio expressed as a fraction of 100."
+    },
+    {
+      "en": "Democracy",
+      "te": "ప్రజాస్వామ్యం",
+      "subject": "Social Studies",
+      "symbol": null,
+      "note": "System of government where power is vested in the people."
+    }
+  ]
+}

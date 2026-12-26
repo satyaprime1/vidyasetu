@@ -1,0 +1,20 @@
+[
+  {
+    "id": "TUT-01",
+    "subject": "Science",
+    "question": "What is the role of chloroplasts in plant cells?",
+    "language": "en",
+    "lesson_id": "BIO001",
+    "lesson_content": "Plant cells contain chloroplasts that perform photosynthesis.",
+    "mock_response": "Chloroplasts in plant cells capture sunlight to perform photosynthesis."
+  },
+  {
+    "id": "TUT-02",
+    "subject": "Mathematics",
+    "question": "Solve linear equation 2x + 4 = 10 step by step",
+    "language": "en",
+    "lesson_id": "MATH01",
+    "lesson_content": "To solve linear equations, isolate x by transposing constants.",
+    "mock_response": "Step 1: Subtract 4 from both sides to get 2x = 6. Step 2: Divide by 2 to get x = 3."
+  }
+]

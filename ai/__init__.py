@@ -13,6 +13,7 @@ from .context_manager import (
     trim_conversation_history,
 )
 from .evaluator import REPRESENTATIVE_BENCHMARK_QUESTIONS, evaluate_ai_response
+from .evaluation_runner import run_evaluation_suite
 from .gemini_service import GeminiResult, GeminiService
 from .language_handler import (
     LanguageResolution,
@@ -26,6 +27,13 @@ from .offline_assistant import (
     search_downloaded_lessons,
 )
 from .offline_engine import resolve_offline_hierarchy
+from .relevance_ranker import rank_lesson_matches
+from .safety_checker import check_grounding_risk, check_input_safety
+from .terminology_manager import (
+    find_matching_terms,
+    format_terminology_hint,
+    load_educational_terms,
+)
 from .prompt_engine import (
     PROMPT_TYPES,
     SUPPORTED_LANGUAGES,
@@ -76,23 +84,30 @@ __all__ = [
     "build_error_response",
     "build_prompt",
     "build_success_response",
+    "check_grounding_risk",
+    "check_input_safety",
     "check_lesson_relevance",
     "check_output_language_consistency",
     "classify_gemini_exception",
     "detect_language",
     "evaluate_ai_response",
+    "find_matching_terms",
     "find_predefined_explanation",
+    "format_terminology_hint",
     "get_ai_config",
     "get_offline_quiz",
     "grade_quiz_attempt",
     "is_ambiguous_question",
+    "load_educational_terms",
     "normalize_prompt_type",
     "parse_json_strict",
     "parse_practice_questions",
+    "rank_lesson_matches",
     "recommend_revision_topics",
     "resolve_language",
     "resolve_offline_hierarchy",
     "rule_based_offline_help",
+    "run_evaluation_suite",
     "search_downloaded_lessons",
     "trim_conversation_history",
     "validate_ai_response_payload",
