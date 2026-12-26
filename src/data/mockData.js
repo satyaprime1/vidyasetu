@@ -31,6 +31,38 @@ export const UI_TEXT = {
     startLesson: 'Start Lesson',
     continueBtn: 'Continue',
     reviewBtn: 'Review Lesson',
+    // Lesson Viewer
+    backToLessons: 'Back to Lessons',
+    learningObjectives: 'Learning Objectives',
+    chapterTopics: 'Chapter Topics',
+    workedExample: 'Worked Example',
+    keyTakeaway: 'Key Takeaway',
+    markTopicDone: 'Mark Topic Complete',
+    topicCompleted: 'Topic Completed',
+    markLessonComplete: 'Mark Lesson as Completed',
+    lessonCompletedBadge: 'Lesson Completed',
+    prevTopic: 'Previous Topic',
+    nextTopic: 'Next Topic',
+    prevLesson: 'Previous Lesson',
+    nextLesson: 'Next Lesson',
+    readingProgress: 'Reading Progress',
+    // Quiz
+    quizzesTitle: 'Practice & Quizzes',
+    quizzesSub: 'Test your Class 8 understanding with instant feedback in English and తెలుగు.',
+    checkAnswer: 'Check Answer',
+    submitQuiz: 'Submit Quiz',
+    retryQuiz: 'Retry Quiz',
+    prevQuestion: 'Previous',
+    nextQuestion: 'Next Question',
+    correctFeedback: 'Correct! Well done.',
+    incorrectFeedback: 'Not quite right. Review the explanation below.',
+    // AI Assistant
+    aiTitle: 'AI Learning Assistant',
+    aiSub: 'Friendly Class 8 doubt-solving companion in English and తెలుగు.',
+    clearChat: 'Clear Chat',
+    aiEmptyTitle: 'Ask VidyaSetu AI anything!',
+    aiEmptyDesc: 'Pick a suggested Class 8 question below or type your own doubt in English or తెలుగు.',
+    aiTyping: 'VidyaSetu AI is thinking...',
   },
   te: {
     welcomeBack: 'తిరిగి స్వాగతం, విద్యార్థి!',
@@ -53,6 +85,38 @@ export const UI_TEXT = {
     startLesson: 'పాఠం ప్రారంభించండి',
     continueBtn: 'కొనసాగించండి',
     reviewBtn: 'మళ్ళీ చూడండి',
+    // Lesson Viewer
+    backToLessons: 'పాఠాలకు తిరిగి వెళ్ళండి',
+    learningObjectives: 'అభ్యాస లక్ష్యాలు',
+    chapterTopics: 'పాఠంలోని అంశాలు',
+    workedExample: 'ఉదాహరణ సమస్య',
+    keyTakeaway: 'ముఖ్య అంశం',
+    markTopicDone: 'పూర్తయినట్లు గుర్తించండి',
+    topicCompleted: 'పూర్తయింది',
+    markLessonComplete: 'పాఠం పూర్తయినట్లు గుర్తించండి',
+    lessonCompletedBadge: 'పాఠం పూర్తయింది',
+    prevTopic: 'మునుపటి అంశం',
+    nextTopic: 'తదుపరి అంశం',
+    prevLesson: 'మునుపటి పాఠం',
+    nextLesson: 'తదుపరి పాఠం',
+    readingProgress: 'పఠన పురోగతి',
+    // Quiz
+    quizzesTitle: 'అభ్యాసం & క్విజ్‌లు',
+    quizzesSub: 'ఇంగ్లీష్ మరియు తెలుగులో తక్షణ ఫీడ్‌బ్యాక్‌తో మీ 8వ తరగతి జ్ఞానాన్ని పరీక్షించుకోండి.',
+    checkAnswer: 'సమాధానం తనిఖీ చేయండి',
+    submitQuiz: 'క్విజ్ సబ్మిట్ చేయండి',
+    retryQuiz: 'మళ్ళీ ప్రయత్నించండి',
+    prevQuestion: 'మునుపటి ప్రశ్న',
+    nextQuestion: 'తదుపరి ప్రశ్న',
+    correctFeedback: 'సరైన సమాధానం! అభినందనలు.',
+    incorrectFeedback: 'సరైనది కాదు. కింది వివరణను చూడండి.',
+    // AI Assistant
+    aiTitle: 'AI లెర్నింగ్ సహాయకుడు',
+    aiSub: 'ఇంగ్లీష్ మరియు తెలుగులో మీ 8వ తరగతి సందేహాలను తీర్చే సహాయకుడు.',
+    clearChat: 'చాట్ క్లియర్ చేయండి',
+    aiEmptyTitle: 'VidyaSetu AIని ఏదైనా అడగండి!',
+    aiEmptyDesc: 'కింది ప్రశ్నలలో ఒకదాన్ని ఎంచుకోండి లేదా మీ సందేహాన్ని తెలుగు లేదా ఇంగ్లీషులో టైప్ చేయండి.',
+    aiTyping: 'VidyaSetu AI ఆలోచిస్తోంది...',
   },
 };
 
@@ -100,7 +164,7 @@ export const LESSONS = [
     titleTe: 'ఒక చరరాశిలో రేఖీయ సమీకరణాలు',
     difficulty: 'Intermediate',
     duration: '25 mins',
-    progress: 72,
+    progress: 67,
     status: 'in_progress',
     recommended: true,
     saved: true,
@@ -109,6 +173,16 @@ export const LESSONS = [
       'Learn how to balance algebraic equations, transpose terms across the equals sign, and solve real-world word problems step by step.',
     summaryTe:
       'బీజగణిత సమీకరణాలను ఎలా సమతుల్యం చేయాలో, పదాలను ఎలా మార్చాలో మరియు నిజ జీవిత సమస్యలను దశలవారీగా ఎలా సాధించాలో నేర్చుకోండి.',
+    objectivesEn: [
+      'Identify linear equations in one variable and their degree.',
+      'Use transposition to move constants and variables across "=".',
+      'Translate word problems into simple algebraic equations.',
+    ],
+    objectivesTe: [
+      'ఒక చరరాశిలో రేఖీయ సమీకరణాలను గుర్తించడం.',
+      '"=" గుర్తుకు ఇరువైపులా పదాలను పక్షాంతరం చేయడం.',
+      'వాక్య సమస్యలను బీజగణిత సమీకరణాలుగా మార్చి సాధించడం.',
+    ],
     sections: [
       {
         id: 's1',
@@ -116,9 +190,13 @@ export const LESSONS = [
         titleTe: 'రేఖీయ సమీకరణం అంటే ఏమిటి?',
         completed: true,
         contentEn:
-          'An algebraic equation with highest power of the variable equal to 1 is called a linear equation. For example: 2x + 5 = 15.',
+          'An algebraic equation with highest power of the variable equal to 1 is called a linear equation. Think of it like a balanced weighing scale: both LHS and RHS must always stay equal.',
         contentTe:
-          'చరరాశి యొక్క గరిష్ట ఘాతం 1 గా ఉండే బీజగణిత సమీకరణాన్ని రేఖీయ సమీకరణం అంటారు. ఉదాహరణకు: 2x + 5 = 15.',
+          'చరరాశి యొక్క గరిష్ట ఘాతం 1 గా ఉండే బీజగణిత సమీకరణాన్ని రేఖీయ సమీకరణం అంటారు. ఇది ఒక త్రాసు లాంటిది: ఎడమ వైపు (LHS) మరియు కుడి వైపు (RHS) ఎల్లప్పుడూ సమానంగా ఉండాలి.',
+        exampleEn: 'Example: In 2x + 5 = 15, "x" has power 1, LHS is 2x + 5, and RHS is 15.',
+        exampleTe: 'ఉదాహరణ: 2x + 5 = 15 లో, "x" ఘాతం 1. ఇక్కడ ఎడమ వైపు 2x + 5, కుడి వైపు 15.',
+        takeawayEn: 'Degree of a linear equation is always 1.',
+        takeawayTe: 'రేఖీయ సమీకరణం యొక్క పరిమాణం (Degree) ఎల్లప్పుడూ 1.',
       },
       {
         id: 's2',
@@ -126,9 +204,13 @@ export const LESSONS = [
         titleTe: 'పదాలను పక్షాంతరం చేయడం',
         completed: true,
         contentEn:
-          'When you move a positive term to the other side of "=", it becomes negative, and vice versa. Multiplication becomes division.',
+          'When you move a positive (+) term to the other side of "=", it becomes negative (-), and vice versa. Multiplication becomes division on the other side.',
         contentTe:
           '"=" గుర్తుకు అవతలి వైపుకు ధన (+) పదాన్ని తీసుకెళ్ళినప్పుడు అది ఋణ (-) పదంగా మారుతుంది. గుణకారం భాగహారంగా మారుతుంది.',
+        exampleEn: 'Solve 3x - 7 = 14 → Move -7 to RHS: 3x = 14 + 7 = 21 → Divide by 3: x = 7.',
+        exampleTe: 'సాధన: 3x - 7 = 14 → -7 ను కుడి వైపుకు పంపితే: 3x = 14 + 7 = 21 → x = 21 ÷ 3 = 7.',
+        takeawayEn: 'Always flip the operation (+ ↔ −, × ↔ ÷) when crossing "=".',
+        takeawayTe: '"=" దాటినప్పుడు గుర్తు (+ ↔ −, × ↔ ÷) ఖచ్చితంగా మారుతుంది.',
       },
       {
         id: 's3',
@@ -136,9 +218,13 @@ export const LESSONS = [
         titleTe: 'వాక్య సమస్యలను సాధించడం',
         completed: false,
         contentEn:
-          'Translate Telugu or English statements into x-equations carefully by identifying the unknown quantity first.',
+          'Read the story carefully, assign a letter like x to the unknown value, form the equation, and verify your answer by substituting x back.',
         contentTe:
-          'మొదట తెలియని రాశిని x గా తీసుకుని, ప్రశ్నలోని వాక్యాలను సమీకరణంగా మార్చి సాధించాలి.',
+          'ప్రశ్నను జాగ్రత్తగా చదివి, తెలియని విలువను x గా తీసుకుని సమీకరణం రాయాలి. చివరగా వచ్చిన x విలువను సమీకరణంలో పెట్టి సరిచూసుకోవాలి.',
+        exampleEn: 'Twice a number plus 6 equals 20 → 2x + 6 = 20 → 2x = 14 → x = 7.',
+        exampleTe: 'ఒక సంఖ్యకు రెట్టింపు మరియు 6 కలిపితే 20 వస్తుంది → 2x + 6 = 20 → 2x = 14 → x = 7.',
+        takeawayEn: 'Step 1: Define x. Step 2: Form equation. Step 3: Solve & verify.',
+        takeawayTe: 'దశ 1: x అనుకోవడం. దశ 2: సమీకరణం రాయడం. దశ 3: సాధించి సరిచూడటం.',
       },
     ],
   },
@@ -150,7 +236,7 @@ export const LESSONS = [
     titleTe: 'బలం, ఘర్షణ మరియు పీడనం',
     difficulty: 'Beginner',
     duration: '20 mins',
-    progress: 45,
+    progress: 50,
     status: 'in_progress',
     recommended: true,
     saved: true,
@@ -159,6 +245,16 @@ export const LESSONS = [
       'Understand pushes, pulls, contact vs non-contact forces, and why sharp knives cut better using the concept of pressure.',
     summaryTe:
       'తోయడం, లాగడం, స్పర్శా బలాలు మరియు క్షేత్ర బలాలు అలాగే పీడనం సూత్రం ఎలా పనిచేస్తుందో సులభంగా తెలుసుకోండి.',
+    objectivesEn: [
+      'Distinguish between contact forces and non-contact forces.',
+      'Calculate pressure using Force divided by Area.',
+      'Explain everyday applications of pressure in Telugu & English.',
+    ],
+    objectivesTe: [
+      'స్పర్శా బలాలు మరియు స్పర్శేతర బలాల మధ్య తేడాను గుర్తించడం.',
+      'పీడనం = బలం ÷ వైశాల్యం సూత్రాన్ని ఉపయోగించడం.',
+      'నిత్యజీవితంలో పీడనం యొక్క ఉపయోగాలను వివరించడం.',
+    ],
     sections: [
       {
         id: 's1',
@@ -166,9 +262,13 @@ export const LESSONS = [
         titleTe: 'నిత్య జీవితంలో బలాల రకాలు',
         completed: true,
         contentEn:
-          'Muscular force and friction are contact forces; gravitational, magnetic, and electrostatic forces act from a distance.',
+          'Muscular force and friction are contact forces; gravitational, magnetic, and electrostatic forces act from a distance without touching.',
         contentTe:
-          'కండర బలం, ఘర్షణ బలం స్పర్శా బలాలు; గురుత్వాకర్షణ, అయస్కాంత బలాలు దూరం నుండే పనిచేస్తాయి.',
+          'కండర బలం, ఘర్షణ బలం స్పర్శా బలాలు; గురుత్వాకర్షణ, అయస్కాంత మరియు స్థిరవిద్యుత్ బలాలు తాకకుండానే దూరం నుండి పనిచేస్తాయి.',
+        exampleEn: 'A magnet pulling iron nails from a distance is a non-contact magnetic force.',
+        exampleTe: 'అయస్కాంతం దూరం నుండే ఇనుప మేకులను ఆకర్షించడం స్పర్శేతర బలానికి ఉదాహరణ.',
+        takeawayEn: 'Forces can change the speed, direction, or shape of an object.',
+        takeawayTe: 'బలం వస్తువు వేగాన్ని, దిశను లేదా ఆకారాన్ని మార్చగలదు.',
       },
       {
         id: 's2',
@@ -176,9 +276,13 @@ export const LESSONS = [
         titleTe: 'పీడనం = బలం / వైశాల్యం',
         completed: false,
         contentEn:
-          'Smaller contact area creates higher pressure for the same force. That is why school bag straps are made wide!',
+          'Smaller contact area creates higher pressure for the same force. That is why school bag straps are made wide so they hurt less!',
         contentTe:
-          'వైశాల్యం తక్కువగా ఉంటే అదే బలానికి పీడనం ఎక్కువగా ఉంటుంది. అందుకే స్కూల్ బ్యాగ్ పట్టీలు వెడల్పుగా ఉంటాయి!',
+          'వైశాల్యం తక్కువగా ఉంటే అదే బలానికి పీడనం ఎక్కువగా ఉంటుంది. అందుకే స్కూల్ బ్యాగ్ పట్టీలు వెడల్పుగా ఉంటాయి, భుజానికి నొప్పి తగ్గుతుంది!',
+        exampleEn: 'A sharp knife has a tiny edge area, so even a small hand force creates high pressure to cut.',
+        exampleTe: 'పదునైన కత్తి అంచు వైశాల్యం చాలా తక్కువగా ఉండటం వల్ల తక్కువ బలంతోనే ఎక్కువ పీడనం కలిగి కూరగాయలు సులభంగా తెగుతాయి.',
+        takeawayEn: 'SI unit of Pressure is Pascal (Pa) = 1 N/m².',
+        takeawayTe: 'పీడనం యొక్క SI ప్రమాణం పాస్కల్ (Pa).',
       },
     ],
   },
@@ -190,8 +294,8 @@ export const LESSONS = [
     titleTe: 'యాక్టివ్ & పాసివ్ వాయిస్',
     difficulty: 'Beginner',
     duration: '18 mins',
-    progress: 85,
-    status: 'in_progress',
+    progress: 100,
+    status: 'completed',
     recommended: true,
     saved: false,
     chapter: 'Grammar Unit 3',
@@ -199,6 +303,16 @@ export const LESSONS = [
       'Master transforming sentences between active and passive voice across present, past, and future tenses with clear Telugu hints.',
     summaryTe:
       'వర్తమాన, భూత మరియు భవిష్యత్ కాలాలలో వాక్యాలను యాక్టివ్ నుండి పాసివ్ వాయిస్‌లోకి మార్చడం నేర్చుకోండి.',
+    objectivesEn: [
+      'Identify Subject, Verb, and Object in any sentence.',
+      'Convert simple present and past active sentences to passive voice.',
+      'Use the V3 (past participle) verb form accurately.',
+    ],
+    objectivesTe: [
+      'వాక్యంలో కర్త, క్రియ మరియు కర్మలను గుర్తించడం.',
+      'సాధారణ వాక్యాలను పాసివ్ వాయిస్‌లోకి మార్చడం.',
+      'క్రియ యొక్క మూడవ రూపం (V3) సరిగ్గా ఉపయోగించడం.',
+    ],
     sections: [
       {
         id: 's1',
@@ -208,7 +322,11 @@ export const LESSONS = [
         contentEn:
           'In Active Voice, the subject performs the action ("Raju wrote a letter"). In Passive Voice, the object comes first ("A letter was written by Raju").',
         contentTe:
-          'యాక్టివ్ వాయిస్‌లో కర్త ప్రధానంగా ఉంటుంది. పాసివ్ వాయిస్‌లో కర్మ (Object) ముందుగా వస్తుంది.',
+          'యాక్టివ్ వాయిస్‌లో కర్త ప్రధానంగా ఉంటుంది ("రాజు ఉత్తరం రాశాడు"). పాసివ్ వాయిస్‌లో కర్మ (Object) ముందుగా వస్తుంది.',
+        exampleEn: 'Active: Sita sings a song → Passive: A song is sung by Sita.',
+        exampleTe: 'యాక్టివ్: Sita sings a song → పాసివ్: A song is sung by Sita.',
+        takeawayEn: 'Always move the Object to the Subject position.',
+        takeawayTe: 'ఎల్లప్పుడూ కర్మ (Object) ను వాక్యం మొదట్లోకి తీసుకురావాలి.',
       },
       {
         id: 's2',
@@ -216,9 +334,13 @@ export const LESSONS = [
         titleTe: 'కాలాల మార్పు నియమాలు',
         completed: true,
         contentEn:
-          'Always use the past participle (V3) form of the main verb in passive voice along with the matching "be" helper verb.',
+          'Always use the past participle (V3) form of the main verb in passive voice along with the matching "be" helper verb (is/am/are/was/were).',
         contentTe:
-          'పాసివ్ వాయిస్‌లో ఎల్లప్పుడూ క్రియ యొక్క మూడవ రూపం (V3) మరియు తగిన సహాయక క్రియను ఉపయోగించాలి.',
+          'పాసివ్ వాయిస్‌లో ఎల్లప్పుడూ క్రియ యొక్క మూడవ రూపం (V3) మరియు తగిన సహాయక క్రియ (is/am/are/was/were) ఉపయోగించాలి.',
+        exampleEn: 'Past tense: "The boy kicked the ball" → "The ball was kicked by the boy."',
+        exampleTe: 'భూత కాలం: "The boy kicked the ball" → "The ball was kicked by the boy."',
+        takeawayEn: 'Passive formula = Object + be-verb + V3 + by + Subject.',
+        takeawayTe: 'సూత్రం = Object + be-verb + V3 + by + Subject.',
       },
     ],
   },
@@ -239,6 +361,16 @@ export const LESSONS = [
       'Explore why India needed a Constitution, key values in the Preamble, and the six Fundamental Rights of every citizen.',
     summaryTe:
       'భారతదేశానికి రాజ్యాంగం ఎందుకు అవసరమో, ప్రవేశికలోని విలువలు మరియు పౌరుల ప్రాథమిక హక్కుల గురించి తెలుసుకోండి.',
+    objectivesEn: [
+      'Understand the purpose of a Constitution in a democracy.',
+      'Explain key Preamble terms: Sovereign, Socialist, Secular, Democratic, Republic.',
+      'List the six Fundamental Rights.',
+    ],
+    objectivesTe: [
+      'ప్రజాస్వామ్యంలో రాజ్యాంగం యొక్క అవసరాన్ని అర్థం చేసుకోవడం.',
+      'ప్రవేశికలోని ప్రధాన పదాలను వివరించడం.',
+      'భారత పౌరుల ఆరు ప్రాథమిక హక్కులను తెలుసుకోవడం.',
+    ],
     sections: [
       {
         id: 's1',
@@ -246,9 +378,13 @@ export const LESSONS = [
         titleTe: 'మనకు రాజ్యాంగం ఎందుకు అవసరం?',
         completed: false,
         contentEn:
-          'A Constitution lays down the fundamental rules that protect citizens, limit misuse of power, and uphold equality.',
+          'A Constitution lays down the fundamental rules that protect citizens, limit misuse of power, and uphold equality for everyone regardless of background.',
         contentTe:
-          'రాజ్యాంగం పౌరుల హక్కులను కాపాడుతుంది, అధికార దుర్వినియోగాన్ని అడ్డుకుంటుంది మరియు సమానత్వాన్ని కాపాడుతుంది.',
+          'రాజ్యాంగం పౌరుల హక్కులను కాపాడుతుంది, అధికార దుర్వినియోగాన్ని అడ్డుకుంటుంది మరియు అందరికీ సమానత్వాన్ని అందిస్తుంది.',
+        exampleEn: 'Right to Equality ensures every student has equal access to public schools.',
+        exampleTe: 'సమానత్వ హక్కు ప్రతి విద్యార్థికి సమాన విద్యావకాశాలను కల్పిస్తుంది.',
+        takeawayEn: 'Dr. B.R. Ambedkar chaired the Drafting Committee of the Indian Constitution.',
+        takeawayTe: 'భారత రాజ్యాంగ ముసాయిదా కమిటీకి డా. బి.ఆర్. అంబేద్కర్ అధ్యక్షులు.',
       },
     ],
   },
@@ -269,14 +405,26 @@ export const LESSONS = [
       'Derive and apply formulas for area of trapeziums, rhombuses, and irregular polygons by splitting them into triangles.',
     summaryTe:
       'ట్రెపీజియం, రాంబస్ మరియు బహుభుజుల వైశాల్య సూత్రాలను సులభంగా గుర్తుపెట్టుకుని లెక్కలు చేయండి.',
+    objectivesEn: [
+      'Calculate area of a trapezium using parallel sides and height.',
+      'Find area of a rhombus using its diagonals.',
+    ],
+    objectivesTe: [
+      'సమాంతర భుజాలు మరియు ఎత్తు ద్వారా ట్రెపీజియం వైశాల్యం కనుగొనడం.',
+      'కర్ణాల సహాయంతో రాంబస్ వైశాల్యం లెక్కించడం.',
+    ],
     sections: [
       {
         id: 's1',
         title: 'Area of a Trapezium Formula',
         titleTe: 'ట్రెపీజియం వైశాల్య సూత్రం',
         completed: true,
-        contentEn: 'Area = ½ × h × (a + b), where a and b are parallel sides and h is the height.',
-        contentTe: 'వైశాల్యం = ½ × h × (a + b), ఇక్కడ a మరియు b సమాంతర భుజాలు, h ఎత్తు.',
+        contentEn: 'Area = ½ × h × (a + b), where a and b are parallel sides and h is the perpendicular height between them.',
+        contentTe: 'వైశాల్యం = ½ × h × (a + b), ఇక్కడ a మరియు b సమాంతర భుజాలు, h వాటి మధ్య లంబ ఎత్తు.',
+        exampleEn: 'If a = 10 cm, b = 6 cm, and h = 4 cm → Area = ½ × 4 × (10 + 6) = 32 cm².',
+        exampleTe: 'a = 10 సెం.మీ, b = 6 సెం.మీ, h = 4 సెం.మీ అయితే → వైశాల్యం = ½ × 4 × (16) = 32 చ.సెం.మీ.',
+        takeawayEn: 'Split any polygon into triangles and rectangles to find its total area.',
+        takeawayTe: 'ఏ బహుభుజినైనా త్రిభుజాలుగా విభజించి వైశాల్యం కనుగొనవచ్చు.',
       },
     ],
   },
@@ -297,6 +445,14 @@ export const LESSONS = [
       'Compare plant and animal cells, understand organelles like nucleus and mitochondria, and learn how Robert Hooke discovered cells.',
     summaryTe:
       'మొక్కల కణం మరియు జంతు కణం మధ్య తేడాలను, కేంద్రకం మరియు మైటోకాండ్రియా వంటి కణాంగాల విధులను తెలుసుకోండి.',
+    objectivesEn: [
+      'Identify major cell organelles and their functions.',
+      'Compare plant cells and animal cells.',
+    ],
+    objectivesTe: [
+      'ప్రధాన కణాంగాలను మరియు వాటి విధులను గుర్తించడం.',
+      'మొక్కల కణం మరియు జంతు కణం మధ్య తేడాలను తెలుసుకోవడం.',
+    ],
     sections: [
       {
         id: 's1',
@@ -307,66 +463,10 @@ export const LESSONS = [
           'Plant cells have a rigid cell wall and chloroplasts for photosynthesis, which animal cells do not have.',
         contentTe:
           'మొక్కల కణంలో కణకవచం మరియు హరితరేణువులు ఉంటాయి, ఇవి జంతు కణాలలో ఉండవు.',
-      },
-    ],
-  },
-  {
-    id: 'soc-minerals',
-    subject: 'Social Studies',
-    subjectTe: 'సాంఘిక శాస్త్రం',
-    title: 'Mineral & Power Resources',
-    titleTe: 'ఖనిజ మరియు శక్తి వనరులు',
-    difficulty: 'Intermediate',
-    duration: '24 mins',
-    progress: 0,
-    status: 'not_started',
-    recommended: false,
-    saved: false,
-    chapter: 'Geography Unit 3',
-    summaryEn:
-      'Discover metallic and non-metallic minerals, coal and solar energy in Telangana & India, and sustainable conservation.',
-    summaryTe:
-      'లోహ మరియు అలోహ ఖనిజాలు, బొగ్గు మరియు సౌరశక్తి వనరులు మరియు వాటి సంరక్షణ గురించి నేర్చుకోండి.',
-    sections: [
-      {
-        id: 's1',
-        title: 'Conventional vs Non-Conventional Energy',
-        titleTe: 'సాంప్రదాయ మరియు సాంప్రదాయేతర శక్తి వనరులు',
-        completed: false,
-        contentEn:
-          'Solar, wind, and tidal energy are renewable and eco-friendly alternatives to coal and petroleum.',
-        contentTe:
-          'సౌర, పవన మరియు అలల శక్తి పునరుత్పాదక మరియు పర్యావరణ అనుకూలమైన శక్తి వనరులు.',
-      },
-    ],
-  },
-  {
-    id: 'eng-comprehension',
-    subject: 'English',
-    subjectTe: 'ఇంగ్లీష్',
-    title: 'Reading Comprehension & Vocabulary',
-    titleTe: 'పఠన అవగాహన మరియు పదజాలం',
-    difficulty: 'Beginner',
-    duration: '15 mins',
-    progress: 100,
-    status: 'completed',
-    recommended: false,
-    saved: false,
-    chapter: 'Reading Unit 2',
-    summaryEn:
-      'Build fast reading strategies, infer word meanings from context, and answer inference questions with confidence.',
-    summaryTe:
-      'పేరాను వేగంగా చదివి అర్థం చేసుకోవడం మరియు సందర్భం ప్రకారం కొత్త పదాల అర్థాలను గుర్తించడం నేర్చుకోండి.',
-    sections: [
-      {
-        id: 's1',
-        title: 'Finding the Main Idea',
-        titleTe: 'ప్రధాన ఆలోచనను గుర్తించడం',
-        completed: true,
-        contentEn:
-          'Read the first and last sentences of each paragraph to quickly capture the core message.',
-        contentTe:
-          'ప్రతి పేరాలోని మొదటి మరియు చివరి వాక్యాలను చదవడం ద్వారా ప్రధాన ఉద్దేశ్యాన్ని సులభంగా గుర్తించవచ్చు.',
+        exampleEn: 'Chloroplasts give leaves their green color and help make food using sunlight.',
+        exampleTe: 'హరితరేణువులు ఆకులకు ఆకుపచ్చ రంగును ఇచ్చి కిరణజన్య సంయోగక్రియకు సహాయపడతాయి.',
+        takeawayEn: 'Mitochondria is called the powerhouse of the cell.',
+        takeawayTe: 'మైటోకాండ్రియాను కణం యొక్క శక్తి కేంద్రం అంటారు.',
       },
     ],
   },
@@ -395,6 +495,8 @@ export const QUIZZES = [
     title: 'Linear Equations Quick Check',
     titleTe: 'రేఖీయ సమీకరణాల క్విజ్',
     subject: 'Mathematics',
+    subjectTe: 'గణితం',
+    difficulty: 'Intermediate',
     duration: '8 mins',
     bestScore: '90%',
     questions: [
@@ -404,7 +506,8 @@ export const QUIZZES = [
         questionTe: 'x విలువను కనుగొనండి: 3x - 7 = 14',
         options: ['x = 5', 'x = 7', 'x = 9', 'x = 21'],
         correctIndex: 1,
-        explanation: 'Add 7 to both sides: 3x = 21. Divide by 3: x = 7. (3x = 14 + 7 = 21 → x = 7)',
+        explanation: 'Add 7 to both sides: 3x = 21. Divide by 3: x = 7.',
+        explanationTe: 'ఇరువైపులా 7 కలపండి: 3x = 21. 3 తో భాగించగా x = 7 వస్తుంది.',
       },
       {
         id: 'q2',
@@ -413,6 +516,7 @@ export const QUIZZES = [
         options: ['0', '1', '2', '3'],
         correctIndex: 1,
         explanation: 'A linear equation always has degree 1 (highest power = 1).',
+        explanationTe: 'రేఖీయ సమీకరణం యొక్క గరిష్ట ఘాతం ఎల్లప్పుడూ 1 గా ఉంటుంది.',
       },
       {
         id: 'q3',
@@ -421,6 +525,7 @@ export const QUIZZES = [
         options: ['12', '14', '15', '17'],
         correctIndex: 2,
         explanation: 'From 5x = 35, x = 7. Substituting x = 7 gives 2(7) + 1 = 15.',
+        explanationTe: '5x = 35 నుండి x = 7. అప్పుడు 2(7) + 1 = 15 అవుతుంది.',
       },
     ],
   },
@@ -429,6 +534,8 @@ export const QUIZZES = [
     title: 'Force & Pressure Challenge',
     titleTe: 'బలం మరియు పీడనం క్విజ్',
     subject: 'Science',
+    subjectTe: 'సైన్స్',
+    difficulty: 'Beginner',
     duration: '6 mins',
     bestScore: '85%',
     questions: [
@@ -439,6 +546,7 @@ export const QUIZZES = [
         options: ['Muscular force', 'Frictional force', 'Magnetic force', 'Normal force'],
         correctIndex: 2,
         explanation: 'Magnetic force acts without physical contact between objects.',
+        explanationTe: 'అయస్కాంత బలం వస్తువులు తాకకుండానే పనిచేస్తుంది.',
       },
       {
         id: 'q2',
@@ -447,6 +555,7 @@ export const QUIZZES = [
         options: ['Newton', 'Pascal', 'Joule', 'Watt'],
         correctIndex: 1,
         explanation: 'Pressure = Force / Area, measured in N/m² which is called Pascal (Pa).',
+        explanationTe: 'పీడనం = బలం ÷ వైశాల్యం, దీని SI ప్రమాణం పాస్కల్ (Pa).',
       },
     ],
   },
@@ -455,6 +564,8 @@ export const QUIZZES = [
     title: 'Active & Passive Voice Practice',
     titleTe: 'యాక్టివ్ & పాసివ్ వాయిస్ అభ్యాసం',
     subject: 'English',
+    subjectTe: 'ఇంగ్లీష్',
+    difficulty: 'Beginner',
     duration: '5 mins',
     bestScore: '92%',
     questions: [
@@ -470,6 +581,7 @@ export const QUIZZES = [
         ],
         correctIndex: 1,
         explanation: 'Simple present active ("sings") becomes "is + V3 (sung)" in passive voice.',
+        explanationTe: 'Simple present వాక్యంలో "is + V3 (sung)" ఉపయోగిస్తాము.',
       },
       {
         id: 'q2',
@@ -478,6 +590,7 @@ export const QUIZZES = [
         options: ['V1 (Base)', 'V2 (Past)', 'V3 (Past Participle)', 'V-ing'],
         correctIndex: 2,
         explanation: 'Passive voice always uses the V3 (past participle) form of the main verb.',
+        explanationTe: 'పాసివ్ వాయిస్‌లో ఎల్లప్పుడూ V3 (Past Participle) రూపాన్ని వాడతాము.',
       },
     ],
   },
@@ -538,7 +651,7 @@ export const NOTIFICATIONS = [
   {
     id: 'n2',
     title: 'New Class 8 Science Lesson',
-    desc: 'Sound & Light waves interactive summary is now ready.',
+    desc: 'Force, Friction & Pressure interactive lesson is ready.',
     time: 'Yesterday',
     unread: true,
   },

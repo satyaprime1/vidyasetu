@@ -4,18 +4,32 @@ import { ACHIEVEMENTS, DASHBOARD_STATS, UI_TEXT } from '../data/mockData';
 import StatCard from '../components/StatCard';
 import ProgressCharts from '../components/ProgressCharts';
 
-export default function MyProgressPage({ language }) {
+export default function MyProgressPage({
+  language,
+  xp = 240,
+  completedExperiments = [],
+}) {
   const t = UI_TEXT[language];
 
   return (
     <div className="space-y-8">
-      <div>
-        <h1 className="text-2xl font-extrabold text-[#172033]">
-          {language === 'te' ? 'నా పురోగతి' : 'My Learning Progress'}
-        </h1>
-        <p className="mt-1 text-sm text-slate-500">
-          Review your weekly study consistency, subject mastery, and milestones.
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-extrabold text-[#172033]">
+            {language === 'te' ? 'నా పురోగతి' : 'My Learning Progress'}
+          </h1>
+          <p className="mt-1 text-sm text-slate-500">
+            Review your weekly study consistency, XP, and subject mastery.
+          </p>
+        </div>
+        <div className="flex items-center gap-2 text-xs font-bold">
+          <span className="rounded-xl bg-amber-50 px-3.5 py-2 text-amber-700">
+            {xp} Total XP
+          </span>
+          <span className="rounded-xl bg-[#EDE9FE] px-3.5 py-2 text-[#4338CA]">
+            {completedExperiments.length}/4 Concept Labs
+          </span>
+        </div>
       </div>
 
       {/* KPI Summary */}

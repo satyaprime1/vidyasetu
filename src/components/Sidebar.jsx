@@ -10,12 +10,14 @@ import {
   GraduationCap,
   X,
   WifiOff,
+  FlaskConical,
 } from 'lucide-react';
 
 const NAV_ITEMS = [
   { id: 'dashboard', label: 'Home', labelTe: 'హోమ్', icon: Home },
   { id: 'my-learning', label: 'My Learning', labelTe: 'నా అభ్యాసం', icon: BookOpen },
   { id: 'explore', label: 'Explore Lessons', labelTe: 'పాఠాలు చూడండి', icon: Compass },
+  { id: 'concept-lab', label: 'Concept Lab', labelTe: 'కాన్సెప్ట్ ల్యాబ్', icon: FlaskConical },
   { id: 'quizzes', label: 'Practice & Quizzes', labelTe: 'క్విజ్‌లు', icon: ClipboardCheck },
   { id: 'ai-assistant', label: 'AI Learning Assistant', labelTe: 'AI సహాయకుడు', icon: Sparkles },
   { id: 'progress', label: 'My Progress', labelTe: 'నా పురోగతి', icon: BarChart3 },

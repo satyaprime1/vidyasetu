@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Bell, Globe, Menu, Flame, CheckCircle2 } from 'lucide-react';
+import { Bell, Globe, Menu, Flame, CheckCircle2, Zap } from 'lucide-react';
 import { NOTIFICATIONS, STUDENT_PROFILE } from '../data/mockData';
 
 export default function TopNav({
@@ -7,6 +7,7 @@ export default function TopNav({
   onToggleLanguage,
   onOpenMobileMenu,
   onNavigate,
+  xp = 240,
 }) {
   const [showNotifications, setShowNotifications] = useState(false);
   const unreadCount = NOTIFICATIONS.filter((n) => n.unread).length;
@@ -36,8 +37,17 @@ export default function TopNav({
         </div>
       </div>
 
-      {/* Right: Streak, Language Selector, Notifications, Profile */}
+      {/* Right: XP, Streak, Language Selector, Notifications, Profile */}
       <div className="flex items-center gap-2 sm:gap-3">
+        {/* XP pill */}
+        <div
+          className="hidden items-center gap-1 rounded-full bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-700 sm:flex"
+          title="Total XP earned"
+        >
+          <Zap className="h-3.5 w-3.5 text-amber-500" />
+          <span>{xp} XP</span>
+        </div>
+
         {/* Streak pill */}
         <div
           className="hidden items-center gap-1.5 rounded-full bg-[#EDE9FE] px-3 py-1.5 text-xs font-semibold text-[#4338CA] md:flex"

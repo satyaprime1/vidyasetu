@@ -6,28 +6,40 @@ import {
   Trophy,
   RotateCcw,
   ArrowRight,
+  ArrowLeft,
+  HelpCircle,
 } from 'lucide-react';
-import { QUIZZES } from '../data/mockData';
+import { QUIZZES, UI_TEXT } from '../data/mockData';
 
 export default function PracticeQuizzesPage({ language }) {
   const [selectedQuiz, setSelectedQuiz] = useState(QUIZZES[0]);
   const [currentIdx, setCurrentIdx] = useState(0);
   const [answers, setAnswers] = useState({});
+  const [checkedQuestions, setCheckedQuestions] = useState({});
   const [submitted, setSubmitted] = useState(false);
 
+  const t = UI_TEXT[language];
   const questions = selectedQuiz.questions;
   const currentQ = questions[currentIdx];
+  const selectedOpt = answers[currentQ.id];
+  const isChecked = Boolean(checkedQuestions[currentQ.id]);
 
   const handleSelectQuiz = (quiz) => {
     setSelectedQuiz(quiz);
     setCurrentIdx(0);
     setAnswers({});
+    setCheckedQuestions({});
     setSubmitted(false);
   };
 
   const handleOptionClick = (optIdx) => {
-    if (submitted) return;
+    if (submitted || isChecked) return;
     setAnswers((prev) => ({ ...prev, [currentQ.id]: optIdx }));
+  };
+
+  const handleCheckAnswer = () => {
+    if (selectedOpt === undefined) return;
+    setCheckedQuestions((prev) => ({ ...prev, [currentQ.id]: true }));
   };
 
   const score = questions.reduce(
@@ -35,8 +47,12 @@ export default function PracticeQuizzesPage({ language }) {
     0
   );
 
+  const answeredCount = Object.keys(answers).length;
+  const accuracyPct = Math.round((score / questions.length) * 100);
+
   const handleRestart = () => {
     setAnswers({});
+    setCheckedQuestions({});
     setCurrentIdx(0);
     setSubmitted(false);
   };
@@ -45,11 +61,9 @@ export default function PracticeQuizzesPage({ language }) {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-extrabold text-[#172033]">
-          {language === 'te' ? 'అభ్యాసం & క్విజ్‌లు' : 'Practice & Quizzes'}
+          {t.quizzesTitle}
         </h1>
-        <p className="mt-1 text-sm text-slate-500">
-          Test your Class 8 understanding with instant feedback in English and తెలుగు.
-        </p>
+        <p className="mt-1 text-sm text-slate-500">{t.quizzesSub}</p>
       </div>
 
       {/* Quiz Selector Cards */}
@@ -69,7 +83,7 @@ export default function PracticeQuizzesPage({ language }) {
             >
               <div className="flex items-center justify-between text-xs">
                 <span className="rounded-full bg-white px-2.5 py-0.5 font-semibold text-[#4338CA]">
-                  {quiz.subject}
+                  {language === 'te' ? quiz.subjectTe : quiz.subject}
                 </span>
                 <span className="inline-flex items-center gap-1 text-slate-500">
                   <Clock className="h-3.5 w-3.5" />
@@ -80,7 +94,7 @@ export default function PracticeQuizzesPage({ language }) {
                 {language === 'te' ? quiz.titleTe : quiz.title}
               </h2>
               <p className="mt-1 text-xs text-slate-500">
-                {quiz.questions.length} Questions • Best: {quiz.bestScore}
+                {quiz.questions.length} Questions • {quiz.difficulty} • Best: {quiz.bestScore}
               </p>
             </button>
           );
@@ -91,27 +105,44 @@ export default function PracticeQuizzesPage({ language }) {
       <div className="rounded-3xl border border-[#EDE9FE] bg-white p-6 shadow-xs sm:p-8">
         {submitted ? (
           <div className="space-y-6">
+            {/* Final Score & Performance Summary */}
             <div className="flex flex-col items-center rounded-2xl bg-[#F8F7FF] p-6 text-center">
               <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#EDE9FE] text-[#4338CA]">
                 <Trophy className="h-7 w-7" />
               </div>
-              <h2 className="mt-3 text-xl font-extrabold text-[#172033]">
-                You scored {score} out of {questions.length}!
+              <h2 className="mt-3 text-2xl font-extrabold text-[#172033]">
+                {score} / {questions.length} ({accuracyPct}%)
               </h2>
               <p className="mt-1 text-sm text-slate-600">
-                {Math.round((score / questions.length) * 100)}% accuracy on{' '}
-                {selectedQuiz.title}
+                {accuracyPct >= 70
+                  ? language === 'te'
+                    ? 'అద్భుతం! మీరు ఈ క్విజ్‌లో చాలా బాగా రాణించారు.'
+                    : 'Great job! You have a strong grasp of this topic.'
+                  : language === 'te'
+                  ? 'మంచి ప్రయత్నం! వివరణలను చదివి మళ్ళీ ప్రయత్నించండి.'
+                  : 'Good effort! Review the explanations below and try again.'}
               </p>
+
+              <div className="mt-4 flex flex-wrap justify-center gap-3 text-xs font-semibold">
+                <span className="rounded-full bg-emerald-50 px-3 py-1 text-[#16A34A]">
+                  Correct: {score}
+                </span>
+                <span className="rounded-full bg-rose-50 px-3 py-1 text-rose-600">
+                  Incorrect: {questions.length - score}
+                </span>
+              </div>
+
               <button
                 type="button"
                 onClick={handleRestart}
-                className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#4338CA] px-4 py-2 text-xs font-semibold text-white hover:bg-[#3730A3]"
+                className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#4338CA] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#3730A3]"
               >
                 <RotateCcw className="h-4 w-4" />
-                <span>Retake Quiz</span>
+                <span>{t.retryQuiz}</span>
               </button>
             </div>
 
+            {/* Answer Review */}
             <div className="space-y-3">
               {questions.map((q, idx) => {
                 const chosen = answers[q.id];
@@ -127,18 +158,22 @@ export default function PracticeQuizzesPage({ language }) {
                       ) : (
                         <XCircle className="mt-0.5 h-5 w-5 shrink-0 text-rose-500" />
                       )}
-                      <div>
+                      <div className="min-w-0 flex-1">
                         <p className="font-semibold text-[#172033]">
                           Q{idx + 1}. {language === 'te' ? q.questionTe : q.question}
                         </p>
                         <p className="mt-1 text-xs text-slate-600">
-                          Correct answer:{' '}
+                          Your answer:{' '}
+                          <strong className={isCorrect ? 'text-[#16A34A]' : 'text-rose-600'}>
+                            {chosen !== undefined ? q.options[chosen] : 'Skipped'}
+                          </strong>{' '}
+                          • Correct:{' '}
                           <strong className="text-[#16A34A]">
                             {q.options[q.correctIndex]}
                           </strong>
                         </p>
-                        <p className="mt-1.5 rounded-lg bg-[#F8F7FF] p-2.5 text-xs text-slate-600">
-                          {q.explanation}
+                        <p className="mt-2 rounded-xl bg-[#F8F7FF] p-3 text-xs leading-relaxed text-slate-700">
+                          {language === 'te' ? q.explanationTe : q.explanation}
                         </p>
                       </div>
                     </div>
@@ -149,14 +184,46 @@ export default function PracticeQuizzesPage({ language }) {
           </div>
         ) : (
           <div>
-            <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
-              <span>
-                Question {currentIdx + 1} of {questions.length}
+            {/* Question Navigation Pills */}
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+              <div className="flex flex-wrap items-center gap-2">
+                {questions.map((q, idx) => {
+                  const isCurrent = idx === currentIdx;
+                  const hasAnswer = answers[q.id] !== undefined;
+                  const checked = checkedQuestions[q.id];
+                  const isRight = checked && answers[q.id] === q.correctIndex;
+                  const isWrong = checked && answers[q.id] !== q.correctIndex;
+
+                  return (
+                    <button
+                      key={q.id}
+                      type="button"
+                      onClick={() => setCurrentIdx(idx)}
+                      className={`flex h-8 w-8 items-center justify-center rounded-lg text-xs font-bold transition-all ${
+                        isCurrent
+                          ? 'bg-[#4338CA] text-white ring-2 ring-[#EDE9FE]'
+                          : isRight
+                          ? 'bg-emerald-100 text-[#16A34A]'
+                          : isWrong
+                          ? 'bg-rose-100 text-rose-600'
+                          : hasAnswer
+                          ? 'bg-[#EDE9FE] text-[#4338CA]'
+                          : 'bg-[#F8F7FF] text-slate-500 hover:bg-[#EDE9FE]/60'
+                      }`}
+                      aria-label={`Question ${idx + 1}`}
+                    >
+                      {idx + 1}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <span className="text-xs font-semibold text-slate-500">
+                {answeredCount}/{questions.length} answered
               </span>
-              <span className="text-[#4338CA]">{selectedQuiz.subject}</span>
             </div>
 
-            <h2 className="mt-4 text-lg font-bold text-[#172033] sm:text-xl">
+            <h2 className="mt-5 text-lg font-bold leading-snug text-[#172033] sm:text-xl">
               {language === 'te' ? currentQ.questionTe : currentQ.question}
             </h2>
             <p className="mt-1 text-xs text-slate-500">
@@ -165,17 +232,29 @@ export default function PracticeQuizzesPage({ language }) {
 
             <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
               {currentQ.options.map((opt, idx) => {
-                const selected = answers[currentQ.id] === idx;
+                const selected = selectedOpt === idx;
+                const isCorrectOpt = idx === currentQ.correctIndex;
+
+                let cardStyle =
+                  'border-[#EDE9FE] bg-[#F8F7FF]/60 text-[#172033] hover:border-[#8B5CF6]/50 hover:bg-white';
+
+                if (isChecked) {
+                  if (isCorrectOpt) {
+                    cardStyle = 'border-[#16A34A] bg-emerald-50 text-[#16A34A]';
+                  } else if (selected && !isCorrectOpt) {
+                    cardStyle = 'border-rose-400 bg-rose-50 text-rose-700';
+                  }
+                } else if (selected) {
+                  cardStyle = 'border-[#4338CA] bg-[#EDE9FE] text-[#4338CA]';
+                }
+
                 return (
                   <button
                     key={opt}
                     type="button"
+                    disabled={isChecked}
                     onClick={() => handleOptionClick(idx)}
-                    className={`flex items-center gap-3 rounded-2xl border p-4 text-left text-sm font-medium transition-all ${
-                      selected
-                        ? 'border-[#4338CA] bg-[#EDE9FE] text-[#4338CA]'
-                        : 'border-[#EDE9FE] bg-[#F8F7FF]/60 text-[#172033] hover:border-[#8B5CF6]/50 hover:bg-white'
-                    }`}
+                    className={`flex items-center gap-3 rounded-2xl border p-4 text-left text-sm font-medium transition-all ${cardStyle}`}
                   >
                     <span
                       className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-xs font-bold ${
@@ -186,21 +265,65 @@ export default function PracticeQuizzesPage({ language }) {
                     >
                       {String.fromCharCode(65 + idx)}
                     </span>
-                    <span>{opt}</span>
+                    <span className="flex-1">{opt}</span>
                   </button>
                 );
               })}
             </div>
 
-            <div className="mt-8 flex items-center justify-between border-t border-slate-100 pt-5">
-              <button
-                type="button"
-                disabled={currentIdx === 0}
-                onClick={() => setCurrentIdx((i) => Math.max(0, i - 1))}
-                className="rounded-xl border border-[#EDE9FE] px-4 py-2 text-xs font-semibold text-slate-600 disabled:opacity-40"
+            {/* Instant Check Answer Feedback */}
+            {isChecked && (
+              <div
+                className={`mt-5 rounded-2xl border p-4 text-xs leading-relaxed ${
+                  selectedOpt === currentQ.correctIndex
+                    ? 'border-emerald-200 bg-emerald-50/70 text-[#172033]'
+                    : 'border-rose-200 bg-rose-50/70 text-[#172033]'
+                }`}
               >
-                Previous
-              </button>
+                <p
+                  className={`font-bold ${
+                    selectedOpt === currentQ.correctIndex
+                      ? 'text-[#16A34A]'
+                      : 'text-rose-600'
+                  }`}
+                >
+                  {selectedOpt === currentQ.correctIndex
+                    ? t.correctFeedback
+                    : t.incorrectFeedback}
+                </p>
+                <p className="mt-1 text-slate-700">
+                  {language === 'te'
+                    ? currentQ.explanationTe
+                    : currentQ.explanation}
+                </p>
+              </div>
+            )}
+
+            {/* Footer Controls */}
+            <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-5">
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  disabled={currentIdx === 0}
+                  onClick={() => setCurrentIdx((i) => Math.max(0, i - 1))}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#EDE9FE] px-4 py-2 text-xs font-semibold text-slate-600 disabled:opacity-40"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" />
+                  <span>{t.prevQuestion}</span>
+                </button>
+
+                {!isChecked && (
+                  <button
+                    type="button"
+                    disabled={selectedOpt === undefined}
+                    onClick={handleCheckAnswer}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#4338CA] bg-white px-4 py-2 text-xs font-semibold text-[#4338CA] hover:bg-[#EDE9FE]/50 disabled:opacity-40"
+                  >
+                    <HelpCircle className="h-3.5 w-3.5" />
+                    <span>{t.checkAnswer}</span>
+                  </button>
+                )}
+              </div>
 
               {currentIdx < questions.length - 1 ? (
                 <button
@@ -208,16 +331,17 @@ export default function PracticeQuizzesPage({ language }) {
                   onClick={() => setCurrentIdx((i) => i + 1)}
                   className="inline-flex items-center gap-1.5 rounded-xl bg-[#4338CA] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#3730A3]"
                 >
-                  <span>Next Question</span>
+                  <span>{t.nextQuestion}</span>
                   <ArrowRight className="h-4 w-4" />
                 </button>
               ) : (
                 <button
                   type="button"
+                  disabled={answeredCount === 0}
                   onClick={() => setSubmitted(true)}
-                  className="rounded-xl bg-[#16A34A] px-5 py-2.5 text-xs font-semibold text-white hover:bg-emerald-700"
+                  className="rounded-xl bg-[#16A34A] px-5 py-2.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-40"
                 >
-                  Submit Quiz
+                  {t.submitQuiz}
                 </button>
               )}
             </div>

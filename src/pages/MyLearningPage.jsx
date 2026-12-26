@@ -10,12 +10,12 @@ const TABS = [
   { id: 'saved', label: 'Saved' },
 ];
 
-export default function MyLearningPage({ language, onOpenLesson, onNavigate }) {
+export default function MyLearningPage({ lessons = LESSONS, language, onOpenLesson, onNavigate }) {
   const [activeTab, setActiveTab] = useState('in_progress');
   const [query, setQuery] = useState('');
   const t = UI_TEXT[language];
 
-  const filtered = LESSONS.filter((lesson) => {
+  const filtered = lessons.filter((lesson) => {
     const matchesTab =
       activeTab === 'saved'
         ? lesson.saved

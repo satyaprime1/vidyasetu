@@ -7,13 +7,13 @@ import EmptyState from '../components/EmptyState';
 const SUBJECTS = ['All', 'Mathematics', 'Science', 'English', 'Social Studies'];
 const DIFFICULTIES = ['All', 'Beginner', 'Intermediate', 'Advanced'];
 
-export default function ExploreLessonsPage({ language, onOpenLesson }) {
+export default function ExploreLessonsPage({ lessons = LESSONS, language, onOpenLesson }) {
   const [subject, setSubject] = useState('All');
   const [difficulty, setDifficulty] = useState('All');
   const [query, setQuery] = useState('');
   const t = UI_TEXT[language];
 
-  const filtered = LESSONS.filter((lesson) => {
+  const filtered = lessons.filter((lesson) => {
     const matchSubject = subject === 'All' || lesson.subject === subject;
     const matchDiff = difficulty === 'All' || lesson.difficulty === difficulty;
     const q = query.trim().toLowerCase();
