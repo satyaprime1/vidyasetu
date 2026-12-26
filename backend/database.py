@@ -1,0 +1,144 @@
+"""SQLite connection, schema definitions, and initialization for VidyaSetu."""
+
+import sqlite3
+from pathlib import Path
+from config import Config
+
+SCHEMA_STATEMENTS = [
+    """
+    CREATE TABLE IF NOT EXISTS lessons (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        lesson_code TEXT NOT NULL UNIQUE,
+        subject TEXT NOT NULL,
+        grade TEXT NOT NULL DEFAULT 'Class 8',
+        title TEXT NOT NULL,
+        telugu_title TEXT,
+        summary TEXT,
+        content_en TEXT NOT NULL,
+        content_te TEXT,
+        version INTEGER NOT NULL DEFAULT 1,
+        created_at TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP),
+        updated_at TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP)
+    );
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS idx_lessons_subject_grade
+        ON lessons (subject, grade);
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS learning_progress (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        student_id TEXT NOT NULL,
+        lesson_id INTEGER NOT NULL,
+        status TEXT NOT NULL DEFAULT 'not_started'
+            CHECK (status IN ('not_started', 'in_progress', 'completed')),
+        completion_percent INTEGER NOT NULL DEFAULT 0
+            CHECK (completion_percent BETWEEN 0 AND 100),
+        last_accessed_at TEXT,
+        sync_event_id TEXT NOT NULL UNIQUE,
+        created_at TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP),
+        updated_at TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP),
+        FOREIGN KEY (lesson_id) REFERENCES lessons (id) ON DELETE CASCADE,
+        UNIQUE (student_id, lesson_id)
+    );
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS idx_learning_progress_student_status
+        ON learning_progress (student_id, status);
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS quiz_attempts (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        student_id TEXT NOT NULL,
+        lesson_id INTEGER NOT NULL,
+        score INTEGER NOT NULL CHECK (score >= 0),
+        total_questions INTEGER NOT NULL CHECK (total_questions > 0),
+        answers_json TEXT,
+        attempted_at TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP),
+        sync_event_id TEXT NOT NULL UNIQUE,
+        created_at TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP),
+        updated_at TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP),
+        FOREIGN KEY (lesson_id) REFERENCES lessons (id) ON DELETE CASCADE
+    );
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS idx_quiz_attempts_student_lesson
+        ON quiz_attempts (student_id, lesson_id);
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS activity_events (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        event_id TEXT NOT NULL UNIQUE,
+        student_id TEXT NOT NULL,
+        event_type TEXT NOT NULL,
+        entity_type TEXT NOT NULL,
+        entity_id TEXT NOT NULL,
+        payload_json TEXT,
+        client_timestamp TEXT NOT NULL,
+        sync_status TEXT NOT NULL DEFAULT 'pending'
+            CHECK (sync_status IN ('pending', 'synced', 'conflict')),
+        created_at TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP),
+        updated_at TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP)
+    );
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS idx_activity_events_student_sync
+        ON activity_events (student_id, sync_status);
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS idx_activity_events_client_ts
+        ON activity_events (client_timestamp);
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS notes (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        student_id TEXT NOT NULL,
+        lesson_id INTEGER,
+        title TEXT NOT NULL,
+        body TEXT NOT NULL,
+        language TEXT NOT NULL DEFAULT 'en'
+            CHECK (language IN ('en', 'te', 'bilingual')),
+        sync_event_id TEXT NOT NULL UNIQUE,
+        created_at TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP),
+        updated_at TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP),
+        FOREIGN KEY (lesson_id) REFERENCES lessons (id) ON DELETE SET NULL
+    );
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS idx_notes_student_lesson
+        ON notes (student_id, lesson_id);
+    """,
+]
+
+
+def get_db_connection(db_path=None):
+    """Open a SQLite connection with foreign keys enabled and dict-like rows."""
+    target_path = db_path or Config.DATABASE_PATH
+    conn = sqlite3.connect(target_path)
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys = ON;")
+    return conn
+
+
+def init_db(db_path=None):
+    """Create the SQLite database file and required tables if they do not exist."""
+    target_path = Path(db_path or Config.DATABASE_PATH)
+    target_path.parent.mkdir(parents=True, exist_ok=True)
+
+    conn = get_db_connection(str(target_path))
+    try:
+        with conn:
+            for statement in SCHEMA_STATEMENTS:
+                conn.execute(statement)
+    finally:
+        conn.close()
+
+
+def check_db_connection(db_path=None):
+    """Verify SQLite connectivity by executing a lightweight query."""
+    conn = get_db_connection(db_path)
+    try:
+        conn.execute("SELECT 1;").fetchone()
+    finally:
+        conn.close()
+    return True

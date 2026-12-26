@@ -1,0 +1,25 @@
+"""Application configuration for the VidyaSetu Flask backend."""
+
+import os
+from pathlib import Path
+from dotenv import load_dotenv
+
+BASE_DIR = Path(__file__).resolve().parent
+load_dotenv(BASE_DIR / ".env")
+
+
+class Config:
+    """Base configuration loaded from environment variables with safe defaults."""
+
+    SECRET_KEY = os.environ.get("SECRET_KEY", "vidyasetu-round1-dev-secret")
+    DEBUG = os.environ.get("FLASK_DEBUG", "false").lower() == "true"
+    HOST = os.environ.get("FLASK_HOST", "127.0.0.1")
+    PORT = int(os.environ.get("FLASK_PORT", "5000"))
+    DATABASE_PATH = os.environ.get("DATABASE_PATH", str(BASE_DIR / "vidyasetu.db"))
+    CORS_ORIGINS = [
+        origin.strip()
+        for origin in os.environ.get(
+            "CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173"
+        ).split(",")
+        if origin.strip()
+    ]
