@@ -47,6 +47,8 @@ class AIResponseCache:
         self.cache_path = Path(cache_path) if cache_path is not None else None
         self.ttl_seconds = max(1, int(ttl_seconds))
         self._entries: dict[str, dict[str, Any]] = {}
+        self.hits: int = 0
+        self.misses: int = 0
         if self.cache_path is not None:
             self._load()
 
@@ -95,6 +97,7 @@ class AIResponseCache:
         )
         entry = self._entries.get(key)
         if not isinstance(entry, dict) or not entry.get("response_text"):
+            self.misses += 1
             return None
 
         expires_at = entry.get("expires_at")
@@ -102,8 +105,10 @@ class AIResponseCache:
         if isinstance(expires_at, (int, float)) and current_ts > expires_at:
             self._entries.pop(key, None)
             self._save()
+            self.misses += 1
             return None
 
+        self.hits += 1
         return entry
 
     def set(
@@ -223,6 +228,35 @@ class AIResponseCache:
         if to_delete:
             self._save()
         return len(to_delete)
+
+    def invalidate_on_lesson_change(self, lesson_id: str, new_context_fingerprint: str) -> int:
+        """Remove stale cached entries for lesson_id whose context_fingerprint changed."""
+
+        if not lesson_id:
+            return 0
+        to_delete: list[str] = []
+        for key, entry in self._entries.items():
+            if not isinstance(entry, dict):
+                continue
+            if entry.get("lesson_id") == lesson_id and entry.get("context_fingerprint") != new_context_fingerprint:
+                to_delete.append(key)
+        for key in to_delete:
+            del self._entries[key]
+        if to_delete:
+            self._save()
+        return len(to_delete)
+
+    def get_stats(self) -> dict[str, Any]:
+        """Return actual observed cache hit/miss counts and entry count."""
+
+        total = self.hits + self.misses
+        hit_rate = round((self.hits / total) * 100, 1) if total > 0 else 0.0
+        return {
+            "hits": self.hits,
+            "misses": self.misses,
+            "hit_rate_percent": hit_rate,
+            "entries": len(self._entries),
+        }
 
     def clear(self) -> None:
         """Clear all cached entries."""

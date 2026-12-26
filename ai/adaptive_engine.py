@@ -95,7 +95,11 @@ def analyze_student_performance(
         suggestions.append(f"Continue your incomplete lessons: {joined}.")
     if recently_improved_topics:
         joined = ", ".join(recently_improved_topics)
-        suggestions.append(f"Good progress! Your quiz scores improved in {joined}.")
+        suggestions.append(
+            f"Good progress in {joined}! You are ready to move to the next topic."
+        )
+    elif all_scores and not weak_quiz_areas and not repeatedly_incorrect_topics:
+        suggestions.append("Strong quiz performance! You are ready to move to the next topic.")
     if not suggestions:
         suggestions.append("No weak areas recorded yet. Continue practising downloaded lessons.")
 

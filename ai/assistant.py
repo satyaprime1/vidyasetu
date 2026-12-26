@@ -26,6 +26,8 @@ from ai.response_validator import (
     validate_step_by_step,
 )
 
+MAX_QUESTION_LENGTH = 2000
+
 
 class VidyaSetuAssistant:
     """Context-aware, bilingual, offline-first AI assistant for Class 8 learning."""
@@ -120,6 +122,17 @@ class VidyaSetuAssistant:
             return build_error_response(
                 code="INVALID_INPUT",
                 message="Question or topic must be a non-empty string.",
+                language=out_lang,
+                response_type=clean_type,
+                model=self.config.model_name,
+                offline_fallback=False,
+                context_mode=ctx_mode,
+            )
+
+        if len(question.strip()) > MAX_QUESTION_LENGTH:
+            return build_error_response(
+                code="INVALID_INPUT",
+                message=f"Question exceeds maximum allowed length of {MAX_QUESTION_LENGTH} characters.",
                 language=out_lang,
                 response_type=clean_type,
                 model=self.config.model_name,
@@ -228,6 +241,18 @@ class VidyaSetuAssistant:
                     )
                 except ValueError:
                     if looks_like_json:
+                        fallback_hit = resolve_offline_hierarchy(
+                            question=question,
+                            language=out_lang,
+                            response_type=clean_type,
+                            cache=self.cache,
+                            learning_context=learning_ctx,
+                            downloaded_lessons=downloaded_lessons,
+                        )
+                        if fallback_hit is not None:
+                            fallback_hit.context_mode = ctx_mode
+                            validate_ai_response_payload(fallback_hit.to_dict())
+                            return fallback_hit
                         return build_error_response(
                             code="UNEXPECTED_RESPONSE",
                             message="The AI service returned malformed quiz JSON.",
@@ -247,6 +272,18 @@ class VidyaSetuAssistant:
                     elif clean_type == "step_by_step":
                         structured_data = validate_step_by_step(parsed_obj)
                 except ValueError:
+                    fallback_hit = resolve_offline_hierarchy(
+                        question=question,
+                        language=out_lang,
+                        response_type=clean_type,
+                        cache=self.cache,
+                        learning_context=learning_ctx,
+                        downloaded_lessons=downloaded_lessons,
+                    )
+                    if fallback_hit is not None:
+                        fallback_hit.context_mode = ctx_mode
+                        validate_ai_response_payload(fallback_hit.to_dict())
+                        return fallback_hit
                     return build_error_response(
                         code="UNEXPECTED_RESPONSE",
                         message=f"The AI service returned malformed {clean_type} JSON.",

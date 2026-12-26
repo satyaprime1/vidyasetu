@@ -8,8 +8,8 @@
 
 ## 1. Execution Summary
 
-- **Total Automated Tests Executed:** 72 across 12 test files (`test_assistant.py`, `test_cache.py`, `test_context.py`, `test_evaluator.py`, `test_gemini.py`, `test_integration.py`, `test_language.py`, `test_offline.py`, `test_offline_engine.py`, `test_prompts.py`, `test_quiz_generator.py`, `test_responses.py`)
-- **Result:** **72 Passed, 0 Failed** (`0.047s`)
+- **Total Automated Tests Executed:** 77 across 13 test files (`test_assistant.py`, `test_cache.py`, `test_context.py`, `test_e2e_scenarios.py`, `test_evaluator.py`, `test_gemini.py`, `test_integration.py`, `test_language.py`, `test_offline.py`, `test_offline_engine.py`, `test_prompts.py`, `test_quiz_generator.py`, `test_responses.py`)
+- **Result:** **77 Passed, 0 Failed** (`0.051s`)
 - **Live Gemini API Verification:** **NOT EXECUTED** (`google-genai` is not installed and `GEMINI_API_KEY` is not set)
 - **Browser / Flask Live E2E:** **NOT EXECUTED** (awaiting integration with Boga's Flask backend and Nihitha's React PWA)
 
@@ -26,4 +26,5 @@
 | **Educational Outputs** | 4-option MCQ validation, `assessment_mode` answer hiding, local grading, revision notes & step-by-step validation, adaptive recommendations | Unit tests (`test_quiz_generator.py`, `test_prompts.py`) | **PASS** |
 | **Context & Integration** | `lesson_based` vs `general`, bounded conversation history, invalid `class_level`, unrelated question warning, Flask JSON contract | Unit & contract tests (`test_context.py`, `test_integration.py`, `test_responses.py`) | **PASS** |
 | **Quality Evaluator** | Relevance, language consistency, completeness, age appropriateness, human-review flag (`factual_truth_guaranteed=False`) | Unit tests (`test_evaluator.py`) | **PASS** |
+| **End-to-End Scenarios** | Online→Offline cache→Reconnect, Telugu/English/Mixed, 4-option quiz, grading feedback, adaptive recommendation, length guard, malformed JSON fallback | E2E mocked suite (`test_e2e_scenarios.py`) | **PASS** |
 | **Live Gemini + E2E** | Real `GEMINI_API_KEY` call + live Flask + React IndexedDB | — | **NOT EXECUTED** |

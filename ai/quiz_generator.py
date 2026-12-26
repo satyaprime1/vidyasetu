@@ -7,7 +7,7 @@ from typing import Any
 from ai.adaptive_engine import analyze_student_performance
 from ai.response_validator import parse_json_strict, validate_mcq_list
 
-VALID_QUIZ_TYPES = {"topic_assessment", "revision_quiz", "application_based"}
+VALID_QUIZ_TYPES = {"concept_based", "topic_assessment", "revision_quiz", "application_based"}
 
 # Curated offline Class 8 question bank for zero-connectivity revision quizzes.
 _OFFLINE_QUIZ_BANK: tuple[dict[str, Any], ...] = (
@@ -87,6 +87,7 @@ def build_adaptive_quiz_prompt(
     count: int = 3,
     progress_records: list[dict[str, Any]] | None = None,
     quiz_attempts: list[dict[str, Any]] | None = None,
+    incorrect_topics: list[str] | None = None,
 ) -> str:
     """Build an adaptive quiz generation prompt using actual student performance."""
 
@@ -99,6 +100,8 @@ def build_adaptive_quiz_prompt(
         clean_qtype = "topic_assessment"
 
     selected_topic = topic.strip()
+    if not selected_topic and incorrect_topics:
+        selected_topic = str(incorrect_topics[0]).strip()
     if (progress_records or quiz_attempts) and not selected_topic:
         analysis = analyze_student_performance(progress_records, quiz_attempts)
         if analysis["suggested_practice_topics"]:
