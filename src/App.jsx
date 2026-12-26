@@ -34,6 +34,7 @@ export default function App() {
   const [completedExperiments, setCompletedExperiments] = useState([]);
   const [dailyChallengeDone, setDailyChallengeDone] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
   const selectedLesson = useMemo(
     () => lessons.find((l) => l.id === selectedLessonId) || lessons[0],
@@ -207,6 +208,8 @@ export default function App() {
         language={language}
         mobileOpen={mobileMenuOpen}
         onCloseMobile={() => setMobileMenuOpen(false)}
+        collapsed={sidebarCollapsed}
+        onToggleCollapse={() => setSidebarCollapsed((c) => !c)}
       />
 
       <div className="flex min-w-0 flex-1 flex-col">

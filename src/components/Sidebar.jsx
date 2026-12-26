@@ -11,6 +11,8 @@ import {
   X,
   WifiOff,
   FlaskConical,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
 
 const NAV_ITEMS = [
@@ -30,6 +32,8 @@ export default function Sidebar({
   language,
   mobileOpen,
   onCloseMobile,
+  collapsed = false,
+  onToggleCollapse,
 }) {
   const handleNav = (id) => {
     onNavigate(id);
@@ -48,21 +52,26 @@ export default function Sidebar({
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-68 flex-col border-r border-[#EDE9FE] bg-white transition-transform duration-200 ease-out lg:static lg:translate-x-0 ${
-          mobileOpen ? 'translate-x-0' : '-translate-x-full'
-        }`}
+        className={`fixed inset-y-0 left-0 z-50 flex flex-col border-r border-[#EDE9FE] bg-white transition-all duration-300 ease-in-out lg:static lg:translate-x-0 ${
+          mobileOpen ? 'translate-x-0 w-68' : '-translate-x-full'
+        } ${collapsed ? 'lg:w-20' : 'lg:w-68'}`}
       >
         {/* Brand Header */}
-        <div className="flex h-16 items-center justify-between border-b border-[#EDE9FE] px-5">
+        <div
+          className={`flex h-16 items-center border-b border-[#EDE9FE] ${
+            collapsed ? 'lg:justify-center lg:px-2 px-5 justify-between' : 'justify-between px-5'
+          }`}
+        >
           <button
             type="button"
             onClick={() => handleNav('dashboard')}
+            title="VidyaSetu"
             className="flex items-center gap-3 text-left focus:outline-none"
           >
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#4338CA] text-white shadow-sm">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#4338CA] text-white shadow-sm">
               <GraduationCap className="h-5 w-5" />
             </div>
-            <div>
+            <div className={collapsed ? 'lg:hidden' : ''}>
               <span className="block text-lg font-bold tracking-tight text-[#172033]">
                 VidyaSetu
               </span>
@@ -72,6 +81,7 @@ export default function Sidebar({
             </div>
           </button>
 
+          {/* Mobile close button */}
           <button
             type="button"
             onClick={onCloseMobile}
@@ -80,7 +90,37 @@ export default function Sidebar({
           >
             <X className="h-5 w-5" />
           </button>
+
+          {/* Desktop collapse/expand toggle */}
+          {!collapsed && (
+            <button
+              type="button"
+              onClick={onToggleCollapse}
+              aria-label="Collapse sidebar"
+              aria-expanded="true"
+              title="Collapse sidebar"
+              className="hidden rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-[#F8F7FF] hover:text-[#4338CA] lg:inline-flex"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+          )}
         </div>
+
+        {/* Expand button when collapsed */}
+        {collapsed && (
+          <div className="hidden justify-center border-b border-[#EDE9FE] py-2 lg:flex">
+            <button
+              type="button"
+              onClick={onToggleCollapse}
+              aria-label="Expand sidebar"
+              aria-expanded="false"
+              title="Expand sidebar"
+              className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-[#F8F7FF] hover:text-[#4338CA]"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
+          </div>
+        )}
 
         {/* Navigation Links */}
         <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4" aria-label="Main Navigation">
@@ -89,13 +129,18 @@ export default function Sidebar({
             const isActive =
               activePage === item.id ||
               (activePage === 'lesson-details' && item.id === 'explore');
+            const label = language === 'te' ? item.labelTe : item.label;
 
             return (
               <button
                 key={item.id}
                 type="button"
                 onClick={() => handleNav(item.id)}
-                className={`group flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all ${
+                title={collapsed ? label : undefined}
+                aria-label={label}
+                className={`group flex w-full items-center rounded-xl py-2.5 text-sm font-medium transition-all ${
+                  collapsed ? 'lg:justify-center lg:px-0 gap-3 px-3.5' : 'gap-3 px-3.5'
+                } ${
                   isActive
                     ? 'bg-[#EDE9FE] text-[#4338CA] shadow-2xs'
                     : 'text-slate-600 hover:bg-[#F8F7FF] hover:text-[#172033]'
@@ -108,11 +153,15 @@ export default function Sidebar({
                       : 'text-slate-400 group-hover:text-[#4338CA]'
                   }`}
                 />
-                <span className="truncate">
-                  {language === 'te' ? item.labelTe : item.label}
+                <span className={`truncate ${collapsed ? 'lg:hidden' : ''}`}>
+                  {label}
                 </span>
                 {item.id === 'ai-assistant' && (
-                  <span className="ml-auto rounded-full bg-[#4338CA] px-2 py-0.5 text-[10px] font-semibold text-white">
+                  <span
+                    className={`ml-auto rounded-full bg-[#4338CA] px-2 py-0.5 text-[10px] font-semibold text-white ${
+                      collapsed ? 'lg:hidden' : ''
+                    }`}
+                  >
                     AI
                   </span>
                 )}
@@ -122,13 +171,18 @@ export default function Sidebar({
         </nav>
 
         {/* Bottom Offline-Ready Visual Card (UI only) */}
-        <div className="p-4">
-          <div className="rounded-2xl border border-[#EDE9FE] bg-[#F8F7FF] p-3.5">
+        <div className={collapsed ? 'lg:p-3 p-4' : 'p-4'}>
+          <div
+            title={collapsed ? 'Offline-First Mode: Class 8 Vault Ready' : undefined}
+            className={`rounded-2xl border border-[#EDE9FE] bg-[#F8F7FF] ${
+              collapsed ? 'lg:flex lg:justify-center lg:p-2.5 p-3.5' : 'p-3.5'
+            }`}
+          >
             <div className="flex items-center gap-2.5">
               <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EDE9FE] text-[#4338CA]">
                 <WifiOff className="h-4 w-4" />
               </div>
-              <div className="min-w-0">
+              <div className={`min-w-0 ${collapsed ? 'lg:hidden' : ''}`}>
                 <p className="truncate text-xs font-semibold text-[#172033]">
                   Offline-First Mode
                 </p>
