@@ -154,7 +154,11 @@
           "correctAnswer": "Glucose and oxygen",
           "explanation": "Photosynthesis converts carbon dioxide and water into glucose (C₆H₁₂O₆), used as food (with excess stored as starch), and releases oxygen (O₂)."
         }
-      ]
+      ],
+      "version": "1.0.0",
+      "last_verified_date": "2026-12-27",
+      "offline_cache_priority": "high",
+      "estimated_size_bytes": 8370
     },
     {
       "lessonId": "SCI-G8-TE-001",
@@ -304,7 +308,11 @@
           "correctAnswer": "గ్లూకోజ్ మరియు ఆక్సిజన్",
           "explanation": "కిరణజన్య సంయోగక్రియ కార్బన్ డయాక్సైడ్ మరియు నీటిని గ్లూకోజ్ (C₆H₁₂O₆) గా (అదనపు భాగం పిండి పదార్థంగా నిల్వ అవుతుంది) మరియు ఆక్సిజన్ (O₂) గా మారుస్తుంది."
         }
-      ]
+      ],
+      "version": "1.0.0",
+      "last_verified_date": "2026-12-27",
+      "offline_cache_priority": "high",
+      "estimated_size_bytes": 19209
     },
     {
       "lessonId": "SCI-G8-EN-002",
@@ -450,7 +458,11 @@
           "correctAnswer": "Magnesium",
           "explanation": "Magnesium sits at the center of the chlorophyll molecule; without it, leaves cannot synthesize enough chlorophyll and turn yellow."
         }
-      ]
+      ],
+      "version": "1.0.0",
+      "last_verified_date": "2026-12-27",
+      "offline_cache_priority": "medium",
+      "estimated_size_bytes": 8311
     },
     {
       "lessonId": "SCI-G8-TE-002",
@@ -596,7 +608,11 @@
           "correctAnswer": "మెగ్నీషియం",
           "explanation": "పత్రహరితం అణువు మధ్యలో మెగ్నీషియం ఉంటుంది; దీని లోపం వల్ల ఆకులు తగినంత పత్రహరితం తయారు చేయలేక పసుపు రంగులోకి మారతాయి."
         }
-      ]
+      ],
+      "version": "1.0.0",
+      "last_verified_date": "2026-12-27",
+      "offline_cache_priority": "medium",
+      "estimated_size_bytes": 16798
     },
     {
       "lessonId": "SCI-G8-EN-003",
@@ -742,7 +758,11 @@
           "correctAnswer": "Proteins",
           "explanation": "Proteins supply amino acids needed to build muscles, repair tissues, and support healthy growth."
         }
-      ]
+      ],
+      "version": "1.0.0",
+      "last_verified_date": "2026-12-27",
+      "offline_cache_priority": "high",
+      "estimated_size_bytes": 7716
     },
     {
       "lessonId": "SCI-G8-TE-003",
@@ -888,7 +908,11 @@
           "correctAnswer": "ప్రోటీన్లు",
           "explanation": "ప్రోటీన్లు కండరాల నిర్మాణానికి, కణజాల మరమ్మత్తుకు మరియు ఆరోగ్యకరమైన పెరుగుదలకు అవసరమైన అమైనో ఆమ్లాలను అందిస్తాయి."
         }
-      ]
+      ],
+      "version": "1.0.0",
+      "last_verified_date": "2026-12-27",
+      "offline_cache_priority": "high",
+      "estimated_size_bytes": 16212
     },
     {
       "lessonId": "MATH-G8-EN-001",
@@ -1033,7 +1057,11 @@
           "correctAnswer": "2x + 9 = 25",
           "explanation": "Let the number be x. 'Twice a number' is 2x, 'increased by 9' adds 9, giving 2x + 9 = 25."
         }
-      ]
+      ],
+      "version": "1.0.0",
+      "last_verified_date": "2026-12-27",
+      "offline_cache_priority": "high",
+      "estimated_size_bytes": 7233
     },
     {
       "lessonId": "MATH-G8-TE-001",
@@ -1178,7 +1206,11 @@
           "correctAnswer": "2x + 9 = 25",
           "explanation": "ఆ సంఖ్య x అనుకుంటే, దాని రెట్టింపు 2x; దానికి 9 కలపడం వల్ల 2x + 9 = 25 అవుతుంది."
         }
-      ]
+      ],
+      "version": "1.0.0",
+      "last_verified_date": "2026-12-27",
+      "offline_cache_priority": "high",
+      "estimated_size_bytes": 12427
     },
     {
       "lessonId": "EVS-G8-EN-001",
@@ -1323,7 +1355,11 @@
           "correctAnswer": "Most of Earth's water is salty ocean water or locked in ice",
           "explanation": "About 97% of Earth's water is salty ocean water and most freshwater is frozen in glaciers, leaving under 1% easily accessible."
         }
-      ]
+      ],
+      "version": "1.0.0",
+      "last_verified_date": "2026-12-27",
+      "offline_cache_priority": "high",
+      "estimated_size_bytes": 8050
     },
     {
       "lessonId": "EVS-G8-TE-001",
@@ -1468,7 +1504,11 @@
           "correctAnswer": "భూమిపై ఉన్న ఎక్కువ నీరు ఉప్పు సముద్రపు నీరు లేదా మంచులో గడ్డకట్టి ఉంది",
           "explanation": "భూమిపై ఉన్న నీటిలో సుమారు 97% ఉప్పు నీరు కాగా, మంచినీటిలో ఎక్కువ భాగం మంచులో గడ్డకట్టి ఉండటం వల్ల 1% కంటే తక్కువే సులభంగా లభిస్తుంది."
         }
-      ]
+      ],
+      "version": "1.0.0",
+      "last_verified_date": "2026-12-27",
+      "offline_cache_priority": "high",
+      "estimated_size_bytes": 16596
     }
   ]
 }

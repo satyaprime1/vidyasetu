@@ -102,3 +102,26 @@
 | `TC-052` | `NFR-1` | Edge & Security | Slow 3G throttling toggled to Offline mid-fetch. | 1. Throttle network.<br>2. Toggle Offline mid-load. | Cached lessons remain accessible; no infinite loading spinner. | P1 | Charan | Pending Feature |
 | `TC-053` | `NFR-7` | Edge & Security | `sample_data/lessons.json` and `quizzes.json` modified. | 1. Run `scripts/run_qa_checks.py`. | Cross-references, Telugu Unicode, and schema consistency verified automatically. | P0 | Harshini | Ready to Run |
 | `TC-054` | `NFR-6` | Edge & Security | Sync payload missing `event_id` (`qa_sync_fixtures.json`). | 1. Validate `missing_event_id` fixture. | Rejected cleanly with explicit missing-field error. | P0 | Harshini | Ready to Run |
+
+
+---
+
+## 7. Offline Storage & Service Worker Edge Cases (`TC-055` – `TC-069`)
+
+| Test ID | Req ID | Module | Precondition | Steps | Expected Result | Priority | Owner | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `TC-055` | `FR-1.4` | Offline Storage & SW | App loaded once; Airplane Mode enabled. | 1. Enable Airplane Mode.<br>2. Open cached lesson `SCI-G8-TE-001`. | Lesson loads with zero network calls and `Offline` badge visible. | P0 | Nihitha | Pending Feature |
+| `TC-056` | `FR-1.4` | Offline Storage & SW | Device is offline; Service Worker installed. | 1. Perform Hard Reload (`Ctrl+Shift+R` / pull-to-refresh) offline. | App shell and cached lessons recover cleanly without browser offline page. | P0 | Nihitha | Pending Feature |
+| `TC-057` | `FR-1.1` | Offline Storage & SW | New `version: "2.0.0"` lesson published on server. | 1. Reconnect online.<br>2. Trigger cache version check. | Stale `v1.0.0` lesson invalidates and refreshes without erasing local progress. | P1 | Nihitha | Pending Feature |
+| `TC-058` | `NFR-2` | Offline Storage & SW | Browser opened in Incognito / Private mode. | 1. Open app in Private window.<br>2. Check IndexedDB/SW registration. | App detects restricted storage gracefully and warns if persistence is limited. | P2 | Nihitha | Pending Feature |
+| `TC-059` | `NFR-2` | Offline Storage & SW | Low-memory Android device (`<= 2 GB RAM`) with 10 cached lessons. | 1. Switch rapidly between 5 lessons and reload tab. | Page reloads without OOM crash; IndexedDB remains intact. | P1 | Nihitha | Pending Feature |
+| `TC-060` | `FR-1.1` | Offline Storage & SW | Partial cache (`CACHE-002`): lesson cached, `quizzes.json` missing. | 1. Open `MATH-G8-EN-001` offline.<br>2. Complete embedded quiz. | Embedded 3 MCQs still work; external quiz bank shows friendly missing notice. | P1 | Harshini | Ready to Run |
+| `TC-061` | `NFR-3` | Offline Storage & SW | Corrupted/truncated JSON (`CACHE-003`) in local cache. | 1. Simulate truncated JSON read from IndexedDB. | Parser catches `JSONDecodeError` safely without crashing UI. | P0 | Harshini | Ready to Run |
+| `TC-062` | `NFR-2` | Offline Storage & SW | `QuotaExceededError` (`CACHE-005`) during lesson save. | 1. Trigger storage quota exceeded on write. | Write aborts atomically; existing cached lessons remain uncorrupted. | P1 | Nihitha | Pending Feature |
+| `TC-063` | `NFR-1` | Offline Storage & SW | Offline bundle audited via `audit_offline_readiness.py`. | 1. Run `python scripts/audit_offline_readiness.py`. | Core bundle stays under `500 KB` with `0` external `http(s)://` URLs. | P0 | Harshini | Ready to Run |
+| `TC-064` | `FR-1.4` | Offline Storage & SW | Service Worker cache updated to new build. | 1. Deploy updated assets.<br>2. Reopen app online. | Old SW cache entries are pruned cleanly on `activate`. | P1 | Nihitha | Pending Feature |
+| `TC-065` | `FR-2.4` | Offline Storage & SW | Student completes quiz offline, then closes browser immediately. | 1. Submit quiz.<br>2. Kill browser tab within 1 second.<br>3. Reopen offline. | Attempt is persisted in IndexedDB `sync_queue` and survives restart. | P0 | Charan | Pending Feature |
+| `TC-066` | `FR-3.1` | Offline Storage & SW | Student edits progress in two tabs while offline. | 1. Open app in Tab A and Tab B.<br>2. Mark lesson complete in Tab A. | IndexedDB state stays consistent; no duplicate `eventId` queued. | P2 | Nihitha | Pending Feature |
+| `TC-067` | `FR-1.1` | Offline Storage & SW | Cache sorted by `offline_cache_priority`. | 1. Seed vault on low-storage device. | `"high"` priority foundation lessons cache before `"medium"` lessons. | P2 | Nihitha | Pending Feature |
+| `TC-068` | `NFR-3` | Offline Storage & SW | Offline lesson `estimated_size_bytes` metadata checked. | 1. Run `validate_lessons.py`. | Every lesson has positive `estimated_size_bytes` matching serialized size. | P1 | Harshini | Ready to Run |
+| `TC-069` | `FR-3.2` | Offline Storage & SW | Device reconnects from Airplane Mode after 30 minutes offline. | 1. Disable Airplane Mode.<br>2. Observe `POST /api/sync` and UI badge. | Queued progress syncs to Charan's backend and badge switches to `Synced`. | P0 | Charan | Pending Feature |

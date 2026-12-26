@@ -42,6 +42,10 @@ REQUIRED_LESSON_TYPES = {
     "realLifeExamples": list,
     "summary": str,
     "practiceQuestions": list,
+    "version": str,
+    "last_verified_date": str,
+    "offline_cache_priority": str,
+    "estimated_size_bytes": int,
 }
 
 TELUGU_UNICODE_RE = re.compile(r"[\u0C00-\u0C7F]")
@@ -106,6 +110,12 @@ def validate_lesson(lesson, index, errors):
         errors.append(f"{prefix}.grade must be a positive integer.")
     if lesson["estimatedMinutes"] <= 0:
         errors.append(f"{prefix}.estimatedMinutes must be a positive integer.")
+    if lesson["estimated_size_bytes"] <= 0:
+        errors.append(f"{prefix}.estimated_size_bytes must be a positive integer.")
+    if lesson["offline_cache_priority"] not in {"high", "medium", "low"}:
+        errors.append(f"{prefix}.offline_cache_priority must be high, medium, or low.")
+    validate_non_empty_str(lesson["version"], f"{prefix}.version", errors)
+    validate_non_empty_str(lesson["last_verified_date"], f"{prefix}.last_verified_date", errors)
     if lesson["isIllustrativeSample"] is not True:
         errors.append(f"{prefix}.isIllustrativeSample must be true.")
     if lesson["offlineReady"] is not True:

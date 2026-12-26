@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1.0.0",
+  "dataset": "VidyaSetu Offline Cache & Failure QA Scenarios",
+  "isIllustrativeFixture": true,
+  "fixtureNotice": "ILLUSTRATIVE QA FIXTURE DATA ONLY — simulated offline cache states, partial caches, corrupted payloads, version mismatches, and quota errors for automated QA.",
+  "maxCoreBundleBudgetBytes": 512000,
+  "scenarios": {
+    "coldStartOffline": {
+      "scenarioId": "CACHE-001",
+      "description": "Cold start with zero internet after prior lesson download into IndexedDB.",
+      "networkOnline": false,
+      "serviceWorkerActive": true,
+      "cachedLessonIds": ["SCI-G8-EN-001", "SCI-G8-TE-001"],
+      "expectedBehavior": "App shell and cached lessons load from IndexedDB with zero network requests."
+    },
+    "partialCache": {
+      "scenarioId": "CACHE-002",
+      "description": "Lesson payload is cached in IndexedDB, but reusable quizzes.json bundle is missing.",
+      "networkOnline": false,
+      "cachedLessonIds": ["MATH-G8-EN-001"],
+      "quizzesBundlePresent": false,
+      "expectedBehavior": "Lesson reader opens cleanly and embedded 3 practiceQuestions still work offline; external quiz bank shows graceful unavailable notice."
+    },
+    "corruptedPayload": {
+      "scenarioId": "CACHE-003",
+      "description": "Corrupted or truncated JSON string retrieved from local cache.",
+      "rawCachedPayload": "{\"lessonId\": \"SCI-G8-EN-001\", \"title\": \"Photosynthesis",
+      "expectedError": "JSONDecodeError",
+      "expectedBehavior": "Parser catches corruption safely without crashing UI and prompts cache refresh when online."
+    },
+    "versionMismatch": {
+      "scenarioId": "CACHE-004",
+      "description": "Local cached lesson is v1.0.0 while server advertises v2.0.0.",
+      "lessonId": "SCI-G8-TE-001",
+      "localVersion": "1.0.0",
+      "serverVersion": "2.0.0",
+      "expectedStale": true,
+      "expectedBehavior": "Client flags stale cache for background refresh on reconnect while keeping local progress intact."
+    },
+    "storageQuotaExceeded": {
+      "scenarioId": "CACHE-005",
+      "description": "Browser storage quota exceeded during offline lesson caching.",
+      "simulatedDomException": "QuotaExceededError",
+      "availableBytes": 4096,
+      "incomingLessonBytes": 14500,
+      "expectedBehavior": "Write aborts atomically before corrupting existing IndexedDB stores and shows storage-cleanup guidance."
+    }
+  }
+}

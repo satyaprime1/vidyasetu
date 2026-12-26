@@ -50,6 +50,10 @@ Every object inside `lessons[]` must follow the exact same structure regardless 
 | `realLifeExamples` | `array<string>` | Yes | Non-empty list of everyday examples connecting the topic to real life. |
 | `summary` | `string` | Yes | Concise recap paragraph of the lesson. |
 | `practiceQuestions` | `array<PracticeQuestion>` | Yes | Exactly **3** practice questions for MVP lessons. |
+| `version` | `string` | Yes | Content version for cache invalidation (e.g., `"1.0.0"`). |
+| `last_verified_date` | `string` | Yes | ISO date (`YYYY-MM-DD`) of last educational/QA verification. |
+| `offline_cache_priority` | `string` | Yes | Cache priority tier (`"high"`, `"medium"`, or `"low"`). |
+| `estimated_size_bytes` | `integer` | Yes | Estimated serialized UTF-8 byte size of the lesson record. |
 
 ---
 

@@ -33,6 +33,10 @@ REQUIRED_LESSON_FIELDS = (
     "realLifeExamples",
     "summary",
     "practiceQuestions",
+    "version",
+    "last_verified_date",
+    "offline_cache_priority",
+    "estimated_size_bytes",
 )
 
 VALID_SUBJECTS = {"Science", "Mathematics", "Environmental Science"}
@@ -81,6 +85,10 @@ class TestLessonData(unittest.TestCase):
             self.assertEqual(lesson["grade"], 8)
             self.assertIn(lesson["subject"], VALID_SUBJECTS)
             self.assertGreater(lesson["estimatedMinutes"], 0)
+            self.assertGreater(lesson["estimated_size_bytes"], 0)
+            self.assertIn(lesson["offline_cache_priority"], {"high", "medium", "low"})
+            self.assertTrue(lesson["version"].strip())
+            self.assertTrue(lesson["last_verified_date"].strip())
             self.assertTrue(lesson["realLifeExamples"])
             self.assertTrue(lesson["isIllustrativeSample"])
             self.assertTrue(lesson["offlineReady"])

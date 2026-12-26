@@ -1,0 +1,41 @@
+{
+  "generatedAtUtc": "2026-12-26T22:41:42Z",
+  "overallStatus": "PASS",
+  "coreBundleBytes": 160110,
+  "coreBundleKB": 156.36,
+  "coreBundleBudgetBytes": 512000,
+  "withinBudget": true,
+  "totalSampleDataBytes": 167111,
+  "totalSampleDataKB": 163.19,
+  "files": [
+    {
+      "file": "sample_data/lessons.json",
+      "sizeBytes": 128830,
+      "sizeKB": 125.81,
+      "externalUrlCount": 0,
+      "status": "PASS"
+    },
+    {
+      "file": "sample_data/offline_cache_scenarios.json",
+      "sizeBytes": 2426,
+      "sizeKB": 2.37,
+      "externalUrlCount": 0,
+      "status": "PASS"
+    },
+    {
+      "file": "sample_data/qa_sync_fixtures.json",
+      "sizeBytes": 4575,
+      "sizeKB": 4.47,
+      "externalUrlCount": 0,
+      "status": "PASS"
+    },
+    {
+      "file": "sample_data/quizzes.json",
+      "sizeBytes": 31280,
+      "sizeKB": 30.55,
+      "externalUrlCount": 0,
+      "status": "PASS"
+    }
+  ],
+  "failures": []
+}

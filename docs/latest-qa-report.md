@@ -1,31 +1,48 @@
 # VidyaSetu – Latest Automated QA Report
 
-- **Generated (UTC):** `2026-12-26T21:51:40Z`
+- **Generated (UTC):** `2026-12-26T22:41:42Z`
 - **Runner:** `scripts/run_qa_checks.py`
-- **Overall Result:** `PASS` (3/3 checks passed)
+- **Overall Result:** `PASS` (4/4 checks passed)
 
 ## 1. Checks Executed
 
 | Check Name | Status | Exit Code | Duration (s) | Details |
 | :--- | :--- | :--- | :--- | :--- |
-| Validator: validate_lessons.py | PASS | 0 | 0.045 | [PASS] Validated lessons.json (10 lessons, 125867 bytes). |
-| Validator: validate_quizzes.py | PASS | 0 | 0.044 | [PASS] Validated quizzes.json (24 questions, 31280 bytes). |
-| Unit Tests: tests/ | PASS | 0 | 0.102 | Ran 30 tests in 0.014s |
+| Validator: audit_offline_readiness.py | PASS | 0 | 0.048 | [PASS] Offline readiness audit: 4 files, core=160,110 bytes (156.36 KB / 500 KB budget). |
+| Validator: validate_lessons.py | PASS | 0 | 0.047 | [PASS] Validated lessons.json (10 lessons, 127316 bytes). |
+| Validator: validate_quizzes.py | PASS | 0 | 0.046 | [PASS] Validated quizzes.json (24 questions, 31280 bytes). |
+| Unit Tests: tests/ | PASS | 0 | 0.105 | Ran 36 tests in 0.016s |
 
 ## 2. Low-Bandwidth Payload Audit (`sample_data/*.json`)
 
 | File | Size (Bytes) | Size (KB) | Notes |
 | :--- | :--- | :--- | :--- |
-| `sample_data/lessons.json` | 125,867 | 122.92 KB | 10 lessons |
+| `sample_data/lessons.json` | 128,830 | 125.81 KB | 10 lessons |
+| `sample_data/offline_cache_scenarios.json` | 2,426 | 2.37 KB | JSON payload |
 | `sample_data/qa_sync_fixtures.json` | 4,575 | 4.47 KB | QA sync fixtures |
 | `sample_data/quizzes.json` | 31,280 | 30.55 KB | 24 questions |
-| **Total** | **161,722** | **157.93 KB** | Offline-ready UTF-8 JSON |
+| **Total** | **167,111** | **163.19 KB** | Offline-ready UTF-8 JSON |
 
 ## 3. Raw Check Outputs
 
+### Validator: audit_offline_readiness.py
+```text
+[PASS] Offline readiness audit: 4 files, core=160,110 bytes (156.36 KB / 500 KB budget).
+--------------------------------------------------------------------------
+File                                        Bytes         KB   URLs   Status
+--------------------------------------------------------------------------
+sample_data/lessons.json                  128,830     125.81      0     PASS
+sample_data/offline_cache_scenarios.json      2,426       2.37      0     PASS
+sample_data/qa_sync_fixtures.json           4,575       4.47      0     PASS
+sample_data/quizzes.json                   31,280      30.55      0     PASS
+--------------------------------------------------------------------------
+Total sample_data/ footprint: 167,111 bytes (163.19 KB)
+Metrics saved to: docs\offline-readiness-metrics.json
+```
+
 ### Validator: validate_lessons.py
 ```text
-[PASS] Validated lessons.json (10 lessons, 125867 bytes).
+[PASS] Validated lessons.json (10 lessons, 127316 bytes).
 [PASS] Unique lesson IDs: SCI-G8-EN-001, SCI-G8-TE-001, SCI-G8-EN-002, SCI-G8-TE-002, SCI-G8-EN-003, SCI-G8-TE-003, MATH-G8-EN-001, MATH-G8-TE-001, EVS-G8-EN-001, EVS-G8-TE-001
 [PASS] Schema consistency, quiz integrity, offline constraints, and Telugu Unicode checks passed.
 ```
@@ -72,6 +89,12 @@ test_out_of_order_timestamp_sorting_is_deterministic (test_offline_and_sync_cont
 test_qa_sync_fixtures_load_cleanly_with_utf8 (test_offline_and_sync_contracts.TestOfflineAndSyncContracts.test_qa_sync_fixtures_load_cleanly_with_utf8) ... ok
 test_utf8_and_telugu_unicode_integrity_and_quiz_cross_references (test_offline_and_sync_contracts.TestOfflineAndSyncContracts.test_utf8_and_telugu_unicode_integrity_and_quiz_cross_references) ... ok
 test_valid_completion_events_accepted (test_offline_and_sync_contracts.TestOfflineAndSyncContracts.test_valid_completion_events_accepted) ... ok
+test_cold_start_offline_read_from_cached_lessons (test_offline_cache_scenarios.TestOfflineCacheScenarios.test_cold_start_offline_read_from_cached_lessons) ... ok
+test_corrupted_or_truncated_json_rejected_without_crashing (test_offline_cache_scenarios.TestOfflineCacheScenarios.test_corrupted_or_truncated_json_rejected_without_crashing) ... ok
+test_partial_cache_fallback_allows_lesson_without_quiz_bundle (test_offline_cache_scenarios.TestOfflineCacheScenarios.test_partial_cache_fallback_allows_lesson_without_quiz_bundle) ... ok
+test_storage_budget_quota_and_unique_lesson_ids (test_offline_cache_scenarios.TestOfflineCacheScenarios.test_storage_budget_quota_and_unique_lesson_ids) ... ok
+test_version_mismatch_flags_stale_local_cache (test_offline_cache_scenarios.TestOfflineCacheScenarios.test_version_mismatch_flags_stale_local_cache) ... ok
+test_zero_external_url_invariant_across_offline_content (test_offline_cache_scenarios.TestOfflineCacheScenarios.test_zero_external_url_invariant_across_offline_content) ... ok
 test_all_lesson_references_exist (test_quiz_data.TestQuizData.test_all_lesson_references_exist) ... ok
 test_all_question_ids_are_unique (test_quiz_data.TestQuizData.test_all_question_ids_are_unique) ... ok
 test_english_and_telugu_questions_are_available (test_quiz_data.TestQuizData.test_english_and_telugu_questions_are_available) ... ok
@@ -82,7 +105,7 @@ test_quiz_json_loads_successfully (test_quiz_data.TestQuizData.test_quiz_json_lo
 test_required_fields_and_difficulties_present (test_quiz_data.TestQuizData.test_required_fields_and_difficulties_present) ... ok
 
 ----------------------------------------------------------------------
-Ran 30 tests in 0.014s
+Ran 36 tests in 0.016s
 
 OK
 ```
