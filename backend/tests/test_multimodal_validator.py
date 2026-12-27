@@ -42,14 +42,16 @@ class TestMultimodalValidatorAndIndexes(unittest.TestCase):
         # Verify new composite indexes exist and are used without temp B-tree
         conn = get_db_connection(self.db_path)
         try:
-            plan_pkg = str(
-                conn.execute(
+            plan_pkg = " ".join(
+                r["detail"]
+                for r in conn.execute(
                     "EXPLAIN QUERY PLAN SELECT * FROM multimodal_packages WHERE availability_status = 'published' ORDER BY id DESC LIMIT 20 OFFSET 0;"
                 ).fetchall()
             )
             self.assertIn("idx_multimodal_packages_avail_id", plan_pkg)
-            plan_act = str(
-                conn.execute(
+            plan_act = " ".join(
+                r["detail"]
+                for r in conn.execute(
                     "EXPLAIN QUERY PLAN SELECT * FROM multimodal_activities WHERE student_id = 'stu-1' ORDER BY client_timestamp DESC, id DESC LIMIT 20 OFFSET 0;"
                 ).fetchall()
             )
