@@ -320,3 +320,58 @@ class TestUnifiedEngineOfflineAndBenchmark:
         assert bench["concept_consistency"]["matched_count"] == 2
         assert bench["outcome_transfer"]["recall_only_detected"] is True
         assert bench["offline_gemini_calls"] == 0
+
+    def test_conflicting_examples_section_jumps_and_large_doc_chunking(self) -> None:
+        from ai.curriculum_intelligence import parse_curriculum_document
+
+        # 1. Conflicting worked examples across two resources
+        cons = detect_concept_consistency(
+            resources=[
+                {
+                    "resource_id": "EX_AUTH",
+                    "concept_id": "Ohm's Law",
+                    "content": "Example: Given V = 6 V and R = 3 ohm, I = 2 A.",
+                    "examples": ["When V = 6 V and R = 3 ohm, current I = 2 A."],
+                    "source_ref": "Ch12:ex1",
+                    "is_authoritative": True,
+                },
+                {
+                    "resource_id": "EX_WRONG",
+                    "concept_id": "Ohm's Law",
+                    "content": "Example: Given V = 6 V and R = 3 ohm, I = 18 A.",
+                    "examples": ["When V = 6 V and R = 3 ohm, current I = 18 A."],
+                    "source_ref": "Notes:ex1",
+                    "is_authoritative": False,
+                },
+            ]
+        )
+        assert any(i["inconsistency_type"] == "conflicting_examples" for i in cons["issues"])
+
+        # 2. Section-level abrupt stage jump inside one lesson
+        ped = audit_pedagogical_quality(
+            lessons=[
+                {
+                    "id": "L_SEC",
+                    "title": "Electricity and Motion",
+                    "concepts": ["Electric Current"],
+                    "source_ref": "Ch12:p140",
+                    "content": "Step 1: Electric current is flow of charge. For example, a torch bulb glows.",
+                    "sections": [
+                        {"section_id": "s1", "concepts": ["Electric Current"], "content": "Current flows in a closed wire."},
+                        {"section_id": "s2", "concepts": ["Density"], "content": "Density is mass per unit volume."},
+                    ],
+                }
+            ],
+            known_prerequisites=["Electric Charge"],
+        )
+        assert any(i["issue_type"] == "abrupt_stage_jump" for i in ped["identified_cognitive_difficulties"])
+
+        # 3. Large plain-text document chunking
+        large_text = "\n".join(
+            ["Class 8 Science 2026-2027", "Chapter 1: Electricity"]
+            + [f"{i}. Understand electric circuit concept {i} in detail for practical learning." for i in range(1, 60)]
+        )
+        parsed = parse_curriculum_document(large_text, source_name="large_elec")
+        assert parsed["ok"] is True
+        assert parsed["chunk_count"] >= 2
+        assert len(parsed["chunks"]) == parsed["chunk_count"]

@@ -248,6 +248,41 @@ def audit_pedagogical_quality(
             covered_concepts.add(c.lower())
         prev_lesson_concepts = {c.lower() for c in lesson_concepts}
 
+        # Section-level granularity check if explicit sections are supplied
+        prev_sec_concepts: set[str] = set()
+        for sec_idx, sec in enumerate(lesson.get("sections") or []):
+            if not isinstance(sec, dict):
+                continue
+            sec_id = str(sec.get("section_id") or f"{lid}:sec_{sec_idx + 1}")
+            sec_text = str(sec.get("content") or "")
+            sec_concepts = [str(c) for c in (sec.get("concepts") or []) if c]
+            sec_cog = analyze_cognitive_load(sec_text, concepts=sec_concepts, grade=grade, rules=cfg, source_ref=f"{sref}:{sec_id}")
+            if "excessive_concept_density" in sec_cog.get("cognitive_load_flags", []):
+                issues.append(
+                    {
+                        "issue_type": "excessive_information_density",
+                        "severity": "medium",
+                        "description": f"Section '{sec_id}' packs excessive concepts in {sec_cog['metrics']['word_count']} words.",
+                        "source_ref": f"{sref}:{sec_id}",
+                    }
+                )
+            if sec_idx > 0 and prev_sec_concepts and sec_concepts:
+                sec_connected = any(
+                    (c in cg.nodes and ({p.lower() for p in cg.get_prerequisites(c)} & prev_sec_concepts))
+                    or c.lower() in prev_sec_concepts
+                    for c in sec_concepts
+                )
+                if not sec_connected:
+                    issues.append(
+                        {
+                            "issue_type": "abrupt_stage_jump",
+                            "severity": "medium",
+                            "description": f"Abrupt conceptual jump into section '{sec_id}' without bridging from previous section.",
+                            "source_ref": f"{sref}:{sec_id}",
+                        }
+                    )
+            prev_sec_concepts = {c.lower() for c in sec_concepts}
+
         all_difficulties.extend(issues)
         lesson_status = "APPROPRIATE" if not issues else ("HIGH_COGNITIVE_LOAD" if any(i["severity"] == "high" for i in issues) else "NEEDS_SCAFFOLDING")
 

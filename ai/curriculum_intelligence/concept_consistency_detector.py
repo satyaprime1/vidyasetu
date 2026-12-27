@@ -37,9 +37,13 @@ _UNIT_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ("electric current", re.compile(r"\b(?:current|i)\s*(?:is|=|in|measured in)\s*[^.\n]*?\b(amperes?|amps?|ma|milliamperes?|volts?|ohms?|watts?)\b", re.I)),
     ("voltage", re.compile(r"\b(?:voltage|potential difference|v)\s*(?:is|=|in|measured in)\s*[^.\n]*?\b(volts?|kv|mv|amperes?|ohms?|watts?)\b", re.I)),
     ("resistance", re.compile(r"\b(?:resistance|r)\s*(?:is|=|in|measured in)\s*[^.\n]*?\b(ohms?|kohm|ω|volts?|amperes?)\b", re.I)),
+    ("power", re.compile(r"\b(?:power|p)\s*(?:is|=|in|measured in)\s*[^.\n]*?\b(watts?|kw|mw|joules?|volts?|amperes?)\b", re.I)),
+    ("force", re.compile(r"\b(?:force|f)\s*(?:is|=|in|measured in)\s*[^.\n]*?\b(newtons?|n|kg|joules?|pascals?)\b", re.I)),
+    ("pressure", re.compile(r"\b(?:pressure)\s*(?:is|=|in|measured in)\s*[^.\n]*?\b(pascals?|pa|n/m\^2|n/m2|newtons?|kg)\b", re.I)),
 ]
 
 _FORMULA_RE = re.compile(r"\b([A-Za-z][A-Za-z0-9_]*)\s*=\s*([A-Za-z0-9_]+(?:\s*[*/×÷+-]\s*[A-Za-z0-9_]+)+)")
+_NUMERIC_RESULT_RE = re.compile(r"\b([A-Za-z])\s*=\s*(-?\d+(?:\.\d+)?)\s*(A|V|W|N|Pa|ohm|Ω|ampere|volt|watt)?\b", re.I)
 
 _EXTENDED_CONTRADICTIONS: tuple[tuple[str, str, str], ...] = _CONTRADICTION_PAIRS + (
     ("current is the flow of protons", "current is the flow of electric charge", "Contradiction on charge carriers in electric current."),
@@ -77,7 +81,29 @@ def _normalize_unit_token(unit: str) -> str:
         return "ohm"
     if u in {"watt", "watts"}:
         return "w"
+    if u in {"newton", "newtons"}:
+        return "n"
+    if u in {"pascal", "pascals", "n/m2", "n/m^2"}:
+        return "pa"
     return u
+
+
+def _extract_example_assignments(examples: list[str], content: str) -> dict[str, set[str]]:
+    """Extract numeric variable assignments (e.g., I=2A) from explicit examples."""
+    assignments: dict[str, set[str]] = {}
+    for text in examples:
+        for m in _NUMERIC_RESULT_RE.finditer(text or ""):
+            var = m.group(1).upper()
+            val = m.group(2)
+            unit = _normalize_unit_token(m.group(3) or "")
+            assignments.setdefault(var, set()).add(f"{val}{unit}")
+    if not examples and "example" in (content or "").lower():
+        for m in _NUMERIC_RESULT_RE.finditer(content):
+            var = m.group(1).upper()
+            val = m.group(2)
+            unit = _normalize_unit_token(m.group(3) or "")
+            assignments.setdefault(var, set()).add(f"{val}{unit}")
+    return assignments
 
 
 def detect_concept_consistency(
@@ -101,6 +127,7 @@ def detect_concept_consistency(
             "is_authoritative": bool(res.get("is_authoritative") or res.get("is_official")),
             "version": str(res.get("version") or "current"),
             "key_terms": res.get("key_terms") or [],
+            "examples": [str(e) for e in (res.get("examples") or []) if e],
         }
         by_concept.setdefault(cid, []).append(entry)
 
@@ -310,6 +337,35 @@ def detect_concept_consistency(
                 suggestion="Standardise learning outcome phrasing to match the approved curriculum document.",
                 authority_status=authority_status,
             )
+
+        # 5. Conflicting worked examples (matching input variables but different computed output)
+        ex_obs = [(r, _extract_example_assignments(r["examples"], r["content"])) for r in group]
+        ex_with_vals = [(r, vals) for r, vals in ex_obs if len(vals) >= 2]
+        if len(ex_with_vals) >= 2:
+            # Compare if two resources share at least 2 identical input assignments but differ on another variable
+            for i in range(len(ex_with_vals)):
+                for j in range(i + 1, len(ex_with_vals)):
+                    r1, v1 = ex_with_vals[i]
+                    r2, v2 = ex_with_vals[j]
+                    shared_vars = set(v1) & set(v2)
+                    identical = [v for v in shared_vars if v1[v] == v2[v]]
+                    divergent = [v for v in shared_vars if v1[v] != v2[v]]
+                    if len(identical) >= 2 and divergent:
+                        _add_issue(
+                            concept_id=cid,
+                            affected=[r1["resource_id"], r2["resource_id"]],
+                            statements=[
+                                {"resource_id": r1["resource_id"], "statement": f"Example values: { {k: sorted(val) for k, val in v1.items()} }"},
+                                {"resource_id": r2["resource_id"], "statement": f"Example values: { {k: sorted(val) for k, val in v2.items()} }"},
+                            ],
+                            source_refs=[r1["source_ref"], r2["source_ref"]],
+                            issue_type="conflicting_examples",
+                            severity="high",
+                            confidence=0.89 if (r1["is_authoritative"] or r2["is_authoritative"]) else 0.68,
+                            uncertainty_reason=None if (r1["is_authoritative"] or r2["is_authoritative"]) else base_uncert,
+                            suggestion=f"Verify worked example calculation for {', '.join(sorted(divergent))} against the authoritative formula.",
+                            authority_status=authority_status,
+                        )
 
     return {
         "ok": True,

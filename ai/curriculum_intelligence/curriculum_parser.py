@@ -238,6 +238,23 @@ def parse_curriculum_document(
             }
 
     doc_hash = hashlib.sha256(str(source_data).encode("utf-8")).hexdigest()[:16]
+
+    # Deterministic chunking metadata for large plain-text documents
+    chunks: list[dict[str, Any]] = []
+    if isinstance(source_data, str) and len(source_data) > 1500:
+        lines = source_data.splitlines(keepends=True)
+        buf: list[str] = []
+        buf_len = 0
+        for ln in lines:
+            if buf_len + len(ln) > 1500 and buf:
+                chunks.append({"chunk_index": len(chunks), "char_count": buf_len, "text": "".join(buf)})
+                buf = []
+                buf_len = 0
+            buf.append(ln)
+            buf_len += len(ln)
+        if buf:
+            chunks.append({"chunk_index": len(chunks), "char_count": buf_len, "text": "".join(buf)})
+
     return {
         "ok": True,
         "source_name": source_name,
@@ -250,5 +267,7 @@ def parse_curriculum_document(
         "chapters": chapters,
         "learning_outcomes": outcomes,
         "duplicate_sections": duplicate_sections,
+        "chunk_count": len(chunks) if chunks else 1,
+        "chunks": chunks,
         "warnings": warnings,
     }
