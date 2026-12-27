@@ -11053,6 +11053,75 @@
           }
         }
       }
+    },
+    "/api/v1/students/{student_id}/unified-evidence/summary": {
+      "get": {
+        "summary": "Round 11 GET /api/v1/students/{student_id}/unified-evidence/summary",
+        "tags": [
+          "round11-export-history"
+        ],
+        "parameters": [
+          {
+            "name": "student_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/api/v1/students/{student_id}/unified-evidence/export": {
+      "get": {
+        "summary": "Round 11 GET /api/v1/students/{student_id}/unified-evidence/export",
+        "tags": [
+          "round11-export-history"
+        ],
+        "parameters": [
+          {
+            "name": "student_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/api/v1/students/{student_id}/skill-passport/history": {
+      "get": {
+        "summary": "Round 11 GET /api/v1/students/{student_id}/skill-passport/history",
+        "tags": [
+          "round11-export-history"
+        ],
+        "parameters": [
+          {
+            "name": "student_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
     }
   }
 }

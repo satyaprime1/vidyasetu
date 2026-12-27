@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import csv
+import io
 import json
 from typing import Any
 
@@ -543,4 +545,125 @@ def query_unified_learning_evidence(
             "has_previous": page > 1 and total_pages > 0,
         },
         "evidence": paged,
+    }
+
+
+def get_unified_evidence_summary(
+    student_id: str,
+    *,
+    db_path: str | None = None,
+) -> dict[str, Any]:
+    """Return per-source and per-verification-status counts across all 13 unified sources."""
+    res = query_unified_learning_evidence(
+        student_id,
+        db_path=db_path,
+        page=1,
+        limit=5000,
+    )
+    by_type: dict[str, int] = {}
+    by_source: dict[str, int] = {}
+    by_verification_status: dict[str, int] = {}
+    for item in res["evidence"]:
+        etype = item.get("evidence_type") or "unknown"
+        stable = item.get("source_table") or "unknown"
+        vstatus = item.get("verification_status") or "recorded"
+        by_type[etype] = by_type.get(etype, 0) + 1
+        by_source[stable] = by_source.get(stable, 0) + 1
+        by_verification_status[vstatus] = by_verification_status.get(vstatus, 0) + 1
+
+    return {
+        "student_id": student_id,
+        "total_records": res["pagination"]["total_records"],
+        "by_evidence_type": by_type,
+        "by_source_table": by_source,
+        "by_verification_status": by_verification_status,
+    }
+
+
+def _safe_csv_cell(value: Any) -> str:
+    text = "" if value is None else str(value)
+    if text and text[0] in ("=", "+", "-", "@", "\t", "\r"):
+        return "'" + text
+    return text
+
+
+def export_unified_learning_evidence(
+    student_id: str,
+    *,
+    export_format: str = "json",
+    db_path: str | None = None,
+    evidence_type: str | None = None,
+    verification_status: str | None = None,
+    subject: str | None = None,
+    start_date: str | None = None,
+    end_date: str | None = None,
+) -> dict[str, Any]:
+    """Export filtered unified learning evidence as JSON payload or sanitized CSV text."""
+    fmt = (export_format or "json").strip().lower()
+    if fmt not in {"json", "csv"}:
+        raise LearnerEvidenceError("Query parameter 'format' must be 'json' or 'csv'.", 400)
+
+    res = query_unified_learning_evidence(
+        student_id,
+        db_path=db_path,
+        page=1,
+        limit=5000,
+        evidence_type=evidence_type,
+        verification_status=verification_status,
+        subject=subject,
+        start_date=start_date,
+        end_date=end_date,
+    )
+    items = res["evidence"]
+    if fmt == "json":
+        return {
+            "format": "json",
+            "student_id": student_id,
+            "total_records": len(items),
+            "filters": res["filters"],
+            "evidence": items,
+        }
+
+    buf = io.StringIO()
+    writer = csv.writer(buf)
+    writer.writerow(
+        [
+            "evidence_id",
+            "student_id",
+            "evidence_type",
+            "source_module",
+            "source_table",
+            "source_id",
+            "subject",
+            "topic",
+            "status",
+            "verification_status",
+            "score_percent",
+            "occurred_at",
+            "summary",
+        ]
+    )
+    for item in items:
+        writer.writerow(
+            [
+                _safe_csv_cell(item.get("evidence_id")),
+                _safe_csv_cell(item.get("student_id")),
+                _safe_csv_cell(item.get("evidence_type")),
+                _safe_csv_cell(item.get("source_module")),
+                _safe_csv_cell(item.get("source_table")),
+                _safe_csv_cell(item.get("source_id")),
+                _safe_csv_cell(item.get("subject")),
+                _safe_csv_cell(item.get("topic")),
+                _safe_csv_cell(item.get("status")),
+                _safe_csv_cell(item.get("verification_status")),
+                _safe_csv_cell(item.get("score_percent")),
+                _safe_csv_cell(item.get("occurred_at")),
+                _safe_csv_cell(item.get("summary")),
+            ]
+        )
+    return {
+        "format": "csv",
+        "student_id": student_id,
+        "total_records": len(items),
+        "csv_content": buf.getvalue(),
     }

@@ -5,7 +5,7 @@ from __future__ import annotations
 from functools import wraps
 from typing import Any, Callable
 
-from flask import Blueprint, g, jsonify, request
+from flask import Blueprint, Response, g, jsonify, request
 
 from services.authorization import (
     has_valid_internal_service_key,
@@ -23,6 +23,7 @@ from services.competency_passport_service import (
     CompetencyPassportError,
     get_curriculum_intelligence_context,
     get_learning_pattern_evidence,
+    get_skill_passport_history,
     get_student_skill_passport,
     list_competency_evidence,
     record_competency_evidence,
@@ -30,6 +31,8 @@ from services.competency_passport_service import (
 )
 from services.learner_evidence_service import LearnerEvidenceError
 from services.unified_evidence_service import (
+    export_unified_learning_evidence,
+    get_unified_evidence_summary,
     list_all_evidence_sources,
     query_unified_learning_evidence,
 )
@@ -298,3 +301,68 @@ def verify_competency_evidence_route(evidence_id: int):
         return jsonify({"status": "success", "competency_evidence": record}), 200
     except EvidenceVerificationError as exc:
         return error_response(exc.message, exc.status_code, error_code=exc.error_code)
+
+
+@competency_passport_bp.get("/api/v1/students/<student_id>/unified-evidence/summary")
+@_require_student_or_internal
+def get_unified_evidence_summary_route(student_id: str):
+    authorized_id, auth_err = _authorized_student_scope(student_id)
+    if auth_err is not None:
+        return auth_err
+    summary = get_unified_evidence_summary(authorized_id or student_id)
+    return jsonify({"status": "success", "summary": summary}), 200
+
+
+@competency_passport_bp.get("/api/v1/students/<student_id>/unified-evidence/export")
+@_require_student_or_internal
+def export_unified_evidence_route(student_id: str):
+    authorized_id, auth_err = _authorized_student_scope(student_id)
+    if auth_err is not None:
+        return auth_err
+    export_format = request.args.get("format", "json")
+    try:
+        exported = export_unified_learning_evidence(
+            authorized_id or student_id,
+            export_format=export_format,
+            evidence_type=request.args.get("evidence_type"),
+            verification_status=request.args.get("verification_status"),
+            subject=request.args.get("subject"),
+            start_date=request.args.get("start_date"),
+            end_date=request.args.get("end_date"),
+        )
+        if exported["format"] == "csv":
+            return Response(
+                exported["csv_content"],
+                status=200,
+                mimetype="text/csv; charset=utf-8",
+                headers={
+                    "Content-Disposition": f'attachment; filename="{authorized_id or student_id}_unified_evidence.csv"'
+                },
+            )
+        return jsonify({"status": "success", **exported}), 200
+    except LearnerEvidenceError as exc:
+        return error_response(exc.message, exc.status_code)
+
+
+@competency_passport_bp.get("/api/v1/students/<student_id>/skill-passport/history")
+@_require_student_or_internal
+def get_skill_passport_history_route(student_id: str):
+    authorized_id, auth_err = _authorized_student_scope(student_id)
+    if auth_err is not None:
+        return auth_err
+    page = 1
+    if request.args.get("page") is not None:
+        page, err = parse_positive_int(request.args.get("page"), "page")
+        if err:
+            return error_response(err, 400)
+    limit = 20
+    if request.args.get("limit") is not None:
+        limit, err = parse_positive_int(request.args.get("limit"), "limit")
+        if err:
+            return error_response(err, 400)
+    data = get_skill_passport_history(
+        authorized_id or student_id,
+        page=page,
+        limit=min(limit, 100),
+    )
+    return jsonify({"status": "success", **data}), 200

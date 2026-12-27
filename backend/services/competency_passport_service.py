@@ -501,3 +501,56 @@ def get_learning_pattern_evidence(
         "pagination": res["pagination"],
         "evidence": res["evidence"],
     }
+
+
+def get_skill_passport_history(
+    student_id: str,
+    *,
+    page: int = 1,
+    limit: int = 20,
+) -> dict[str, Any]:
+    """Retrieve paginated Skill Passport version history for a student."""
+    offset = (page - 1) * limit
+    with db_transaction() as conn:
+        passport = _get_or_create_passport(conn, student_id)
+        total = conn.execute(
+            "SELECT COUNT(*) AS cnt FROM skill_passport_history WHERE passport_id = ?",
+            (passport["id"],),
+        ).fetchone()["cnt"]
+        rows = conn.execute(
+            """
+            SELECT * FROM skill_passport_history
+            WHERE passport_id = ?
+            ORDER BY version DESC, id DESC
+            LIMIT ? OFFSET ?
+            """,
+            (passport["id"], limit, offset),
+        ).fetchall()
+
+    total_records = int(total)
+    total_pages = (total_records + limit - 1) // limit if total_records > 0 else 0
+    return {
+        "student_id": student_id,
+        "passport_code": passport["passport_code"],
+        "current_version": passport["version"],
+        "pagination": {
+            "current_page": page,
+            "page_size": limit,
+            "total_records": total_records,
+            "total_pages": total_pages,
+            "has_next": page < total_pages,
+            "has_previous": page > 1 and total_pages > 0,
+        },
+        "history": [
+            {
+                "id": r["id"],
+                "version": r["version"],
+                "event_type": r["event_type"],
+                "entry_id": r["entry_id"],
+                "details": _load_json(r["details_json"], {}),
+                "actor_id": r["actor_id"],
+                "created_at": r["created_at"],
+            }
+            for r in rows
+        ],
+    }

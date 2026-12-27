@@ -186,6 +186,9 @@ class TestAPIRegistry(unittest.TestCase):
             "/api/v1/learning-groups/{group_id}/status",
             "/api/v1/learning-groups/{group_id}/activity-summary",
             "/api/v1/socratic-discussions/{discussion_id}/participants",
+            "/api/v1/students/{student_id}/unified-evidence/summary",
+            "/api/v1/students/{student_id}/unified-evidence/export",
+            "/api/v1/students/{student_id}/skill-passport/history",
         }
         self.assertEqual(set(routes.keys()), expected_paths)
 
