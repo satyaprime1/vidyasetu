@@ -29,6 +29,10 @@ export default function DashboardPage({
   onCompleteDailyChallenge,
   todayMinutes = 35,
   dailyGoalTarget = 45,
+  downloadedIds,
+  downloadingIds,
+  onDownloadLesson,
+  recommendations = [],
 }) {
   const [challengeChoice, setChallengeChoice] = useState(null);
   const [challengeSubmitted, setChallengeSubmitted] = useState(dailyChallengeDone);
@@ -162,6 +166,9 @@ export default function DashboardPage({
                 lesson={lesson}
                 language={language}
                 onOpenLesson={onOpenLesson}
+                isDownloaded={Boolean(downloadedIds?.has?.(String(lesson.id)))}
+                isDownloading={Boolean(downloadingIds?.has?.(String(lesson.id)))}
+                onDownloadLesson={onDownloadLesson}
                 compact
               />
             ))}
@@ -231,6 +238,72 @@ export default function DashboardPage({
           )}
         </div>
       </section>
+
+      {/* Recommended for You (from /api/recommendations when available) */}
+      {recommendations.length > 0 && (
+        <section className="space-y-3" aria-label="Recommended Lessons">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="text-lg font-bold text-[#172033]">
+                {language === 'te' ? 'మీ కోసం సిఫార్సులు' : 'Recommended for You'}
+              </h2>
+              <p className="text-xs text-slate-500">
+                Personalized Class 8 next steps based on your learning activity
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            {recommendations.slice(0, 3).map((rec, idx) => {
+              const matchedLesson = lessons.find(
+                (l) =>
+                  String(l.id) === String(rec.lesson_id) ||
+                  (rec.lesson_code && l.lesson_code === rec.lesson_code)
+              );
+              return (
+                <div
+                  key={rec.lesson_id || rec.lesson_code || idx}
+                  className="vs-card flex flex-col justify-between rounded-2xl border border-[#EDE9FE] bg-white p-4"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2 text-[11px] font-semibold">
+                      <span className="rounded-full bg-[#EDE9FE] px-2.5 py-0.5 text-[#4338CA]">
+                        {rec.subject || 'Class 8'}
+                      </span>
+                      {rec.priority && (
+                        <span className="rounded-full bg-amber-50 px-2 py-0.5 text-amber-700 capitalize">
+                          {rec.priority}
+                        </span>
+                      )}
+                    </div>
+                    <h3 className="mt-2.5 text-sm font-bold text-[#172033]">
+                      {language === 'te'
+                        ? rec.telugu_title || rec.title
+                        : rec.title}
+                    </h3>
+                    {rec.reason && (
+                      <p className="mt-1 line-clamp-2 text-xs text-slate-500">
+                        {rec.reason}
+                      </p>
+                    )}
+                  </div>
+
+                  {matchedLesson && (
+                    <button
+                      type="button"
+                      onClick={() => onOpenLesson(matchedLesson)}
+                      className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-[#4338CA] hover:underline"
+                    >
+                      <span>{language === 'te' ? 'పాఠం తెరవండి' : 'Open Lesson'}</span>
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </button>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {/* 4. Quick-Launch Row: Concept Lab + AI Assistant */}
       <section className="grid grid-cols-1 gap-6 lg:grid-cols-2">

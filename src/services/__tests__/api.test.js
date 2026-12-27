@@ -8,6 +8,8 @@ import {
   submitQuiz,
   syncOfflineEvents,
   fetchRecommendations,
+  fetchLessons,
+  askAssistant,
 } from '../api';
 
 describe('Phase 2A API Client (src/services/api.js)', () => {
@@ -112,6 +114,62 @@ describe('Phase 2A API Client (src/services/api.js)', () => {
     expect(res1.ok).toBe(false);
     expect(res1.error_code).toBe('synthetic_isolated');
     expect(res2.ok).toBe(false);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('fetchLessons sends limit query parameter matching backend contract', async () => {
+    const fetchMock = vi.fn().mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      json: async () => ({ status: 'success', lessons: [] }),
+    });
+    globalThis.fetch = fetchMock;
+
+    await fetchLessons({ subject: 'Science', limit: 25 });
+    const [url] = fetchMock.mock.calls[0];
+    expect(url).toContain('limit=25');
+    expect(url).toContain('subject=Science');
+  });
+
+  it('askAssistant attaches Bearer token and omits non-numeric lesson_id', async () => {
+    setAuthTokens({ accessToken: 'acc_ai', refreshToken: 'ref_ai' });
+    const fetchMock = vi.fn().mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        status: 'success',
+        answer: 'Force is a push or pull.',
+        source: 'local_content',
+      }),
+    });
+    globalThis.fetch = fetchMock;
+
+    const res = await askAssistant({
+      message: 'What is force?',
+      language: 'en',
+      lesson_id: 'math_ch2',
+      lesson_context: { title: 'Force' },
+      student_id: 'stu_101',
+    });
+
+    expect(res.ok).toBe(true);
+    const [, init] = fetchMock.mock.calls[0];
+    expect(init.headers.Authorization).toBe('Bearer acc_ai');
+    const body = JSON.parse(init.body);
+    expect(body.lesson_id).toBeUndefined();
+    expect(body.lesson_context).toEqual({ title: 'Force' });
+  });
+
+  it('askAssistant blocks synthetic student IDs', async () => {
+    const fetchMock = vi.fn();
+    globalThis.fetch = fetchMock;
+
+    const res = await askAssistant({
+      message: 'Hello',
+      student_id: 'stu_syn_001',
+    });
+    expect(res.ok).toBe(false);
+    expect(res.error_code).toBe('synthetic_isolated');
     expect(fetchMock).not.toHaveBeenCalled();
   });
 });

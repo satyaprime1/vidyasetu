@@ -14,6 +14,7 @@ import AchievementToast from './components/achievements/AchievementToast';
 import AuthModal from './components/auth/AuthModal';
 import DashboardPage from './pages/DashboardPage';
 import { LESSONS as INITIAL_LESSONS, STUDENT_PROFILE } from './data/mockData';
+import { adaptLessonsList } from './data/adapters';
 import {
   getSyntheticScenarios,
   getSyntheticScenarioById,
@@ -39,6 +40,7 @@ import {
   removeDownloadedLesson,
 } from './offline/lessonVault';
 import { createSessionGuard } from './offline/sessionGuard';
+import { fetchLessons, fetchRecommendations } from './services/api';
 import { restoreSession, logoutSession } from './services/authSession';
 
 const MyLearningPage = lazy(() => import('./pages/MyLearningPage'));
@@ -89,6 +91,7 @@ export default function App() {
   const [lessonLoadState, setLessonLoadState] = useState(null);
   const [viewedLessonOverride, setViewedLessonOverride] = useState(null);
   const [quizTargetLessonId, setQuizTargetLessonId] = useState(null);
+  const [recommendations, setRecommendations] = useState([]);
 
   const downloadedIds = useMemo(
     () => new Set(downloadedLessons.map((d) => String(d.id))),
@@ -182,6 +185,37 @@ export default function App() {
     }
   }, []);
 
+  const syncRemoteCatalogAndRecommendations = useCallback(
+    async (studentId, snap) => {
+      if (!studentId || isSyntheticStudentId(studentId)) return;
+      const isOnline =
+        typeof navigator !== 'undefined' ? navigator.onLine !== false : true;
+      if (!isOnline) return;
+
+      const [lessonsRes, recsRes] = await Promise.all([
+        fetchLessons({ limit: 50 }).catch(() => null),
+        fetchRecommendations(studentId).catch(() => null),
+      ]);
+
+      if (!sessionGuardRef.current.isCurrent(snap)) return;
+
+      if (lessonsRes?.ok && Array.isArray(lessonsRes.data?.lessons) && lessonsRes.data.lessons.length > 0) {
+        const { lessons: adapted } = adaptLessonsList(lessonsRes.data.lessons);
+        if (adapted.length > 0) {
+          const rehydrated = await hydrateStudentState(studentId, adapted);
+          if (sessionGuardRef.current.isCurrent(snap) && rehydrated) {
+            setLessons(rehydrated.lessons);
+          }
+        }
+      }
+
+      if (recsRes?.ok && Array.isArray(recsRes.data?.recommendations)) {
+        setRecommendations(recsRes.data.recommendations);
+      }
+    },
+    []
+  );
+
   // Restore auth session & hydrate persisted state from IndexedDB on mount
   useEffect(() => {
     let active = true;
@@ -205,11 +239,12 @@ export default function App() {
 
       applyHydratedState(hydrated, session.student);
       setSessionChecked(true);
+      syncRemoteCatalogAndRecommendations(session.student.id, snap);
     })();
     return () => {
       active = false;
     };
-  }, [applyHydratedState]);
+  }, [applyHydratedState, syncRemoteCatalogAndRecommendations]);
 
   const handleLoginSuccess = useCallback(
     async (student) => {
@@ -231,8 +266,9 @@ export default function App() {
       const hydrated = await hydrateStudentState(student.id, INITIAL_LESSONS);
       if (!sessionGuardRef.current.isCurrent(snap)) return;
       applyHydratedState(hydrated, student);
+      syncRemoteCatalogAndRecommendations(student.id, snap);
     },
-    [applyHydratedState]
+    [applyHydratedState, syncRemoteCatalogAndRecommendations]
   );
 
   const handleLogout = useCallback(() => {
@@ -258,6 +294,7 @@ export default function App() {
     setBaseTodayMinutes(0);
     setTodayBonusMinutes(0);
     setSyncStatus(null);
+    setRecommendations([]);
     setActivePage('dashboard');
   }, []);
 
@@ -288,11 +325,13 @@ export default function App() {
           );
           if (!sessionGuardRef.current.isCurrent(snap)) return;
           applyHydratedState(hydrated, authenticatedStudent);
+          syncRemoteCatalogAndRecommendations(authenticatedStudent.id, snap);
         } else {
           sessionGuardRef.current.clearStudent();
           setActiveStudent(null);
           setLessons(INITIAL_LESSONS);
           setDownloadedLessons([]);
+          setRecommendations([]);
           setXp(0);
           setCompletedExperiments([]);
           setDailyChallengeDone(false);
@@ -307,6 +346,7 @@ export default function App() {
       setActiveStudent(sc.student);
       setLessons(sc.lessons);
       setDownloadedLessons([]);
+      setRecommendations([]);
       setXp(sc.xp);
       setCompletedExperiments(sc.completedExperiments);
       setDailyChallengeDone(sc.dailyChallengeDone);
@@ -598,17 +638,28 @@ export default function App() {
     (lessonId, sectionId) => {
       const sid = activeStudent?.id;
       if (!sid) return;
-      const targetLesson = lessons.find((l) => l.id === lessonId);
+      const listLesson = lessons.find((l) => l.id === lessonId);
+      const overrideLesson =
+        viewedLessonOverride && String(viewedLessonOverride.id) === String(lessonId)
+          ? viewedLessonOverride
+          : null;
+      const targetLesson = overrideLesson || listLesson;
       if (!targetLesson) return;
 
-      const wasCompleted = targetLesson.progress === 100;
-      const targetSection = targetLesson.sections.find((s) => s.id === sectionId);
+      const wasCompleted = (listLesson?.progress ?? targetLesson.progress) === 100;
+      const baseSections = Array.isArray(targetLesson.sections)
+        ? targetLesson.sections
+        : [];
+      const targetSection = baseSections.find((s) => s.id === sectionId);
       const markingDone = Boolean(targetSection && !targetSection.completed);
-      const updatedSections = targetLesson.sections.map((s) =>
+      const updatedSections = baseSections.map((s) =>
         s.id === sectionId ? { ...s, completed: !s.completed } : s
       );
       const doneCount = updatedSections.filter((s) => s.completed).length;
-      const progress = Math.round((doneCount / updatedSections.length) * 100);
+      const progress =
+        updatedSections.length > 0
+          ? Math.round((doneCount / updatedSections.length) * 100)
+          : 100;
       const status =
         progress === 100
           ? 'completed'
@@ -617,6 +668,7 @@ export default function App() {
           : 'not_started';
 
       const updatedLesson = {
+        ...(listLesson || {}),
         ...targetLesson,
         sections: updatedSections,
         progress,
@@ -626,6 +678,9 @@ export default function App() {
       setLessons((prev) =>
         prev.map((l) => (l.id === lessonId ? updatedLesson : l))
       );
+      if (overrideLesson) {
+        setViewedLessonOverride(updatedLesson);
+      }
 
       Promise.resolve(
         persistLessonUpdate(
@@ -668,21 +723,32 @@ export default function App() {
         }
       }
     },
-    [activeStudent?.id, lessons, todayBonusMinutes, triggerAchievement, xp]
+    [activeStudent?.id, lessons, todayBonusMinutes, triggerAchievement, viewedLessonOverride, xp]
   );
 
   const handleMarkLessonComplete = useCallback(
     (lessonId) => {
       const sid = activeStudent?.id;
       if (!sid) return;
-      const targetLesson = lessons.find((l) => l.id === lessonId);
-      if (!targetLesson || targetLesson.progress === 100) return;
+      const listLesson = lessons.find((l) => l.id === lessonId);
+      const overrideLesson =
+        viewedLessonOverride && String(viewedLessonOverride.id) === String(lessonId)
+          ? viewedLessonOverride
+          : null;
+      const targetLesson = overrideLesson || listLesson;
+      if (!targetLesson || (listLesson?.progress ?? targetLesson.progress) === 100) {
+        return;
+      }
 
-      const updatedSections = targetLesson.sections.map((s) => ({
+      const baseSections = Array.isArray(targetLesson.sections)
+        ? targetLesson.sections
+        : [];
+      const updatedSections = baseSections.map((s) => ({
         ...s,
         completed: true,
       }));
       const updatedLesson = {
+        ...(listLesson || {}),
         ...targetLesson,
         sections: updatedSections,
         progress: 100,
@@ -692,6 +758,9 @@ export default function App() {
       setLessons((prev) =>
         prev.map((l) => (l.id === lessonId ? updatedLesson : l))
       );
+      if (overrideLesson) {
+        setViewedLessonOverride(updatedLesson);
+      }
 
       Promise.resolve(
         persistLessonUpdate(sid, updatedLesson, 'lesson_completed')
@@ -717,7 +786,7 @@ export default function App() {
         persistSettings(sid, { todayBonusMinutes: nextBonus });
       }
     },
-    [activeStudent?.id, lessons, todayBonusMinutes, triggerAchievement, xp]
+    [activeStudent?.id, lessons, todayBonusMinutes, triggerAchievement, viewedLessonOverride, xp]
   );
 
   const handleSaveSettings = useCallback(
@@ -742,6 +811,7 @@ export default function App() {
   );
 
   const handleNavigate = useCallback((page, targetLessonId = null) => {
+    setDownloadFeedback(null);
     if (page === 'quizzes') {
       setQuizTargetLessonId(targetLessonId ? String(targetLessonId) : null);
     }
@@ -766,6 +836,10 @@ export default function App() {
             onCompleteDailyChallenge={handleCompleteDailyChallenge}
             todayMinutes={todayMinutes}
             dailyGoalTarget={activeStudent.dailyGoalMinutes}
+            downloadedIds={downloadedIds}
+            downloadingIds={downloadingIds}
+            onDownloadLesson={handleDownloadLesson}
+            recommendations={recommendations}
           />
         );
       case 'my-learning':
@@ -833,7 +907,14 @@ export default function App() {
           />
         );
       case 'ai-assistant':
-        return <AIAssistantPage language={language} />;
+        return (
+          <AIAssistantPage
+            language={language}
+            lessons={lessons}
+            isAuthenticated={Boolean(authenticatedStudent)}
+            student={activeStudent}
+          />
+        );
       case 'progress':
         return (
           <MyProgressPage

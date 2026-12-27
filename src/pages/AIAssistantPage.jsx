@@ -12,6 +12,8 @@ import {
   LESSONS,
   UI_TEXT,
 } from '../data/mockData';
+import { isSyntheticStudentId } from '../offline/db';
+import { askAssistant } from '../services/api';
 import LanguageToggle from '../components/common/LanguageToggle';
 
 const CONTEXT_ACTIONS = [
@@ -22,14 +24,28 @@ const CONTEXT_ACTIONS = [
   { id: 'questions', label: 'Generate practice questions', labelTe: 'అభ్యాస ప్రశ్నలు ఇవ్వండి' },
 ];
 
-export default function AIAssistantPage({ language }) {
+export default function AIAssistantPage({
+  language,
+  lessons = LESSONS,
+  isAuthenticated = false,
+  student = null,
+}) {
+  const availableLessons = lessons?.length ? lessons : LESSONS;
   const [messages, setMessages] = useState(INITIAL_AI_MESSAGES);
   const [input, setInput] = useState('');
   const [chatLang, setChatLang] = useState(language);
   const [isTyping, setIsTyping] = useState(false);
-  const [contextLessonId, setContextLessonId] = useState(LESSONS[0].id);
+  const [contextLessonId, setContextLessonId] = useState(availableLessons[0].id);
   const bottomRef = useRef(null);
   const replyTimerRef = useRef(null);
+  const mountedRef = useRef(true);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
   useEffect(() => {
     setChatLang(language);
@@ -47,33 +63,55 @@ export default function AIAssistantPage({ language }) {
 
   const t = UI_TEXT[chatLang] || UI_TEXT.en;
   const contextLesson =
-    LESSONS.find((l) => l.id === contextLessonId) || LESSONS[0];
+    availableLessons.find((l) => String(l.id) === String(contextLessonId)) ||
+    availableLessons[0];
+  const isOnline = typeof navigator !== 'undefined' ? navigator.onLine !== false : true;
+  const canUseLiveAI = Boolean(
+    isOnline &&
+      isAuthenticated &&
+      student?.id &&
+      !isSyntheticStudentId(student.id)
+  );
 
   const buildContextualReply = (actionId) => {
-    const firstSec = contextLesson.sections[0];
+    const firstSec = contextLesson.sections?.[0];
+    const titleTe = contextLesson.titleTe || contextLesson.title;
+    const summaryEn = contextLesson.summaryEn || '';
+    const summaryTe = contextLesson.summaryTe || summaryEn;
     switch (actionId) {
       case 'explain':
-        return `${contextLesson.title}:\n${contextLesson.summaryEn}`;
+        return `${contextLesson.title}:\n${summaryEn}`;
       case 'telugu':
-        return `${contextLesson.titleTe} (తెలుగు వివరణ):\n${contextLesson.summaryTe}\n\n${firstSec?.contentTe || ''}`;
+        return `${titleTe} (తెలుగు వివరణ):\n${summaryTe}${
+          firstSec?.contentTe ? `\n\n${firstSec.contentTe}` : ''
+        }`;
       case 'simplify':
         return chatLang === 'te'
-          ? `సులభమైన మాటల్లో (${contextLesson.titleTe}):\n${firstSec?.takeawayTe || contextLesson.summaryTe}`
-          : `In simple words (${contextLesson.title}):\n${firstSec?.takeawayEn || contextLesson.summaryEn}`;
+          ? `సులభమైన మాటల్లో (${titleTe}):\n${firstSec?.takeawayTe || summaryTe}`
+          : `In simple words (${contextLesson.title}):\n${firstSec?.takeawayEn || summaryEn}`;
       case 'example':
         return chatLang === 'te'
-          ? `ఉదాహరణ:\n${firstSec?.exampleTe || contextLesson.summaryTe}`
-          : `Here is another example:\n${firstSec?.exampleEn || contextLesson.summaryEn}`;
+          ? `ఉదాహరణ:\n${firstSec?.exampleTe || summaryTe}`
+          : `Here is another example:\n${firstSec?.exampleEn || summaryEn}`;
       case 'questions':
         return chatLang === 'te'
-          ? `${contextLesson.titleTe} పై 2 అభ్యాస ప్రశ్నలు:\n1) ఈ పాఠంలోని ముఖ్య సూత్రం ఏమిటి?\n2) నిత్య జీవితంలో దీని ఒక ఉపయోగాన్ని రాయండి.`
-          : `Here are 2 quick practice questions on ${contextLesson.title}:\n1) State the main rule from "${firstSec?.title}".\n2) Solve or write one real-life example using this concept.`;
+          ? `${titleTe} పై 2 అభ్యాస ప్రశ్నలు:\n1) ఈ పాఠంలోని ముఖ్య సూత్రం ఏమిటి?\n2) నిత్య జీవితంలో దీని ఒక ఉపయోగాన్ని రాయండి.`
+          : `Here are 2 quick practice questions on ${contextLesson.title}:\n1) State the main rule from "${firstSec?.title || contextLesson.title}".\n2) Solve or write one real-life example using this concept.`;
       default:
         return null;
     }
   };
 
-  const sendMessage = (text, customReply) => {
+  const buildDefaultFallback = () => {
+    const titleTe = contextLesson.titleTe || contextLesson.title;
+    const summaryEn = contextLesson.summaryEn || '';
+    const summaryTe = contextLesson.summaryTe || summaryEn;
+    return chatLang === 'te'
+      ? `[ఆఫ్‌లైన్ సందర్భం: ${titleTe}]\n${summaryTe || 'ఈ పాఠం ఆఫ్‌లైన్‌లో అందుబాటులో ఉంది.'}`
+      : `[Offline Context: ${contextLesson.title}]\n${summaryEn || 'This lesson is available offline.'}`;
+  };
+
+  const sendMessage = async (text, customReply, mode = null) => {
     const trimmed = text.trim();
     if (!trimmed || isTyping) return;
 
@@ -91,15 +129,63 @@ export default function AIAssistantPage({ language }) {
     setInput('');
     setIsTyping(true);
 
+    const fallbackText = customReply || buildDefaultFallback();
+
+    if (canUseLiveAI) {
+      try {
+        const res = await askAssistant({
+          message: trimmed,
+          language: chatLang,
+          lesson_id: contextLesson.id,
+          lesson_context: {
+            title: contextLesson.title,
+            telugu_title: contextLesson.titleTe || contextLesson.title,
+            subject: contextLesson.subject,
+            summary:
+              chatLang === 'te'
+                ? contextLesson.summaryTe || contextLesson.summaryEn
+                : contextLesson.summaryEn,
+          },
+          subject_context: contextLesson.subject,
+          mode,
+          student_id: student.id,
+        });
+
+        if (!mountedRef.current) return;
+
+        if (res.ok && res.data?.answer && res.data?.source !== 'none') {
+          const providerSrc = res.data.source || 'live';
+          const isTrueLive =
+            providerSrc === 'gemini' ||
+            providerSrc === 'live' ||
+            providerSrc === 'online';
+          const replyMsg = {
+            id: `a-${Date.now() + 1}`,
+            sender: 'ai',
+            text: res.data.answer,
+            sourceMode: isTrueLive ? 'live' : 'local',
+            providerSource: providerSrc,
+            time: new Date().toLocaleTimeString([], {
+              hour: '2-digit',
+              minute: '2-digit',
+            }),
+          };
+          setMessages((prev) => [...prev, replyMsg]);
+          setIsTyping(false);
+          return;
+        }
+      } catch {
+        // Fall through to offline fallback
+      }
+    }
+
     replyTimerRef.current = setTimeout(() => {
+      if (!mountedRef.current) return;
       const replyMsg = {
         id: `a-${Date.now() + 1}`,
         sender: 'ai',
-        text:
-          customReply ||
-          (chatLang === 'te'
-            ? `[సందర్భం: ${contextLesson.titleTe}] మంచి ప్రశ్న! ఇది ఫ్రంటెండ్ UI ప్రివ్యూ — AI సేవ అనుసంధానమైన తర్వాత ఇక్కడ పూర్తి వివరణ వస్తుంది.`
-            : `[Context: ${contextLesson.title}] Great question! This is the frontend UI preview — once connected by the AI team, VidyaSetu AI will answer with full step-by-step guidance.`),
+        text: fallbackText,
+        sourceMode: 'offline',
         time: new Date().toLocaleTimeString([], {
           hour: '2-digit',
           minute: '2-digit',
@@ -107,7 +193,7 @@ export default function AIAssistantPage({ language }) {
       };
       setMessages((prev) => [...prev, replyMsg]);
       setIsTyping(false);
-    }, 650);
+    }, 350);
   };
 
   const handleSubmit = (e) => {
@@ -167,7 +253,7 @@ export default function AIAssistantPage({ language }) {
             onChange={(e) => setContextLessonId(e.target.value)}
             className="mt-1.5 w-full rounded-xl border border-[#EDE9FE] bg-[#F8F7FF] px-3 py-2 text-xs font-semibold text-[#172033] focus:border-[#4338CA] focus:outline-none"
           >
-            {LESSONS.map((l) => (
+            {availableLessons.map((l) => (
               <option key={l.id} value={l.id}>
                 {l.subject}: {chatLang === 'te' ? l.titleTe : l.title}
               </option>
@@ -197,7 +283,8 @@ export default function AIAssistantPage({ language }) {
                 onClick={() =>
                   sendMessage(
                     chatLang === 'te' ? act.labelTe : act.label,
-                    buildContextualReply(act.id)
+                    buildContextualReply(act.id),
+                    act.id
                   )
                 }
                 className="rounded-xl border border-[#EDE9FE] bg-white px-3.5 py-2 text-left text-xs font-semibold text-[#4338CA] transition-colors hover:bg-[#EDE9FE] disabled:opacity-50"
@@ -247,13 +334,30 @@ export default function AIAssistantPage({ language }) {
                       }`}
                     >
                       <p>{msg.text}</p>
-                      <span
-                        className={`mt-1.5 block text-[10px] ${
-                          isAI ? 'text-slate-400' : 'text-indigo-200'
-                        }`}
-                      >
-                        {msg.time}
-                      </span>
+                      <div className="mt-1.5 flex items-center justify-between gap-2">
+                        <span
+                          className={`text-[10px] ${
+                            isAI ? 'text-slate-400' : 'text-indigo-200'
+                          }`}
+                        >
+                          {msg.time}
+                        </span>
+                        {isAI && msg.sourceMode === 'live' && (
+                          <span className="inline-flex items-center rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
+                            Live AI
+                          </span>
+                        )}
+                        {isAI && msg.sourceMode === 'local' && (
+                          <span className="inline-flex items-center rounded-full bg-[#EDE9FE] px-2 py-0.5 text-[10px] font-semibold text-[#4338CA]">
+                            Local Lesson AI
+                          </span>
+                        )}
+                        {isAI && msg.sourceMode === 'offline' && (
+                          <span className="inline-flex items-center rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-700">
+                            Offline Fallback
+                          </span>
+                        )}
+                      </div>
                     </div>
 
                     {!isAI && (

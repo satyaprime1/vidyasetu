@@ -99,7 +99,9 @@ describe('Milestone 5 Hardening (Phases A-F)', () => {
       isOnline: true,
     });
 
-    await new Promise((r) => setTimeout(r, 15));
+    await vi.waitFor(() => {
+      expect(fetchLesson).toHaveBeenCalledTimes(1);
+    });
     // Switch to Student B before Student A's download resolves
     const snapB = guard.setStudent('stu_B');
     resolveFetch({ ok: true, data: makeLessonPayload('l_a') });
@@ -137,8 +139,9 @@ describe('Milestone 5 Hardening (Phases A-F)', () => {
     const p1 = downloadLessonForOffline('stu_A', 'l1', { fetchLesson, isOnline: true });
     const p2 = downloadLessonForOffline('stu_A', 'l2', { fetchLesson, isOnline: true });
 
-    await new Promise((r) => setTimeout(r, 20));
-    expect(started).toEqual(['l1', 'l2']);
+    await vi.waitFor(() => {
+      expect(started).toEqual(['l1', 'l2']);
+    });
 
     resolvers.l2({ ok: true, data: makeLessonPayload('l2') });
     resolvers.l1({ ok: true, data: makeLessonPayload('l1') });
@@ -161,8 +164,9 @@ describe('Milestone 5 Hardening (Phases A-F)', () => {
     const p1 = downloadLessonForOffline('stu_A', 'l1', { fetchLesson, isOnline: true });
     const p2 = downloadLessonForOffline('stu_A', 'l1', { fetchLesson, isOnline: true });
 
-    await new Promise((r) => setTimeout(r, 20));
-    expect(fetchLesson).toHaveBeenCalledTimes(1);
+    await vi.waitFor(() => {
+      expect(fetchLesson).toHaveBeenCalledTimes(1);
+    });
 
     resolveFetch({ ok: true, data: makeLessonPayload('l1') });
     const [r1, r2] = await Promise.all([p1, p2]);
@@ -192,7 +196,9 @@ describe('Milestone 5 Hardening (Phases A-F)', () => {
       signal: controller.signal,
     });
 
-    await new Promise((r) => setTimeout(r, 15));
+    await vi.waitFor(() => {
+      expect(fetchLesson).toHaveBeenCalledTimes(1);
+    });
     guard.clearStudent();
 
     const res = await downloadPromise;

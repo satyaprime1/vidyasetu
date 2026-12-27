@@ -77,8 +77,9 @@ describe('Audit Fixes: Shared-promise AbortSignal, Telugu Quiz Fallback & XP Per
       signal: c2.signal,
     });
 
-    await new Promise((r) => setTimeout(r, 20));
-    expect(fetchLesson).toHaveBeenCalledTimes(1);
+    await vi.waitFor(() => {
+      expect(fetchLesson).toHaveBeenCalledTimes(1);
+    });
 
     // Caller 1 aborts while caller 2 remains interested
     c1.abort();
@@ -126,7 +127,10 @@ describe('Audit Fixes: Shared-promise AbortSignal, Telugu Quiz Fallback & XP Per
       signal: c2.signal,
     });
 
-    await new Promise((r) => setTimeout(r, 20));
+    await vi.waitFor(() => {
+      expect(fetchLesson).toHaveBeenCalledTimes(1);
+      expect(capturedSignal).toBeDefined();
+    });
     c1.abort();
     c2.abort();
 

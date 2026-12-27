@@ -49,6 +49,12 @@ export default function SettingsPage({
   const toastTimerRef = useRef(null);
 
   useEffect(() => {
+    setName(student?.name || '');
+    setSchool(student?.school || '');
+    setDailyGoal(student?.dailyGoalMinutes || 45);
+  }, [student?.name, student?.school, student?.dailyGoalMinutes]);
+
+  useEffect(() => {
     return () => {
       if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     };

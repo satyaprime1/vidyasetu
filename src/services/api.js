@@ -172,12 +172,13 @@ export function checkBackendHealth() {
   return requestJson('/api/health', { method: 'GET' });
 }
 
-export function fetchLessons({ subject, grade = 'Class 8', page, pageSize } = {}) {
+export function fetchLessons({ subject, grade = 'Class 8', page, limit, pageSize } = {}) {
   const params = new URLSearchParams();
   if (subject) params.set('subject', subject);
   if (grade) params.set('grade', grade);
   if (page !== undefined) params.set('page', String(page));
-  if (pageSize !== undefined) params.set('page_size', String(pageSize));
+  const resolvedLimit = limit ?? pageSize;
+  if (resolvedLimit !== undefined) params.set('limit', String(resolvedLimit));
   return requestJson(`/api/lessons?${params.toString()}`, { method: 'GET' });
 }
 
@@ -282,4 +283,29 @@ export function askBackendAssistant(payload) {
     studentId: payload?.student_id,
     body: JSON.stringify(payload),
   });
+}
+
+export function askAssistant({
+  message,
+  language = 'en',
+  lesson_id,
+  lesson_context,
+  subject_context,
+  mode,
+  student_id,
+} = {}) {
+  const payload = {
+    question: message,
+    message,
+    language: language === 'te' ? 'te' : language === 'bilingual' ? 'bilingual' : 'en',
+    student_id,
+  };
+  if (lesson_id !== undefined && lesson_id !== null && /^\d+$/.test(String(lesson_id))) {
+    payload.lesson_id = Number(lesson_id);
+  }
+  if (lesson_context) payload.lesson_context = lesson_context;
+  if (subject_context) payload.subject_context = subject_context;
+  if (mode) payload.mode = mode;
+
+  return askBackendAssistant(payload);
 }
