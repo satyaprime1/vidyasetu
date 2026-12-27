@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from functools import lru_cache
 from typing import Any
 
 from ai.exam_intelligence.exam_blueprint import COGNITIVE_CATEGORIES
@@ -22,8 +23,9 @@ def _infer_cognitive_category(question_text: str, difficulty: str) -> str:
     return "Understanding"
 
 
-def build_combined_local_question_pool() -> list[dict[str, Any]]:
-    """Combine existing offline Class 8 banks without duplicating entries."""
+@lru_cache(maxsize=1)
+def _build_cached_local_question_pool() -> tuple[dict[str, Any], ...]:
+    """Build and cache combined offline Class 8 question banks."""
     combined: list[dict[str, Any]] = []
     seen: set[str] = set()
     for idx, q in enumerate(list(_LOCAL_RETENTION_RECALL_BANK) + list(_OFFLINE_QUIZ_BANK)):
@@ -38,13 +40,18 @@ def build_combined_local_question_pool() -> list[dict[str, Any]]:
             "id": q.get("id") or f"exam_q_{idx + 1}",
             "topic": q.get("topic", "General"),
             "question": q["question"],
-            "options": list(q.get("options", [])),
+            "options": tuple(q.get("options", [])),
             "correct_answer": q.get("correct_answer", ""),
             "explanation": q.get("explanation", ""),
             "difficulty": diff,
             "cognitive_category": q.get("cognitive_category") or _infer_cognitive_category(q["question"], diff),
         })
-    return combined
+    return tuple(combined)
+
+
+def build_combined_local_question_pool() -> list[dict[str, Any]]:
+    """Return mutable copies of the cached offline Class 8 question pool."""
+    return [{**q, "options": list(q["options"])} for q in _build_cached_local_question_pool()]
 
 
 def select_exam_questions(

@@ -103,6 +103,7 @@ from .response_validator import (
 from .assessment_intelligence import (
     AssessmentIntelligenceEngine,
     analyze_confidence_calibration,
+    analyze_question_paper_coverage,
     classify_question_difficulty,
     classify_question_topic,
     evaluate_subjective_answer,
@@ -182,6 +183,7 @@ __all__ = [
     "analyze_learning_session",
     "analyze_longitudinal_history",
     "analyze_mock_exam_performance",
+    "analyze_question_paper_coverage",
     "analyze_student_performance",
     "analyze_submission_feedback",
     "analyze_syllabus",

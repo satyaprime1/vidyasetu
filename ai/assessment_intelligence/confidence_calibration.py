@@ -5,6 +5,8 @@ from __future__ import annotations
 from collections import defaultdict
 from typing import Any
 
+from ai.retention_engine.longitudinal_analyzer import _record_accuracy
+
 _CONFIDENCE_LABELS = {
     "low": 0.30,
     "medium": 0.60,
@@ -34,17 +36,6 @@ def normalize_confidence(value: Any) -> float | None:
     return None
 
 
-def _extract_accuracy(record: dict[str, Any]) -> float | None:
-    if "accuracy" in record and record["accuracy"] is not None:
-        val = float(record["accuracy"])
-        return val / 100.0 if val > 1.0 else max(0.0, min(1.0, val))
-    if "score" in record and "total" in record and record["total"]:
-        return max(0.0, min(1.0, float(record["score"]) / float(record["total"])))
-    if "is_correct" in record and record["is_correct"] is not None:
-        return 1.0 if bool(record["is_correct"]) else 0.0
-    return None
-
-
 def analyze_confidence_calibration(
     confidence_records: list[dict[str, Any]] | None,
 ) -> dict[str, Any]:
@@ -54,7 +45,7 @@ def analyze_confidence_calibration(
 
     for rec in records:
         conf = normalize_confidence(rec.get("confidence"))
-        acc = _extract_accuracy(rec)
+        acc = _record_accuracy(rec)
         if conf is None or acc is None:
             continue
         topic = str(rec.get("topic") or "General").strip()

@@ -165,3 +165,30 @@ def parse_question_paper(
         "topic_distribution": topic_dist,
         "difficulty_distribution": diff_dist,
     }
+
+
+def analyze_question_paper_coverage(
+    parsed_paper: dict[str, Any],
+    *,
+    syllabus: tuple[dict[str, Any], ...] | list[dict[str, Any]] = DEFAULT_CLASS8_SCIENCE_SYLLABUS,
+) -> dict[str, Any]:
+    """Check which syllabus topics are covered or missing in a parsed question paper."""
+    syllabus_topics = [
+        (t["topic"] if isinstance(t, dict) else str(t))
+        for ch in syllabus
+        for t in ch.get("topics", [])
+    ]
+    covered_lower = {
+        str(q.get("topic") or "").strip().lower()
+        for q in parsed_paper.get("questions", [])
+    }
+    covered = [t for t in syllabus_topics if t.lower() in covered_lower]
+    missing = [t for t in syllabus_topics if t.lower() not in covered_lower]
+    total = len(syllabus_topics)
+    return {
+        "total_syllabus_topics": total,
+        "covered_count": len(covered),
+        "coverage_percent": round((len(covered) / total) * 100.0, 1) if total else 0.0,
+        "covered_syllabus_topics": covered,
+        "missing_syllabus_topics": missing,
+    }

@@ -5,6 +5,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any
 
+from ai.assessment_intelligence.confidence_calibration import analyze_confidence_calibration
 from ai.cognitive_engine.concept_graph import ConceptGraph, build_class8_curriculum_graph
 from ai.exam_intelligence.coverage_engine import analyze_syllabus_coverage
 from ai.exam_intelligence.exam_performance_analyzer import analyze_mock_exam_performance
@@ -32,6 +33,7 @@ class ExamReadinessEngine:
         revision_history: list[dict[str, Any]] | None = None,
         progress_records: list[dict[str, Any]] | None = None,
         mock_exam_history: list[dict[str, Any]] | None = None,
+        confidence_records: list[dict[str, Any]] | None = None,
         exam_date: str | datetime | None = None,
         daily_study_minutes: int | None = None,
         preferred_language: str = "en",
@@ -67,11 +69,23 @@ class ExamReadinessEngine:
             mock_exam_history=mock_exam_history,
         )
 
+        confidence_calibration = (
+            analyze_confidence_calibration(confidence_records)
+            if confidence_records is not None
+            else None
+        )
+        blind_spots = (
+            confidence_calibration.get("overconfident_blind_spots", [])
+            if confidence_calibration
+            else []
+        )
+
         preparation_plan = generate_preparation_plan(
             coverage_report=coverage_report,
             readiness_report=readiness_report,
             prerequisite_plans=retention_result["prerequisite_plans"],
             revision_schedule=retention_result["revision_schedule"],
+            overconfident_blind_spots=blind_spots,
             exam_date=exam_date,
             daily_study_minutes=daily_study_minutes,
             reference_time=reference_time,
@@ -103,6 +117,7 @@ class ExamReadinessEngine:
             "readiness_report": readiness_report,
             "preparation_plan": preparation_plan,
             "readiness_explanations": explanations,
+            "confidence_calibration": confidence_calibration,
             "mock_exam": mock_exam,
             "retention_summary": {
                 "state_summary": retention_result["longitudinal_profile"]["state_summary"],

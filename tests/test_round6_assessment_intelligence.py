@@ -7,7 +7,10 @@ from unittest.mock import patch
 
 from ai import (
     AssessmentIntelligenceEngine,
+    ExamReadinessEngine,
     analyze_confidence_calibration,
+    analyze_question_paper_coverage,
+    build_combined_local_question_pool,
     evaluate_subjective_answer,
     parse_question_paper,
 )
@@ -96,6 +99,37 @@ class TestRound6AssessmentIntelligence(unittest.TestCase):
         self.assertEqual(out["parsed_paper"]["question_count"], 1)
         self.assertEqual(out["subjective_evaluation"]["total_marks_awarded"], 2.0)
         self.assertIn("Electric Current", out["confidence_calibration"]["overconfident_blind_spots"])
+
+    def test_paper_coverage_cache_immutability_and_readiness_confidence_integration(self) -> None:
+        parsed = parse_question_paper("1. Define electric current. (1 mark)\n2. What is photosynthesis? (1 mark)")
+        cov = analyze_question_paper_coverage(parsed)
+        self.assertEqual(cov["covered_count"], 2)
+        self.assertIn("Voltage", cov["missing_syllabus_topics"])
+
+        pool1 = build_combined_local_question_pool()
+        first_q = pool1[0]["question"]
+        pool1[0]["question"] = "MUTATED"
+        pool1[0]["options"].append("EXTRA")
+        pool2 = build_combined_local_question_pool()
+        self.assertEqual(pool2[0]["question"], first_q)
+        self.assertEqual(len(pool2[0]["options"]), 4)
+
+        eng = ExamReadinessEngine()
+        res = eng.evaluate(
+            quiz_attempts=[
+                {"topic": "Electric Charge", "score": 9, "total": 10, "timestamp": "2026-12-20T09:00:00+00:00"},
+                {"topic": "Electric Charge", "score": 9, "total": 10, "timestamp": "2026-12-25T09:00:00+00:00"},
+                {"topic": "Electric Current", "score": 5, "total": 10, "timestamp": "2026-12-21T09:00:00+00:00"},
+                {"topic": "Electric Current", "score": 4, "total": 10, "timestamp": "2026-12-26T09:00:00+00:00"},
+            ],
+            confidence_records=[
+                {"topic": "Voltage", "confidence": "high", "accuracy": 0.35},
+                {"topic": "Voltage", "confidence": "high", "accuracy": 0.40},
+            ],
+            offline_mode=True,
+        )
+        phases = {s["topic"]: s["phase"] for s in res["preparation_plan"]["study_sequence"]}
+        self.assertEqual(phases.get("Voltage"), "confidence_recalibration")
 
 
 if __name__ == "__main__":

@@ -14,6 +14,7 @@ def generate_preparation_plan(
     readiness_report: dict[str, Any],
     prerequisite_plans: dict[str, dict[str, Any]] | None = None,
     revision_schedule: dict[str, Any] | None = None,
+    overconfident_blind_spots: list[str] | None = None,
     exam_date: str | datetime | None = None,
     daily_study_minutes: int | None = None,
     reference_time: datetime | str | None = None,
@@ -50,6 +51,20 @@ def generate_preparation_plan(
                     "activity": "Review prerequisite concept and solve 3 foundational questions.",
                     "reason": weak_p["reason"],
                 })
+
+    # 1b. Overconfident blind spots (high confidence despite low accuracy)
+    for topic in overconfident_blind_spots or []:
+        norm = topic.strip().lower()
+        if norm not in seen_topics:
+            seen_topics.add(norm)
+            study_sequence.append({
+                "step": len(study_sequence) + 1,
+                "topic": topic,
+                "phase": "confidence_recalibration",
+                "priority": "high",
+                "activity": "Attempt unassisted active-recall questions and verify misconceptions.",
+                "reason": f"Overconfidence blind spot detected in {topic} (confidence exceeds actual accuracy).",
+            })
 
     # 2. Revision topics with forgetting risk or weak mastery
     for topic in coverage_report.get("revision_topics", []):
