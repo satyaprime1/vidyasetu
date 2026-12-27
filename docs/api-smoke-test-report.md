@@ -1,6 +1,6 @@
 # VidyaSetu – API Contract Smoke-Test Report
 
-- **Generated (UTC):** `2026-12-27T09:36:52Z`
+- **Generated (UTC):** `2026-12-27T11:25:32Z`
 - **Mode:** `dry-run` (local fixture mocks)
 - **Overall Result:** `PASS` (`6/6` endpoints passed)
 

@@ -1,7 +1,7 @@
 # VidyaSetu – Accessibility, Telugu Typography & Low-Bandwidth Performance Report
 
-- **Generated (UTC):** `2026-12-27T09:36:32Z`
-- **Overall Status:** `PASS` (`11` HTML files audited, `13` JSON files benchmarked)
+- **Generated (UTC):** `2026-12-27T11:25:12Z`
+- **Overall Status:** `PASS` (`12` HTML files audited, `13` JSON files benchmarked)
 - **Core Learning Bundle (`lessons.json` + `quizzes.json`):** `156.32 KB` raw → **`29.54 KB` gzipped** (`81.1%` savings)
 - **Core Bundle Estimated Download Time (gzipped):** Slow 2G (`50 kbps`): **`4.84s`** | Regular 3G (`400 kbps`): **`0.60s`** | Fast 4G (`4 Mbps`): **`0.061s`**
 
@@ -14,6 +14,7 @@
 | `docs/content-preview.html` | PASS | 1 | 0 | 0 | 0 | Yes |
 | `docs/qa-dashboard.html` | PASS | 1 | 0 | 0 | 0 | — |
 | `docs/qa-portal.html` | PASS | 1 | 0 | 0 | 0 | — |
+| `docs/r10-judge-command-center.html` | PASS | 1 | 0 | 0 | 0 | — |
 | `docs/r7-conflict-timeline.html` | PASS | 1 | 0 | 0 | 0 | — |
 | `docs/r8-integration-dashboard.html` | PASS | 1 | 0 | 0 | 0 | — |
 | `docs/r9-insights-dashboard.html` | PASS | 1 | 0 | 0 | 0 | — |
@@ -29,9 +30,10 @@
 | `docs/bilingual-glossary.html` | 44.28 KB | 7.18 KB | 83.8% | 1.18s | 0.15s | 0.015s |
 | `docs/content-preview.html` | 214.95 KB | 31.93 KB | 85.1% | 5.23s | 0.65s | 0.065s |
 | `docs/qa-dashboard.html` | 11.70 KB | 3.28 KB | 72.0% | 0.54s | 0.07s | 0.007s |
-| `docs/qa-portal.html` | 19.24 KB | 4.76 KB | 75.2% | 0.78s | 0.10s | 0.010s |
+| `docs/qa-portal.html` | 20.58 KB | 5.04 KB | 75.5% | 0.82s | 0.10s | 0.010s |
+| `docs/r10-judge-command-center.html` | 12.88 KB | 4.09 KB | 68.3% | 0.67s | 0.08s | 0.008s |
 | `docs/r7-conflict-timeline.html` | 33.07 KB | 5.94 KB | 82.0% | 0.97s | 0.12s | 0.012s |
-| `docs/r8-integration-dashboard.html` | 57.57 KB | 9.14 KB | 84.1% | 1.50s | 0.19s | 0.019s |
+| `docs/r8-integration-dashboard.html` | 57.52 KB | 9.15 KB | 84.1% | 1.50s | 0.19s | 0.019s |
 | `docs/r9-insights-dashboard.html` | 40.30 KB | 5.96 KB | 85.2% | 0.98s | 0.12s | 0.012s |
 | `docs/student-progress-demo.html` | 8.38 KB | 2.81 KB | 66.5% | 0.46s | 0.06s | 0.006s |
 | `docs/study-packet.html` | 79.23 KB | 14.28 KB | 82.0% | 2.34s | 0.29s | 0.029s |

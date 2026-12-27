@@ -30,6 +30,8 @@ def discover_checks():
         "generate_r7_conflict_viewer.py",
         "generate_r8_integration_dashboard.py",
         "generate_r9_insights_dashboard.py",
+        "generate_r10_judge_portal.py",
+        "verify_r10_release_freeze.py",
         "simulate_student_journey.py",
         "simulate_sync_engine_qa.py",
         "run_qa_resilience_checks.py",
@@ -257,12 +259,30 @@ def main():
     portal_cnt = generate_qa_portal.generate_portal()
     print(f"QA Portal written to: docs/qa-portal.html ({portal_cnt} verified links)")
 
+    r10_failed = False
+    if "--skip-r10" not in sys.argv:
+        import generate_r10_judge_portal
+        import verify_r10_release_freeze
+
+        r10_manifest = verify_r10_release_freeze.run_freeze_audit(write_outputs=True, run_runner=False)
+        r10_cards = generate_r10_judge_portal.generate_judge_portal()
+        print(
+            f"R10 freeze: {r10_manifest['releaseStatus']} "
+            f"(html={r10_manifest['htmlFilesAudited']}, urls={r10_manifest['htmlExternalUrlsTotal']}, "
+            f"sha256={r10_manifest['releaseFingerprintSha256'][:12]})"
+        )
+        print(f"Judge Command Center written to: docs/r10-judge-command-center.html ({r10_cards} cards)")
+        # Re-render QA portal so R10 links are included once generated.
+        portal_cnt = generate_qa_portal.generate_portal()
+        r10_failed = r10_manifest["overallStatus"] != "PASS"
+
     sim_failed = (
         sim_results["overallStatus"] != "PASS"
         or sync_out["overallStatus"] != "PASS"
         or res_metrics["overallStatus"] != "PASS"
         or smoke_report["overallStatus"] != "PASS"
         or not reg_ok
+        or r10_failed
     )
     sys.exit(1 if failures or dash_summary["overallStatus"] != "PASS" or sim_failed else 0)
 

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VidyaSetu – Round 10 Judge Command Center</title>
+  <style>
+    :root { --bg: #0f172a; --card: #1e293b; --border: #334155; --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8; --ok: #22c55e; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 1.5rem; font-family: system-ui, -apple-system, Segoe UI, Roboto, "Noto Sans Telugu", sans-serif; background: var(--bg); color: var(--text); line-height: 1.55; }
+    .container { max-width: 1120px; margin: 0 auto; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; border-bottom: 1px solid var(--border); padding-bottom: 1rem; margin-bottom: 1rem; }
+    h1 { margin: 0; font-size: 1.6rem; }
+    h2 { margin: 0 0 0.75rem; font-size: 1.12rem; color: var(--accent); }
+    .subtitle { color: var(--muted); font-size: 0.9rem; }
+    .export-btn { color: #0f172a; background: var(--accent); border: none; padding: 0.5rem 0.95rem; border-radius: 0.5rem; font-weight: 700; font-size: 0.86rem; cursor: pointer; }
+    .freeze-banner { background: #052e16; border: 1px solid var(--ok); color: #dcfce7; border-radius: 0.75rem; padding: 1rem 1.2rem; margin-bottom: 1.25rem; display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; justify-content: space-between; }
+    .pill { background: #14532d; color: #bbf7d0; padding: 0.28rem 0.7rem; border-radius: 999px; font-size: 0.8rem; font-weight: 700; }
+    .fp-box { font-family: monospace; font-size: 0.76rem; color: #86efac; word-break: break-all; margin-top: 0.35rem; }
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 0.75rem; padding: 1rem 1.2rem; margin-bottom: 1.25rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; }
+    .card { display: flex; flex-direction: column; gap: 0.4rem; background: var(--card); border: 1px solid var(--border); border-radius: 0.75rem; padding: 1rem 1.1rem; text-decoration: none; color: var(--text); }
+    .card:hover, .card:focus-visible { border-color: var(--accent); outline: none; }
+    .card h3 { margin: 0.15rem 0 0; font-size: 1.04rem; color: var(--accent); }
+    .card p { margin: 0; font-size: 0.86rem; color: #e2e8f0; }
+    .card code { margin-top: auto; color: var(--muted); font-size: 0.76rem; }
+    .tag { align-self: flex-start; background: #334155; color: #e2e8f0; padding: 0.14rem 0.5rem; border-radius: 999px; font-size: 0.72rem; font-weight: 600; }
+    footer { color: var(--muted); font-size: 0.8rem; text-align: center; margin-top: 1.5rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>VidyaSetu – Judge Command Center</h1>
+        <div class="subtitle">Team HEXO ELITE &bull; Round 10 Final Regression Freeze &bull; Generated (UTC): 2026-12-27T11:25:32Z</div>
+      </div>
+      <button type="button" class="export-btn" id="export-manifest-btn" aria-label="Export release manifest JSON">Export Release Manifest (JSON)</button>
+    </header>
+    <main>
+      <section class="freeze-banner" aria-label="Release freeze status">
+        <div>
+          <strong>Release Status: CERTIFIED FOR DEMO</strong>
+          <div class="fp-box">Release SHA-256: 7db36972ecf7c2034bdfcd91878fe2e488933019ad06e6e080260c259150e540</div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:0.45rem;">
+          <span class="pill">13/13 QA Checks</span>
+          <span class="pill">0 External URLs</span>
+          <span class="pill">Secret Scan: CLEAN</span>
+          <span class="pill">Telugu NFC: PASS</span>
+        </div>
+      </section>
+      <section class="panel" aria-label="Rounds 1 to 10 verification bar">
+        <svg viewBox='0 0 780 72' role='img' aria-label='Rounds 1 to 10 verification status bar' style='width:100%;height:auto;display:block;'><text x='390' y='16' text-anchor='middle' fill='#94a3b8' font-size='11'>VidyaSetu Verification Progress (Rounds 1–10)</text><rect x='17.0' y='26' width='74' height='34' rx='6' fill='#22c55e' opacity='0.9'/><text x='54.0' y='41' text-anchor='middle' fill='#052e16' font-size='11' font-weight='700'>R1–R2</text><text x='54.0' y='54' text-anchor='middle' fill='#052e16' font-size='9.5' font-weight='700'>PASS</text><rect x='101.0' y='26' width='74' height='34' rx='6' fill='#22c55e' opacity='0.9'/><text x='138.0' y='41' text-anchor='middle' fill='#052e16' font-size='11' font-weight='700'>R3</text><text x='138.0' y='54' text-anchor='middle' fill='#052e16' font-size='9.5' font-weight='700'>PASS</text><rect x='185.0' y='26' width='74' height='34' rx='6' fill='#22c55e' opacity='0.9'/><text x='222.0' y='41' text-anchor='middle' fill='#052e16' font-size='11' font-weight='700'>R4</text><text x='222.0' y='54' text-anchor='middle' fill='#052e16' font-size='9.5' font-weight='700'>PASS</text><rect x='269.0' y='26' width='74' height='34' rx='6' fill='#22c55e' opacity='0.9'/><text x='306.0' y='41' text-anchor='middle' fill='#052e16' font-size='11' font-weight='700'>R5</text><text x='306.0' y='54' text-anchor='middle' fill='#052e16' font-size='9.5' font-weight='700'>PASS</text><rect x='353.0' y='26' width='74' height='34' rx='6' fill='#22c55e' opacity='0.9'/><text x='390.0' y='41' text-anchor='middle' fill='#052e16' font-size='11' font-weight='700'>R6</text><text x='390.0' y='54' text-anchor='middle' fill='#052e16' font-size='9.5' font-weight='700'>PASS</text><rect x='437.0' y='26' width='74' height='34' rx='6' fill='#22c55e' opacity='0.9'/><text x='474.0' y='41' text-anchor='middle' fill='#052e16' font-size='11' font-weight='700'>R7</text><text x='474.0' y='54' text-anchor='middle' fill='#052e16' font-size='9.5' font-weight='700'>PASS</text><rect x='521.0' y='26' width='74' height='34' rx='6' fill='#22c55e' opacity='0.9'/><text x='558.0' y='41' text-anchor='middle' fill='#052e16' font-size='11' font-weight='700'>R8</text><text x='558.0' y='54' text-anchor='middle' fill='#052e16' font-size='9.5' font-weight='700'>PASS</text><rect x='605.0' y='26' width='74' height='34' rx='6' fill='#22c55e' opacity='0.9'/><text x='642.0' y='41' text-anchor='middle' fill='#052e16' font-size='11' font-weight='700'>R9</text><text x='642.0' y='54' text-anchor='middle' fill='#052e16' font-size='9.5' font-weight='700'>PASS</text><rect x='689.0' y='26' width='74' height='34' rx='6' fill='#22c55e' opacity='0.9'/><text x='726.0' y='41' text-anchor='middle' fill='#052e16' font-size='11' font-weight='700'>R10</text><text x='726.0' y='54' text-anchor='middle' fill='#052e16' font-size='9.5' font-weight='700'>PASS</text></svg>
+      </section>
+      <section aria-label="One-page portal cards">
+        <h2>Interactive Offline Viewers &amp; Reports</h2>
+        <div class="grid"><a class='card' href='qa-portal.html'><span class='tag'>All Artifacts</span><h3>Unified QA Portal</h3><p>Searchable hub linking every verified report, checklist, and HTML viewer.</p><code>docs/qa-portal.html</code></a><a class='card' href='qa-dashboard.html'><span class='tag'>Core QA</span><h3>QA Executive Dashboard</h3><p>Overall validator pass/fail counts, content quality, and 2G/3G bundle budget.</p><code>docs/qa-dashboard.html</code></a><a class='card' href='bilingual-glossary.html'><span class='tag'>Bilingual Content</span><h3>Bilingual Curriculum Glossary</h3><p>Searchable EN/TE Class 8 glossary proving offline Telugu Unicode integrity.</p><code>docs/bilingual-glossary.html</code></a><a class='card' href='r7-conflict-timeline.html'><span class='tag'>Round 7 Sync</span><h3>Conflict-Safe Sync Timeline</h3><p>100-seed SHA-256 convergence, CRDT laws, replay bursts &amp; dead-letter isolation.</p><code>docs/r7-conflict-timeline.html</code></a><a class='card' href='r8-integration-dashboard.html'><span class='tag'>Round 8 HTTP</span><h3>HTTP Integration Scorecard</h3><p>15 loopback/live endpoints, 16-thread burst, tenant, tamper &amp; ETag/304 savings.</p><code>docs/r8-integration-dashboard.html</code></a><a class='card' href='r9-insights-dashboard.html'><span class='tag'>Round 9 AI</span><h3>AI Safety &amp; Insights Dashboard</h3><p>24 paired grounding, 16 red-team, 8 uncertainty &amp; 10 IST learner cohorts.</p><code>docs/r9-insights-dashboard.html</code></a><a class='card' href='r10-final-qa-certificate.md'><span class='tag'>Round 10 Freeze</span><h3>Final QA Release Certificate</h3><p>Signed-off SHA-256 checksums, R1–R10 scorecard &amp; live verification commands.</p><code>docs/r10-final-qa-certificate.md</code></a><a class='card' href='r10-judge-demo-runbook.md'><span class='tag'>Round 10 Demo</span><h3>3-Minute Judge Demo Runbook</h3><p>Click-by-click live walkthrough, 5 judge Q&amp;As &amp; offline Wi-Fi fallback.</p><code>docs/r10-judge-demo-runbook.md</code></a></div>
+      </section>
+    </main>
+    <footer>VidyaSetu Round 10 Judge Command Center &bull; 100% Offline-First, Zero External Dependencies</footer>
+  </div>
+  <script id="manifest-json" type="application/json">{"schemaVersion": "1.0.0", "generatedUtc": "2026-12-27T11:25:32Z", "releaseStatus": "CERTIFIED FOR DEMO", "overallStatus": "PASS", "branch": "Harshini", "frontendPresent": false, "backendPresent": false, "releaseFingerprintSha256": "7db36972ecf7c2034bdfcd91878fe2e488933019ad06e6e080260c259150e540", "htmlFilesAudited": 12, "htmlExternalUrlsTotal": 0, "jsonFilesValid": 13, "jsonFilesTotal": 13, "secretsFound": 0, "teluguUnicodeOk": true, "checksPassed": 13, "checksTotal": 13, "artifactHashes": {"docs/qa-summary.json": "bb1107dcc4e92e59f28b5f331b8c8b39cfb75b558634a98b3bb26259ee7d6d1e", "docs/offline-readiness-metrics.json": "1509c1884e42bd74c75b60f0afb86fb1114c4cc878d1fde1e83dc3e40ed61725", "docs/content-quality-metrics.json": "aa55e67b15c5d54f3f04051d20d8e87fc9aca8ca4d97db62efd485161d173be5", "docs/resilience-check-metrics.json": "ccecb38939eed44193f5226217719595f68ca4d85f2840acfdda23e1360be735", "docs/a11y-performance-metrics.json": "6dc1442ce68992ee362b4687140c371dad7ad706b5da33188bece6adf51e731e", "docs/r6-integration-metrics.json": "c3d2fa38e8b7ba11084d1007bb21cfec4ddd970909fb336a76fc424e23e5c5e4", "docs/r7-sync-metrics.json": "51ebbb2c9e21a110120a7321719c235daaea540301cb0ed550cfc96ba9df5b98", "docs/r8-integration-metrics.json": "1830cf5ffabc0669a7fbd08ef565d61cbfe3e2620a1905707ec64501203f8d3a", "docs/r9-ai-insights-metrics.json": "6b1e0dd8870e07558236dc5922e39c6bf3ea2ac7f1a09d41a7236af179c0cdac"}, "rounds": [{"round": "R1–R2", "focus": "Requirements, Architecture, Lessons & QA Matrix", "status": "PASS"}, {"round": "R3", "focus": "Bilingual Quiz Bank & Contract Tests", "status": "PASS"}, {"round": "R4", "focus": "Offline Storage, Caching & Dashboard", "status": "PASS"}, {"round": "R5", "focus": "Local Progress Engine & Resilience Fuzzing", "status": "PASS"}, {"round": "R6", "focus": "5-Module E2E Integration & PWA Audit", "status": "PASS"}, {"round": "R7", "focus": "Conflict-Safe Sync, CRDT Laws & 100-Seed Fuzz", "status": "PASS"}, {"round": "R8", "focus": "Loopback/Live HTTP, Tenant, Tamper & 16-Burst", "status": "PASS"}, {"round": "R9", "focus": "Paired EN/TE Grounding, 16 Red-Team & 10 Cohorts", "status": "PASS"}, {"round": "R10", "focus": "Final Regression Freeze & Judge Command Center", "status": "PASS"}], "htmlAudit": [{"file": "ai-fallback-qa-simulator.html", "bytes": 48168, "externalUrls": 0, "status": "PASS", "issues": []}, {"file": "bilingual-glossary.html", "bytes": 45342, "externalUrls": 0, "status": "PASS", "issues": []}, {"file": "content-preview.html", "bytes": 220111, "externalUrls": 0, "status": "PASS", "issues": []}, {"file": "qa-dashboard.html", "bytes": 11976, "externalUrls": 0, "status": "PASS", "issues": []}, {"file": "qa-portal.html", "bytes": 21077, "externalUrls": 0, "status": "PASS", "issues": []}, {"file": "r10-judge-command-center.html", "bytes": 13194, "externalUrls": 0, "status": "PASS", "issues": []}, {"file": "r7-conflict-timeline.html", "bytes": 33867, "externalUrls": 0, "status": "PASS", "issues": []}, {"file": "r8-integration-dashboard.html", "bytes": 58896, "externalUrls": 0, "status": "PASS", "issues": []}, {"file": "r9-insights-dashboard.html", "bytes": 41263, "externalUrls": 0, "status": "PASS", "issues": []}, {"file": "student-progress-demo.html", "bytes": 8580, "externalUrls": 0, "status": "PASS", "issues": []}, {"file": "study-packet.html", "bytes": 81128, "externalUrls": 0, "status": "PASS", "issues": []}, {"file": "sync-qa-visualizer.html", "bytes": 22519, "externalUrls": 0, "status": "PASS", "issues": []}], "failures": []}</script>
+  <script>
+    document.getElementById('export-manifest-btn').addEventListener('click', function () {
+      var blob = new Blob([document.getElementById('manifest-json').textContent], { type: 'application/json' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'r10-release-manifest.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    });
+  </script>
+</body>
+</html>
