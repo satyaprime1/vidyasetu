@@ -46,7 +46,10 @@ def generate_cheatsheet():
         )
         qa_html.append(
             f"<article class='qa-card' data-id='{html.escape(c['id'], quote=True)}' data-cat='{html.escape(c['category'], quote=True)}' data-search='{search_blob}'>"
-            f"<div class='qa-top'><span class='badge'>{html.escape(c['category'])}</span><code>{html.escape(c['id'])}</code></div>"
+            f"<div class='qa-top'><span class='badge'>{html.escape(c['category'])}</span>"
+            f"<div style='display:flex;align-items:center;gap:0.4rem;'>"
+            f"<button type='button' class='mastery-btn' data-mid='{html.escape(c['id'], quote=True)}' aria-label='Toggle rehearsal mastery for {html.escape(c['id'])}'>Needs Practice</button>"
+            f"<code>{html.escape(c['id'])}</code></div></div>"
             f"<h3>{html.escape(c['question'])}</h3>"
             f"<p>{html.escape(c['concise_answer'])}</p>"
             f"<details class='trap-box'><summary>Follow-Up Trap: {html.escape(c.get('follow_up_trap', ''))}</summary>"
@@ -112,6 +115,11 @@ def generate_cheatsheet():
     .trap-ans {{ margin-top: 0.35rem; color: #cbd5e1; }}
     .qa-foot {{ margin-top: auto; padding-top: 0.45rem; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; font-size: 0.78rem; color: var(--muted); }}
     .copy-btn {{ background: #0f172a; color: var(--accent); border: 1px solid var(--border); padding: 0.28rem 0.6rem; border-radius: 0.4rem; cursor: pointer; font-size: 0.76rem; font-weight: 600; }}
+    .mastery-btn {{ background: #0f172a; color: #fcd34d; border: 1px solid #854d0e; padding: 0.16rem 0.5rem; border-radius: 999px; cursor: pointer; font-size: 0.72rem; font-weight: 700; }}
+    .mastery-btn.mastered {{ background: #14532d; color: #bbf7d0; border-color: #16a34a; }}
+    .mastery-wrap {{ display: flex; align-items: center; gap: 0.6rem; flex: 1 1 220px; }}
+    .mastery-track {{ flex: 1; height: 10px; background: #0f172a; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }}
+    .mastery-fill {{ height: 100%; width: 0%; background: #22c55e; transition: width 0.2s ease; }}
     .pb-card {{ background: var(--card); border: 1px solid var(--border); border-radius: 0.6rem; margin-bottom: 0.55rem; padding: 0.7rem 0.95rem; }}
     .pb-card summary {{ cursor: pointer; color: #f8fafc; }}
     .pb-body {{ margin-top: 0.55rem; font-size: 0.86rem; }}
@@ -136,6 +144,7 @@ def generate_cheatsheet():
       <section class="banner" aria-label="Submission readiness summary">
         <strong>Submission Status: {html.escape(audit.get('goNoGoStatus', 'GO FOR SUBMISSION'))}</strong>
         <div class="pills">
+          <span class="pill">ZIP-Slip Gate: {'SAFE' if cr.get('zipSlipSafe', True) else 'FAIL'}</span>
           <span class="pill">Clean-Room ZIP: {html.escape(cr.get('status', 'PASS'))}</span>
           <span class="pill">R10 Immutability: {html.escape(r10_imm.get('status', 'PASS'))}</span>
           <span class="pill">Evidence Links: {ev.get('verified', 0)}/{ev.get('total', 0)}</span>
@@ -150,6 +159,10 @@ def generate_cheatsheet():
           <button type="button" class="timer-btn" id="timer-start" aria-label="Start pitch timer">Start</button>
           <button type="button" class="timer-btn" id="timer-pause" aria-label="Pause pitch timer">Pause</button>
           <button type="button" class="timer-btn" id="timer-reset" aria-label="Reset pitch timer">Reset</button>
+        </div>
+        <div class="mastery-wrap">
+          <span id="mastery-label" style="font-size:0.84rem;font-weight:700;">Mastered: 0/{len(cards)}</span>
+          <div class="mastery-track"><div class="mastery-fill" id="mastery-fill"></div></div>
         </div>
         <button type="button" class="timer-btn" id="random-drill-btn" aria-label="Pick a random Q&amp;A card for rehearsal">Random Q&amp;A Drill</button>
       </section>
@@ -259,6 +272,33 @@ def generate_cheatsheet():
         a.remove();
         URL.revokeObjectURL(url);
       }});
+
+      var storageKey = 'vidyasetu_r11_mastery_v1';
+      var masteryState = {{}};
+      try {{ masteryState = JSON.parse(localStorage.getItem(storageKey) || '{{}}'); }} catch (e) {{ masteryState = {{}}; }}
+      var mBtns = Array.from(document.querySelectorAll('.mastery-btn'));
+      function renderMastery() {{
+        var done = 0;
+        mBtns.forEach(function (btn) {{
+          var id = btn.getAttribute('data-mid');
+          var isDone = !!masteryState[id];
+          if (isDone) done += 1;
+          btn.textContent = isDone ? 'Mastered' : 'Needs Practice';
+          btn.className = isDone ? 'mastery-btn mastered' : 'mastery-btn';
+        }});
+        var total = mBtns.length || 1;
+        document.getElementById('mastery-label').textContent = 'Mastered: ' + done + '/' + mBtns.length;
+        document.getElementById('mastery-fill').style.width = Math.round((done / total) * 100) + '%';
+      }}
+      mBtns.forEach(function (btn) {{
+        btn.addEventListener('click', function () {{
+          var id = btn.getAttribute('data-mid');
+          masteryState[id] = !masteryState[id];
+          try {{ localStorage.setItem(storageKey, JSON.stringify(masteryState)); }} catch (e) {{}}
+          renderMastery();
+        }});
+      }});
+      renderMastery();
     }})();
   </script>
 </body>

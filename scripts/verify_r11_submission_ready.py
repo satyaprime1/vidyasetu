@@ -30,6 +30,17 @@ def is_sensitive_filename(rel_path):
     return bool(SENSITIVE_NAME_RE.search(str(rel_path).replace("\\", "/")))
 
 
+def is_unsafe_zip_member(member_name):
+    """Detect ZIP-slip path traversal, absolute paths, or Windows drive letters."""
+    raw = str(member_name)
+    if not raw or raw.startswith(("/", "\\")):
+        return True
+    if re.match(r"^[A-Za-z]:", raw):
+        return True
+    parts = re.split(r"[/\\]+", raw)
+    return ".." in parts
+
+
 def scan_secret_values(text):
     return len(SECRET_VALUE_RE.findall(text or ""))
 
@@ -60,14 +71,18 @@ def check_r10_manifest_immutability(manifest_path=R10_MANIFEST_PATH, root_dir=RO
 def check_evidence_paths(qa_cards, root_dir=ROOT_DIR):
     root = Path(root_dir)
     missing = []
+    backslash_paths = []
     verified = 0
     for card in qa_cards:
         rel = card.get("evidence_file", "")
+        if "\\" in rel:
+            backslash_paths.append({"id": card.get("id", "?"), "evidence_file": rel})
         if not rel or not (root / rel).exists():
             missing.append({"id": card.get("id", "?"), "evidence_file": rel})
         else:
             verified += 1
-    return {"total": len(qa_cards), "verified": verified, "missing": missing, "status": "PASS" if not missing else "FAIL"}
+    ok = not missing and not backslash_paths
+    return {"total": len(qa_cards), "verified": verified, "missing": missing, "backslashPaths": backslash_paths, "status": "PASS" if ok else "FAIL"}
 
 
 def build_temp_release_bundle(target_zip, root_dir=ROOT_DIR):
@@ -90,19 +105,38 @@ def audit_clean_room_zip(zip_path):
         return {"status": "FAIL", "failures": [f"Missing ZIP archive: {zpath}"]}
 
     failures = []
-    html_checked = json_checked = broken_links = external_urls = pycache_entries = sensitive_files = secrets_found = 0
+    html_checked = json_checked = broken_links = backslash_hrefs = external_urls = pycache_entries = sensitive_files = secrets_found = zip_slip_entries = 0
     telugu_found = False
 
     with tempfile.TemporaryDirectory() as tmpdir:
         tmp_root = Path(tmpdir)
         with zipfile.ZipFile(zpath, "r") as zf:
             for name in zf.namelist():
+                if is_unsafe_zip_member(name):
+                    zip_slip_entries += 1
+                    failures.append(f"Unsafe ZIP-slip / traversal member: '{name}'.")
                 if "__pycache__" in name or name.endswith((".pyc", ".pyo")):
                     pycache_entries += 1
                     failures.append(f"Stray bytecode/pycache entry in ZIP: '{name}'.")
                 if is_sensitive_filename(name):
                     sensitive_files += 1
                     failures.append(f"Sensitive filename in ZIP: '{name}'.")
+            if zip_slip_entries > 0:
+                return {
+                    "status": "FAIL",
+                    "zipSlipSafe": False,
+                    "zipSlipEntries": zip_slip_entries,
+                    "htmlChecked": 0,
+                    "jsonChecked": 0,
+                    "brokenLinks": 0,
+                    "backslashHrefs": 0,
+                    "externalUrls": 0,
+                    "pycacheEntries": pycache_entries,
+                    "sensitiveFiles": sensitive_files,
+                    "secretsFound": 0,
+                    "teluguRoundTripOk": False,
+                    "failures": failures,
+                }
             zf.extractall(tmp_root)
 
         for jf in sorted(tmp_root.rglob("*.json")):
@@ -139,7 +173,10 @@ def audit_clean_room_zip(zip_path):
             for target in HREF_RE.findall(text):
                 if target.startswith(("mailto:", "tel:", "javascript:", "data:")):
                     continue
-                if not (hf.parent / target).exists():
+                if "\\" in target:
+                    backslash_hrefs += 1
+                    failures.append(f"{rel_html}: Windows backslash in relative href '{target}'.")
+                if not (hf.parent / target.replace("\\", "/")).exists():
                     broken_links += 1
                     failures.append(f"{rel_html}: broken relative link '{target}'.")
 
@@ -150,9 +187,12 @@ def audit_clean_room_zip(zip_path):
 
     return {
         "status": "PASS" if not failures else "FAIL",
+        "zipSlipSafe": zip_slip_entries == 0,
+        "zipSlipEntries": zip_slip_entries,
         "htmlChecked": html_checked,
         "jsonChecked": json_checked,
         "brokenLinks": broken_links,
+        "backslashHrefs": backslash_hrefs,
         "externalUrls": external_urls,
         "pycacheEntries": pycache_entries,
         "sensitiveFiles": sensitive_files,
@@ -187,6 +227,7 @@ def run_submission_audit(write_outputs=True, check_r10_hashes=True):
     failures = list(clean_room.get("failures", []))
     if evidence["status"] != "PASS":
         failures.extend(f"Missing evidence file for {m['id']}: {m['evidence_file']}" for m in evidence["missing"])
+        failures.extend(f"Backslash path in evidence file for {b['id']}: {b['evidence_file']}" for b in evidence.get("backslashPaths", []))
     if r10_immutability["status"] == "FAIL":
         failures.extend(r10_immutability["details"])
     if repo_sensitive:
@@ -227,6 +268,7 @@ def run_submission_audit(write_outputs=True, check_r10_hashes=True):
             "| Gate | Result | Details |",
             "| :--- | :--- | :--- |",
             f"| Clean-Room ZIP Extraction | **{clean_room['status']}** | {clean_room.get('htmlChecked', 0)} HTML, {clean_room.get('jsonChecked', 0)} JSON verified in fresh temp dir |",
+            f"| ZIP-Slip & Cross-Platform Paths | **{'PASS' if clean_room.get('zipSlipSafe') and clean_room.get('backslashHrefs', 0) == 0 else 'FAIL'}** | zip_slip={clean_room.get('zipSlipEntries', 0)}, backslash_hrefs={clean_room.get('backslashHrefs', 0)} |",
             f"| R10 Manifest Immutability | **{r10_immutability['status']}** | {r10_immutability['checked']} SHA-256 checksums intact, 0 drift |",
             f"| Zero External URLs & Broken Links | **{'PASS' if clean_room.get('externalUrls', 1) == 0 and clean_room.get('brokenLinks', 1) == 0 else 'FAIL'}** | external={clean_room.get('externalUrls', 0)}, broken={clean_room.get('brokenLinks', 0)} |",
             f"| Bundle & Repo Secret Hygiene | **{'PASS' if clean_room.get('secretsFound', 1) == 0 and not repo_sensitive and clean_room.get('pycacheEntries', 1) == 0 else 'FAIL'}** | 0 sensitive files, 0 secrets, 0 __pycache__ |",

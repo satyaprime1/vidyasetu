@@ -1,5 +1,5 @@
 {
-  "generatedAtUtc": "2026-12-27T13:14:44Z",
+  "generatedAtUtc": "2026-12-27T13:18:20Z",
   "overallStatus": "PASS",
   "checksTotal": 13,
   "checksPassed": 13,
@@ -9,7 +9,7 @@
       "name": "Validator: audit_a11y_and_performance.py",
       "status": "PASS",
       "returncode": 0,
-      "durationSeconds": 0.107,
+      "durationSeconds": 0.11,
       "details": "[PASS] A11y & Perf audit: 13 HTML files, 14 JSON files | core=156.32 KB raw / 29.54 KB gz (2G=4.84s, 3G=0.60s)."
     },
     {
@@ -23,28 +23,28 @@
       "name": "Validator: audit_content_quality.py",
       "status": "PASS",
       "returncode": 0,
-      "durationSeconds": 0.045,
+      "durationSeconds": 0.047,
       "details": "[PASS] Content quality audit: 54 MCQs, 0 dup options, balance max=29.6%, avg TE ratio=0.970."
     },
     {
       "name": "Validator: audit_offline_readiness.py",
       "status": "PASS",
       "returncode": 0,
-      "durationSeconds": 0.047,
+      "durationSeconds": 0.05,
       "details": "[PASS] Offline readiness audit: 14 files, core=160,069 bytes (156.32 KB / 500 KB budget)."
     },
     {
       "name": "Validator: audit_pwa_readiness.py",
       "status": "PASS",
       "returncode": 0,
-      "durationSeconds": 0.043,
+      "durationSeconds": 0.048,
       "details": "[PASS] PWA readiness audit (fixture_dry_run): Live frontend PWA files: Pending Frontend Merge (dry-run fixture checks executed)."
     },
     {
       "name": "Validator: validate_e2e_integration.py",
       "status": "PASS",
       "returncode": 0,
-      "durationSeconds": 0.058,
+      "durationSeconds": 0.053,
       "details": "[PASS] R6 E2E integration: 5 scenarios, 4 lesson refs, 10 quiz refs, 1 dup check, 2 TE checks."
     },
     {
@@ -58,7 +58,7 @@
       "name": "Validator: validate_progress_state.py",
       "status": "PASS",
       "returncode": 0,
-      "durationSeconds": 0.044,
+      "durationSeconds": 0.043,
       "details": "[PASS] Progress state validation: 7 scenarios, 7 lesson refs, 3 quiz refs, 2 duplicate event_ids caught, 2 Telugu notes verified."
     },
     {
@@ -72,29 +72,29 @@
       "name": "Validator: verify_r7_conflict_sync.py",
       "status": "PASS",
       "returncode": 0,
-      "durationSeconds": 0.091,
+      "durationSeconds": 0.094,
       "details": "[PASS] R7 conflict-safe sync: 10/10 checks passed | convergence=100/100 | live=Pending Backend URL."
     },
     {
       "name": "Validator: verify_r8_live_integration.py",
       "status": "PASS",
       "returncode": 0,
-      "durationSeconds": 1.762,
-      "details": "[PASS] R8 HTTP integration (loopback): 15/15 passed | p50=0.61 ms | p95=10.91 ms | burst=1/16 | tenant=PASS | tamper=PASS | etag=PASS | restart=PASS."
+      "durationSeconds": 1.847,
+      "details": "[PASS] R8 HTTP integration (loopback): 15/15 passed | p50=1.19 ms | p95=19.88 ms | burst=1/16 | tenant=PASS | tamper=PASS | etag=PASS | restart=PASS."
     },
     {
       "name": "Validator: verify_r9_ai_and_insights.py",
       "status": "PASS",
       "returncode": 0,
-      "durationSeconds": 0.093,
+      "durationSeconds": 0.102,
       "details": "[PASS] R9 AI & Insights QA: grounding=24/24 | pairs=12/PASS | safety=16/16 | uncertainty=8/8 | cohorts=10/10 | secrets=0 | NFC=PASS | live=Pending Live Endpoint."
     },
     {
       "name": "Unit Tests: tests/",
       "status": "PASS",
       "returncode": 0,
-      "durationSeconds": 17.04,
-      "details": "Ran 136 tests in 16.831s"
+      "durationSeconds": 17.043,
+      "details": "Ran 137 tests in 16.834s"
     }
   ],
   "sampleDataMetrics": {
@@ -108,7 +108,7 @@
     "qaMatrixCases": 175,
     "progressPersistenceTests": 8,
     "contentQuality": {
-      "generatedAtUtc": "2026-12-27T13:14:25Z",
+      "generatedAtUtc": "2026-12-27T13:18:01Z",
       "overallStatus": "PASS",
       "totalMcqsAudited": 54,
       "duplicateOptionCount": 0,
@@ -132,8 +132,8 @@
     "coreBundleKB": 156.32,
     "coreBudgetBytes": 512000,
     "withinBudget": true,
-    "totalSampleDataBytes": 300290,
-    "totalSampleDataKB": 293.25,
+    "totalSampleDataBytes": 303538,
+    "totalSampleDataKB": 296.42,
     "externalUrlsFound": 0,
     "teluguUnicodeVerified": true,
     "files": [
@@ -202,8 +202,8 @@
       },
       {
         "file": "sample_data/r11_judge_qa_and_rehearsal.json",
-        "sizeBytes": 17218,
-        "sizeKB": 16.81,
+        "sizeBytes": 20466,
+        "sizeKB": 19.99,
         "externalUrls": 0,
         "role": "Dataset"
       },

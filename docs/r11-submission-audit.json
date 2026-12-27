@@ -1,15 +1,18 @@
 {
   "schemaVersion": "1.1.0",
-  "generatedUtc": "2026-12-27T13:14:45Z",
+  "generatedUtc": "2026-12-27T13:18:21Z",
   "goNoGoStatus": "GO FOR SUBMISSION",
   "overallStatus": "PASS",
   "bundleSource": "ephemeral_clean_room_zip",
-  "bundleSha256": "a913ad2f1aa6b32c54ce813c2fbfbeb7650638c2fc7044e262a6ba7772e89e97",
+  "bundleSha256": "3d8997de42d95315bfaae767f4126c68814326d1b52605780c1afc5a57cfce1d",
   "cleanRoom": {
     "status": "PASS",
+    "zipSlipSafe": true,
+    "zipSlipEntries": 0,
     "htmlChecked": 13,
     "jsonChecked": 32,
     "brokenLinks": 0,
+    "backslashHrefs": 0,
     "externalUrls": 0,
     "pycacheEntries": 0,
     "sensitiveFiles": 0,
@@ -25,13 +28,14 @@
     "details": []
   },
   "evidenceIntegrity": {
-    "total": 16,
-    "verified": 16,
+    "total": 20,
+    "verified": 20,
     "missing": [],
+    "backslashPaths": [],
     "status": "PASS"
   },
   "repoSensitiveFiles": [],
-  "qaCardsTotal": 16,
+  "qaCardsTotal": 20,
   "playbooksTotal": 8,
   "failures": []
 }

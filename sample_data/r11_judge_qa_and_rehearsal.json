@@ -1,8 +1,8 @@
 {
-  "schemaVersion": "1.1.0",
-  "dataset": "VidyaSetu Round 11 Upgraded Clean-Room Submission Audit & Pitch-Day Rehearsal Pack",
+  "schemaVersion": "1.2.0",
+  "dataset": "VidyaSetu Round 11 Enhanced Clean-Room Submission, ZIP-Slip & Pitch Rehearsal Pack",
   "isIllustrativeQaData": true,
-  "dataNotice": "ROUND 11 SUBMISSION REHEARSAL DATA ONLY — 16 evidence-backed Q&A cards with follow-up traps, 8 live-demo recovery playbooks, and submission attribution checklist.",
+  "dataNotice": "ROUND 11 SUBMISSION REHEARSAL DATA ONLY — 20 evidence-backed Q&A cards across 8 categories, 8 live-demo recovery playbooks, and submission attribution checklist.",
   "judgeQaCards": [
     {
       "id": "R11-QA-01",
@@ -163,6 +163,46 @@
       "follow_up_answer": "They run one command (python -B scripts/run_qa_checks.py) or pass --base-url localhost:5000 (with scheme prefix) to verify live Flask endpoints immediately.",
       "evidence_file": "docs/qa-handoff-guide.md",
       "verification_command": "python -B scripts/run_qa_checks.py"
+    },
+    {
+      "id": "R11-QA-17",
+      "category": "Rural Impact",
+      "question": "Why does VidyaSetu prioritize 2G/3G payload budgets and printable study packets?",
+      "concise_answer": "Rural students often share one low-cost smartphone on intermittent 2G/3G connections. Core lessons + quizzes compress to 29.54 KB gzipped (~4.84s on Slow 2G), and study-packet.html prints cleanly as paper revision sheets.",
+      "follow_up_trap": "What if a family has zero smartphone at home during exam week?",
+      "follow_up_answer": "Teachers can print docs/study-packet.html directly via @media print (76 bilingual flashcards + 10 summary sheets) for offline paper revision.",
+      "evidence_file": "docs/study-packet.html",
+      "verification_command": "python -B scripts/generate_study_packet.py"
+    },
+    {
+      "id": "R11-QA-18",
+      "category": "Rural Impact",
+      "question": "How does bilingual English + Telugu parity help first-generation learners?",
+      "concise_answer": "Every Class 8 topic is authored identically in English and Telugu Unicode so students understand scientific concepts in their mother tongue while learning standard English STEM terms.",
+      "follow_up_trap": "Did you verify that English and Telugu quizzes aren't unbalanced or repetitive?",
+      "follow_up_answer": "audit_content_quality.py checks 54 MCQs for zero duplicate options, answer-key balance (max 29.6% per slot), and average Telugu Unicode ratio (0.970).",
+      "evidence_file": "docs/bilingual-content-audit.md",
+      "verification_command": "python -B scripts/audit_content_quality.py"
+    },
+    {
+      "id": "R11-QA-19",
+      "category": "Scalability & Reproducibility",
+      "question": "How can another team or school reproduce your entire QA suite on a fresh machine?",
+      "concise_answer": "Clone the repo and run python -B scripts/run_qa_checks.py — zero pip installs, zero API keys, and zero internet required, completing 14 checks and 136+ unit tests in ~20 seconds.",
+      "follow_up_trap": "Does the suite depend on Windows-specific paths or cached .pyc bytecode?",
+      "follow_up_answer": "No — every script uses pathlib POSIX-safe paths, runs cleanly with Python -B (no .pyc), and Round 11 explicitly rejects Windows backslashes in HTML links and evidence paths.",
+      "evidence_file": "docs/r10-judge-demo-runbook.md",
+      "verification_command": "python -B scripts/run_qa_checks.py"
+    },
+    {
+      "id": "R11-QA-20",
+      "category": "Scalability & Reproducibility",
+      "question": "How would this QA suite scale if you expand from 10 lessons to 500 lessons across Grades 6–10?",
+      "concise_answer": "All validators, schema-drift detectors, and HTML generators are data-driven over lessons.json and quizzes.json, while core bundle budgets can split per grade/subject pack under the 500 KB ceiling.",
+      "follow_up_trap": "Would 500 lessons blow past the 500 KB offline budget?",
+      "follow_up_answer": "Each lesson averages ~12.8 KB raw (~2.4 KB gzipped), so per-grade packs stay well under 500 KB and cache incrementally by offline_cache_priority.",
+      "evidence_file": "docs/requirements.md",
+      "verification_command": "python -B scripts/validate_e2e_integration.py"
     }
   ],
   "recoveryPlaybooks": [

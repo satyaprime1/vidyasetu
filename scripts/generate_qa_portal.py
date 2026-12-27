@@ -14,7 +14,7 @@ RESILIENCE_JSON_PATH = DOCS_DIR / "resilience-check-metrics.json"
 
 PORTAL_ITEMS = [
     ("r10-judge-command-center.html", "Interactive Tools", "R10 Judge Command Center", "Final release freeze banner, R1–R10 progress bar & one-click demo hub."),
-    ("r11-judge-qa-cheatsheet.html", "Interactive Tools", "R11 Judge Q&A Pitch Cockpit", "16 searchable Q&A cards, follow-up traps, 8 playbooks & 3-min timer."),
+    ("r11-judge-qa-cheatsheet.html", "Interactive Tools", "R11 Judge Q&A Pitch Cockpit", "20 searchable Q&A cards, 8 categories, mastery tracker & 3-min timer."),
     ("qa-dashboard.html", "Interactive Tools", "QA Dashboard", "Pass/fail summary, content quality, and low-bandwidth bundle metrics."),
     ("content-preview.html", "Interactive Tools", "Content & Quiz Previewer", "Browse all 10 EN/TE lessons with live search and interactive MCQ checks."),
     ("study-packet.html", "Interactive Tools", "Flashcards & Study Packet", "76 bilingual flip-cards plus printable Class 8 summary sheets."),
