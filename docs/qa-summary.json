@@ -1,5 +1,5 @@
 {
-  "generatedAtUtc": "2026-12-26T23:49:12Z",
+  "generatedAtUtc": "2026-12-27T00:17:24Z",
   "overallStatus": "PASS",
   "checksTotal": 5,
   "checksPassed": 5,
@@ -16,14 +16,14 @@
       "name": "Validator: audit_offline_readiness.py",
       "status": "PASS",
       "returncode": 0,
-      "durationSeconds": 0.045,
+      "durationSeconds": 0.046,
       "details": "[PASS] Offline readiness audit: 5 files, core=160,069 bytes (156.32 KB / 500 KB budget)."
     },
     {
       "name": "Validator: validate_lessons.py",
       "status": "PASS",
       "returncode": 0,
-      "durationSeconds": 0.046,
+      "durationSeconds": 0.048,
       "details": "[PASS] Validated lessons.json (10 lessons, 127316 bytes)."
     },
     {
@@ -37,8 +37,8 @@
       "name": "Unit Tests: tests/",
       "status": "PASS",
       "returncode": 0,
-      "durationSeconds": 0.106,
-      "details": "Ran 42 tests in 0.016s"
+      "durationSeconds": 0.114,
+      "details": "Ran 48 tests in 0.016s"
     }
   ],
   "sampleDataMetrics": {
@@ -52,7 +52,7 @@
     "qaMatrixCases": 99,
     "progressPersistenceTests": 6,
     "contentQuality": {
-      "generatedAtUtc": "2026-12-26T23:49:12Z",
+      "generatedAtUtc": "2026-12-27T00:17:24Z",
       "overallStatus": "PASS",
       "totalMcqsAudited": 54,
       "duplicateOptionCount": 0,

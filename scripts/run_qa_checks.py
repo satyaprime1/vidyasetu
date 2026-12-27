@@ -22,6 +22,7 @@ def discover_checks():
         "generate_qa_dashboard.py",
         "generate_content_preview.py",
         "generate_study_packet.py",
+        "simulate_student_journey.py",
     }
     for script in sorted(SCRIPTS_DIR.glob("*.py")):
         if script.name in excluded:
@@ -187,7 +188,13 @@ def main():
 
     c_cnt, s_cnt = generate_study_packet.generate_study_packet()
     print(f"Study packet written to: docs/study-packet.html ({c_cnt} flashcards, {s_cnt} sheets)")
-    sys.exit(1 if failures or dash_summary["overallStatus"] != "PASS" else 0)
+
+    import simulate_student_journey
+
+    sim_results = simulate_student_journey.run_and_write_reports()
+    print(f"E2E simulation written to: docs/e2e-simulation-report.md ({sim_results['overallStatus']})")
+    sim_failed = sim_results["overallStatus"] != "PASS"
+    sys.exit(1 if failures or dash_summary["overallStatus"] != "PASS" or sim_failed else 0)
 
 
 if __name__ == "__main__":

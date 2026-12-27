@@ -1,0 +1,76 @@
+{
+  "generatedAtUtc": "2026-12-27T00:17:24Z",
+  "overallStatus": "PASS",
+  "vaultSummary": {
+    "totalLessons": 10,
+    "totalQuizBankItems": 24,
+    "totalBytes": 158555,
+    "totalKB": 154.84
+  },
+  "queuedEventCount": 10,
+  "syncSummary": {
+    "acceptedCount": 7,
+    "deduplicatedCount": 2,
+    "conflictedCount": 1,
+    "rejectedCount": 1,
+    "acceptedEventIds": [
+      "sim-evt-001",
+      "sim-evt-003",
+      "sim-evt-002",
+      "sim-evt-004",
+      "sim-quiz-001",
+      "sim-quiz-002",
+      "sim-quiz-003"
+    ],
+    "deduplicatedEventIds": [
+      "sim-evt-002",
+      "sim-quiz-002"
+    ],
+    "conflicts": [
+      {
+        "event_id": "sim-evt-003",
+        "lesson_id": "SCI-G8-EN-001",
+        "kept": "completed",
+        "ignored": "in_progress",
+        "reason": "Monotonic precedence preserved higher status."
+      }
+    ],
+    "rejectedReasons": [
+      "Missing or empty 'event_id'."
+    ]
+  },
+  "learningInsights": {
+    "totalLessons": 10,
+    "completedCount": 4,
+    "inProgressCount": 1,
+    "completedLessonIds": [
+      "EVS-G8-TE-001",
+      "SCI-G8-EN-001",
+      "SCI-G8-EN-002",
+      "SCI-G8-TE-001"
+    ],
+    "inProgressLessonIds": [
+      "MATH-G8-EN-001"
+    ],
+    "completionPercent": 40.0,
+    "perTopicAccuracyPercent": {
+      "Linear Equations": 33.33,
+      "Photosynthesis and Plant Nutrition (Advanced)": 66.67,
+      "నీటి సంరక్షణ (Water Conservation)": 100.0
+    },
+    "weakTopicsNeedingRevision": [
+      "Linear Equations",
+      "Photosynthesis and Plant Nutrition (Advanced)"
+    ],
+    "teluguUnicodePreserved": true
+  },
+  "invariants": {
+    "vaultLoaded": true,
+    "duplicatesSuppressed": true,
+    "conflictsResolvedDeterministically": true,
+    "malformedRejectedSafely": true,
+    "completionPercentClamped": true,
+    "teluguUnicodePreserved": true,
+    "weakTopicsFlagged": true
+  }
+}
