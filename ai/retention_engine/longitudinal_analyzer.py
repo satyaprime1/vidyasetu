@@ -33,6 +33,11 @@ def parse_timestamp(value: Any, default: datetime | None = None) -> datetime | N
     return default
 
 
+def normalize_topic_key(topic: Any) -> str:
+    """Return canonical lowercase key for topic lookups."""
+    return str(topic or "General").strip().lower()
+
+
 def _extract_topic(record: dict[str, Any]) -> str:
     return str(
         record.get("topic")

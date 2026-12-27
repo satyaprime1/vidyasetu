@@ -131,6 +131,15 @@ class TestRound6AssessmentIntelligence(unittest.TestCase):
         phases = {s["topic"]: s["phase"] for s in res["preparation_plan"]["study_sequence"]}
         self.assertEqual(phases.get("Voltage"), "confidence_recalibration")
 
+        sub_attempts = AssessmentIntelligenceEngine.subjective_evaluations_to_attempts(
+            [{"status": "evaluated", "question": "Define voltage.", "marks_awarded": 1.5, "max_marks": 2.0}],
+            topic_by_question={"Define voltage.": "Voltage"},
+            timestamp="2026-12-27T09:00:00+00:00",
+        )
+        self.assertEqual(len(sub_attempts), 1)
+        self.assertEqual(sub_attempts[0]["topic"], "Voltage")
+        self.assertEqual(sub_attempts[0]["score"], 1.5)
+
 
 if __name__ == "__main__":
     unittest.main()

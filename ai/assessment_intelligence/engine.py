@@ -58,3 +58,26 @@ class AssessmentIntelligenceEngine:
             },
             "confidence_calibration": calibration,
         }
+
+    @staticmethod
+    def subjective_evaluations_to_attempts(
+        evaluated_answers: list[dict[str, Any]],
+        *,
+        topic_by_question: dict[str, str] | None = None,
+        timestamp: str | None = None,
+    ) -> list[dict[str, Any]]:
+        """Convert evaluated subjective responses into quiz_attempts records for readiness."""
+        topic_map = topic_by_question or {}
+        attempts: list[dict[str, Any]] = []
+        for ans in evaluated_answers:
+            if ans.get("status") != "evaluated" or ans.get("marks_awarded") is None:
+                continue
+            q = str(ans.get("question") or "")
+            topic = str(ans.get("topic") or topic_map.get(q) or "General")
+            attempts.append({
+                "topic": topic,
+                "score": float(ans["marks_awarded"]),
+                "total": float(ans["max_marks"]),
+                "timestamp": timestamp,
+            })
+        return attempts

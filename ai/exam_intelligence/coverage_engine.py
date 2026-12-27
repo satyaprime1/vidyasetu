@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from ai.retention_engine.longitudinal_analyzer import normalize_topic_key
+
 COVERAGE_STATUSES = (
     "Not Started",
     "In Progress",
@@ -89,11 +91,11 @@ def analyze_syllabus_coverage(
 ) -> dict[str, Any]:
     """Compute topic-level and chapter-level syllabus coverage."""
     profiles_by_topic = {
-        cp["topic"].strip().lower(): cp
+        normalize_topic_key(cp["topic"]): cp
         for cp in longitudinal_profile.get("concept_profiles", [])
     }
     preds_by_topic = {
-        p["topic"].strip().lower(): p
+        normalize_topic_key(p["topic"]): p
         for p in retention_predictions.get("predictions", [])
     }
 
@@ -113,8 +115,8 @@ def analyze_syllabus_coverage(
                 completed_lessons.add(k)
 
     weak_or_declining = {
-        cp["topic"].strip().lower()
-        for cp in longitudinal_profile.get("concept_profiles", [])
+        topic_key
+        for topic_key, cp in profiles_by_topic.items()
         if cp.get("state") in ("retention_decline", "requires_reassessment")
         or (cp.get("attempt_count", 0) >= 2 and cp.get("recent_accuracy_percent", 0.0) < 65.0)
     }

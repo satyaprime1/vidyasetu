@@ -15,6 +15,8 @@ from ai.exam_intelligence.readiness_evaluator import evaluate_exam_readiness
 from ai.exam_intelligence.readiness_explainer import explain_readiness_gaps
 from ai.exam_intelligence.syllabus_analyzer import analyze_syllabus
 from ai.retention_engine.engine import RetentionIntelligenceEngine
+from ai.retention_engine.longitudinal_analyzer import analyze_longitudinal_history
+from ai.retention_engine.retention_predictor import predict_retention_for_profile
 
 
 class ExamReadinessEngine:
@@ -135,23 +137,24 @@ class ExamReadinessEngine:
         prior_quiz_attempts: list[dict[str, Any]] | None = None,
         revision_history: list[dict[str, Any]] | None = None,
         progress_records: list[dict[str, Any]] | None = None,
+        confidence_records: list[dict[str, Any]] | None = None,
         reference_time: datetime | str | None = None,
         time_spent_minutes: float | None = None,
     ) -> dict[str, Any]:
         """Analyze completed mock exam and recompute updated readiness and study plan."""
         syllabus_data = analyze_syllabus(syllabus, subject=subject, graph=self.graph)
-        pre_ret = self.retention_engine.run(
+        pre_longitudinal = analyze_longitudinal_history(
             quiz_attempts=prior_quiz_attempts,
             revision_history=revision_history,
             progress_records=progress_records,
             reference_time=reference_time,
-            include_active_recall=False,
         )
+        pre_predictions = predict_retention_for_profile(pre_longitudinal)
         performance = analyze_mock_exam_performance(
             questions_with_answers,
             submitted_answers,
             syllabus_data=syllabus_data,
-            retention_predictions=pre_ret["retention_predictions"],
+            retention_predictions=pre_predictions,
             time_spent_minutes=time_spent_minutes,
         )
 
@@ -159,7 +162,7 @@ class ExamReadinessEngine:
         ts = (
             reference_time.isoformat()
             if isinstance(reference_time, datetime)
-            else str(reference_time or pre_ret["longitudinal_profile"]["reference_time"])
+            else str(reference_time or pre_longitudinal["reference_time"])
         )
         updated_attempts = list(prior_quiz_attempts or [])
         for topic, stats in performance["topic_performance"].items():
@@ -177,6 +180,7 @@ class ExamReadinessEngine:
             revision_history=revision_history,
             progress_records=progress_records,
             mock_exam_history=[{"percentage": performance["percentage"]}],
+            confidence_records=confidence_records,
             reference_time=reference_time,
             include_mock_exam=False,
         )
