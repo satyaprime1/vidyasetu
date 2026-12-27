@@ -1,0 +1,46 @@
+# Dependencies
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Backend runtime artifacts
+backend/backups/
+backend/*.db-shm
+backend/*.db-wal
+
+# Production build
+dist/
+build/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.local
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Test and coverage artifacts
+coverage/
+.nyc_output/
+playwright-report/
+test-results/
+
+# Temporary reports and generated audit artifacts
+*.tmp
+*.bak
+audit-output/
+temp-reports/
+generated-reports/
+
+# Editor and operating system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
