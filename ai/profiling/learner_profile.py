@@ -72,9 +72,18 @@ def build_learner_profile(
         if isinstance(r, dict) and r.get("lesson_id") and str(r.get("status") or "").lower() != "completed"
     ]
 
+    all_scores = [s for scores in topic_scores.values() for s in scores]
+    if len(all_scores) < 2:
+        learning_consistency = "insufficient_data"
+    elif (max(all_scores) - min(all_scores)) <= 20.0:
+        learning_consistency = "consistent"
+    else:
+        learning_consistency = "variable"
+
     return {
         "topic_profiles": topic_profiles,
         "completed_lessons": completed_lessons,
         "incomplete_lessons": incomplete_lessons,
         "total_quiz_attempts": len(attempts),
+        "learning_consistency": learning_consistency,
     }

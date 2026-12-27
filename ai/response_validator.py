@@ -84,6 +84,8 @@ def validate_mcq_list(items: Any) -> list[dict[str, Any]]:
         if not isinstance(options, list) or len(options) != 4 or any(not str(o).strip() for o in options):
             raise ValueError(f"Question {idx} must have exactly 4 non-empty options.")
         clean_options = [str(o).strip() for o in options]
+        if len({o.lower() for o in clean_options}) != 4:
+            raise ValueError(f"Question {idx} options must be 4 distinct choices.")
 
         if not isinstance(correct_answer, str) or correct_answer.strip() not in clean_options:
             raise ValueError(f"Question {idx} 'correct_answer' must match one of the 4 options.")

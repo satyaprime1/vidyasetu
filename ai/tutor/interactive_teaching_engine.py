@@ -41,6 +41,25 @@ class TeachingSession:
         return self.current_stage
 
 
+_STRUGGLE_PHRASES = (
+    "don't know",
+    "do not know",
+    "confused",
+    "didn't understand",
+    "did not understand",
+    "not clear",
+    "explain again",
+    "easier",
+    "అర్థం కాలేదు",
+    "తెలియదు",
+)
+
+
+def _detect_student_struggle(student_input: str) -> bool:
+    clean = (student_input or "").strip().lower()
+    return any(phrase in clean for phrase in _STRUGGLE_PHRASES)
+
+
 class InteractiveTeachingEngine:
     """Coordinates multi-stage interactive teaching without resending full history."""
 
@@ -63,6 +82,7 @@ class InteractiveTeachingEngine:
         if clean_input:
             session.student_responses.append(clean_input)
 
+        inferred_struggle = student_struggling or _detect_student_struggle(clean_input)
         stage = session.current_stage
         compact_history = (
             [{"role": "assistant", "content": session.previous_explanation[:250]}]
@@ -75,8 +95,8 @@ class InteractiveTeachingEngine:
             language=session.language,
             socratic_mode=(stage in {"intro", "step_by_step", "checkpoint"} and not direct_answer_requested),
             direct_answer_requested=direct_answer_requested,
-            student_struggling=student_struggling,
-            adaptation_strategy="simplify" if student_struggling else "smaller_steps",
+            student_struggling=inferred_struggle,
+            adaptation_strategy="simplify" if inferred_struggle else "smaller_steps",
             lesson_id=session.lesson_id,
             lesson_content=session.lesson_content,
             subject=session.subject,
@@ -85,13 +105,15 @@ class InteractiveTeachingEngine:
             downloaded_lessons=downloaded_lessons,
         )
 
+        understanding_verified = False
         if result.get("success"):
             session.previous_explanation = str(result.get("response") or "")
-            if stage in {"checkpoint", "verification"}:
+            if stage in {"checkpoint", "verification"} and not inferred_struggle and bool(clean_input):
+                understanding_verified = True
                 session.understanding_checkpoints.append(
                     {"stage": stage, "student_response": clean_input}
                 )
-            if not student_struggling:
+            if not inferred_struggle:
                 session.advance_stage()
 
         return {
@@ -99,5 +121,6 @@ class InteractiveTeachingEngine:
             "topic": session.topic,
             "teaching_stage": stage,
             "next_stage": session.current_stage,
+            "understanding_verified": understanding_verified,
             "checkpoints_completed": len(session.understanding_checkpoints),
         }

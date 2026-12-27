@@ -108,7 +108,7 @@ def resolve_offline_hierarchy(
             model="offline-local",
         )
 
-    # 4a. Predefined Telugu and English explanations
+    # 4. Predefined educational explanation
     predefined = find_predefined_explanation(question=question, language=language)
     if predefined is not None:
         return build_success_response(
@@ -119,7 +119,7 @@ def resolve_offline_hierarchy(
             model="offline-predefined",
         )
 
-    # 4b. Keyword/rule-based learning assistance
+    # 5. Keyword-based learning assistance
     rule_guide = rule_based_offline_help(
         question=question,
         language=language,
@@ -134,5 +134,5 @@ def resolve_offline_hierarchy(
             model="offline-rules",
         )
 
-    # 5. Clear unavailable-answer signal
+    # 6. Clear unavailable-answer signal
     return None
