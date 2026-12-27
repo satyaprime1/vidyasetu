@@ -6,8 +6,19 @@ import re
 from typing import Any
 
 
+_STOP_WORDS = {
+    "what", "when", "where", "which", "who", "whom", "whose", "why", "how",
+    "this", "that", "these", "those", "with", "from", "into", "about", "does",
+    "are", "was", "were", "have", "has", "had", "the", "and", "for", "you",
+}
+
+
 def _tokens(text: str) -> set[str]:
-    return {tok for tok in re.findall(r"[\w\u0C00-\u0C7F]+", (text or "").lower()) if len(tok) >= 2}
+    return {
+        tok
+        for tok in re.findall(r"[\w\u0C00-\u0C7F]+", (text or "").lower())
+        if len(tok) >= 3 and tok not in _STOP_WORDS
+    }
 
 
 def rank_lesson_matches(

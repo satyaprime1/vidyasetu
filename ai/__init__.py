@@ -23,12 +23,19 @@ from .evaluation import (
 )
 from .evaluation_runner import run_evaluation_suite
 from .gemini_service import GeminiResult, GeminiService
+from .grounding import ground_answer_in_lesson
 from .language import adapt_explanation_style
 from .language_handler import (
     LanguageResolution,
     check_output_language_consistency,
     detect_language,
     resolve_language,
+)
+from .learning_intelligence import (
+    LearningIntelligenceEngine,
+    classify_mastery_stage,
+    generate_diagnostic_assessment,
+    measure_learning_improvement,
 )
 from .misconceptions import (
     analyze_error_patterns,
@@ -90,6 +97,7 @@ __all__ = [
     "GuidedLearningEngine",
     "LanguageResolution",
     "LearningContext",
+    "LearningIntelligenceEngine",
     "MAX_CONVERSATION_TURNS",
     "PROMPT_TYPES",
     "REPRESENTATIVE_BENCHMARK_QUESTIONS",
@@ -115,6 +123,7 @@ __all__ = [
     "check_output_language_consistency",
     "check_repeated_consistency",
     "classify_gemini_exception",
+    "classify_mastery_stage",
     "compute_performance_trend",
     "detect_language",
     "detect_misconceptions",
@@ -125,14 +134,17 @@ __all__ = [
     "find_predefined_explanation",
     "format_terminology_hint",
     "generate_corrective_explanation",
+    "generate_diagnostic_assessment",
     "generate_learning_path",
     "generate_offline_revision_notes",
     "get_ai_config",
     "get_offline_quiz",
     "grade_quiz_attempt",
+    "ground_answer_in_lesson",
     "is_ambiguous_question",
     "load_educational_terms",
     "measure_latency",
+    "measure_learning_improvement",
     "normalize_prompt_type",
     "parse_json_strict",
     "parse_practice_questions",
