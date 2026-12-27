@@ -1,6 +1,6 @@
 # VidyaSetu – QA Mutation & Resilience Report
 
-- **Generated (UTC):** `2026-12-27T06:58:24Z`
+- **Generated (UTC):** `2026-12-27T07:21:11Z`
 - **Overall Result:** `PASS` (`8/8` mutation checks passed)
 - **Safety:** All faults injected inside isolated `tempfile` directories; real `sample_data/` files never modified.
 

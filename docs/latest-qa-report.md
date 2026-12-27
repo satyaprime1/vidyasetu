@@ -1,6 +1,6 @@
 # VidyaSetu – Latest Automated QA Report
 
-- **Generated (UTC):** `2026-12-27T06:58:13Z`
+- **Generated (UTC):** `2026-12-27T07:20:54Z`
 - **Runner:** `scripts/run_qa_checks.py`
 - **Overall Result:** `PASS` (12/12 checks passed)
 
@@ -8,18 +8,18 @@
 
 | Check Name | Status | Exit Code | Duration (s) | Details |
 | :--- | :--- | :--- | :--- | :--- |
-| Validator: audit_a11y_and_performance.py | PASS | 0 | 0.093 | [PASS] A11y & Perf audit: 10 HTML files, 12 JSON files | core=156.32 KB raw / 29.54 KB gz (2G=4.84s, 3G=0.60s). |
-| Validator: audit_ai_eval_bank.py | PASS | 0 | 0.045 | [PASS] AI eval bank audit: 30 scenarios (en=17, te=13, grounded=20, fallback=5, edge=5). |
-| Validator: audit_content_quality.py | PASS | 0 | 0.047 | [PASS] Content quality audit: 54 MCQs, 0 dup options, balance max=29.6%, avg TE ratio=0.970. |
-| Validator: audit_offline_readiness.py | PASS | 0 | 0.049 | [PASS] Offline readiness audit: 12 files, core=160,069 bytes (156.32 KB / 500 KB budget). |
-| Validator: audit_pwa_readiness.py | PASS | 0 | 0.042 | [PASS] PWA readiness audit (fixture_dry_run): Live frontend PWA files: Pending Frontend Merge (dry-run fixture checks executed). |
-| Validator: validate_e2e_integration.py | PASS | 0 | 0.054 | [PASS] R6 E2E integration: 5 scenarios, 4 lesson refs, 10 quiz refs, 1 dup check, 2 TE checks. |
+| Validator: audit_a11y_and_performance.py | PASS | 0 | 0.117 | [PASS] A11y & Perf audit: 10 HTML files, 12 JSON files | core=156.32 KB raw / 29.54 KB gz (2G=4.84s, 3G=0.60s). |
+| Validator: audit_ai_eval_bank.py | PASS | 0 | 0.049 | [PASS] AI eval bank audit: 30 scenarios (en=17, te=13, grounded=20, fallback=5, edge=5). |
+| Validator: audit_content_quality.py | PASS | 0 | 0.052 | [PASS] Content quality audit: 54 MCQs, 0 dup options, balance max=29.6%, avg TE ratio=0.970. |
+| Validator: audit_offline_readiness.py | PASS | 0 | 0.052 | [PASS] Offline readiness audit: 12 files, core=160,069 bytes (156.32 KB / 500 KB budget). |
+| Validator: audit_pwa_readiness.py | PASS | 0 | 0.052 | [PASS] PWA readiness audit (fixture_dry_run): Live frontend PWA files: Pending Frontend Merge (dry-run fixture checks executed). |
+| Validator: validate_e2e_integration.py | PASS | 0 | 0.085 | [PASS] R6 E2E integration: 5 scenarios, 4 lesson refs, 10 quiz refs, 1 dup check, 2 TE checks. |
 | Validator: validate_lessons.py | PASS | 0 | 0.048 | [PASS] Validated lessons.json (10 lessons, 127316 bytes). |
-| Validator: validate_progress_state.py | PASS | 0 | 0.044 | [PASS] Progress state validation: 7 scenarios, 7 lesson refs, 3 quiz refs, 2 duplicate event_ids caught, 2 Telugu notes verified. |
-| Validator: validate_quizzes.py | PASS | 0 | 0.043 | [PASS] Validated quizzes.json (24 questions, 31239 bytes). |
-| Validator: verify_r7_conflict_sync.py | PASS | 0 | 0.091 | [PASS] R7 conflict-safe sync: 10/10 checks passed | convergence=100/100 | live=Pending Backend URL. |
-| Validator: verify_r8_live_integration.py | PASS | 0 | 0.655 | [PASS] R8 HTTP integration (loopback): 14/14 passed | p50=0.58 ms | p95=13.05 ms | burst=1/10 mutated (PASS) | readiness=Loopback Ready (Pending Backend Merge). |
-| Unit Tests: tests/ | PASS | 0 | 9.497 | Ran 107 tests in 9.308s |
+| Validator: validate_progress_state.py | PASS | 0 | 0.053 | [PASS] Progress state validation: 7 scenarios, 7 lesson refs, 3 quiz refs, 2 duplicate event_ids caught, 2 Telugu notes verified. |
+| Validator: validate_quizzes.py | PASS | 0 | 0.050 | [PASS] Validated quizzes.json (24 questions, 31239 bytes). |
+| Validator: verify_r7_conflict_sync.py | PASS | 0 | 0.135 | [PASS] R7 conflict-safe sync: 10/10 checks passed | convergence=100/100 | live=Pending Backend URL. |
+| Validator: verify_r8_live_integration.py | PASS | 0 | 1.830 | [PASS] R8 HTTP integration (loopback): 15/15 passed | p50=0.82 ms | p95=25.32 ms | burst=1/16 | tenant=PASS | tamper=PASS | etag=PASS | restart=PASS. |
+| Unit Tests: tests/ | PASS | 0 | 15.186 | Ran 109 tests in 14.952s |
 
 ## 2. Low-Bandwidth Payload Audit (`sample_data/*.json`)
 
@@ -35,9 +35,9 @@
 | `sample_data/qa_sync_fixtures.json` | 4,575 | 4.47 KB | QA sync fixtures |
 | `sample_data/quizzes.json` | 31,239 | 30.51 KB | 24 questions |
 | `sample_data/r7_sync_edge_cases.json` | 12,509 | 12.22 KB | JSON payload |
-| `sample_data/r8_live_integration_matrix.json` | 12,464 | 12.17 KB | JSON payload |
+| `sample_data/r8_live_integration_matrix.json` | 15,269 | 14.91 KB | JSON payload |
 | `sample_data/sync_stress_scenarios.json` | 17,317 | 16.91 KB | JSON payload |
-| **Total** | **252,335** | **246.42 KB** | Offline-ready UTF-8 JSON |
+| **Total** | **255,140** | **249.16 KB** | Offline-ready UTF-8 JSON |
 
 ## 3. Raw Check Outputs
 
@@ -76,10 +76,10 @@ sample_data/pwa_audit_fixtures.json         1,608       1.57      1     PASS
 sample_data/qa_sync_fixtures.json           4,575       4.47      0     PASS
 sample_data/quizzes.json                   31,239      30.51      0     PASS
 sample_data/r7_sync_edge_cases.json        12,509      12.22      0     PASS
-sample_data/r8_live_integration_matrix.json     12,464      12.17      0     PASS
+sample_data/r8_live_integration_matrix.json     15,269      14.91      0     PASS
 sample_data/sync_stress_scenarios.json     17,317      16.91      0     PASS
 --------------------------------------------------------------------------
-Total sample_data/ footprint: 252,335 bytes (246.42 KB)
+Total sample_data/ footprint: 255,140 bytes (249.16 KB)
 Metrics saved to: docs\offline-readiness-metrics.json
 ```
 
@@ -134,7 +134,7 @@ JSON: docs\r7-sync-metrics.json | MD: docs\r7-sync-qa-report.md
 
 ### Validator: verify_r8_live_integration.py
 ```text
-[PASS] R8 HTTP integration (loopback): 14/14 passed | p50=0.58 ms | p95=13.05 ms | burst=1/10 mutated (PASS) | readiness=Loopback Ready (Pending Backend Merge).
+[PASS] R8 HTTP integration (loopback): 15/15 passed | p50=0.82 ms | p95=25.32 ms | burst=1/16 | tenant=PASS | tamper=PASS | etag=PASS | restart=PASS.
 ```
 
 ### Unit Tests: tests/
@@ -226,11 +226,13 @@ test_same_millisecond_timestamp_ties_resolve_deterministically (test_r7_conflict
 test_telugu_nfc_and_nfd_normalize_identically (test_r7_conflict_sync.TestR7ConflictSync.test_telugu_nfc_and_nfd_normalize_identically) ... ok
 test_truncated_checkpoint_recovers_safely (test_r7_conflict_sync.TestR7ConflictSync.test_truncated_checkpoint_recovers_safely) ... ok
 test_unreachable_base_url_returns_diagnostic_and_bug_draft (test_r7_conflict_sync.TestR7ConflictSync.test_unreachable_base_url_returns_diagnostic_and_bug_draft) ... ok
-test_10_thread_concurrent_duplicate_sync_burst_mutates_once (test_r8_live_integration.TestR8LiveIntegration.test_10_thread_concurrent_duplicate_sync_burst_mutates_once) ... ok
+test_12_thread_concurrent_duplicate_sync_burst_mutates_once (test_r8_live_integration.TestR8LiveIntegration.test_12_thread_concurrent_duplicate_sync_burst_mutates_once) ... ok
+test_429_retry_after_and_503_recover_cleanly_over_http (test_r8_live_integration.TestR8LiveIntegration.test_429_retry_after_and_503_recover_cleanly_over_http) ... ok
 test_get_lessons_preserves_telugu_unicode_over_http (test_r8_live_integration.TestR8LiveIntegration.test_get_lessons_preserves_telugu_unicode_over_http) ... ok
 test_loopback_suite_full_journey_and_headers_pass (test_r8_live_integration.TestR8LiveIntegration.test_loopback_suite_full_journey_and_headers_pass) ... ok
-test_malformed_json_missing_fields_and_405_return_clean_4xx_json (test_r8_live_integration.TestR8LiveIntegration.test_malformed_json_missing_fields_and_405_return_clean_4xx_json) ... ok
-test_schema_drift_detector_flags_missing_keys_and_wrong_types (test_r8_live_integration.TestR8LiveIntegration.test_schema_drift_detector_flags_missing_keys_and_wrong_types) ... ok
+test_malformed_json_missing_fields_oversized_and_405_return_4xx (test_r8_live_integration.TestR8LiveIntegration.test_malformed_json_missing_fields_oversized_and_405_return_4xx) ... ok
+test_restart_durability_preserves_telugu_note_and_quiz_score (test_r8_live_integration.TestR8LiveIntegration.test_restart_durability_preserves_telugu_note_and_quiz_score) ... ok
+test_schema_drift_and_contract_fingerprint_detect_changes (test_r8_live_integration.TestR8LiveIntegration.test_schema_drift_and_contract_fingerprint_detect_changes) ... ok
 test_stateful_journey_updates_insights_accurately (test_r8_live_integration.TestR8LiveIntegration.test_stateful_journey_updates_insights_accurately) ... ok
 test_unreachable_live_base_url_fails_gracefully_with_bug_draft (test_r8_live_integration.TestR8LiveIntegration.test_unreachable_live_base_url_fails_gracefully_with_bug_draft) ... ok
 test_xss_script_payload_returned_safely_as_json (test_r8_live_integration.TestR8LiveIntegration.test_xss_script_payload_returned_safely_as_json) ... ok
@@ -248,7 +250,7 @@ test_resending_synced_batch_produces_zero_new_mutations (test_sync_stress_reconc
 test_telugu_unicode_notes_survive_queue_retry_reconciliation (test_sync_stress_reconciliation.TestSyncStressReconciliation.test_telugu_unicode_notes_survive_queue_retry_reconciliation) ... ok
 
 ----------------------------------------------------------------------
-Ran 107 tests in 9.308s
+Ran 109 tests in 14.952s
 
 OK
 ```

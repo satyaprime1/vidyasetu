@@ -38,7 +38,7 @@ PORTAL_ITEMS = [
     ("judge-qa-evidence-pack.md", "Demo Guides", "Judge QA Evidence Pack", "1-page verified QA summary for the final hackathon pitch."),
     ("demo-and-testing-runbook.md", "Demo Guides", "Demo & Testing Runbook", "Step-by-step live demo script and Wi-Fi/AI fallback plan."),
     ("qa-handoff-guide.md", "Demo Guides", "Team QA Handoff Guide", "Quick integration instructions for Satya, Charan, and Nihitha."),
-    ("qa-test-matrix.md", "Demo Guides", "127-Case QA Test Matrix", "Full end-to-end test matrix mapped to requirements and owners."),
+    ("qa-test-matrix.md", "Demo Guides", "131-Case QA Test Matrix", "Full end-to-end test matrix mapped to requirements and owners."),
     ("traceability-matrix.md", "Demo Guides", "Requirement Traceability", "Maps every FR/NFR requirement to test IDs and validation status."),
     ("accessibility-usability-checklist.md", "Demo Guides", "Accessibility Checklist", "Mobile 360px, Telugu typography, contrast, keyboard, and ARIA checks."),
     ("known-risks-and-mitigations.md", "Demo Guides", "Known Risks & Mitigations", "Top 10 hackathon demo risks and pre-judging checks."),

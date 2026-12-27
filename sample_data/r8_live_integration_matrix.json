@@ -1,29 +1,76 @@
 {
-  "schemaVersion": "1.1.0",
-  "dataset": "VidyaSetu Round 8 Upgraded Live Integration, Concurrency & Security Matrix",
+  "schemaVersion": "1.3.0",
+  "dataset": "VidyaSetu Round 8 Maximum-Strength Live Integration Matrix",
   "isRound8QaMatrix": true,
   "isIllustrativeSample": true,
   "contentNotice": "Round 8 QA integration expectations only — used by verify_r8_live_integration.py in both loopback reference mode and live Flask backend mode. Zero external URLs.",
   "corsTestOrigin": "localhost:5173",
   "expectedContentType": "application/json",
   "expectedCharset": "utf-8",
+  "noteMaxChars": 10000,
+  "retryRecovery": {
+    "endpoint": "/api/sync",
+    "maxRetries": 4,
+    "backoffCapSeconds": 2.0,
+    "event_id": "r8-retry-429-503-001",
+    "lesson_id": "SCI-G8-TE-001",
+    "status": "completed",
+    "note": "పునఃప్రయత్నం తర్వాత సేవ్ అయింది.",
+    "timestamp_utc": "2026-12-27T07:10:00Z"
+  },
+  "tenantIsolation": {
+    "studentA": "student_qa_a",
+    "studentB": "student_qa_b",
+    "event_id": "r8-tenant-a-001",
+    "lesson_id": "EVS-G8-EN-001",
+    "note": "తెలుగు నోట్ కేవలం Student A మాత్రమే చూడాలి.",
+    "timestamp_utc": "2026-12-27T07:15:00Z"
+  },
+  "tamperedReplay": {
+    "event_id": "r8-tamper-001",
+    "lesson_id": "MATH-G8-TE-001",
+    "original_score": 2,
+    "tampered_score": 3,
+    "max_score": 3,
+    "original_note": "అసలు మార్కులు 2/3.",
+    "tampered_note": "మార్చిన మార్కులు 3/3.",
+    "timestamp_utc": "2026-12-27T07:16:00Z"
+  },
+  "etagGzipCheck": {
+    "path": "/api/lessons"
+  },
+  "timeoutCheck": {
+    "path": "/api/insights",
+    "clientTimeoutSec": 0.15,
+    "serverDelaySec": 0.5
+  },
   "concurrentBurst": {
-    "workers": 10,
+    "workers": 16,
     "event_id": "r8-burst-dup-001",
     "lesson_id": "EVS-G8-TE-001",
     "status": "completed",
-    "note": "నీటి సంరక్షణ పాఠం (concurrent burst).",
+    "note": "నీటి సంరక్షణ పాఠం (16-thread burst).",
     "timestamp_utc": "2026-12-27T07:00:00Z",
     "expected_accepted": 1,
-    "expected_deduplicated": 9
+    "expected_deduplicated": 15
+  },
+  "restartDurability": {
+    "event_id": "r8-restart-persist-001",
+    "lesson_id": "SCI-G8-TE-002",
+    "status": "completed",
+    "score": 3,
+    "max_score": 3,
+    "note": "రీస్టార్ట్ తర్వాత కూడా తెలుగు నోట్ సురక్షితం.",
+    "timestamp_utc": "2026-12-27T07:12:00Z"
   },
   "journeySteps": [
     {"step": 1, "label": "Lessons", "caseId": "R8-HTTP-01"},
     {"step": 2, "label": "Detail", "caseId": "R8-HTTP-02"},
     {"step": 3, "label": "Progress", "caseId": "R8-HTTP-04"},
     {"step": 4, "label": "Sync", "caseId": "R8-HTTP-06"},
-    {"step": 5, "label": "Insights", "caseId": "R8-HTTP-07"},
-    {"step": 6, "label": "Assistant", "caseId": "R8-HTTP-08"}
+    {"step": 5, "label": "Restart", "caseId": "R8-RESTART"},
+    {"step": 6, "label": "Insights", "caseId": "R8-HTTP-07"},
+    {"step": 7, "label": "Assistant", "caseId": "R8-HTTP-08"}
   ],
   "cases": [
     {
@@ -43,6 +90,7 @@
       "check_bilingual_parity": true,
       "max_latency_ms": 500,
       "p95_budget_ms": 600,
+      "max_gzip_kb": 40.0,
       "description": "Returns all 10 Class 8 lessons (5 EN + 5 TE) with valid UTF-8 Telugu Unicode and matching bilingual counts."
     },
     {
@@ -61,6 +109,7 @@
       "check_telugu_unicode": true,
       "max_latency_ms": 400,
       "p95_budget_ms": 500,
+      "max_gzip_kb": 12.0,
       "description": "Returns Telugu photosynthesis lesson preserving U+0C00-U+0C7F script over real TCP/IP."
     },
     {
@@ -78,6 +127,7 @@
       "check_nosniff": true,
       "max_latency_ms": 400,
       "p95_budget_ms": 500,
+      "max_gzip_kb": 2.0,
       "description": "Nonexistent lesson ID must return structured JSON 404 (never 500 or HTML traceback)."
     },
     {
@@ -104,6 +154,7 @@
       "check_nosniff": true,
       "max_latency_ms": 500,
       "p95_budget_ms": 600,
+      "max_gzip_kb": 2.0,
       "description": "Accepts valid lesson completion and quiz score payload atomically."
     },
     {
@@ -125,6 +176,7 @@
       "check_nosniff": true,
       "max_latency_ms": 400,
       "p95_budget_ms": 500,
+      "max_gzip_kb": 2.0,
       "description": "Rejects missing event_id/lesson_id and negative quiz scores with clean HTTP 400 JSON."
     },
     {
@@ -165,6 +217,7 @@
       "check_idempotency_replay": true,
       "max_latency_ms": 800,
       "p95_budget_ms": 950,
+      "max_gzip_kb": 2.0,
       "description": "First call accepts 1 valid Telugu event and isolates 1 bad record. Next 2 replays skip duplicate with zero extra mutations."
     },
     {
@@ -188,6 +241,7 @@
       "check_insights_bounds": true,
       "max_latency_ms": 500,
       "p95_budget_ms": 600,
+      "max_gzip_kb": 2.0,
       "description": "Verifies completion_percent and quiz_accuracy_percent stay clamped in [0, 100] and weak_topics reflects synced quiz attempts."
     },
     {
@@ -211,6 +265,7 @@
       "check_assistant_mode": true,
       "max_latency_ms": 3000,
       "p95_budget_ms": 3200,
+      "max_gzip_kb": 4.0,
       "description": "Validates Telugu assistant response shape, UTF-8 Telugu script, and explicit source mode (live_ai or offline_fallback)."
     },
     {
@@ -233,6 +288,7 @@
       "check_assistant_mode": true,
       "max_latency_ms": 3000,
       "p95_budget_ms": 3200,
+      "max_gzip_kb": 4.0,
       "description": "Validates English assistant contract and explicit mode indicator without leaking secrets."
     },
     {
@@ -254,6 +310,7 @@
       "check_nosniff": true,
       "max_latency_ms": 400,
       "p95_budget_ms": 500,
+      "max_gzip_kb": 2.0,
       "description": "Whitespace-only AI prompt must be rejected with HTTP 400 JSON error."
     },
     {
@@ -271,6 +328,7 @@
       "check_nosniff": true,
       "max_latency_ms": 400,
       "p95_budget_ms": 500,
+      "max_gzip_kb": 2.0,
       "description": "Malformed JSON payload must return clean 400 JSON (never 500 or HTML traceback)."
     },
     {
@@ -288,6 +346,7 @@
       "check_nosniff": true,
       "max_latency_ms": 400,
       "p95_budget_ms": 500,
+      "max_gzip_kb": 2.0,
       "description": "Unsupported DELETE method on read-only lessons endpoint must return HTTP 405 JSON."
     },
     {
@@ -313,6 +372,7 @@
       "check_xss_safe_json": true,
       "max_latency_ms": 500,
       "p95_budget_ms": 600,
+      "max_gzip_kb": 2.0,
       "description": "Stores and echoes XSS/script-tag text strictly inside JSON application/json; never raw HTML or 500."
     },
     {
@@ -330,7 +390,32 @@
       "check_nosniff": true,
       "max_latency_ms": 300,
       "p95_budget_ms": 400,
+      "max_gzip_kb": 2.0,
       "description": "OPTIONS preflight returns Access-Control-Allow-Origin and allows browser-to-Flask POST sync calls."
+    },
+    {
+      "id": "R8-HTTP-15",
+      "name": "Reject Oversized Note Payload (POST /api/progress)",
+      "category": "negative",
+      "method": "POST",
+      "path": "/api/progress",
+      "oversized_note_chars": 12000,
+      "request_body": {
+        "event_id": "r8-oversized-001",
+        "lesson_id": "SCI-G8-EN-001",
+        "status": "in_progress",
+        "timestamp_utc": "2026-12-27T06:36:00Z"
+      },
+      "expected_status_codes": [400, 413],
+      "required_response_keys": ["error"],
+      "expected_types": {"error": "str"},
+      "check_utf8_charset": true,
+      "check_cors": true,
+      "check_nosniff": true,
+      "max_latency_ms": 500,
+      "p95_budget_ms": 600,
+      "max_gzip_kb": 2.0,
+      "description": "Oversized note (>10,000 chars) must be rejected cleanly with HTTP 413 or 400 JSON."
     }
   ]
 }
