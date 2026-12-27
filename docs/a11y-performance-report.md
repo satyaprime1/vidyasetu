@@ -1,7 +1,7 @@
 # VidyaSetu – Accessibility, Telugu Typography & Low-Bandwidth Performance Report
 
-- **Generated (UTC):** `2026-12-27T01:22:38Z`
-- **Overall Status:** `PASS` (`6` HTML files audited, `7` JSON files benchmarked)
+- **Generated (UTC):** `2026-12-27T01:31:45Z`
+- **Overall Status:** `PASS` (`7` HTML files audited, `7` JSON files benchmarked)
 - **Core Learning Bundle (`lessons.json` + `quizzes.json`):** `156.32 KB` raw → **`29.54 KB` gzipped** (`81.1%` savings)
 - **Core Bundle Estimated Download Time (gzipped):** Slow 2G (`50 kbps`): **`4.84s`** | Regular 3G (`400 kbps`): **`0.60s`** | Fast 4G (`4 Mbps`): **`0.061s`**
 
@@ -12,6 +12,7 @@
 | `docs/ai-fallback-qa-simulator.html` | PASS | 1 | 0 | 0 | 0 | Yes |
 | `docs/content-preview.html` | PASS | 1 | 0 | 0 | 0 | Yes |
 | `docs/qa-dashboard.html` | PASS | 1 | 0 | 0 | 0 | — |
+| `docs/qa-portal.html` | PASS | 1 | 0 | 0 | 0 | — |
 | `docs/student-progress-demo.html` | PASS | 1 | 0 | 0 | 0 | Yes |
 | `docs/study-packet.html` | PASS | 1 | 0 | 0 | 0 | Yes |
 | `docs/sync-qa-visualizer.html` | PASS | 1 | 0 | 0 | 0 | — |
@@ -23,6 +24,7 @@
 | `docs/ai-fallback-qa-simulator.html` | 47.04 KB | 8.10 KB | 82.8% | 1.33s | 0.17s | 0.017s |
 | `docs/content-preview.html` | 214.95 KB | 31.93 KB | 85.1% | 5.23s | 0.65s | 0.065s |
 | `docs/qa-dashboard.html` | 9.67 KB | 2.75 KB | 71.6% | 0.45s | 0.06s | 0.006s |
+| `docs/qa-portal.html` | 14.25 KB | 3.82 KB | 73.2% | 0.63s | 0.08s | 0.008s |
 | `docs/student-progress-demo.html` | 8.38 KB | 2.81 KB | 66.5% | 0.46s | 0.06s | 0.006s |
 | `docs/study-packet.html` | 79.23 KB | 14.28 KB | 82.0% | 2.34s | 0.29s | 0.029s |
 | `docs/sync-qa-visualizer.html` | 21.99 KB | 3.27 KB | 85.1% | 0.54s | 0.07s | 0.007s |

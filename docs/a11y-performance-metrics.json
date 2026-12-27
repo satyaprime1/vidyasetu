@@ -1,7 +1,7 @@
 {
-  "generatedAtUtc": "2026-12-27T01:22:38Z",
+  "generatedAtUtc": "2026-12-27T01:31:45Z",
   "overallStatus": "PASS",
-  "htmlFilesAudited": 6,
+  "htmlFilesAudited": 7,
   "jsonFilesBenchmarked": 7,
   "coreBundleRawBytes": 160069,
   "coreBundleRawKB": 156.32,
@@ -47,6 +47,22 @@
     },
     {
       "file": "qa-dashboard.html",
+      "status": "PASS",
+      "hasDoctype": true,
+      "hasHtmlLang": true,
+      "hasViewport": true,
+      "hasTitle": true,
+      "h1Count": 1,
+      "emptyButtons": 0,
+      "unlabeledControls": 0,
+      "externalUrlCount": 0,
+      "brokenLocalLinks": [],
+      "hasTeluguUnicode": false,
+      "hasFontFallback": true,
+      "issues": []
+    },
+    {
+      "file": "qa-portal.html",
       "status": "PASS",
       "hasDoctype": true,
       "hasHtmlLang": true,
@@ -137,12 +153,23 @@
       "file": "docs/qa-dashboard.html",
       "rawBytes": 9906,
       "rawKB": 9.67,
-      "gzipBytes": 2813,
+      "gzipBytes": 2812,
       "gzipKB": 2.75,
       "gzipSavingsPct": 71.6,
       "slow2gSec": 0.45,
       "regular3gSec": 0.056,
       "fast4gSec": 0.006
+    },
+    {
+      "file": "docs/qa-portal.html",
+      "rawBytes": 14594,
+      "rawKB": 14.25,
+      "gzipBytes": 3913,
+      "gzipKB": 3.82,
+      "gzipSavingsPct": 73.2,
+      "slow2gSec": 0.626,
+      "regular3gSec": 0.078,
+      "fast4gSec": 0.008
     },
     {
       "file": "docs/student-progress-demo.html",

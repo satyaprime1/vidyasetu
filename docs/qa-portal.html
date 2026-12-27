@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VidyaSetu – Unified Offline QA Portal</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 1.5rem;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, "Noto Sans Telugu", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .container { max-width: 1120px; margin: 0 auto; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1rem;
+      margin-bottom: 1rem;
+    }
+    h1 { margin: 0; font-size: 1.55rem; }
+    .subtitle { color: var(--muted); font-size: 0.9rem; }
+    .pills { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .stat-pill {
+      background: #14532d;
+      color: #dcfce7;
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .banner {
+      background: #172554;
+      border: 1px solid #1d4ed8;
+      color: #dbeafe;
+      padding: 0.75rem 1rem;
+      border-radius: 0.6rem;
+      margin-bottom: 1rem;
+      font-size: 0.9rem;
+    }
+    .controls { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 1.25rem; align-items: center; }
+    .filter-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.8rem;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+    .filter-btn.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+    .search-input {
+      flex: 1 1 220px;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.5rem 0.8rem;
+      border-radius: 0.5rem;
+      font-size: 0.9rem;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+    }
+    .portal-card {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1rem 1.1rem;
+      text-decoration: none;
+      color: var(--text);
+      transition: border-color 0.15s ease;
+    }
+    .portal-card:hover, .portal-card:focus-visible { border-color: var(--accent); outline: none; }
+    .portal-card h3 { margin: 0.2rem 0 0; font-size: 1.05rem; color: var(--accent); }
+    .portal-card p { margin: 0; font-size: 0.88rem; color: #e2e8f0; }
+    .portal-card code { margin-top: auto; color: var(--muted); font-size: 0.78rem; }
+    .badge {
+      align-self: flex-start;
+      background: #334155;
+      color: #e2e8f0;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+    footer { color: var(--muted); font-size: 0.8rem; margin-top: 1.75rem; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>VidyaSetu – Unified Offline QA Portal</h1>
+        <div class="subtitle">21 Verified QA Artifacts &bull; Generated (UTC): 2026-12-27T01:31:46Z</div>
+      </div>
+      <div class="pills">
+        <span class="stat-pill">8/8 Checks</span>
+        <span class="stat-pill">8/8 Resilience</span>
+        <span class="stat-pill">156.32 KB Core</span>
+      </div>
+    </header>
+
+    <div class="banner">
+      <strong>QA &amp; Judge Demo Portal:</strong> Self-contained offline hub built from illustrative sample data
+      and automated QA checks by Team HEXO ELITE. Zero external URLs or CDN dependencies.
+    </div>
+
+    <div class="controls">
+      <button type="button" class="filter-btn active" onclick="setCat('ALL', this)">All (21)</button>
+      <button type="button" class="filter-btn" onclick="setCat('Interactive Tools', this)">Interactive Tools</button>
+      <button type="button" class="filter-btn" onclick="setCat('Reports & Metrics', this)">Reports &amp; Metrics</button>
+      <button type="button" class="filter-btn" onclick="setCat('Demo Guides', this)">Demo Guides</button>
+      <input id="searchBox" class="search-input" type="search" aria-label="Search QA portal artifacts" placeholder="Search tools, reports, or guides..." oninput="applyFilters()">
+    </div>
+
+    <main class="grid">
+      <a class='portal-card' href='qa-dashboard.html' data-cat='Interactive Tools' data-search='qa dashboard pass/fail summary, content quality, and low-bandwidth bundle metrics. qa-dashboard.html interactive tools'><span class='badge'>Interactive Tools</span><h3>QA Dashboard</h3><p>Pass/fail summary, content quality, and low-bandwidth bundle metrics.</p><code>docs/qa-dashboard.html</code></a><a class='portal-card' href='content-preview.html' data-cat='Interactive Tools' data-search='content &amp; quiz previewer browse all 10 en/te lessons with live search and interactive mcq checks. content-preview.html interactive tools'><span class='badge'>Interactive Tools</span><h3>Content &amp; Quiz Previewer</h3><p>Browse all 10 EN/TE lessons with live search and interactive MCQ checks.</p><code>docs/content-preview.html</code></a><a class='portal-card' href='study-packet.html' data-cat='Interactive Tools' data-search='flashcards &amp; study packet 76 bilingual flip-cards plus printable class 8 summary sheets. study-packet.html interactive tools'><span class='badge'>Interactive Tools</span><h3>Flashcards &amp; Study Packet</h3><p>76 bilingual flip-cards plus printable Class 8 summary sheets.</p><code>docs/study-packet.html</code></a><a class='portal-card' href='student-progress-demo.html' data-cat='Interactive Tools' data-search='student progress demo visual simulated progress bars, telugu notes, attempt math, and dedup log. student-progress-demo.html interactive tools'><span class='badge'>Interactive Tools</span><h3>Student Progress Demo</h3><p>Visual simulated progress bars, Telugu notes, attempt math, and dedup log.</p><code>docs/student-progress-demo.html</code></a><a class='portal-card' href='sync-qa-visualizer.html' data-cat='Interactive Tools' data-search='sync qa visualizer filterable trace of 50 conflict-safe sync reconciliation rows. sync-qa-visualizer.html interactive tools'><span class='badge'>Interactive Tools</span><h3>Sync QA Visualizer</h3><p>Filterable trace of 50 conflict-safe sync reconciliation rows.</p><code>docs/sync-qa-visualizer.html</code></a><a class='portal-card' href='ai-fallback-qa-simulator.html' data-cat='Interactive Tools' data-search='ai-fallback qa simulator inspector for 30 grounded q&amp;a, offline fallback, and safety scenarios. ai-fallback-qa-simulator.html interactive tools'><span class='badge'>Interactive Tools</span><h3>AI-Fallback QA Simulator</h3><p>Inspector for 30 grounded Q&amp;A, offline fallback, and safety scenarios.</p><code>docs/ai-fallback-qa-simulator.html</code></a><a class='portal-card' href='a11y-performance-report.md' data-cat='Reports &amp; Metrics' data-search='a11y &amp; performance report html accessibility audit, telugu font readiness, gzip savings &amp; 2g/3g times. a11y-performance-report.md reports &amp; metrics'><span class='badge'>Reports &amp; Metrics</span><h3>A11y &amp; Performance Report</h3><p>HTML accessibility audit, Telugu font readiness, gzip savings &amp; 2G/3G times.</p><code>docs/a11y-performance-report.md</code></a><a class='portal-card' href='resilience-check-report.md' data-cat='Reports &amp; Metrics' data-search='mutation resilience report controlled defect-injection results proving validators catch real bugs. resilience-check-report.md reports &amp; metrics'><span class='badge'>Reports &amp; Metrics</span><h3>Mutation Resilience Report</h3><p>Controlled defect-injection results proving validators catch real bugs.</p><code>docs/resilience-check-report.md</code></a><a class='portal-card' href='latest-qa-report.md' data-cat='Reports &amp; Metrics' data-search='latest automated qa report full raw outputs from all validators and unit test suites. latest-qa-report.md reports &amp; metrics'><span class='badge'>Reports &amp; Metrics</span><h3>Latest Automated QA Report</h3><p>Full raw outputs from all validators and unit test suites.</p><code>docs/latest-qa-report.md</code></a><a class='portal-card' href='e2e-simulation-report.md' data-cat='Reports &amp; Metrics' data-search='e2e journey simulation offline-to-online student journey simulation and invariant checks. e2e-simulation-report.md reports &amp; metrics'><span class='badge'>Reports &amp; Metrics</span><h3>E2E Journey Simulation</h3><p>Offline-to-online student journey simulation and invariant checks.</p><code>docs/e2e-simulation-report.md</code></a><a class='portal-card' href='sync-qa-report.md' data-cat='Reports &amp; Metrics' data-search='sync stress qa report summary of 45-event duplicate, clock-skew, and dead-letter stress test. sync-qa-report.md reports &amp; metrics'><span class='badge'>Reports &amp; Metrics</span><h3>Sync Stress QA Report</h3><p>Summary of 45-event duplicate, clock-skew, and dead-letter stress test.</p><code>docs/sync-qa-report.md</code></a><a class='portal-card' href='ai-qa-evaluation-report.md' data-cat='Reports &amp; Metrics' data-search='ai qa evaluation report grounded en/te, fallback, and safety scenario coverage report. ai-qa-evaluation-report.md reports &amp; metrics'><span class='badge'>Reports &amp; Metrics</span><h3>AI QA Evaluation Report</h3><p>Grounded EN/TE, fallback, and safety scenario coverage report.</p><code>docs/ai-qa-evaluation-report.md</code></a><a class='portal-card' href='bilingual-content-audit.md' data-cat='Reports &amp; Metrics' data-search='bilingual content audit class 8 en/te scientific &amp; math accuracy and payload review. bilingual-content-audit.md reports &amp; metrics'><span class='badge'>Reports &amp; Metrics</span><h3>Bilingual Content Audit</h3><p>Class 8 EN/TE scientific &amp; math accuracy and payload review.</p><code>docs/bilingual-content-audit.md</code></a><a class='portal-card' href='judge-qa-evidence-pack.md' data-cat='Demo Guides' data-search='judge qa evidence pack 1-page verified qa summary for the final hackathon pitch. judge-qa-evidence-pack.md demo guides'><span class='badge'>Demo Guides</span><h3>Judge QA Evidence Pack</h3><p>1-page verified QA summary for the final hackathon pitch.</p><code>docs/judge-qa-evidence-pack.md</code></a><a class='portal-card' href='demo-and-testing-runbook.md' data-cat='Demo Guides' data-search='demo &amp; testing runbook step-by-step live demo script and wi-fi/ai fallback plan. demo-and-testing-runbook.md demo guides'><span class='badge'>Demo Guides</span><h3>Demo &amp; Testing Runbook</h3><p>Step-by-step live demo script and Wi-Fi/AI fallback plan.</p><code>docs/demo-and-testing-runbook.md</code></a><a class='portal-card' href='qa-handoff-guide.md' data-cat='Demo Guides' data-search='team qa handoff guide quick integration instructions for satya, charan, and nihitha. qa-handoff-guide.md demo guides'><span class='badge'>Demo Guides</span><h3>Team QA Handoff Guide</h3><p>Quick integration instructions for Satya, Charan, and Nihitha.</p><code>docs/qa-handoff-guide.md</code></a><a class='portal-card' href='qa-test-matrix.md' data-cat='Demo Guides' data-search='93-case qa test matrix full end-to-end test matrix mapped to requirements and owners. qa-test-matrix.md demo guides'><span class='badge'>Demo Guides</span><h3>93-Case QA Test Matrix</h3><p>Full end-to-end test matrix mapped to requirements and owners.</p><code>docs/qa-test-matrix.md</code></a><a class='portal-card' href='traceability-matrix.md' data-cat='Demo Guides' data-search='requirement traceability maps every fr/nfr requirement to test ids and validation status. traceability-matrix.md demo guides'><span class='badge'>Demo Guides</span><h3>Requirement Traceability</h3><p>Maps every FR/NFR requirement to test IDs and validation status.</p><code>docs/traceability-matrix.md</code></a><a class='portal-card' href='accessibility-usability-checklist.md' data-cat='Demo Guides' data-search='accessibility checklist mobile 360px, telugu typography, contrast, keyboard, and aria checks. accessibility-usability-checklist.md demo guides'><span class='badge'>Demo Guides</span><h3>Accessibility Checklist</h3><p>Mobile 360px, Telugu typography, contrast, keyboard, and ARIA checks.</p><code>docs/accessibility-usability-checklist.md</code></a><a class='portal-card' href='known-risks-and-mitigations.md' data-cat='Demo Guides' data-search='known risks &amp; mitigations top 10 hackathon demo risks and pre-judging checks. known-risks-and-mitigations.md demo guides'><span class='badge'>Demo Guides</span><h3>Known Risks &amp; Mitigations</h3><p>Top 10 hackathon demo risks and pre-judging checks.</p><code>docs/known-risks-and-mitigations.md</code></a><a class='portal-card' href='bug-report-template.md' data-cat='Demo Guides' data-search='bug report template standardized defect report template with network state and severity. bug-report-template.md demo guides'><span class='badge'>Demo Guides</span><h3>Bug Report Template</h3><p>Standardized defect report template with network state and severity.</p><code>docs/bug-report-template.md</code></a>
+    </main>
+
+    <footer>Team HEXO ELITE | Offline QA Portal by Sai Harshini Eemani</footer>
+  </div>
+
+  <script>
+    var activeCat = 'ALL';
+    function setCat(cat, btn) {
+      activeCat = cat;
+      var btns = document.querySelectorAll('.filter-btn');
+      for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
+      btn.classList.add('active');
+      applyFilters();
+    }
+    function applyFilters() {
+      var q = document.getElementById('searchBox').value.trim().toLowerCase();
+      var cards = document.querySelectorAll('.portal-card');
+      for (var i = 0; i < cards.length; i++) {
+        var c = cards[i];
+        var okCat = (activeCat === 'ALL') || (c.getAttribute('data-cat') === activeCat);
+        var okQ = (!q) || (c.getAttribute('data-search').indexOf(q) !== -1);
+        c.style.display = (okCat && okQ) ? '' : 'none';
+      }
+    }
+  </script>
+</body>
+</html>

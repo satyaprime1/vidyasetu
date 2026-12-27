@@ -1,6 +1,6 @@
 # VidyaSetu – Latest Automated QA Report
 
-- **Generated (UTC):** `2026-12-27T01:22:38Z`
+- **Generated (UTC):** `2026-12-27T01:31:45Z`
 - **Runner:** `scripts/run_qa_checks.py`
 - **Overall Result:** `PASS` (8/8 checks passed)
 
@@ -8,14 +8,14 @@
 
 | Check Name | Status | Exit Code | Duration (s) | Details |
 | :--- | :--- | :--- | :--- | :--- |
-| Validator: audit_a11y_and_performance.py | PASS | 0 | 0.084 | [PASS] A11y & Perf audit: 6 HTML files, 7 JSON files | core=156.32 KB raw / 29.54 KB gz (2G=4.84s, 3G=0.60s). |
-| Validator: audit_ai_eval_bank.py | PASS | 0 | 0.044 | [PASS] AI eval bank audit: 30 scenarios (en=17, te=13, grounded=20, fallback=5, edge=5). |
-| Validator: audit_content_quality.py | PASS | 0 | 0.050 | [PASS] Content quality audit: 54 MCQs, 0 dup options, balance max=29.6%, avg TE ratio=0.970. |
-| Validator: audit_offline_readiness.py | PASS | 0 | 0.048 | [PASS] Offline readiness audit: 7 files, core=160,069 bytes (156.32 KB / 500 KB budget). |
-| Validator: validate_lessons.py | PASS | 0 | 0.047 | [PASS] Validated lessons.json (10 lessons, 127316 bytes). |
-| Validator: validate_progress_state.py | PASS | 0 | 0.047 | [PASS] Progress state validation: 7 scenarios, 7 lesson refs, 3 quiz refs, 2 duplicate event_ids caught, 2 Telugu notes verified. |
-| Validator: validate_quizzes.py | PASS | 0 | 0.045 | [PASS] Validated quizzes.json (24 questions, 31239 bytes). |
-| Unit Tests: tests/ | PASS | 0 | 0.156 | Ran 67 tests in 0.040s |
+| Validator: audit_a11y_and_performance.py | PASS | 0 | 0.104 | [PASS] A11y & Perf audit: 7 HTML files, 7 JSON files | core=156.32 KB raw / 29.54 KB gz (2G=4.84s, 3G=0.60s). |
+| Validator: audit_ai_eval_bank.py | PASS | 0 | 0.053 | [PASS] AI eval bank audit: 30 scenarios (en=17, te=13, grounded=20, fallback=5, edge=5). |
+| Validator: audit_content_quality.py | PASS | 0 | 0.053 | [PASS] Content quality audit: 54 MCQs, 0 dup options, balance max=29.6%, avg TE ratio=0.970. |
+| Validator: audit_offline_readiness.py | PASS | 0 | 0.060 | [PASS] Offline readiness audit: 7 files, core=160,069 bytes (156.32 KB / 500 KB budget). |
+| Validator: validate_lessons.py | PASS | 0 | 0.058 | [PASS] Validated lessons.json (10 lessons, 127316 bytes). |
+| Validator: validate_progress_state.py | PASS | 0 | 0.052 | [PASS] Progress state validation: 7 scenarios, 7 lesson refs, 3 quiz refs, 2 duplicate event_ids caught, 2 Telugu notes verified. |
+| Validator: validate_quizzes.py | PASS | 0 | 0.049 | [PASS] Validated quizzes.json (24 questions, 31239 bytes). |
+| Unit Tests: tests/ | PASS | 0 | 0.218 | Ran 71 tests in 0.081s |
 
 ## 2. Low-Bandwidth Payload Audit (`sample_data/*.json`)
 
@@ -34,7 +34,7 @@
 
 ### Validator: audit_a11y_and_performance.py
 ```text
-[PASS] A11y & Perf audit: 6 HTML files, 7 JSON files | core=156.32 KB raw / 29.54 KB gz (2G=4.84s, 3G=0.60s).
+[PASS] A11y & Perf audit: 7 HTML files, 7 JSON files | core=156.32 KB raw / 29.54 KB gz (2G=4.84s, 3G=0.60s).
 JSON: docs\a11y-performance-metrics.json | MD: docs\a11y-performance-report.md
 ```
 
@@ -149,6 +149,10 @@ test_fresh_session_defaults_and_streak_zero (test_progress_persistence.TestProgr
 test_mid_lesson_checkpoint_and_unicode_note_json_roundtrip (test_progress_persistence.TestProgressPersistence.test_mid_lesson_checkpoint_and_unicode_note_json_roundtrip) ... ok
 test_progress_percentage_clamped_within_0_to_100 (test_progress_persistence.TestProgressPersistence.test_progress_percentage_clamped_within_0_to_100) ... ok
 test_quiz_best_latest_and_average_score_aggregations (test_progress_persistence.TestProgressPersistence.test_quiz_best_latest_and_average_score_aggregations) ... ok
+test_clean_baseline_passes_with_zero_false_positives (test_qa_resilience.TestQaResilience.test_clean_baseline_passes_with_zero_false_positives) ... ok
+test_duplicate_id_and_bad_answer_faults_detected (test_qa_resilience.TestQaResilience.test_duplicate_id_and_bad_answer_faults_detected) ... ok
+test_missing_telugu_external_url_and_malformed_json_detected (test_qa_resilience.TestQaResilience.test_missing_telugu_external_url_and_malformed_json_detected) ... ok
+test_mutations_do_not_modify_real_sample_data_files (test_qa_resilience.TestQaResilience.test_mutations_do_not_modify_real_sample_data_files) ... ok
 test_all_lesson_references_exist (test_quiz_data.TestQuizData.test_all_lesson_references_exist) ... ok
 test_all_question_ids_are_unique (test_quiz_data.TestQuizData.test_all_question_ids_are_unique) ... ok
 test_english_and_telugu_questions_are_available (test_quiz_data.TestQuizData.test_english_and_telugu_questions_are_available) ... ok
@@ -171,7 +175,7 @@ test_resending_synced_batch_produces_zero_new_mutations (test_sync_stress_reconc
 test_telugu_unicode_notes_survive_queue_retry_reconciliation (test_sync_stress_reconciliation.TestSyncStressReconciliation.test_telugu_unicode_notes_survive_queue_retry_reconciliation) ... ok
 
 ----------------------------------------------------------------------
-Ran 67 tests in 0.040s
+Ran 71 tests in 0.081s
 
 OK
 ```

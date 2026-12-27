@@ -1,0 +1,73 @@
+{
+  "generatedAtUtc": "2026-12-27T01:31:46Z",
+  "overallStatus": "PASS",
+  "totalChecks": 8,
+  "passedChecks": 8,
+  "failedChecks": 0,
+  "results": [
+    {
+      "faultId": "MUT-00",
+      "fault": "Clean baseline data (no fault)",
+      "validator": "validate_lessons + validate_quizzes",
+      "expected": "Both return True (PASS)",
+      "actual": "lessons=True, quizzes=True",
+      "status": "PASS"
+    },
+    {
+      "faultId": "MUT-01",
+      "fault": "Duplicate lessonId injection",
+      "validator": "validate_lessons.py",
+      "expected": "Rejected (False)",
+      "actual": "Duplicate lessonId values detected: ['SCI-G8-EN-001', 'SCI-G8-EN-001', 'SCI-G8-EN-002', 'SCI-G8-TE-002', 'SCI-G8-EN-003', 'SCI-G8-TE-003', 'MATH-G8-EN-001', 'MATH-G8-TE-001', 'EVS-G8-EN-001', 'EVS-G8-TE-001']",
+      "status": "PASS"
+    },
+    {
+      "faultId": "MUT-02",
+      "fault": "Duplicate questionId injection",
+      "validator": "validate_quizzes.py",
+      "expected": "Rejected (False)",
+      "actual": "Duplicate questionId values detected.",
+      "status": "PASS"
+    },
+    {
+      "faultId": "MUT-03",
+      "fault": "Missing required 'summary' field",
+      "validator": "validate_lessons.py",
+      "expected": "Rejected (False)",
+      "actual": "lessons[0] missing required field 'summary'.",
+      "status": "PASS"
+    },
+    {
+      "faultId": "MUT-04",
+      "fault": "Empty option & mismatched correctAnswer",
+      "validator": "validate_quizzes.py",
+      "expected": "Rejected (False)",
+      "actual": "questions[0].options must all be non-empty strings.",
+      "status": "PASS"
+    },
+    {
+      "faultId": "MUT-05",
+      "fault": "Transliterated English replacing Telugu Unicode",
+      "validator": "validate_lessons.py",
+      "expected": "Rejected (False)",
+      "actual": "lessons[1].practiceQuestions must contain exactly 3 questions.",
+      "status": "PASS"
+    },
+    {
+      "faultId": "MUT-06",
+      "fault": "External https:// CDN URL injection (JSON & HTML)",
+      "validator": "validate_lessons + audit_a11y_and_performance",
+      "expected": "Both rejected",
+      "actual": "json_ok=False, html_status=FAIL",
+      "status": "PASS"
+    },
+    {
+      "faultId": "MUT-07",
+      "fault": "Truncated / malformed JSON syntax",
+      "validator": "validate_lessons + validate_quizzes",
+      "expected": "Clean rejection, no traceback",
+      "actual": "Invalid JSON syntax: Expecting ',' delimiter: line 1 column 42 (char 41)",
+      "status": "PASS"
+    }
+  ]
+}

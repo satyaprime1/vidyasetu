@@ -25,8 +25,10 @@ def discover_checks():
         "generate_progress_report.py",
         "generate_sync_visualizer.py",
         "generate_ai_qa_simulator.py",
+        "generate_qa_portal.py",
         "simulate_student_journey.py",
         "simulate_sync_engine_qa.py",
+        "run_qa_resilience_checks.py",
     }
     for script in sorted(SCRIPTS_DIR.glob("*.py")):
         if script.name in excluded:
@@ -213,7 +215,20 @@ def main():
     sync_rows = generate_sync_visualizer.generate_visualizer()
     print(f"Sync visualizer written to: docs/sync-qa-visualizer.html ({sync_rows} trace rows)")
 
-    sim_failed = sim_results["overallStatus"] != "PASS" or sync_out["overallStatus"] != "PASS"
+    import generate_qa_portal
+    import run_qa_resilience_checks
+
+    res_metrics = run_qa_resilience_checks.run_resilience_checks()
+    print(f"Resilience report written to: docs/resilience-check-report.md ({res_metrics['overallStatus']})")
+
+    portal_cnt = generate_qa_portal.generate_portal()
+    print(f"QA Portal written to: docs/qa-portal.html ({portal_cnt} verified links)")
+
+    sim_failed = (
+        sim_results["overallStatus"] != "PASS"
+        or sync_out["overallStatus"] != "PASS"
+        or res_metrics["overallStatus"] != "PASS"
+    )
     sys.exit(1 if failures or dash_summary["overallStatus"] != "PASS" or sim_failed else 0)
 
 
