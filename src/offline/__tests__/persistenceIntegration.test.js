@@ -12,6 +12,7 @@ import {
   persistQuizSubmission,
   persistAchievement,
   persistSettings,
+  pickHigherLessonStatus,
 } from '../persistenceBridge';
 import { LESSONS } from '../../data/mockData';
 
@@ -76,6 +77,31 @@ describe('Milestone 1 Persistence Bridge Integration', () => {
 
     const pending = await getPendingSyncEvents('stu_101');
     expect(pending).toHaveLength(2);
+  });
+
+  it('enforces completed > in_progress > not_started status precedence', async () => {
+    expect(pickHigherLessonStatus('completed', 'in_progress')).toBe('completed');
+    expect(pickHigherLessonStatus('in_progress', 'not_started')).toBe('in_progress');
+    expect(pickHigherLessonStatus('in_progress', 'completed')).toBe('completed');
+
+    const completedLesson = {
+      ...LESSONS[0],
+      progress: 100,
+      status: 'completed',
+    };
+    await persistLessonUpdate('stu_101', completedLesson, 'lesson_completed');
+
+    // Attempt to overwrite with lower in_progress status
+    await persistLessonUpdate('stu_101', {
+      ...LESSONS[0],
+      progress: 40,
+      status: 'in_progress',
+    });
+
+    const hydrated = await hydrateStudentState('stu_101', LESSONS);
+    const restored = hydrated.lessons.find((l) => l.id === LESSONS[0].id);
+    expect(restored.status).toBe('completed');
+    expect(restored.progress).toBe(100);
   });
 
   it('strictly isolates synthetic students from IndexedDB hydration and writes', async () => {

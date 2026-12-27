@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Bell, Menu, Flame, CheckCircle2, Zap, LogIn } from 'lucide-react';
 import { NOTIFICATIONS, STUDENT_PROFILE } from '../data/mockData';
 import LanguageToggle from './common/LanguageToggle';
+import SyncStatusIndicator from './offline/SyncStatusIndicator';
 
 export default function TopNav({
   language,
@@ -11,6 +12,8 @@ export default function TopNav({
   onNavigate,
   onOpenAuth,
   isAuthenticated = false,
+  syncStatus,
+  onSyncNow,
   xp = 240,
 }) {
   const [showNotifications, setShowNotifications] = useState(false);
@@ -73,8 +76,14 @@ export default function TopNav({
         </div>
       </div>
 
-      {/* Right: XP, Streak, Language Selector, Notifications, Profile */}
+      {/* Right: Sync, XP, Streak, Language Selector, Notifications, Profile */}
       <div className="flex items-center gap-2 sm:gap-3">
+        <SyncStatusIndicator
+          syncStatus={syncStatus}
+          isAuthenticated={isAuthenticated}
+          onSyncNow={onSyncNow}
+        />
+
         {/* XP pill with floating +XP feedback */}
         <div
           className="relative hidden items-center gap-1 rounded-full bg-amber-50 px-3 py-1.5 text-xs font-bold tabular-nums text-amber-700 sm:flex"

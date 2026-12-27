@@ -26,6 +26,13 @@ import {
   persistAchievement,
   persistSettings,
 } from './offline/persistenceBridge';
+import {
+  startSyncManager,
+  stopSyncManager,
+  flushPendingEvents,
+  getSyncStatus,
+  subscribeSyncStatus,
+} from './offline/syncManager';
 import { restoreSession, logoutSession } from './services/authSession';
 
 const MyLearningPage = lazy(() => import('./pages/MyLearningPage'));
@@ -71,9 +78,46 @@ export default function App() {
   const [quizAttempts, setQuizAttempts] = useState([]);
   const [authenticatedStudent, setAuthenticatedStudent] = useState(null);
   const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [syncStatus, setSyncStatus] = useState(null);
 
   const shownAchievementsRef = useRef(new Set());
   const toastTimerRef = useRef(null);
+
+  // Manage Sync Manager lifecycle: active ONLY for authenticated non-synthetic students
+  useEffect(() => {
+    const sid = authenticatedStudent?.id;
+    const unsub = subscribeSyncStatus((next) => {
+      if (!sid || next.studentId === sid) {
+        setSyncStatus(next);
+      }
+    });
+
+    if (sid && !isSyntheticStudentId(sid) && syntheticId === 'default') {
+      startSyncManager(sid);
+      getSyncStatus(sid).then(setSyncStatus).catch(() => {});
+    } else {
+      stopSyncManager();
+      const localId = activeStudent?.id;
+      if (localId && !isSyntheticStudentId(localId)) {
+        getSyncStatus(localId).then(setSyncStatus).catch(() => {});
+      } else {
+        setSyncStatus(null);
+      }
+    }
+
+    return () => {
+      unsub();
+      stopSyncManager();
+    };
+  }, [authenticatedStudent?.id, activeStudent?.id, syntheticId]);
+
+  const handleSyncNow = useCallback(async () => {
+    const sid = authenticatedStudent?.id;
+    if (!sid || isSyntheticStudentId(sid)) return;
+    await flushPendingEvents(sid);
+    const latest = await getSyncStatus(sid);
+    setSyncStatus(latest);
+  }, [authenticatedStudent?.id]);
 
   const applyHydratedState = useCallback((hydrated, fallbackStudent) => {
     if (!hydrated) {
@@ -281,7 +325,9 @@ export default function App() {
           percentage: accuracyPct,
         };
         setQuizAttempts((prev) => [...prev, attempt]);
-        persistQuizSubmission(sid, attempt);
+        Promise.resolve(persistQuizSubmission(sid, attempt)).then(() =>
+          getSyncStatus(sid).then(setSyncStatus).catch(() => {})
+        );
       }
 
       if (completedQuizzes.includes(quizId)) return;
@@ -331,11 +377,13 @@ export default function App() {
             status,
           };
 
-          persistLessonUpdate(
-            sid,
-            updatedLesson,
-            progress === 100 ? 'lesson_completed' : 'lesson_progress'
-          );
+          Promise.resolve(
+            persistLessonUpdate(
+              sid,
+              updatedLesson,
+              progress === 100 ? 'lesson_completed' : 'lesson_progress'
+            )
+          ).then(() => getSyncStatus(sid).then(setSyncStatus).catch(() => {}));
 
           if (markingDone) {
             setTodayBonusMinutes((m) => m + 5);
@@ -379,7 +427,9 @@ export default function App() {
             progress: 100,
             status: 'completed',
           };
-          persistLessonUpdate(sid, updatedLesson, 'lesson_completed');
+          Promise.resolve(
+            persistLessonUpdate(sid, updatedLesson, 'lesson_completed')
+          ).then(() => getSyncStatus(sid).then(setSyncStatus).catch(() => {}));
           return updatedLesson;
         })
       );
@@ -547,6 +597,8 @@ export default function App() {
           onNavigate={setActivePage}
           onOpenAuth={() => setAuthModalOpen(true)}
           isAuthenticated={Boolean(authenticatedStudent)}
+          syncStatus={syncStatus}
+          onSyncNow={handleSyncNow}
           xp={xp}
         />
 

@@ -1,6 +1,7 @@
 import {
   isSyntheticStudentId,
   getDownloadedLessons,
+  getLessonProgress,
   getStudentProgress,
   saveLessonProgress,
   getQuizAttempts,
@@ -11,6 +12,25 @@ import {
   acknowledgeAchievement,
   addSyncEvent,
 } from './db';
+
+const STATUS_RANK = {
+  not_started: 0,
+  in_progress: 1,
+  completed: 2,
+};
+
+export function pickHigherLessonStatus(currentStatus, nextStatus) {
+  const curRank = STATUS_RANK[currentStatus] ?? 0;
+  const nextRank = STATUS_RANK[nextStatus] ?? 0;
+  return nextRank >= curRank ? nextStatus : currentStatus;
+}
+
+function generateEventId(prefix) {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return `${prefix}_${crypto.randomUUID()}`;
+  }
+  return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
+}
 
 /**
  * Hydrates real student state from IndexedDB.
@@ -39,6 +59,12 @@ export async function hydrateStudentState(studentId, baseLessons) {
       const saved = progressMap.get(String(lesson.id));
       if (!saved) return lesson;
 
+      const mergedStatus = pickHigherLessonStatus(lesson.status, saved.status);
+      const mergedProgress =
+        mergedStatus === 'completed'
+          ? 100
+          : Math.max(lesson.progress || 0, saved.completion_percent || 0);
+
       const completedSet = new Set(
         Array.isArray(saved.completed_section_ids)
           ? saved.completed_section_ids
@@ -46,14 +72,13 @@ export async function hydrateStudentState(studentId, baseLessons) {
       );
       const sections = lesson.sections.map((sec) => ({
         ...sec,
-        completed:
-          saved.completion_percent === 100 ? true : completedSet.has(sec.id),
+        completed: mergedProgress === 100 ? true : completedSet.has(sec.id),
       }));
 
       return {
         ...lesson,
-        progress: saved.completion_percent,
-        status: saved.status,
+        progress: mergedProgress,
+        status: mergedStatus,
         sections,
       };
     });
@@ -70,30 +95,43 @@ export async function hydrateStudentState(studentId, baseLessons) {
   }
 }
 
-export async function persistLessonUpdate(studentId, lesson, eventType = 'lesson_progress') {
+export async function persistLessonUpdate(
+  studentId,
+  lesson,
+  eventType = 'lesson_progress'
+) {
   if (!studentId || isSyntheticStudentId(studentId) || !lesson) return;
   try {
+    const existing = await getLessonProgress(studentId, lesson.id);
+    const finalStatus = existing
+      ? pickHigherLessonStatus(existing.status, lesson.status)
+      : lesson.status;
+    const finalProgress =
+      finalStatus === 'completed'
+        ? 100
+        : Math.max(existing?.completion_percent || 0, lesson.progress || 0);
+
     const completedSectionIds = (lesson.sections || [])
-      .filter((s) => s.completed)
+      .filter((s) => s.completed || finalStatus === 'completed')
       .map((s) => s.id);
 
     await saveLessonProgress(studentId, {
       lesson_id: lesson.id,
-      completion_percent: lesson.progress,
-      status: lesson.status,
+      completion_percent: finalProgress,
+      status: finalStatus,
       completed_section_ids: completedSectionIds,
     });
 
-    const eventId = `evt_prog_${studentId}_${lesson.id}_${lesson.progress}_${Date.now()}`;
+    const eventId = generateEventId(`evt_prog_${studentId}_${lesson.id}`);
     await addSyncEvent(studentId, {
       event_id: eventId,
-      event_type: eventType,
+      event_type: finalStatus === 'completed' ? 'lesson_completed' : eventType,
       entity_type: 'learning_progress',
       entity_id: String(lesson.id),
       payload: {
         lesson_id: lesson.id,
-        completion_percent: lesson.progress,
-        status: lesson.status,
+        completion_percent: finalProgress,
+        status: finalStatus,
       },
     });
   } catch {
@@ -106,7 +144,7 @@ export async function persistQuizSubmission(studentId, attempt) {
   try {
     const syncEventId =
       attempt.sync_event_id ||
-      `evt_quiz_${studentId}_${attempt.quiz_id}_${Date.now()}`;
+      generateEventId(`evt_quiz_${studentId}_${attempt.quiz_id}`);
 
     const saved = await saveQuizAttempt(studentId, {
       ...attempt,
