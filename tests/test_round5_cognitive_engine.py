@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import unittest
+from pathlib import Path
 from types import SimpleNamespace
 
 from ai import (
@@ -13,6 +14,7 @@ from ai import (
     VidyaSetuAssistant,
     build_class8_curriculum_graph,
     evaluate_gap_predictor,
+    extract_concepts_from_lessons,
     predict_learning_gaps,
     select_teaching_strategy,
 )
@@ -93,7 +95,7 @@ class TestCognitiveAIEngine(unittest.TestCase):
             language="te",
             progress_records=[{"lesson_id": "PHY_ELEC", "status": "in_progress"}],
             quiz_attempts=attempts,
-            lesson_content="Electric charge flows to produce electric current.",
+            lesson_content="విద్యుత్ ప్రవాహం (Electric current) is produced when electric charge flows.",
             is_online=True,
         )
         self.assertEqual(intervention["gap_prediction"]["risk_level"], "medium")
@@ -101,6 +103,7 @@ class TestCognitiveAIEngine(unittest.TestCase):
         self.assertEqual(intervention["selected_strategy"]["strategy"], "SIMPLE_EXPLANATION")
         self.assertTrue(intervention["tutor_response"]["success"])
         self.assertEqual(intervention["tutor_response"]["language"], "te")
+        self.assertIn(intervention["grounding"]["grounding_status"], {"lesson_supported", "general_knowledge"})
         self.assertEqual(intervention["explainable_recommendations"][0]["recommended_topic"], "Electric Charge")
 
         outcome = engine.evaluate_outcome(
@@ -111,9 +114,20 @@ class TestCognitiveAIEngine(unittest.TestCase):
             final_score=5,
             final_total=5,
             corrected_misconceptions=["Electric Charge"],
+            quiz_attempts=attempts,
         )
         self.assertEqual(outcome["intervention_outcome"], "positive_change_observed")
         self.assertEqual(outcome["observed_delta_percent"], 80.0)
+        self.assertIn("learner_profile", outcome["updated_knowledge_state"])
+
+        # Extract concepts dynamically from Class 8 sample lessons
+        import json
+        lessons = json.loads(
+            (Path(__file__).resolve().parent.parent / "data" / "class8_sample_lessons.json").read_text(encoding="utf-8")
+        )["lessons"]
+        extracted = extract_concepts_from_lessons(lessons)
+        self.assertIn("Cell Structure", extracted.nodes)
+        self.assertEqual(extracted.nodes["Cell Structure"].lesson_id, "BIO001")
 
         # Offline cognitive engine never calls Gemini
         calls_before = client.models.calls

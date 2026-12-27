@@ -169,3 +169,49 @@ def build_class8_curriculum_graph() -> ConceptGraph:
     g.add_relationship("Fractions", "prerequisite_of", "Linear Equations")
 
     return g
+
+
+def extract_concepts_from_lessons(
+    lessons: list[dict[str, Any]],
+    graph: ConceptGraph | None = None,
+) -> ConceptGraph:
+    """Extract traceable ConceptNodes from downloaded lesson sections and quizzes."""
+
+    target = graph if graph is not None else ConceptGraph()
+    for lesson in lessons or []:
+        if not isinstance(lesson, dict) or not lesson.get("id"):
+            continue
+        lid = str(lesson["id"]).strip()
+        subject = str(lesson.get("subject") or "General").strip()
+
+        sections = lesson.get("content", {}).get("sections", []) if isinstance(lesson.get("content"), dict) else []
+        for sec in sections:
+            if not isinstance(sec, dict):
+                continue
+            name = str(sec.get("heading_en") or sec.get("heading_te") or "").strip()
+            sec_id = str(sec.get("section_id") or "").strip() or None
+            if name and name not in target.nodes:
+                target.add_concept(
+                    ConceptNode(
+                        concept_id=name,
+                        name=name,
+                        subject=subject,
+                        lesson_id=lid,
+                        section_id=sec_id,
+                    )
+                )
+
+        for q in lesson.get("quiz") or []:
+            if not isinstance(q, dict):
+                continue
+            topic = str(q.get("topic") or "").strip()
+            if topic and topic not in target.nodes:
+                target.add_concept(
+                    ConceptNode(
+                        concept_id=topic,
+                        name=topic,
+                        subject=subject,
+                        lesson_id=lid,
+                    )
+                )
+    return target

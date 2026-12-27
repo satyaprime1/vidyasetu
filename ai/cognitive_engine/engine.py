@@ -9,6 +9,7 @@ from ai.cognitive_engine.intervention_evaluator import evaluate_intervention
 from ai.cognitive_engine.learning_gap_predictor import predict_learning_gaps
 from ai.cognitive_engine.recommendation_explainer import generate_explainable_recommendations
 from ai.cognitive_engine.teaching_strategy_selector import select_teaching_strategy
+from ai.grounding.source_attribution import ground_answer_in_lesson
 from ai.profiling.learner_profile import build_learner_profile
 from ai.tutor.guided_learning_engine import GuidedLearningEngine
 
@@ -103,10 +104,33 @@ class CognitiveAIEngine:
             downloaded_lessons=downloaded_lessons,
         )
 
+        grounding_lesson = None
+        if downloaded_lessons and node and node.lesson_id:
+            grounding_lesson = next(
+                (l for l in downloaded_lessons if isinstance(l, dict) and l.get("id") == node.lesson_id),
+                None,
+            )
+        if grounding_lesson is None and lesson_content:
+            grounding_lesson = {
+                "id": node.lesson_id if node else "active-lesson",
+                "title": concept,
+                "subject": node.subject if node else "General",
+                "summary": lesson_content,
+                "content": {"sections": []},
+            }
+
+        grounding = ground_answer_in_lesson(
+            question=question,
+            response_text=str(tutor_response.get("response") or ""),
+            lesson=grounding_lesson,
+            language=language,
+        )
+
         return {
             "concept": concept,
             "selected_strategy": strat_info,
             "tutor_response": tutor_response,
+            "grounding": grounding,
             "gap_prediction": gap,
             "explainable_recommendations": state["explainable_recommendations"],
         }
@@ -121,8 +145,10 @@ class CognitiveAIEngine:
         final_score: int,
         final_total: int,
         corrected_misconceptions: list[str] | None = None,
+        progress_records: list[dict[str, Any]] | None = None,
+        quiz_attempts: list[dict[str, Any]] | None = None,
     ) -> dict[str, Any]:
-        return evaluate_intervention(
+        evaluation = evaluate_intervention(
             topic=topic,
             strategy_used=strategy_used,
             initial_score=initial_score,
@@ -131,3 +157,14 @@ class CognitiveAIEngine:
             final_total=final_total,
             corrected_misconceptions=corrected_misconceptions,
         )
+        updated_attempts = list(quiz_attempts or []) + [
+            {"topic": topic, "score": final_score, "total_questions": final_total}
+        ]
+        updated_state = self.analyse_student_state(
+            progress_records=progress_records,
+            quiz_attempts=updated_attempts,
+        )
+        return {
+            **evaluation,
+            "updated_knowledge_state": updated_state,
+        }
