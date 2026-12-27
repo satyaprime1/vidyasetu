@@ -129,12 +129,21 @@ from .exam_intelligence import (
     select_exam_questions,
 )
 from .exam_intelligence.evaluation import evaluate_readiness_calibration
+from .collaborative_learning import (
+    evaluate_group_contributions,
+    form_balanced_learning_groups,
+    generate_collaborative_task,
+)
 from .competency_passport import (
     COMPETENCY_DEFINITIONS,
     CompetencyPassportEngine,
     PROFICIENCY_LEVELS,
     aggregate_validated_evidence,
     analyze_competency_mastery,
+)
+from .critical_thinking import (
+    evaluate_student_argument,
+    generate_discussion_prompt,
 )
 from .experiential_learning import (
     SIMULATION_SPECS,
@@ -143,6 +152,10 @@ from .experiential_learning import (
     run_guided_experiment,
     run_simulation,
     validate_simulation_params,
+)
+from .learning_patterns import (
+    discover_cohort_learning_patterns,
+    validate_cohort_privacy,
 )
 from .multimodal_quality import (
     audit_multimodal_package_consistency,
@@ -331,6 +344,7 @@ __all__ = [
     "detect_language",
     "detect_misconceptions",
     "detect_unsupported_claims",
+    "discover_cohort_learning_patterns",
     "detect_ai_regressions",
     "evaluate_active_recall",
     "evaluate_ai_response",
@@ -347,6 +361,8 @@ __all__ = [
     "evaluate_retention_models",
     "evaluate_review_need",
     "evaluate_round4_response",
+    "evaluate_student_argument",
+    "evaluate_group_contributions",
     "evaluate_subjective_answer",
     "evaluate_telugu_english_quality",
     "evaluate_teach_back",
@@ -357,11 +373,14 @@ __all__ = [
     "extract_concepts_from_lessons",
     "find_cross_subject_projects",
     "find_matching_terms",
+    "form_balanced_learning_groups",
     "find_predefined_explanation",
     "format_terminology_hint",
     "generate_active_recall_set",
+    "generate_collaborative_task",
     "generate_corrective_explanation",
     "generate_diagnostic_assessment",
+    "generate_discussion_prompt",
     "generate_exam_blueprint",
     "generate_explainable_recommendations",
     "generate_learning_path",
@@ -420,6 +439,7 @@ __all__ = [
     "trim_conversation_history",
     "troubleshoot_project_issue",
     "validate_ai_response_payload",
+    "validate_cohort_privacy",
     "validate_concept_explanation",
     "validate_diagram_spec",
     "validate_mcq_list",
