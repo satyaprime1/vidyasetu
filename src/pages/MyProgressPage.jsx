@@ -1,5 +1,5 @@
 import React from 'react';
-import { Award, CheckCircle2, Lock, Trophy } from 'lucide-react';
+import { Award, CheckCircle2, Lock, Trophy, AlertTriangle } from 'lucide-react';
 import { ACHIEVEMENTS, DASHBOARD_STATS, STUDENT_PROFILE, UI_TEXT } from '../data/mockData';
 import { LEARNING_ROADMAP } from '../data/conceptLabData';
 import StatCard from '../components/StatCard';
@@ -15,9 +15,34 @@ export default function MyProgressPage({
   todayMinutes = 35,
   todayBonusMinutes = 0,
   dailyGoalTarget = 45,
+  insights = null,
+  quizAttempts = [],
 }) {
   const t = UI_TEXT[language];
-  const completedLessonsCount = lessons.filter((l) => l.progress === 100).length;
+  const completedLessonsCount =
+    typeof insights?.completed_lessons === 'number'
+      ? insights.completed_lessons
+      : lessons.filter((l) => l.progress === 100).length;
+  const totalLessonsCount =
+    typeof insights?.total_lessons === 'number' && insights.total_lessons > 0
+      ? insights.total_lessons
+      : lessons.length;
+  const computedAvgQuiz =
+    typeof insights?.average_quiz_score === 'number'
+      ? Math.round(insights.average_quiz_score)
+      : quizAttempts.length > 0
+      ? Math.round(
+          quizAttempts.reduce((sum, a) => sum + (Number(a.percentage) || 0), 0) /
+            quizAttempts.length
+        )
+      : null;
+  const quizAttemptsCount =
+    typeof insights?.quiz_attempts === 'number'
+      ? insights.quiz_attempts
+      : quizAttempts.length;
+  const revisionTopics = Array.isArray(insights?.topics_requiring_revision)
+    ? insights.topics_requiring_revision
+    : [];
 
   const dynamicRoadmap = LEARNING_ROADMAP.map((node) => {
     if (node.id === 'r2' && completedExperiments.length >= 1) {
@@ -58,21 +83,25 @@ export default function MyProgressPage({
         {DASHBOARD_STATS.map((stat) => {
           const val =
             stat.id === 'lessons'
-              ? `${completedLessonsCount}/${lessons.length}`
+              ? `${completedLessonsCount}/${totalLessonsCount}`
               : stat.id === 'streak'
               ? `${student.streakDays} Days`
+              : stat.id === 'quiz' && computedAvgQuiz !== null
+              ? `${computedAvgQuiz}%`
               : stat.value;
+          const sub =
+            stat.id === 'hours'
+              ? `${todayMinutes}/${dailyGoalTarget}m today`
+              : stat.id === 'quiz' && quizAttemptsCount > 0
+              ? `Avg across ${quizAttemptsCount} quiz${quizAttemptsCount === 1 ? '' : 'zes'}`
+              : stat.subtext;
           return (
             <StatCard
               key={stat.id}
               id={stat.id}
               label={t[stat.key]}
               value={val}
-              subtext={
-                stat.id === 'hours'
-                  ? `${todayMinutes}/${dailyGoalTarget}m today`
-                  : stat.subtext
-              }
+              subtext={sub}
               trend={stat.trend}
               color={stat.color}
               rightSlot={
@@ -94,6 +123,37 @@ export default function MyProgressPage({
         minutesToday={todayMinutes}
         targetMinutes={dailyGoalTarget}
       />
+
+      {/* Topics Requiring Revision (from GET /api/insights when available) */}
+      {revisionTopics.length > 0 && (
+        <div className="vs-card rounded-3xl border border-amber-200 bg-white p-6">
+          <div className="flex items-center gap-2">
+            <AlertTriangle className="h-5 w-5 text-amber-500" />
+            <h2 className="text-base font-bold text-[#172033]">
+              {language === 'te' ? 'పునశ్చరణ అవసరమైన అంశాలు' : 'Topics Requiring Revision'}
+            </h2>
+          </div>
+          <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
+            {revisionTopics.map((topic) => (
+              <div
+                key={topic.lesson_id}
+                className="rounded-2xl border border-[#EDE9FE] bg-[#F8F7FF] p-4 text-xs"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-bold text-[#4338CA]">{topic.subject}</span>
+                  {typeof topic.average_score === 'number' && (
+                    <span className="rounded-full bg-amber-100 px-2 py-0.5 font-semibold text-amber-800">
+                      {topic.average_score}% avg
+                    </span>
+                  )}
+                </div>
+                <p className="mt-1 text-sm font-bold text-[#172033]">{topic.title}</p>
+                <p className="mt-0.5 text-slate-600">{topic.reason}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Charts */}
       <ProgressCharts

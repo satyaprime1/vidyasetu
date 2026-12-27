@@ -13,7 +13,11 @@ import AmbientBackground from './components/common/AmbientBackground';
 import AchievementToast from './components/achievements/AchievementToast';
 import AuthModal from './components/auth/AuthModal';
 import DashboardPage from './pages/DashboardPage';
-import { LESSONS as INITIAL_LESSONS, STUDENT_PROFILE } from './data/mockData';
+import {
+  LESSONS as INITIAL_LESSONS,
+  NOTIFICATIONS as INITIAL_NOTIFICATIONS,
+  STUDENT_PROFILE,
+} from './data/mockData';
 import { adaptLessonsList } from './data/adapters';
 import {
   getSyntheticScenarios,
@@ -40,7 +44,16 @@ import {
   removeDownloadedLesson,
 } from './offline/lessonVault';
 import { createSessionGuard } from './offline/sessionGuard';
-import { fetchLessons, fetchRecommendations } from './services/api';
+import {
+  fetchLessons,
+  fetchQuizAttempts,
+  fetchRecommendations,
+  fetchStudentInsights,
+  fetchStudentNotifications,
+  markAllNotificationsRead,
+  markNotificationRead,
+  syncStudentNotifications,
+} from './services/api';
 import { restoreSession, logoutSession } from './services/authSession';
 
 const MyLearningPage = lazy(() => import('./pages/MyLearningPage'));
@@ -92,6 +105,8 @@ export default function App() {
   const [viewedLessonOverride, setViewedLessonOverride] = useState(null);
   const [quizTargetLessonId, setQuizTargetLessonId] = useState(null);
   const [recommendations, setRecommendations] = useState([]);
+  const [notifications, setNotifications] = useState(INITIAL_NOTIFICATIONS);
+  const [studentInsights, setStudentInsights] = useState(null);
 
   const downloadedIds = useMemo(
     () => new Set(downloadedLessons.map((d) => String(d.id))),
@@ -192,10 +207,15 @@ export default function App() {
         typeof navigator !== 'undefined' ? navigator.onLine !== false : true;
       if (!isOnline) return;
 
-      const [lessonsRes, recsRes] = await Promise.all([
-        fetchLessons({ limit: 50 }).catch(() => null),
-        fetchRecommendations(studentId).catch(() => null),
-      ]);
+      const [lessonsRes, recsRes, _notifSync, notifRes, insightsRes, attemptsRes] =
+        await Promise.all([
+          fetchLessons({ limit: 50 }).catch(() => null),
+          fetchRecommendations(studentId).catch(() => null),
+          syncStudentNotifications(studentId).catch(() => null),
+          fetchStudentNotifications(studentId).catch(() => null),
+          fetchStudentInsights(studentId).catch(() => null),
+          fetchQuizAttempts(studentId).catch(() => null),
+        ]);
 
       if (!sessionGuardRef.current.isCurrent(snap)) return;
 
@@ -211,6 +231,45 @@ export default function App() {
 
       if (recsRes?.ok && Array.isArray(recsRes.data?.recommendations)) {
         setRecommendations(recsRes.data.recommendations);
+      }
+
+      if (notifRes?.ok && Array.isArray(notifRes.data?.notifications)) {
+        setNotifications(
+          notifRes.data.notifications.map((n) => ({
+            ...n,
+            unread: n.is_read === false,
+            desc: n.message || n.desc || '',
+          }))
+        );
+      }
+
+      if (insightsRes?.ok && insightsRes.data) {
+        setStudentInsights(insightsRes.data);
+      }
+
+      const remoteAttempts = attemptsRes?.ok
+        ? attemptsRes.data?.attempts || attemptsRes.data?.quiz_attempts
+        : null;
+      if (Array.isArray(remoteAttempts) && remoteAttempts.length > 0) {
+        setQuizAttempts((prev) => {
+          const seen = new Set(prev.map((a) => String(a.attempt_id || a.quiz_id)));
+          const merged = [...prev];
+          for (const ra of remoteAttempts) {
+            const key = String(ra.attempt_id || ra.quiz_id);
+            if (!seen.has(key)) {
+              seen.add(key);
+              merged.push(ra);
+            }
+          }
+          return merged;
+        });
+        setCompletedQuizzes((prev) => {
+          const set = new Set(prev);
+          for (const ra of remoteAttempts) {
+            if (ra.quiz_id !== undefined) set.add(String(ra.quiz_id));
+          }
+          return Array.from(set);
+        });
       }
     },
     []
@@ -295,6 +354,8 @@ export default function App() {
     setTodayBonusMinutes(0);
     setSyncStatus(null);
     setRecommendations([]);
+    setNotifications(INITIAL_NOTIFICATIONS);
+    setStudentInsights(null);
     setActivePage('dashboard');
   }, []);
 
@@ -810,6 +871,33 @@ export default function App() {
     [activeStudent?.id, language, xp, todayBonusMinutes]
   );
 
+  const handleMarkNotificationRead = useCallback(
+    async (notificationId) => {
+      setNotifications((prev) =>
+        prev.map((n) =>
+          String(n.id) === String(notificationId)
+            ? { ...n, unread: false, is_read: true }
+            : n
+        )
+      );
+      const sid = authenticatedStudent?.id;
+      if (sid && !isSyntheticStudentId(sid)) {
+        markNotificationRead(sid, notificationId).catch(() => {});
+      }
+    },
+    [authenticatedStudent?.id]
+  );
+
+  const handleMarkAllNotificationsRead = useCallback(async () => {
+    setNotifications((prev) =>
+      prev.map((n) => ({ ...n, unread: false, is_read: true }))
+    );
+    const sid = authenticatedStudent?.id;
+    if (sid && !isSyntheticStudentId(sid)) {
+      markAllNotificationsRead(sid).catch(() => {});
+    }
+  }, [authenticatedStudent?.id]);
+
   const handleNavigate = useCallback((page, targetLessonId = null) => {
     setDownloadFeedback(null);
     if (page === 'quizzes') {
@@ -926,6 +1014,8 @@ export default function App() {
             todayMinutes={todayMinutes}
             todayBonusMinutes={todayBonusMinutes}
             dailyGoalTarget={activeStudent.dailyGoalMinutes}
+            insights={studentInsights}
+            quizAttempts={quizAttempts}
           />
         );
       case 'settings':
@@ -935,6 +1025,7 @@ export default function App() {
             student={activeStudent}
             onToggleLanguage={setLanguage}
             onSaveSettings={handleSaveSettings}
+            isAuthenticated={Boolean(authenticatedStudent)}
           />
         );
       default:
@@ -1035,6 +1126,9 @@ export default function App() {
           syncStatus={syncStatus}
           onSyncNow={handleSyncNow}
           xp={xp}
+          notifications={notifications}
+          onMarkNotificationRead={handleMarkNotificationRead}
+          onMarkAllNotificationsRead={handleMarkAllNotificationsRead}
         />
 
         <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8">

@@ -15,9 +15,14 @@ export default function TopNav({
   syncStatus,
   onSyncNow,
   xp = 0,
+  notifications = NOTIFICATIONS,
+  onMarkNotificationRead,
+  onMarkAllNotificationsRead,
 }) {
   const safeStudent = student || {
+    name: 'Student',
     firstName: 'Student',
+    avatarInitials: 'ST',
     grade: 'Class 8',
     school: 'VidyaSetu',
     streakDays: 0,
@@ -26,7 +31,8 @@ export default function TopNav({
   const [xpDelta, setXpDelta] = useState(null);
   const notifRef = useRef(null);
   const prevXpRef = useRef(xp);
-  const unreadCount = NOTIFICATIONS.filter((n) => n.unread).length;
+  const notifList = Array.isArray(notifications) ? notifications : NOTIFICATIONS;
+  const unreadCount = notifList.filter((n) => n.unread || n.is_read === false).length;
 
   useEffect(() => {
     if (xp > prevXpRef.current) {
@@ -141,27 +147,49 @@ export default function TopNav({
                 <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
                   Notifications
                 </span>
-                <span className="rounded-full bg-[#EDE9FE] px-2 py-0.5 text-[11px] font-semibold text-[#4338CA]">
-                  {unreadCount} new
-                </span>
+                <div className="flex items-center gap-2">
+                  {unreadCount > 0 && onMarkAllNotificationsRead && (
+                    <button
+                      type="button"
+                      onClick={onMarkAllNotificationsRead}
+                      className="text-[11px] font-semibold text-[#4338CA] hover:underline"
+                    >
+                      Mark all read
+                    </button>
+                  )}
+                  <span className="rounded-full bg-[#EDE9FE] px-2 py-0.5 text-[11px] font-semibold text-[#4338CA]">
+                    {unreadCount} new
+                  </span>
+                </div>
               </div>
-              <div className="space-y-2">
-                {NOTIFICATIONS.map((n) => (
-                  <div
-                    key={n.id}
-                    className={`rounded-xl p-2.5 text-xs ${
-                      n.unread ? 'bg-[#F8F7FF]' : 'bg-white'
-                    }`}
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <p className="font-semibold text-[#172033]">{n.title}</p>
-                      <span className="shrink-0 text-[10px] text-slate-400">
-                        {n.time}
-                      </span>
-                    </div>
-                    <p className="mt-0.5 text-slate-600">{n.desc}</p>
-                  </div>
-                ))}
+              <div className="max-h-72 space-y-2 overflow-y-auto">
+                {notifList.length === 0 ? (
+                  <p className="py-4 text-center text-xs text-slate-400">
+                    No notifications yet
+                  </p>
+                ) : (
+                  notifList.map((n) => {
+                    const isUnread = Boolean(n.unread || n.is_read === false);
+                    return (
+                      <button
+                        key={n.id}
+                        type="button"
+                        onClick={() => isUnread && onMarkNotificationRead?.(n.id)}
+                        className={`w-full rounded-xl p-2.5 text-left text-xs transition-colors ${
+                          isUnread ? 'bg-[#F8F7FF] hover:bg-[#EDE9FE]/50' : 'bg-white'
+                        }`}
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <p className="font-semibold text-[#172033]">{n.title}</p>
+                          <span className="shrink-0 text-[10px] text-slate-400">
+                            {n.time || (n.created_at ? new Date(n.created_at).toLocaleDateString() : '')}
+                          </span>
+                        </div>
+                        <p className="mt-0.5 text-slate-600">{n.desc || n.message}</p>
+                      </button>
+                    );
+                  })
+                )}
               </div>
             </div>
           )}
@@ -186,15 +214,15 @@ export default function TopNav({
           className="flex items-center gap-2.5 rounded-xl border border-[#EDE9FE] bg-white py-1 pr-2.5 pl-1.5 transition-colors hover:bg-[#F8F7FF]"
         >
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-[#4338CA] to-[#8B5CF6] text-xs font-bold text-white">
-            {student.avatarInitials}
+            {safeStudent.avatarInitials}
           </div>
           <div className="hidden text-left md:block">
             <p className="text-xs font-semibold text-[#172033] leading-tight">
-              {student.name}
+              {safeStudent.name}
             </p>
             <p className="flex items-center gap-1 text-[10px] font-medium text-[#16A34A]">
               <CheckCircle2 className="h-2.5 w-2.5" />
-              {student.grade} Student
+              {safeStudent.grade} Student
             </p>
           </div>
         </button>

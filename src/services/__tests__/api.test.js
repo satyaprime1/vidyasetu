@@ -10,6 +10,12 @@ import {
   fetchRecommendations,
   fetchLessons,
   askAssistant,
+  syncStudentNotifications,
+  fetchStudentNotifications,
+  markNotificationRead,
+  fetchMultimodalManifest,
+  fetchStudentGovernancePreview,
+  fetchStudentInsights,
 } from '../api';
 
 describe('Phase 2A API Client (src/services/api.js)', () => {
@@ -171,5 +177,56 @@ describe('Phase 2A API Client (src/services/api.js)', () => {
     expect(res.ok).toBe(false);
     expect(res.error_code).toBe('synthetic_isolated');
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('Round 8 notifications & multimodal helpers attach Bearer token and isolate synthetics', async () => {
+    setAuthTokens({ accessToken: 'acc_r8', refreshToken: 'ref_r8' });
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue({
+        ok: true,
+        status: 200,
+        json: async () => ({ status: 'success', notifications: [], unread_count: 0 }),
+      });
+    globalThis.fetch = fetchMock;
+
+    await syncStudentNotifications('stu_101');
+    await fetchStudentNotifications('stu_101', { unreadOnly: true });
+    await markNotificationRead('stu_101', 7);
+    await fetchMultimodalManifest(3);
+
+    expect(fetchMock).toHaveBeenCalledTimes(4);
+    expect(fetchMock.mock.calls[0][0]).toBe('/api/v1/students/stu_101/notifications/sync');
+    expect(fetchMock.mock.calls[1][0]).toBe('/api/v1/students/stu_101/notifications?unread_only=true');
+    expect(fetchMock.mock.calls[2][0]).toBe('/api/v1/students/stu_101/notifications/7/read');
+    expect(fetchMock.mock.calls[3][0]).toBe('/api/v1/multimodal/packages/3/manifest');
+    expect(fetchMock.mock.calls[0][1].headers.Authorization).toBe('Bearer acc_r8');
+
+    const synRes = await fetchStudentNotifications('stu_syn_001');
+    expect(synRes.ok).toBe(false);
+    expect(synRes.error_code).toBe('synthetic_isolated');
+  });
+
+  it('Round 9 governance preview & insights helpers attach Bearer token and isolate synthetics', async () => {
+    setAuthTokens({ accessToken: 'acc_r9', refreshToken: 'ref_r9' });
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({ status: 'success', governance_preview: { activity_events_eligible: 2 } }),
+    });
+    globalThis.fetch = fetchMock;
+
+    const govRes = await fetchStudentGovernancePreview('stu_101');
+    const insRes = await fetchStudentInsights('stu_101');
+
+    expect(govRes.ok).toBe(true);
+    expect(insRes.ok).toBe(true);
+    expect(fetchMock.mock.calls[0][0]).toBe('/api/v1/governance/students/stu_101/preview');
+    expect(fetchMock.mock.calls[1][0]).toBe('/api/insights?student_id=stu_101');
+    expect(fetchMock.mock.calls[0][1].headers.Authorization).toBe('Bearer acc_r9');
+
+    const synGov = await fetchStudentGovernancePreview('stu_syn_001');
+    expect(synGov.ok).toBe(false);
+    expect(synGov.error_code).toBe('synthetic_isolated');
   });
 });

@@ -8,9 +8,16 @@ import {
   Moon,
   Monitor,
   Palette,
+  ShieldCheck,
 } from 'lucide-react';
 import { STUDENT_PROFILE } from '../data/mockData';
 import { useTheme } from '../context/ThemeContext';
+import { isSyntheticStudentId } from '../offline/db';
+import {
+  fetchNotificationPreferences,
+  fetchStudentGovernancePreview,
+  updateNotificationPreferences,
+} from '../services/api';
 
 const THEME_OPTIONS = [
   {
@@ -38,6 +45,7 @@ export default function SettingsPage({
   student = STUDENT_PROFILE,
   onToggleLanguage,
   onSaveSettings,
+  isAuthenticated = false,
 }) {
   const { theme, setTheme, resolvedTheme } = useTheme();
   const [name, setName] = useState(student.name);
@@ -46,6 +54,8 @@ export default function SettingsPage({
   const [reminders, setReminders] = useState(true);
   const [bilingualHints, setBilingualHints] = useState(true);
   const [savedToast, setSavedToast] = useState(false);
+  const [governancePreview, setGovernancePreview] = useState(null);
+  const [governanceLoading, setGovernanceLoading] = useState(false);
   const toastTimerRef = useRef(null);
 
   useEffect(() => {
@@ -53,6 +63,41 @@ export default function SettingsPage({
     setSchool(student?.school || '');
     setDailyGoal(student?.dailyGoalMinutes || 45);
   }, [student?.name, student?.school, student?.dailyGoalMinutes]);
+
+  useEffect(() => {
+    const sid = student?.id;
+    const isOnline = typeof navigator !== 'undefined' ? navigator.onLine !== false : true;
+    if (!isAuthenticated || !sid || isSyntheticStudentId(sid) || !isOnline) {
+      setGovernancePreview(null);
+      return;
+    }
+
+    let active = true;
+    setGovernanceLoading(true);
+
+    Promise.all([
+      fetchNotificationPreferences(sid).catch(() => null),
+      fetchStudentGovernancePreview(sid).catch(() => null),
+    ]).then(([prefsRes, govRes]) => {
+      if (!active) return;
+      if (prefsRes?.ok && prefsRes.data?.preferences) {
+        const prefs = prefsRes.data.preferences;
+        if (typeof prefs.streak_reminders === 'boolean') {
+          setReminders(prefs.streak_reminders);
+        } else if (typeof prefs.reminders_enabled === 'boolean') {
+          setReminders(prefs.reminders_enabled);
+        }
+      }
+      if (govRes?.ok && govRes.data?.governance_preview) {
+        setGovernancePreview(govRes.data.governance_preview);
+      }
+      setGovernanceLoading(false);
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [isAuthenticated, student?.id]);
 
   useEffect(() => {
     return () => {
@@ -69,6 +114,14 @@ export default function SettingsPage({
       reminders,
       bilingualHints,
     });
+    const sid = student?.id;
+    const isOnline = typeof navigator !== 'undefined' ? navigator.onLine !== false : true;
+    if (isAuthenticated && sid && !isSyntheticStudentId(sid) && isOnline) {
+      updateNotificationPreferences(sid, {
+        streak_reminders: reminders,
+        bilingual_hints: bilingualHints,
+      }).catch(() => {});
+    }
     setSavedToast(true);
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     toastTimerRef.current = setTimeout(() => setSavedToast(false), 2500);
@@ -283,6 +336,52 @@ export default function SettingsPage({
                 className="h-4 w-4 accent-[#4338CA]"
               />
             </label>
+          </div>
+        </div>
+
+        {/* Privacy & Data Governance Preview (Round 9) */}
+        <div className="rounded-2xl border border-[#EDE9FE] bg-white p-6 shadow-xs">
+          <div className="flex items-center gap-2.5">
+            <ShieldCheck className="h-5 w-5 text-[#4338CA]" />
+            <div>
+              <h2 className="text-base font-bold text-[#172033]">
+                Privacy &amp; Data Retention Preview
+              </h2>
+              <p className="text-xs text-slate-500">
+                Non-destructive preview of synced records eligible for retention cleanup
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-4">
+            {governanceLoading ? (
+              <p className="text-xs text-slate-500">Loading retention preview...</p>
+            ) : governancePreview ? (
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div className="rounded-xl bg-[#F8F7FF] p-3 text-xs">
+                  <span className="block text-slate-500">Activity Events</span>
+                  <strong className="mt-1 block text-base text-[#172033]">
+                    {governancePreview.activity_events_eligible ?? 0} eligible
+                  </strong>
+                </div>
+                <div className="rounded-xl bg-[#F8F7FF] p-3 text-xs">
+                  <span className="block text-slate-500">Read Notifications</span>
+                  <strong className="mt-1 block text-base text-[#172033]">
+                    {governancePreview.notifications_eligible ?? 0} eligible
+                  </strong>
+                </div>
+                <div className="rounded-xl bg-[#F8F7FF] p-3 text-xs">
+                  <span className="block text-slate-500">Completed Jobs</span>
+                  <strong className="mt-1 block text-base text-[#172033]">
+                    {governancePreview.background_jobs_eligible ?? 0} eligible
+                  </strong>
+                </div>
+              </div>
+            ) : (
+              <p className="rounded-xl bg-[#F8F7FF] p-3 text-xs text-slate-500">
+                Sign in while online to inspect your live server retention policy preview. Your local IndexedDB progress remains preserved on this device.
+              </p>
+            )}
           </div>
         </div>
 

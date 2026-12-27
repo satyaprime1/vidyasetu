@@ -309,3 +309,121 @@ export function askAssistant({
 
   return askBackendAssistant(payload);
 }
+
+// Round 8 Student Notifications API
+export function syncStudentNotifications(studentId) {
+  return requestJson(
+    `/api/v1/students/${encodeURIComponent(studentId)}/notifications/sync`,
+    {
+      method: 'POST',
+      requiresAuth: true,
+      studentId,
+      body: JSON.stringify({}),
+    }
+  );
+}
+
+export function fetchStudentNotifications(studentId, { unreadOnly = false } = {}) {
+  const params = new URLSearchParams();
+  if (unreadOnly) params.set('unread_only', 'true');
+  const qs = params.toString();
+  return requestJson(
+    `/api/v1/students/${encodeURIComponent(studentId)}/notifications${qs ? `?${qs}` : ''}`,
+    {
+      method: 'GET',
+      requiresAuth: true,
+      studentId,
+    }
+  );
+}
+
+export function markNotificationRead(studentId, notificationId) {
+  return requestJson(
+    `/api/v1/students/${encodeURIComponent(studentId)}/notifications/${encodeURIComponent(notificationId)}/read`,
+    {
+      method: 'PATCH',
+      requiresAuth: true,
+      studentId,
+    }
+  );
+}
+
+export function markAllNotificationsRead(studentId) {
+  return requestJson(
+    `/api/v1/students/${encodeURIComponent(studentId)}/notifications/read-all`,
+    {
+      method: 'POST',
+      requiresAuth: true,
+      studentId,
+      body: JSON.stringify({}),
+    }
+  );
+}
+
+export function fetchNotificationPreferences(studentId) {
+  return requestJson(
+    `/api/v1/students/${encodeURIComponent(studentId)}/notification-preferences`,
+    {
+      method: 'GET',
+      requiresAuth: true,
+      studentId,
+    }
+  );
+}
+
+export function updateNotificationPreferences(studentId, preferences) {
+  return requestJson(
+    `/api/v1/students/${encodeURIComponent(studentId)}/notification-preferences`,
+    {
+      method: 'PUT',
+      requiresAuth: true,
+      studentId,
+      body: JSON.stringify(preferences || {}),
+    }
+  );
+}
+
+// Round 8 Multimodal Studio API
+export function fetchMultimodalManifest(packageId) {
+  return requestJson(
+    `/api/v1/multimodal/packages/${encodeURIComponent(packageId)}/manifest`,
+    {
+      method: 'GET',
+      requiresAuth: true,
+    }
+  );
+}
+
+export function fetchMultimodalSyncUpdates({ sinceVersion } = {}) {
+  const params = new URLSearchParams();
+  if (sinceVersion !== undefined) params.set('since_version', String(sinceVersion));
+  const qs = params.toString();
+  return requestJson(`/api/v1/multimodal/sync/updates${qs ? `?${qs}` : ''}`, {
+    method: 'GET',
+    requiresAuth: true,
+  });
+}
+
+export function recordMultimodalActivity(studentId, activity) {
+  return requestJson(
+    `/api/v1/students/${encodeURIComponent(studentId)}/multimodal-activities`,
+    {
+      method: 'POST',
+      requiresAuth: true,
+      studentId,
+      body: JSON.stringify(activity || {}),
+    }
+  );
+}
+
+// Round 9 Data Governance API
+export function fetchStudentGovernancePreview(studentId) {
+  return requestJson(
+    `/api/v1/governance/students/${encodeURIComponent(studentId)}/preview`,
+    {
+      method: 'GET',
+      requiresAuth: true,
+      studentId,
+    }
+  );
+}
