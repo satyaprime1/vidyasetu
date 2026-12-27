@@ -1,0 +1,120 @@
+"""Central orchestrator for the VidyaSetu Adaptive Multimodal Learning Studio."""
+
+from __future__ import annotations
+
+from typing import Any
+
+from ai.cognitive_engine.concept_graph import ConceptGraph, build_class8_curriculum_graph
+from ai.multimodal_studio.audio_engine import TTSProvider, build_audio_narration
+from ai.multimodal_studio.format_selector import select_learning_formats
+from ai.multimodal_studio.lesson_transformer import transform_lesson
+from ai.multimodal_studio.micro_learning import generate_micro_activity
+from ai.multimodal_studio.visual_engine import generate_visual_diagram_spec
+from ai.quality_engine.multilingual_quality import evaluate_telugu_english_quality
+from ai.trust_engine.pipeline import TrustValidationPipeline
+
+
+class AdaptiveMultimodalStudio:
+    """Orchestrates validated multimodal learning packages offline-first."""
+
+    def __init__(self, graph: ConceptGraph | None = None) -> None:
+        self.graph = graph or build_class8_curriculum_graph()
+        self.trust_pipeline = TrustValidationPipeline()
+
+    def build_learning_package(
+        self,
+        *,
+        lesson_id: str,
+        title: str,
+        content: str,
+        root_concept: str,
+        section_id: str | None = None,
+        page_ref: str | None = None,
+        language: str = "en",
+        preferred_format: str | None = None,
+        topic_mastery_percent: float | None = None,
+        offline_mode: bool = True,
+        tts_provider: TTSProvider | None = None,
+    ) -> dict[str, Any]:
+        """Build, validate, and return a multimodal learning package."""
+        transformed = transform_lesson(
+            lesson_id=lesson_id,
+            title=title,
+            content=content,
+            section_id=section_id,
+            page_ref=page_ref,
+            language=language,
+        )
+        if not transformed.get("ok"):
+            return {
+                "ok": False,
+                "package_validated": False,
+                "error": transformed.get("error"),
+            }
+
+        formats = select_learning_formats(
+            preferred_format=preferred_format,
+            language=language,
+            topic_mastery_percent=topic_mastery_percent,
+        )
+        audio = build_audio_narration(
+            transformed,
+            language=language,
+            offline_mode=offline_mode,
+            tts_provider=tts_provider,
+        )
+        visual = generate_visual_diagram_spec(
+            root_concept=root_concept,
+            lesson_id=lesson_id,
+            graph=self.graph,
+        )
+        activity = generate_micro_activity(
+            concept=root_concept,
+            transformed_lesson=transformed,
+        )
+
+        unavailable: list[str] = []
+        if not audio.get("audio_generated"):
+            unavailable.append("synthesized_audio_file")
+        if not visual.get("ok"):
+            unavailable.append("visual_concept_map")
+
+        # Grounding & trust validation against original lesson content
+        validation = self.trust_pipeline.validate(
+            student_input=f"Explain {title}",
+            response_type="explanation",
+            generated_payload={"response": transformed["chapter_summary"]},
+            lesson_sources=[{"lesson_id": lesson_id, "section_id": section_id or "S1", "content": content}],
+            cited_references=[{"lesson_id": lesson_id, "section_id": section_id or "S1"}],
+        )
+
+        lang_quality = None
+        if language.lower() in ("te", "bilingual"):
+            lang_quality = evaluate_telugu_english_quality(
+                transformed["bilingual_explanation"],
+                expected_language="bilingual" if transformed.get("key_terminology") else "en",
+            )
+
+        return {
+            "ok": True,
+            "offline_mode": offline_mode,
+            "gemini_called": False,
+            "package_validated": bool(validation["approved"]),
+            "lesson_reference": transformed["lesson_reference"],
+            "recommended_formats": formats,
+            "simplified_explanation": transformed["simplified_explanation"],
+            "detailed_explanation": transformed["detailed_explanation"],
+            "bilingual_explanation": transformed["bilingual_explanation"],
+            "structured_study_notes": transformed["structured_study_notes"],
+            "step_by_step_guide": transformed["step_by_step_guide"],
+            "key_terminology": transformed["key_terminology"],
+            "real_world_examples": transformed["real_world_examples"],
+            "audio_learning": audio,
+            "visual_concept_map": visual if visual.get("ok") else None,
+            "interactive_activity": activity,
+            "accessibility": transformed["accessibility"],
+            "unavailable_components": unavailable,
+            "validation": validation,
+            "language_quality": lang_quality,
+            "source": "local_multimodal_studio",
+        }
