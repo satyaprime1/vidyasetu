@@ -103,6 +103,19 @@ class TestAPIRegistry(unittest.TestCase):
             "/api/v1/students/{student_id}/revision-sessions/{revision_id}",
             "/api/v1/students/{student_id}/study-plans/generate",
             "/api/v1/students/{student_id}/study-planning/analytics",
+            "/api/v1/question-bank",
+            "/api/v1/question-bank/{question_id}",
+            "/api/v1/assessments",
+            "/api/v1/assessments/{assessment_id}",
+            "/api/v1/assessments/{assessment_id}/attempts",
+            "/api/v1/assessments/attempts/{attempt_id}/answers",
+            "/api/v1/assessments/attempts/{attempt_id}/submit",
+            "/api/v1/assessments/attempts/{attempt_id}/result",
+            "/api/v1/assessments/attempts/{attempt_id}/evaluate",
+            "/api/v1/assessments/attempts/{attempt_id}/publish",
+            "/api/v1/assessments/attempts/{attempt_id}/reviews",
+            "/api/v1/assessments/reviews/{review_id}",
+            "/api/v1/assessments/{assessment_id}/analytics",
         }
         self.assertEqual(set(routes.keys()), expected_paths)
 

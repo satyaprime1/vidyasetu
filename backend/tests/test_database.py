@@ -38,6 +38,12 @@ class TestDatabaseInitialization(unittest.TestCase):
         "learning_goal_history",
         "sync_batches",
         "revision_schedule",
+        "question_bank",
+        "assessments",
+        "assessment_questions",
+        "assessment_attempts",
+        "assessment_answers",
+        "assessment_reviews",
     }
 
     def setUp(self):

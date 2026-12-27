@@ -602,6 +602,151 @@ SCHEMA_STATEMENTS = [
         ON revision_schedule (student_id, topic_key)
         WHERE status = 'scheduled';
     """,
+    """
+    CREATE TABLE IF NOT EXISTS question_bank (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        subject TEXT NOT NULL,
+        topic TEXT NOT NULL,
+        question_type TEXT NOT NULL
+            CHECK (question_type IN ('mcq', 'multiple_choice', 'true_false', 'short_answer', 'descriptive')),
+        difficulty TEXT NOT NULL DEFAULT 'medium'
+            CHECK (difficulty IN ('easy', 'medium', 'hard')),
+        question_text TEXT NOT NULL,
+        options_json TEXT,
+        correct_answer TEXT,
+        marks INTEGER NOT NULL DEFAULT 1 CHECK (marks >= 1),
+        explanation TEXT,
+        version INTEGER NOT NULL DEFAULT 1 CHECK (version >= 1),
+        is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
+        created_by TEXT,
+        created_at TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP),
+        updated_at TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP)
+    );
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS idx_question_bank_filter
+        ON question_bank (is_active, subject, topic, difficulty);
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS assessments (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        title TEXT NOT NULL,
+        description TEXT,
+        subject TEXT NOT NULL,
+        topic TEXT,
+        instructions TEXT,
+        max_marks INTEGER NOT NULL DEFAULT 0 CHECK (max_marks >= 0),
+        duration_minutes INTEGER NOT NULL DEFAULT 30 CHECK (duration_minutes >= 1),
+        attempt_limit INTEGER NOT NULL DEFAULT 1 CHECK (attempt_limit >= 1),
+        available_from TEXT,
+        available_until TEXT,
+        status TEXT NOT NULL DEFAULT 'draft'
+            CHECK (status IN ('draft', 'published', 'active', 'closed', 'archived')),
+        version INTEGER NOT NULL DEFAULT 1 CHECK (version >= 1),
+        blueprint_json TEXT,
+        created_by TEXT,
+        published_at TEXT,
+        created_at TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP),
+        updated_at TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP)
+    );
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS idx_assessments_status_subject
+        ON assessments (status, subject, id DESC);
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS assessment_questions (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        assessment_id INTEGER NOT NULL,
+        question_id INTEGER NOT NULL,
+        question_version INTEGER NOT NULL DEFAULT 1,
+        section_name TEXT NOT NULL DEFAULT 'General',
+        question_order INTEGER NOT NULL DEFAULT 1,
+        marks INTEGER NOT NULL DEFAULT 1 CHECK (marks >= 1),
+        question_snapshot_json TEXT NOT NULL,
+        FOREIGN KEY (assessment_id) REFERENCES assessments (id) ON DELETE CASCADE,
+        FOREIGN KEY (question_id) REFERENCES question_bank (id) ON DELETE RESTRICT,
+        UNIQUE (assessment_id, question_id)
+    );
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS idx_assessment_questions_order
+        ON assessment_questions (assessment_id, question_order ASC, id ASC);
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS assessment_attempts (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        assessment_id INTEGER NOT NULL,
+        assessment_version INTEGER NOT NULL DEFAULT 1,
+        student_id TEXT NOT NULL,
+        attempt_number INTEGER NOT NULL DEFAULT 1 CHECK (attempt_number >= 1),
+        status TEXT NOT NULL DEFAULT 'in_progress'
+            CHECK (status IN ('in_progress', 'submitted', 'partially_evaluated', 'evaluated', 'published')),
+        started_at TEXT NOT NULL,
+        submitted_at TEXT,
+        published_at TEXT,
+        awarded_marks REAL,
+        max_marks INTEGER NOT NULL DEFAULT 0,
+        percentage REAL,
+        sync_event_id TEXT UNIQUE,
+        created_at TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP),
+        updated_at TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP),
+        FOREIGN KEY (assessment_id) REFERENCES assessments (id) ON DELETE CASCADE,
+        UNIQUE (assessment_id, student_id, attempt_number)
+    );
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS idx_assessment_attempts_student
+        ON assessment_attempts (student_id, assessment_id, status);
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS assessment_answers (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        attempt_id INTEGER NOT NULL,
+        question_id INTEGER NOT NULL,
+        answer_text TEXT NOT NULL,
+        awarded_marks REAL,
+        max_marks INTEGER NOT NULL DEFAULT 1,
+        evaluation_status TEXT NOT NULL DEFAULT 'pending_evaluation'
+            CHECK (evaluation_status IN ('pending_evaluation', 'auto_evaluated', 'manually_evaluated', 'requires_review', 'finalised')),
+        evaluator_id TEXT,
+        feedback TEXT,
+        sync_event_id TEXT UNIQUE,
+        evaluated_at TEXT,
+        created_at TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP),
+        updated_at TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP),
+        FOREIGN KEY (attempt_id) REFERENCES assessment_attempts (id) ON DELETE CASCADE,
+        FOREIGN KEY (question_id) REFERENCES question_bank (id) ON DELETE RESTRICT,
+        UNIQUE (attempt_id, question_id)
+    );
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS idx_assessment_answers_attempt_eval
+        ON assessment_answers (attempt_id, evaluation_status);
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS assessment_reviews (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        attempt_id INTEGER NOT NULL,
+        question_id INTEGER NOT NULL,
+        student_id TEXT NOT NULL,
+        reason TEXT NOT NULL,
+        status TEXT NOT NULL DEFAULT 'pending'
+            CHECK (status IN ('pending', 'approved', 'rejected')),
+        previous_marks REAL,
+        revised_marks REAL,
+        reviewer_id TEXT,
+        decision_notes TEXT,
+        created_at TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP),
+        resolved_at TEXT,
+        FOREIGN KEY (attempt_id) REFERENCES assessment_attempts (id) ON DELETE CASCADE,
+        FOREIGN KEY (question_id) REFERENCES question_bank (id) ON DELETE RESTRICT
+    );
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS idx_assessment_reviews_attempt
+        ON assessment_reviews (attempt_id, status, id DESC);
+    """,
 ]
 
 ADDITIVE_COLUMN_MIGRATIONS = [
