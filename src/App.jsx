@@ -17,6 +17,14 @@ import {
   getSyntheticScenarios,
   getSyntheticScenarioById,
 } from './data/syntheticData';
+import { isSyntheticStudentId } from './offline/db';
+import {
+  hydrateStudentState,
+  persistLessonUpdate,
+  persistQuizSubmission,
+  persistAchievement,
+  persistSettings,
+} from './offline/persistenceBridge';
 
 const MyLearningPage = lazy(() => import('./pages/MyLearningPage'));
 const ExploreLessonsPage = lazy(() => import('./pages/ExploreLessonsPage'));
@@ -53,11 +61,51 @@ export default function App() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [activeAchievement, setActiveAchievement] = useState(null);
   const [syntheticId, setSyntheticId] = useState('default');
-  const [activeStudent, setActiveStudent] = useState(STUDENT_PROFILE);
+  const [activeStudent, setActiveStudent] = useState({
+    id: 'stu_101',
+    ...STUDENT_PROFILE,
+  });
   const [baseTodayMinutes, setBaseTodayMinutes] = useState(35);
+  const [quizAttempts, setQuizAttempts] = useState([]);
 
   const shownAchievementsRef = useRef(new Set());
   const toastTimerRef = useRef(null);
+
+  // Hydrate persisted state from IndexedDB for real student on initial mount
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const hydrated = await hydrateStudentState('stu_101', INITIAL_LESSONS);
+      if (cancelled || !hydrated) return;
+
+      setLessons(hydrated.lessons);
+      if (hydrated.quizAttempts?.length) {
+        setQuizAttempts(hydrated.quizAttempts);
+        setCompletedQuizzes(hydrated.quizAttempts.map((a) => a.quiz_id));
+      }
+      hydrated.acknowledgedIds?.forEach((id) =>
+        shownAchievementsRef.current.add(id)
+      );
+      if (hydrated.settings) {
+        if (hydrated.settings.language) setLanguage(hydrated.settings.language);
+        if (typeof hydrated.settings.xp === 'number') setXp(hydrated.settings.xp);
+        if (typeof hydrated.settings.todayBonusMinutes === 'number') {
+          setTodayBonusMinutes(hydrated.settings.todayBonusMinutes);
+        }
+        setActiveStudent((prev) => ({
+          ...prev,
+          name: hydrated.settings.name || prev.name,
+          firstName: (hydrated.settings.name || prev.name).split(' ')[0],
+          school: hydrated.settings.school || prev.school,
+          dailyGoalMinutes:
+            hydrated.settings.dailyGoalMinutes || prev.dailyGoalMinutes,
+        }));
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const syntheticScenarios = useMemo(
     () => (import.meta.env.DEV ? getSyntheticScenarios() : []),
@@ -98,13 +146,21 @@ export default function App() {
     };
   }, []);
 
-  const triggerAchievement = useCallback((id, payload) => {
-    if (shownAchievementsRef.current.has(id)) return;
-    shownAchievementsRef.current.add(id);
-    setActiveAchievement(payload);
-    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-    toastTimerRef.current = setTimeout(() => setActiveAchievement(null), 4000);
-  }, []);
+  const triggerAchievement = useCallback(
+    (id, payload) => {
+      if (shownAchievementsRef.current.has(id)) return;
+      shownAchievementsRef.current.add(id);
+      setActiveAchievement(payload);
+      if (!isSyntheticStudentId(activeStudent.id)) {
+        persistAchievement(activeStudent.id || 'stu_101', id, {
+          title: payload.title,
+        });
+      }
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+      toastTimerRef.current = setTimeout(() => setActiveAchievement(null), 4000);
+    },
+    [activeStudent.id]
+  );
 
   const selectedLesson = useMemo(
     () => lessons.find((l) => l.id === selectedLessonId) || lessons[0],
@@ -156,12 +212,28 @@ export default function App() {
   );
 
   const handleQuizComplete = useCallback(
-    (quizId, accuracyPct) => {
+    (quizId, accuracyPct, score = 0, totalQuestions = 1) => {
+      const sid = activeStudent.id || 'stu_101';
+      if (!isSyntheticStudentId(sid)) {
+        const attempt = {
+          quiz_id: quizId,
+          score,
+          total_questions: totalQuestions,
+          percentage: accuracyPct,
+        };
+        setQuizAttempts((prev) => [...prev, attempt]);
+        persistQuizSubmission(sid, attempt);
+      }
+
       if (completedQuizzes.includes(quizId)) return;
       setCompletedQuizzes((prev) => [...prev, quizId]);
       setTodayBonusMinutes((m) => m + 8);
       if (accuracyPct >= 70) {
-        setXp((curr) => curr + 30);
+        const nextXp = xp + 30;
+        setXp(nextXp);
+        if (!isSyntheticStudentId(sid)) {
+          persistSettings(sid, { xp: nextXp, todayBonusMinutes: todayBonusMinutes + 8 });
+        }
         triggerAchievement(`quiz-${quizId}`, {
           level: 2,
           title: 'Quiz Completed',
@@ -170,11 +242,12 @@ export default function App() {
         });
       }
     },
-    [completedQuizzes, triggerAchievement]
+    [activeStudent.id, completedQuizzes, triggerAchievement, xp, todayBonusMinutes]
   );
 
   const handleToggleSectionComplete = useCallback(
     (lessonId, sectionId) => {
+      const sid = activeStudent.id || 'stu_101';
       setLessons((prev) =>
         prev.map((l) => {
           if (l.id !== lessonId) return l;
@@ -191,6 +264,19 @@ export default function App() {
               : progress > 0
               ? 'in_progress'
               : 'not_started';
+
+          const updatedLesson = {
+            ...l,
+            sections: updatedSections,
+            progress,
+            status,
+          };
+
+          persistLessonUpdate(
+            sid,
+            updatedLesson,
+            progress === 100 ? 'lesson_completed' : 'lesson_progress'
+          );
 
           if (markingDone) {
             setTodayBonusMinutes((m) => m + 5);
@@ -211,15 +297,16 @@ export default function App() {
               });
             }
           }
-          return { ...l, sections: updatedSections, progress, status };
+          return updatedLesson;
         })
       );
     },
-    [triggerAchievement]
+    [activeStudent.id, triggerAchievement]
   );
 
   const handleMarkLessonComplete = useCallback(
     (lessonId) => {
+      const sid = activeStudent.id || 'stu_101';
       setLessons((prev) =>
         prev.map((l) => {
           if (l.id !== lessonId || l.progress === 100) return l;
@@ -227,12 +314,14 @@ export default function App() {
             ...s,
             completed: true,
           }));
-          return {
+          const updatedLesson = {
             ...l,
             sections: updatedSections,
             progress: 100,
             status: 'completed',
           };
+          persistLessonUpdate(sid, updatedLesson, 'lesson_completed');
+          return updatedLesson;
         })
       );
       setXp((curr) => curr + 20);
@@ -244,7 +333,27 @@ export default function App() {
         xpGain: 20,
       });
     },
-    [triggerAchievement]
+    [activeStudent.id, triggerAchievement]
+  );
+
+  const handleSaveSettings = useCallback(
+    (updates) => {
+      setActiveStudent((prev) => ({
+        ...prev,
+        ...updates,
+        firstName: (updates.name || prev.name).split(' ')[0],
+      }));
+      const sid = activeStudent.id || 'stu_101';
+      if (!isSyntheticStudentId(sid)) {
+        persistSettings(sid, {
+          ...updates,
+          language,
+          xp,
+          todayBonusMinutes,
+        });
+      }
+    },
+    [activeStudent.id, language, xp, todayBonusMinutes]
   );
 
   const todayMinutes = baseTodayMinutes + todayBonusMinutes;
@@ -334,6 +443,7 @@ export default function App() {
             language={language}
             student={activeStudent}
             onToggleLanguage={setLanguage}
+            onSaveSettings={handleSaveSettings}
           />
         );
       default:

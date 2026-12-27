@@ -37,8 +37,11 @@ export default function SettingsPage({
   language,
   student = STUDENT_PROFILE,
   onToggleLanguage,
+  onSaveSettings,
 }) {
   const { theme, setTheme, resolvedTheme } = useTheme();
+  const [name, setName] = useState(student.name);
+  const [school, setSchool] = useState(student.school);
   const [dailyGoal, setDailyGoal] = useState(student.dailyGoalMinutes);
   const [reminders, setReminders] = useState(true);
   const [bilingualHints, setBilingualHints] = useState(true);
@@ -53,6 +56,13 @@ export default function SettingsPage({
 
   const handleSave = (e) => {
     e.preventDefault();
+    onSaveSettings?.({
+      name: name.trim() || student.name,
+      school: school.trim() || student.school,
+      dailyGoalMinutes: dailyGoal,
+      reminders,
+      bilingualHints,
+    });
     setSavedToast(true);
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     toastTimerRef.current = setTimeout(() => setSavedToast(false), 2500);
@@ -153,17 +163,19 @@ export default function SettingsPage({
               </label>
               <input
                 type="text"
-                defaultValue={student.name}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
                 className="mt-1.5 w-full rounded-xl border border-[#EDE9FE] bg-[#F8F7FF] px-3.5 py-2.5 text-sm font-medium text-[#172033] focus:border-[#4338CA] focus:bg-white focus:outline-none"
               />
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-500">
-                Class & School
+                School ({student.grade})
               </label>
               <input
                 type="text"
-                defaultValue={`${student.grade} • ${student.school}`}
+                value={school}
+                onChange={(e) => setSchool(e.target.value)}
                 className="mt-1.5 w-full rounded-xl border border-[#EDE9FE] bg-[#F8F7FF] px-3.5 py-2.5 text-sm font-medium text-[#172033] focus:border-[#4338CA] focus:bg-white focus:outline-none"
               />
             </div>

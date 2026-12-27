@@ -342,7 +342,12 @@ export default function PracticeQuizzesPage({ language, onQuizComplete }) {
                   disabled={answeredCount === 0}
                   onClick={() => {
                     setSubmitted(true);
-                    onQuizComplete?.(selectedQuiz.id, accuracyPct);
+                    onQuizComplete?.(
+                      selectedQuiz.id,
+                      accuracyPct,
+                      score,
+                      questions.length
+                    );
                   }}
                   className="rounded-xl bg-[#16A34A] px-5 py-2.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-40"
                 >
