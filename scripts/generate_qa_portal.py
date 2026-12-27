@@ -23,6 +23,8 @@ PORTAL_ITEMS = [
     ("a11y-performance-report.md", "Reports & Metrics", "A11y & Performance Report", "HTML accessibility audit, Telugu font readiness, gzip savings & 2G/3G times."),
     ("api-smoke-test-report.md", "Reports & Metrics", "API Smoke-Test Report", "Dry-run & live-ready contract verification for all 6 core backend endpoints."),
     ("r6-integration-report.md", "Reports & Metrics", "Round 6 E2E Integration Report", "5-module integration readiness, schema-drift check, and bug triage table."),
+    ("pwa-readiness-report.md", "Reports & Metrics", "PWA & SW Readiness Report", "Manifest installability & Service Worker static hygiene audit."),
+    ("qa-regression-diff.md", "Reports & Metrics", "QA Regression Diff", "Baseline vs. current check count, bundle size, and Unicode diff."),
     ("resilience-check-report.md", "Reports & Metrics", "Mutation Resilience Report", "Controlled defect-injection results proving validators catch real bugs."),
     ("latest-qa-report.md", "Reports & Metrics", "Latest Automated QA Report", "Full raw outputs from all validators and unit test suites."),
     ("e2e-simulation-report.md", "Reports & Metrics", "E2E Journey Simulation", "Offline-to-online student journey simulation and invariant checks."),

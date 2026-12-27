@@ -1,7 +1,7 @@
 # VidyaSetu – Accessibility, Telugu Typography & Low-Bandwidth Performance Report
 
-- **Generated (UTC):** `2026-12-27T04:23:06Z`
-- **Overall Status:** `PASS` (`8` HTML files audited, `9` JSON files benchmarked)
+- **Generated (UTC):** `2026-12-27T04:29:08Z`
+- **Overall Status:** `PASS` (`8` HTML files audited, `10` JSON files benchmarked)
 - **Core Learning Bundle (`lessons.json` + `quizzes.json`):** `156.32 KB` raw → **`29.54 KB` gzipped** (`81.1%` savings)
 - **Core Bundle Estimated Download Time (gzipped):** Slow 2G (`50 kbps`): **`4.84s`** | Regular 3G (`400 kbps`): **`0.60s`** | Fast 4G (`4 Mbps`): **`0.061s`**
 
@@ -25,8 +25,8 @@
 | `docs/ai-fallback-qa-simulator.html` | 47.04 KB | 8.10 KB | 82.8% | 1.33s | 0.17s | 0.017s |
 | `docs/bilingual-glossary.html` | 44.28 KB | 7.18 KB | 83.8% | 1.18s | 0.15s | 0.015s |
 | `docs/content-preview.html` | 214.95 KB | 31.93 KB | 85.1% | 5.23s | 0.65s | 0.065s |
-| `docs/qa-dashboard.html` | 10.16 KB | 2.84 KB | 72.0% | 0.47s | 0.06s | 0.006s |
-| `docs/qa-portal.html` | 15.58 KB | 4.06 KB | 73.9% | 0.67s | 0.08s | 0.008s |
+| `docs/qa-dashboard.html` | 10.53 KB | 2.94 KB | 72.1% | 0.48s | 0.06s | 0.006s |
+| `docs/qa-portal.html` | 16.43 KB | 4.25 KB | 74.2% | 0.70s | 0.09s | 0.009s |
 | `docs/student-progress-demo.html` | 8.38 KB | 2.81 KB | 66.5% | 0.46s | 0.06s | 0.006s |
 | `docs/study-packet.html` | 79.23 KB | 14.28 KB | 82.0% | 2.34s | 0.29s | 0.029s |
 | `docs/sync-qa-visualizer.html` | 21.99 KB | 3.27 KB | 85.1% | 0.54s | 0.07s | 0.007s |
@@ -36,6 +36,7 @@
 | `sample_data/lessons.json` | 125.81 KB | 23.77 KB | 81.1% | 3.90s | 0.49s | 0.049s |
 | `sample_data/offline_cache_scenarios.json` | 2.37 KB | 1.04 KB | 56.1% | 0.17s | 0.02s | 0.002s |
 | `sample_data/progress_persistence_scenarios.json` | 5.85 KB | 1.83 KB | 68.7% | 0.30s | 0.04s | 0.004s |
+| `sample_data/pwa_audit_fixtures.json` | 1.57 KB | 0.73 KB | 53.5% | 0.12s | 0.01s | 0.001s |
 | `sample_data/qa_sync_fixtures.json` | 4.47 KB | 1.11 KB | 75.2% | 0.18s | 0.02s | 0.002s |
 | `sample_data/quizzes.json` | 30.51 KB | 5.77 KB | 81.1% | 0.95s | 0.12s | 0.012s |
 | `sample_data/sync_stress_scenarios.json` | 16.91 KB | 2.16 KB | 87.2% | 0.35s | 0.04s | 0.004s |

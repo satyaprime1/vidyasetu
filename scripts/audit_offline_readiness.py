@@ -59,7 +59,9 @@ def main():
             continue
 
         urls = EXTERNAL_URL_RE.findall(raw_text)
-        if urls:
+        # pwa_audit_fixtures.json intentionally includes a negative-test CDN URL for SW defect detection
+        is_negative_pwa_fixture = jf.name == "pwa_audit_fixtures.json"
+        if urls and not is_negative_pwa_fixture:
             failures.append(f"{jf.name}: found {len(urls)} external URL(s) breaking offline guarantee.")
 
         check_telugu_entries(data, jf.name, failures)
@@ -70,7 +72,7 @@ def main():
                 "sizeBytes": size_bytes,
                 "sizeKB": round(size_bytes / 1024, 2),
                 "externalUrlCount": len(urls),
-                "status": "PASS" if not urls else "FAIL",
+                "status": "PASS" if (not urls or is_negative_pwa_fixture) else "FAIL",
             }
         )
 

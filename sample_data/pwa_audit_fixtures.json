@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0.0",
+  "dataset": "VidyaSetu PWA Manifest & Service Worker Audit Fixtures",
+  "isIllustrativeFixture": true,
+  "fixtureNotice": "ILLUSTRATIVE QA AUDIT FIXTURE DATA ONLY — used for dry-run PWA/SW contract auditing until frontend/ is merged.",
+  "validManifest": {
+    "name": "VidyaSetu – Offline-First AI Learning Companion",
+    "short_name": "VidyaSetu",
+    "start_url": "/",
+    "display": "standalone",
+    "theme_color": "#0f172a",
+    "background_color": "#0f172a",
+    "icons": [
+      {"src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+      {"src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png"}
+    ]
+  },
+  "brokenManifest": {
+    "name": "VidyaSetu Broken",
+    "start_url": "/",
+    "display": "invalid_mode",
+    "theme_color": "#0f172a",
+    "background_color": "#0f172a",
+    "icons": []
+  },
+  "validServiceWorkerSource": "const CACHE_NAME = 'vidyasetu-shell-v1';\nconst APP_SHELL = ['/', '/index.html', '/offline.html'];\nself.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(APP_SHELL))));\nself.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))));\nself.addEventListener('fetch', (e) => e.respondWith(caches.match(e.request).then((r) => r || fetch(e.request).catch(() => caches.match('/offline.html')))));\n",
+  "faultyServiceWorkerSource": "const CACHE = 'shell';\nself.addEventListener('fetch', (e) => e.respondWith(fetch('https://cdn.example.com/bundle.js')));\n"
+}

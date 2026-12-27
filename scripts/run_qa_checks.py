@@ -31,6 +31,7 @@ def discover_checks():
         "simulate_sync_engine_qa.py",
         "run_qa_resilience_checks.py",
         "run_api_smoke_tests.py",
+        "track_qa_regression.py",
     }
     for script in sorted(SCRIPTS_DIR.glob("*.py")):
         if script.name in excluded:
@@ -221,6 +222,10 @@ def main():
     import generate_qa_portal
     import run_api_smoke_tests
     import run_qa_resilience_checks
+    import track_qa_regression
+
+    reg_ok, _, reg_created = track_qa_regression.run_regression_check()
+    print(f"Regression diff written to: docs/qa-regression-diff.md ({'BASELINE CREATED' if reg_created else ('PASS' if reg_ok else 'REGRESSED')})")
 
     smoke_report = run_api_smoke_tests.run_smoke_tests(mode="dry-run")
     print(
@@ -242,6 +247,7 @@ def main():
         or sync_out["overallStatus"] != "PASS"
         or res_metrics["overallStatus"] != "PASS"
         or smoke_report["overallStatus"] != "PASS"
+        or not reg_ok
     )
     sys.exit(1 if failures or dash_summary["overallStatus"] != "PASS" or sim_failed else 0)
 

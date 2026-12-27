@@ -1,8 +1,8 @@
 {
-  "generatedAtUtc": "2026-12-27T04:23:06Z",
+  "generatedAtUtc": "2026-12-27T04:29:08Z",
   "overallStatus": "PASS",
   "htmlFilesAudited": 8,
-  "jsonFilesBenchmarked": 9,
+  "jsonFilesBenchmarked": 10,
   "coreBundleRawBytes": 160069,
   "coreBundleRawKB": 156.32,
   "coreBundleGzipBytes": 30252,
@@ -158,7 +158,7 @@
       "file": "docs/bilingual-glossary.html",
       "rawBytes": 45342,
       "rawKB": 44.28,
-      "gzipBytes": 7355,
+      "gzipBytes": 7356,
       "gzipKB": 7.18,
       "gzipSavingsPct": 83.8,
       "slow2gSec": 1.177,
@@ -178,25 +178,25 @@
     },
     {
       "file": "docs/qa-dashboard.html",
-      "rawBytes": 10405,
-      "rawKB": 10.16,
-      "gzipBytes": 2910,
-      "gzipKB": 2.84,
-      "gzipSavingsPct": 72.0,
-      "slow2gSec": 0.466,
-      "regular3gSec": 0.058,
+      "rawBytes": 10783,
+      "rawKB": 10.53,
+      "gzipBytes": 3010,
+      "gzipKB": 2.94,
+      "gzipSavingsPct": 72.1,
+      "slow2gSec": 0.482,
+      "regular3gSec": 0.06,
       "fast4gSec": 0.006
     },
     {
       "file": "docs/qa-portal.html",
-      "rawBytes": 15956,
-      "rawKB": 15.58,
-      "gzipBytes": 4161,
-      "gzipKB": 4.06,
-      "gzipSavingsPct": 73.9,
-      "slow2gSec": 0.666,
-      "regular3gSec": 0.083,
-      "fast4gSec": 0.008
+      "rawBytes": 16822,
+      "rawKB": 16.43,
+      "gzipBytes": 4347,
+      "gzipKB": 4.25,
+      "gzipSavingsPct": 74.2,
+      "slow2gSec": 0.696,
+      "regular3gSec": 0.087,
+      "fast4gSec": 0.009
     },
     {
       "file": "docs/student-progress-demo.html",
@@ -296,6 +296,17 @@
       "slow2gSec": 0.3,
       "regular3gSec": 0.038,
       "fast4gSec": 0.004
+    },
+    {
+      "file": "sample_data/pwa_audit_fixtures.json",
+      "rawBytes": 1608,
+      "rawKB": 1.57,
+      "gzipBytes": 747,
+      "gzipKB": 0.73,
+      "gzipSavingsPct": 53.5,
+      "slow2gSec": 0.12,
+      "regular3gSec": 0.015,
+      "fast4gSec": 0.001
     },
     {
       "file": "sample_data/qa_sync_fixtures.json",

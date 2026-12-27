@@ -33,6 +33,7 @@ VALIDATOR_SCRIPTS = (
     "audit_ai_eval_bank.py",
     "audit_a11y_and_performance.py",
     "validate_e2e_integration.py",
+    "audit_pwa_readiness.py",
 )
 
 
@@ -83,7 +84,9 @@ def collect_sample_data_metrics():
 
         raw_text = jf.read_text(encoding="utf-8")
         urls = EXTERNAL_URL_RE.findall(raw_text)
-        external_urls_found += len(urls)
+        # pwa_audit_fixtures.json intentionally contains a synthetic CDN URL for negative SW defect testing
+        if jf.name != "pwa_audit_fixtures.json":
+            external_urls_found += len(urls)
         data = json.loads(raw_text)
 
         role = "Dataset"

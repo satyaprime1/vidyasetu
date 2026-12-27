@@ -1,0 +1,26 @@
+{
+  "generatedAtUtc": "2026-12-27T04:29:09Z",
+  "mode": "fixture_dry_run",
+  "overallStatus": "PASS",
+  "liveFrontendPresent": false,
+  "notes": "Live frontend PWA files: Pending Frontend Merge (dry-run fixture checks executed).",
+  "assetWarnings": [],
+  "details": {
+    "validManifestPass": true,
+    "brokenManifestCaught": true,
+    "brokenManifestIssues": [
+      "Missing or empty manifest field 'short_name'.",
+      "Missing or empty manifest field 'icons'.",
+      "Invalid manifest display mode 'invalid_mode'.",
+      "Manifest must include at least one icon."
+    ],
+    "validSwPass": true,
+    "faultySwCaught": true,
+    "faultySwIssues": [
+      "Missing versioned cache key (e.g., 'vidyasetu-shell-v1').",
+      "Missing old-cache cleanup on 'activate' event.",
+      "Missing offline fallback handler in 'fetch' listener.",
+      "External http(s):// CDN URL detected in Service Worker."
+    ]
+  }
+}
