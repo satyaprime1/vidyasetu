@@ -23,6 +23,25 @@ PORTAL_CARDS = [
 ]
 
 
+def _build_runtime_svg(step_runtimes):
+    items_data = list((step_runtimes or {"html_audit_s": 0.0, "hygiene_json_s": 0.0, "determinism_2x_s": 0.0}).items())
+    width, row_h, label_w, chart_w, top_pad = 780, 30, 170, 460, 28
+    height = top_pad + len(items_data) * row_h + 16
+    max_s = max((float(v) for _, v in items_data), default=0.5)
+    max_s = max(max_s, 0.1)
+    bars = [f"<text x='{label_w}' y='16' fill='#94a3b8' font-size='11'>Per-Step Freeze Runtime (seconds, budget 30.0s)</text>"]
+    for i, (k, v) in enumerate(items_data):
+        y = top_pad + i * row_h
+        w = max(4.0, min(chart_w, (float(v) / max_s) * chart_w))
+        bars.append(
+            f"<text x='8' y='{y + 16}' fill='#e2e8f0' font-size='11.5' font-family='monospace'>{html.escape(k)}</text>"
+            f"<rect x='{label_w}' y='{y + 4}' width='{chart_w}' height='16' rx='3' fill='#0f172a' stroke='#334155'/>"
+            f"<rect x='{label_w}' y='{y + 4}' width='{w:.1f}' height='16' rx='3' fill='#38bdf8'/>"
+            f"<text x='{label_w + chart_w + 10}' y='{y + 16}' fill='#cbd5e1' font-size='11' font-family='monospace'>{float(v):.3f}s</text>"
+        )
+    return f"<svg viewBox='0 0 {width} {height}' role='img' aria-label='Per-step QA runtime breakdown chart' style='width:100%;height:auto;display:block;'>{''.join(bars)}</svg>"
+
+
 def _build_rounds_svg(rounds):
     width, bar_w, gap, top_y, bar_h = 780, 74, 10, 26, 34
     start_x = (width - (len(rounds) * bar_w + (len(rounds) - 1) * gap)) / 2
@@ -99,6 +118,7 @@ def generate_judge_portal():
     .card code {{ margin-top: auto; color: var(--muted); font-size: 0.76rem; }}
     .tag {{ align-self: flex-start; background: #334155; color: #e2e8f0; padding: 0.14rem 0.5rem; border-radius: 999px; font-size: 0.72rem; font-weight: 600; }}
     footer {{ color: var(--muted); font-size: 0.8rem; text-align: center; margin-top: 1.5rem; }}
+    @media print {{ body {{ background: #fff; color: #000; }} .export-btn {{ display: none; }} .panel, .card {{ border: 1px solid #999; background: #fff; color: #000; }} }}
   </style>
 </head>
 <body>
@@ -118,6 +138,7 @@ def generate_judge_portal():
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:0.45rem;">
           <span class="pill">{manifest.get('checksPassed', 0)}/{manifest.get('checksTotal', 0)} QA Checks</span>
+          <span class="pill">Runtime: {manifest.get('totalRuntimeSeconds', 0):.2f}s</span>
           <span class="pill">Determinism: {'PASS' if manifest.get('determinismOk') else 'FAIL'}</span>
           <span class="pill">{manifest.get('htmlExternalUrlsTotal', 0)} External URLs</span>
           <span class="pill">Secret Scan: {'CLEAN' if manifest.get('secretsFound', 0) == 0 else 'FAIL'}</span>
@@ -126,6 +147,9 @@ def generate_judge_portal():
       </section>
       <section class="panel" aria-label="Rounds 1 to 10 verification bar">
         {_build_rounds_svg(rounds)}
+      </section>
+      <section class="panel" aria-label="Per-step freeze runtime chart">
+        {_build_runtime_svg(manifest.get('stepRuntimesSeconds', {}))}
       </section>
       <section aria-label="One-page portal cards">
         <h2>Interactive Offline Viewers &amp; Reports</h2>
@@ -165,6 +189,12 @@ def generate_judge_portal():
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
+    }});
+    document.addEventListener('keydown', function (e) {{
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      var idx = parseInt(e.key, 10) - 1;
+      var cards = document.querySelectorAll('.grid .card');
+      if (idx >= 0 && idx < 6 && cards[idx]) cards[idx].click();
     }});
   </script>
 </body>

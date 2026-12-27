@@ -24,6 +24,7 @@
      ```powershell
      python -B scripts/run_qa_checks.py
      ```
+   - **5-Second Tamper-Proof Live Trick:** Run `python -B scripts/verify_r10_release_freeze.py --verify-manifest` to show every R1–R9 artifact re-hashed live as `[MATCH]`.
 
 ---
 

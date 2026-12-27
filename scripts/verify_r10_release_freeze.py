@@ -6,6 +6,7 @@ import json
 import re
 import subprocess
 import sys
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -79,6 +80,34 @@ def check_traceability(pillars, root_dir):
     return rows, issues
 
 
+def verify_manifest_integrity(manifest_path=MANIFEST_PATH, root_dir=ROOT_DIR):
+    """Re-hash every tracked artifact in the manifest without regenerating it."""
+    mpath = Path(manifest_path)
+    if not mpath.exists():
+        return {"overallStatus": "FAIL", "results": [{"file": str(mpath), "status": "MISSING"}], "tampered": 0, "missing": 1}
+    manifest = json.loads(mpath.read_text(encoding="utf-8"))
+    results = []
+    tampered = missing = 0
+    for rel, expected in manifest.get("artifactHashes", {}).items():
+        fp = Path(root_dir) / rel
+        if not fp.exists():
+            missing += 1
+            results.append({"file": rel, "status": "MISSING"})
+            continue
+        actual = _sha256_file(fp)
+        if actual == expected:
+            results.append({"file": rel, "status": "MATCH"})
+        else:
+            tampered += 1
+            results.append({"file": rel, "status": "TAMPERED"})
+    return {
+        "overallStatus": "PASS" if (tampered == 0 and missing == 0) else "FAIL",
+        "results": results,
+        "tampered": tampered,
+        "missing": missing,
+    }
+
+
 def _run_determinism_checks():
     """Run R7 and R9 deterministic verifiers twice and verify identical canonical hashes."""
     checks = []
@@ -131,7 +160,9 @@ def scan_secrets(text):
 
 
 def run_freeze_audit(write_outputs=True, run_runner=False, runner_summary=None):
+    t_start = time.perf_counter()
     runner_info = runner_summary or {}
+    step_runtimes = {}
     if run_runner:
         proc = subprocess.run(
             [sys.executable, "-B", str(ROOT_DIR / "scripts" / "run_qa_checks.py"), "--skip-r10"],
@@ -153,6 +184,7 @@ def run_freeze_audit(write_outputs=True, run_runner=False, runner_summary=None):
         failures.append(f"run_qa_checks.py exited {runner_info.get('returncode')}.")
 
     # 1. Audit all docs/*.html files
+    t_html = time.perf_counter()
     html_files = sorted(DOCS_DIR.glob("*.html"))
     html_audit = []
     total_html_urls = 0
@@ -166,6 +198,8 @@ def run_freeze_audit(write_outputs=True, run_runner=False, runner_summary=None):
         html_audit.append({"file": hf.name, "bytes": hf.stat().st_size, "externalUrls": urls, "status": "PASS" if not issues else "FAIL", "issues": issues})
 
     # 2. Verify all sample_data/*.json load cleanly with UTF-8
+    step_runtimes["html_audit_s"] = round(time.perf_counter() - t_html, 3)
+    t_json = time.perf_counter()
     json_files = sorted(SAMPLE_DATA_DIR.glob("*.json"))
     json_ok = 0
     for jf in json_files:
@@ -205,7 +239,10 @@ def run_freeze_audit(write_outputs=True, run_runner=False, runner_summary=None):
             failures.append(f"Missing expected Telugu Unicode in {ta.relative_to(ROOT_DIR)}.")
 
     # 4b. Determinism / Zero-Flake Proof & End-to-End Traceability
+    step_runtimes["hygiene_json_s"] = round(time.perf_counter() - t_json, 3)
+    t_det = time.perf_counter()
     determinism_checks = _run_determinism_checks()
+    step_runtimes["determinism_2x_s"] = round(time.perf_counter() - t_det, 3)
     for dc in determinism_checks:
         if dc["status"] != "PASS":
             failures.append(f"Determinism check failed: {dc['check']}")
@@ -240,8 +277,10 @@ def run_freeze_audit(write_outputs=True, run_runner=False, runner_summary=None):
     ]
 
     overall_pass = len(failures) == 0
+    total_runtime_s = round(time.perf_counter() - t_start, 3)
+    runtime_budget_ok = total_runtime_s <= 30.0
     manifest = {
-        "schemaVersion": "1.1.0",
+        "schemaVersion": "1.2.0",
         "generatedUtc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "releaseStatus": "CERTIFIED FOR DEMO" if overall_pass else "FAILED FREEZE",
         "overallStatus": "PASS" if overall_pass else "FAIL",
@@ -252,6 +291,9 @@ def run_freeze_audit(write_outputs=True, run_runner=False, runner_summary=None):
         "determinismOk": determinism_ok,
         "determinismChecks": determinism_checks,
         "traceabilityRows": traceability_rows,
+        "totalRuntimeSeconds": total_runtime_s,
+        "runtimeBudgetOk": runtime_budget_ok,
+        "stepRuntimesSeconds": step_runtimes,
         "htmlFilesAudited": len(html_files),
         "htmlExternalUrlsTotal": total_html_urls,
         "jsonFilesValid": json_ok,
@@ -315,6 +357,7 @@ def run_freeze_audit(write_outputs=True, run_runner=False, runner_summary=None):
                 "",
                 "```powershell",
                 "python -B scripts/run_qa_checks.py",
+                "python -B scripts/verify_r10_release_freeze.py --verify-manifest",
                 "python -B scripts/verify_r8_live_integration.py --base-url http://localhost:5000 --compare-to-loopback",
                 "python -B scripts/verify_r9_ai_and_insights.py --base-url http://localhost:5000",
                 "```",
@@ -328,7 +371,14 @@ def run_freeze_audit(write_outputs=True, run_runner=False, runner_summary=None):
 def main():
     parser = argparse.ArgumentParser(description="VidyaSetu Round 10 Release Freeze Auditor")
     parser.add_argument("--audit-only", action="store_true", help="Skip re-invoking run_qa_checks.py")
+    parser.add_argument("--verify-manifest", action="store_true", help="Re-hash tracked artifacts against saved manifest")
     args = parser.parse_args()
+    if args.verify_manifest:
+        res = verify_manifest_integrity(MANIFEST_PATH, ROOT_DIR)
+        for row in res["results"]:
+            print(f"[{row['status']}] {row['file']}")
+        print(f"[{res['overallStatus']}] Manifest verification: tampered={res['tampered']} | missing={res['missing']}.")
+        sys.exit(0 if res["overallStatus"] == "PASS" else 1)
     manifest = run_freeze_audit(write_outputs=True, run_runner=not args.audit_only)
     print(
         f"[{manifest['overallStatus']}] R10 release freeze: {manifest['releaseStatus']} | "

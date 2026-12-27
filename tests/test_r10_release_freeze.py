@@ -71,6 +71,19 @@ class TestR10ReleaseFreeze(unittest.TestCase):
         fp2 = r10.compute_release_fingerprint({"a.json": "3" * 64, "b.json": "2" * 64})
         self.assertNotEqual(fp1, fp2)
 
+    def test_verify_manifest_passes_clean_and_catches_single_byte_tamper(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            target = root / "metric.json"
+            target.write_text('{"ok":true}', encoding="utf-8")
+            mpath = root / "manifest.json"
+            mpath.write_text(json.dumps({"artifactHashes": {"metric.json": r10._sha256_file(target)}}), encoding="utf-8")
+            self.assertEqual(r10.verify_manifest_integrity(mpath, root)["overallStatus"], "PASS")
+            target.write_text('{"ok":false}', encoding="utf-8")
+            tampered = r10.verify_manifest_integrity(mpath, root)
+            self.assertEqual(tampered["overallStatus"], "FAIL")
+            self.assertEqual(tampered["tampered"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()
