@@ -284,9 +284,80 @@ class TestRound10Orchestrator(unittest.TestCase):
         self.assertEqual(len(memory.journeys), 1)
 
         bench = run_orchestrator_benchmark()
+        self.assertEqual(bench["scenario_count"], 7)
         self.assertEqual(bench["gemini_calls"], 0)
+        self.assertEqual(bench["orchestrator_accuracy"], 1.0)
         self.assertGreater(bench["orchestrator_accuracy"], bench["static_baseline_accuracy"])
         self.assertTrue(bench["repeat_state_cache_hit"])
+
+    def test_round9_router_integrations_and_groq_service(self) -> None:
+        from types import SimpleNamespace
+        from ai.config import AIConfig
+        from ai.groq_service import GroqService
+
+        router = IntelligentModuleRouter()
+
+        collab = router.route_and_execute(
+            "COLLABORATIVE_LEARNING",
+            topic="Electric Current",
+            context={
+                "student_records": [
+                    {"student_id": "s1", "competencies": {"conceptual": 80, "practical": 50}},
+                    {"student_id": "s2", "competencies": {"conceptual": 55, "practical": 85}},
+                ]
+            },
+            offline_mode=True,
+            dedupe_key="collab-1",
+        )
+        self.assertTrue(collab["ok"])
+        self.assertEqual(collab["selected_module"], "collaborative_learning")
+        self.assertTrue(collab["output"]["ok"])
+
+        debate = router.route_and_execute(
+            "SOCRATIC_DEBATE",
+            topic="Electric Current",
+            context={"student_argument": "Current flows in a closed circuit because battery voltage pushes charges."},
+            offline_mode=True,
+            dedupe_key="debate-1",
+        )
+        self.assertTrue(debate["ok"])
+        self.assertEqual(debate["selected_module"], "socratic_debate")
+        self.assertIsNotNone(debate["output"]["turn_result"])
+
+        paper = router.route_and_execute(
+            "ANALYZE_QUESTION_PAPER",
+            topic="Electricity",
+            context={"paper_text": "1. Define electric current and state its SI unit. (2 marks)"},
+            offline_mode=True,
+            dedupe_key="paper-1",
+        )
+        self.assertTrue(paper["ok"])
+        self.assertEqual(paper["selected_module"], "question_paper_parser")
+        self.assertGreaterEqual(len(paper["output"]["questions"]), 1)
+
+        # GroqService offline guard & mock client
+        cfg = AIConfig(api_key=None, groq_api_key="test-groq-key")
+        self.assertTrue(cfg.is_groq_configured())
+        offline_groq = GroqService(config=cfg).generate(
+            system_instruction="sys", user_prompt="hi", offline_mode=True
+        )
+        self.assertFalse(offline_groq.ok)
+        self.assertEqual(offline_groq.error_code, "OFFLINE_MODE")
+
+        fake_client = SimpleNamespace(
+            chat=SimpleNamespace(
+                completions=SimpleNamespace(
+                    create=lambda **_: SimpleNamespace(
+                        choices=[SimpleNamespace(message=SimpleNamespace(content="Groq test reply"))]
+                    )
+                )
+            )
+        )
+        online_groq = GroqService(config=cfg, client=fake_client).generate(
+            system_instruction="sys", user_prompt="hi", offline_mode=False
+        )
+        self.assertTrue(online_groq.ok)
+        self.assertEqual(online_groq.text, "Groq test reply")
 
 
 if __name__ == "__main__":

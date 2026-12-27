@@ -7,8 +7,11 @@ import uuid
 from dataclasses import dataclass
 from typing import Any, Callable
 
+from ai.assessment_intelligence.question_paper_parser import parse_question_paper
 from ai.cognitive_engine.concept_graph import ConceptGraph, build_class8_curriculum_graph
+from ai.collaborative_learning.session_orchestrator import CollaborativeSessionManager
 from ai.competency_passport.passport_engine import CompetencyPassportEngine
+from ai.critical_thinking.debate_session import SocraticDebateSession
 from ai.exam_intelligence.engine import ExamReadinessEngine
 from ai.experiential_learning.virtual_lab_engine import run_simulation
 from ai.misconceptions.corrective_explainer import generate_corrective_explanation
@@ -134,6 +137,42 @@ MODULE_CAPABILITIES: dict[str, ModuleCapability] = {
         timeout_seconds=15.0,
         description="Online Gemini-powered Deep Explanation",
     ),
+    "collaborative_learning": ModuleCapability(
+        module_id="collaborative_learning",
+        supported_actions=("COLLABORATIVE_LEARNING",),
+        required_context=("topic", "student_records"),
+        input_schema=("topic", "student_records"),
+        output_schema=("ok", "sessions"),
+        dependencies=("ai.collaborative_learning",),
+        expected_failures=("insufficient_students",),
+        offline_capable=True,
+        timeout_seconds=2.0,
+        description="Privacy-Preserving Collaborative Group Session Manager",
+    ),
+    "socratic_debate": ModuleCapability(
+        module_id="socratic_debate",
+        supported_actions=("SOCRATIC_DEBATE",),
+        required_context=("topic",),
+        input_schema=("topic", "student_argument"),
+        output_schema=("topic", "prompt_info"),
+        dependencies=("ai.critical_thinking",),
+        expected_failures=("empty_argument",),
+        offline_capable=True,
+        timeout_seconds=2.0,
+        description="Socratic Critical Thinking Debate Engine",
+    ),
+    "question_paper_parser": ModuleCapability(
+        module_id="question_paper_parser",
+        supported_actions=("ANALYZE_QUESTION_PAPER",),
+        required_context=("paper_text",),
+        input_schema=("paper_text",),
+        output_schema=("questions",),
+        dependencies=("ai.assessment_intelligence.question_paper_parser",),
+        expected_failures=("empty_paper_text",),
+        offline_capable=True,
+        timeout_seconds=2.0,
+        description="Question Paper Intelligence & Syllabus Classifier",
+    ),
 }
 
 _TOPIC_TO_EXPERIMENT: dict[str, tuple[str, dict[str, Any]]] = {
@@ -224,6 +263,15 @@ class IntelligentModuleRouter:
         elif action in {"REEXPLAIN_CONCEPT", "STUDY_NEW_CONCEPT"} and pref in {"visual", "audio", "multimodal"} and ctx.get("lesson_content"):
             module_id = "multimodal_studio"
             why = f"Student prefers '{pref}' format with lesson content available; routed to Multimodal Learning Studio."
+        elif action == "COLLABORATIVE_LEARNING":
+            module_id = "collaborative_learning"
+            why = "Peer/group learning activity routed to Collaborative Session Manager."
+        elif action == "SOCRATIC_DEBATE":
+            module_id = "socratic_debate"
+            why = "Critical thinking dialogue routed to Socratic Debate Engine."
+        elif action == "ANALYZE_QUESTION_PAPER":
+            module_id = "question_paper_parser"
+            why = "Question paper analysis routed to Question Paper Intelligence."
         elif action in {"STUDY_NEW_CONCEPT", "REEXPLAIN_CONCEPT", "EXPLORE_ADVANCED_CONCEPT"}:
             module_id = "tutor_misconception"
             why = f"Conceptual instruction for '{action}' routed to offline-capable Intelligent AI Tutor."
@@ -412,5 +460,35 @@ class IntelligentModuleRouter:
                 language=language,
                 offline_mode=offline_mode,
             )
+
+        if module_id == "collaborative_learning":
+            mgr = CollaborativeSessionManager()
+            return mgr.start_sessions(
+                ctx.get("student_records") or [],
+                target_topic=topic,
+                group_size=int(ctx.get("group_size") or 2),
+                language=language,
+            )
+
+        if module_id == "socratic_debate":
+            session = SocraticDebateSession(
+                topic=topic,
+                reference_evidence=ctx.get("reference_evidence"),
+                language=language,
+            )
+            turn = (
+                session.submit_argument(str(ctx["student_argument"]))
+                if ctx.get("student_argument")
+                else None
+            )
+            return {
+                "topic": topic,
+                "prompt_info": session.prompt_info,
+                "turn_result": turn,
+                "summary": session.build_summary() if turn else None,
+            }
+
+        if module_id == "question_paper_parser":
+            return parse_question_paper(str(ctx.get("paper_text") or ""))
 
         raise ValueError(f"Unsupported module '{module_id}'.")

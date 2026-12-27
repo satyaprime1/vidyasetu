@@ -41,7 +41,7 @@ def _parse_int(value: str | None, default: int) -> int:
 
 @dataclass(frozen=True)
 class AIConfig:
-    """Configuration values for Google Gemini integration and local caching."""
+    """Configuration values for Google Gemini / Groq integration and local caching."""
 
     api_key: str | None
     model_name: str = "gemini-2.5-flash"
@@ -49,6 +49,8 @@ class AIConfig:
     temperature: float = 0.4
     max_output_tokens: int = 1024
     cache_path: str | None = None
+    groq_api_key: str | None = None
+    groq_model_name: str = "llama-3.3-70b-versatile"
 
     def is_configured(self) -> bool:
         """Return True when a non-placeholder GEMINI_API_KEY is present."""
@@ -57,12 +59,21 @@ class AIConfig:
             return False
         return self.api_key.strip().lower() not in _PLACEHOLDER_KEYS
 
+    def is_groq_configured(self) -> bool:
+        """Return True when a non-placeholder GROQ_API_KEY is present."""
+
+        if not self.groq_api_key:
+            return False
+        return self.groq_api_key.strip().lower() not in _PLACEHOLDER_KEYS
+
     def safe_summary(self) -> dict[str, object]:
         """Return non-sensitive configuration metadata (never exposes api_key)."""
 
         return {
             "configured": self.is_configured(),
+            "groq_configured": self.is_groq_configured(),
             "model_name": self.model_name,
+            "groq_model_name": self.groq_model_name,
             "timeout_seconds": self.timeout_seconds,
             "temperature": self.temperature,
             "max_output_tokens": self.max_output_tokens,
@@ -84,4 +95,6 @@ def get_ai_config() -> AIConfig:
         temperature=_parse_float(os.getenv("GEMINI_TEMPERATURE"), 0.4),
         max_output_tokens=_parse_int(os.getenv("GEMINI_MAX_OUTPUT_TOKENS"), 1024),
         cache_path=cache_path,
+        groq_api_key=os.getenv("GROQ_API_KEY"),
+        groq_model_name=os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile").strip() or "llama-3.3-70b-versatile",
     )
