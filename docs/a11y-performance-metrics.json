@@ -1,5 +1,5 @@
 {
-  "generatedAtUtc": "2026-12-27T05:23:18Z",
+  "generatedAtUtc": "2026-12-27T05:39:44Z",
   "overallStatus": "PASS",
   "htmlFilesAudited": 9,
   "jsonFilesBenchmarked": 11,
@@ -194,12 +194,12 @@
     },
     {
       "file": "docs/qa-dashboard.html",
-      "rawBytes": 11132,
+      "rawBytes": 11134,
       "rawKB": 10.87,
-      "gzipBytes": 3104,
-      "gzipKB": 3.03,
+      "gzipBytes": 3110,
+      "gzipKB": 3.04,
       "gzipSavingsPct": 72.1,
-      "slow2gSec": 0.497,
+      "slow2gSec": 0.498,
       "regular3gSec": 0.062,
       "fast4gSec": 0.006
     },
@@ -216,14 +216,14 @@
     },
     {
       "file": "docs/r7-conflict-timeline.html",
-      "rawBytes": 25489,
-      "rawKB": 24.89,
-      "gzipBytes": 4357,
-      "gzipKB": 4.25,
-      "gzipSavingsPct": 82.9,
-      "slow2gSec": 0.697,
-      "regular3gSec": 0.087,
-      "fast4gSec": 0.009
+      "rawBytes": 33867,
+      "rawKB": 33.07,
+      "gzipBytes": 6080,
+      "gzipKB": 5.94,
+      "gzipSavingsPct": 82.0,
+      "slow2gSec": 0.973,
+      "regular3gSec": 0.122,
+      "fast4gSec": 0.012
     },
     {
       "file": "docs/student-progress-demo.html",
@@ -359,14 +359,14 @@
     },
     {
       "file": "sample_data/r7_sync_edge_cases.json",
-      "rawBytes": 11142,
-      "rawKB": 10.88,
-      "gzipBytes": 2559,
-      "gzipKB": 2.5,
-      "gzipSavingsPct": 77.0,
-      "slow2gSec": 0.409,
-      "regular3gSec": 0.051,
-      "fast4gSec": 0.005
+      "rawBytes": 12509,
+      "rawKB": 12.22,
+      "gzipBytes": 2783,
+      "gzipKB": 2.72,
+      "gzipSavingsPct": 77.8,
+      "slow2gSec": 0.445,
+      "regular3gSec": 0.056,
+      "fast4gSec": 0.006
     },
     {
       "file": "sample_data/sync_stress_scenarios.json",

@@ -1,6 +1,6 @@
 # VidyaSetu – Latest Automated QA Report
 
-- **Generated (UTC):** `2026-12-27T05:23:18Z`
+- **Generated (UTC):** `2026-12-27T05:39:44Z`
 - **Runner:** `scripts/run_qa_checks.py`
 - **Overall Result:** `PASS` (11/11 checks passed)
 
@@ -8,17 +8,17 @@
 
 | Check Name | Status | Exit Code | Duration (s) | Details |
 | :--- | :--- | :--- | :--- | :--- |
-| Validator: audit_a11y_and_performance.py | PASS | 0 | 0.092 | [PASS] A11y & Perf audit: 9 HTML files, 11 JSON files | core=156.32 KB raw / 29.54 KB gz (2G=4.84s, 3G=0.60s). |
-| Validator: audit_ai_eval_bank.py | PASS | 0 | 0.043 | [PASS] AI eval bank audit: 30 scenarios (en=17, te=13, grounded=20, fallback=5, edge=5). |
-| Validator: audit_content_quality.py | PASS | 0 | 0.048 | [PASS] Content quality audit: 54 MCQs, 0 dup options, balance max=29.6%, avg TE ratio=0.970. |
-| Validator: audit_offline_readiness.py | PASS | 0 | 0.049 | [PASS] Offline readiness audit: 11 files, core=160,069 bytes (156.32 KB / 500 KB budget). |
-| Validator: audit_pwa_readiness.py | PASS | 0 | 0.046 | [PASS] PWA readiness audit (fixture_dry_run): Live frontend PWA files: Pending Frontend Merge (dry-run fixture checks executed). |
-| Validator: validate_e2e_integration.py | PASS | 0 | 0.052 | [PASS] R6 E2E integration: 5 scenarios, 4 lesson refs, 10 quiz refs, 1 dup check, 2 TE checks. |
-| Validator: validate_lessons.py | PASS | 0 | 0.043 | [PASS] Validated lessons.json (10 lessons, 127316 bytes). |
-| Validator: validate_progress_state.py | PASS | 0 | 0.043 | [PASS] Progress state validation: 7 scenarios, 7 lesson refs, 3 quiz refs, 2 duplicate event_ids caught, 2 Telugu notes verified. |
-| Validator: validate_quizzes.py | PASS | 0 | 0.044 | [PASS] Validated quizzes.json (24 questions, 31239 bytes). |
-| Validator: verify_r7_conflict_sync.py | PASS | 0 | 0.098 | [PASS] R7 conflict-safe sync: 10/10 checks passed | convergence=50/50 | live=Pending Backend URL. |
-| Unit Tests: tests/ | PASS | 0 | 0.264 | Ran 97 tests in 0.098s |
+| Validator: audit_a11y_and_performance.py | PASS | 0 | 0.090 | [PASS] A11y & Perf audit: 9 HTML files, 11 JSON files | core=156.32 KB raw / 29.54 KB gz (2G=4.84s, 3G=0.60s). |
+| Validator: audit_ai_eval_bank.py | PASS | 0 | 0.049 | [PASS] AI eval bank audit: 30 scenarios (en=17, te=13, grounded=20, fallback=5, edge=5). |
+| Validator: audit_content_quality.py | PASS | 0 | 0.045 | [PASS] Content quality audit: 54 MCQs, 0 dup options, balance max=29.6%, avg TE ratio=0.970. |
+| Validator: audit_offline_readiness.py | PASS | 0 | 0.046 | [PASS] Offline readiness audit: 11 files, core=160,069 bytes (156.32 KB / 500 KB budget). |
+| Validator: audit_pwa_readiness.py | PASS | 0 | 0.044 | [PASS] PWA readiness audit (fixture_dry_run): Live frontend PWA files: Pending Frontend Merge (dry-run fixture checks executed). |
+| Validator: validate_e2e_integration.py | PASS | 0 | 0.056 | [PASS] R6 E2E integration: 5 scenarios, 4 lesson refs, 10 quiz refs, 1 dup check, 2 TE checks. |
+| Validator: validate_lessons.py | PASS | 0 | 0.047 | [PASS] Validated lessons.json (10 lessons, 127316 bytes). |
+| Validator: validate_progress_state.py | PASS | 0 | 0.045 | [PASS] Progress state validation: 7 scenarios, 7 lesson refs, 3 quiz refs, 2 duplicate event_ids caught, 2 Telugu notes verified. |
+| Validator: validate_quizzes.py | PASS | 0 | 0.045 | [PASS] Validated quizzes.json (24 questions, 31239 bytes). |
+| Validator: verify_r7_conflict_sync.py | PASS | 0 | 0.090 | [PASS] R7 conflict-safe sync: 10/10 checks passed | convergence=100/100 | live=Pending Backend URL. |
+| Unit Tests: tests/ | PASS | 0 | 0.288 | Ran 99 tests in 0.114s |
 
 ## 2. Low-Bandwidth Payload Audit (`sample_data/*.json`)
 
@@ -33,9 +33,9 @@
 | `sample_data/pwa_audit_fixtures.json` | 1,608 | 1.57 KB | JSON payload |
 | `sample_data/qa_sync_fixtures.json` | 4,575 | 4.47 KB | QA sync fixtures |
 | `sample_data/quizzes.json` | 31,239 | 30.51 KB | 24 questions |
-| `sample_data/r7_sync_edge_cases.json` | 11,142 | 10.88 KB | JSON payload |
+| `sample_data/r7_sync_edge_cases.json` | 12,509 | 12.22 KB | JSON payload |
 | `sample_data/sync_stress_scenarios.json` | 17,317 | 16.91 KB | JSON payload |
-| **Total** | **238,504** | **232.91 KB** | Offline-ready UTF-8 JSON |
+| **Total** | **239,871** | **234.25 KB** | Offline-ready UTF-8 JSON |
 
 ## 3. Raw Check Outputs
 
@@ -73,10 +73,10 @@ sample_data/progress_persistence_scenarios.json      5,991       5.85      0    
 sample_data/pwa_audit_fixtures.json         1,608       1.57      1     PASS
 sample_data/qa_sync_fixtures.json           4,575       4.47      0     PASS
 sample_data/quizzes.json                   31,239      30.51      0     PASS
-sample_data/r7_sync_edge_cases.json        11,142      10.88      0     PASS
+sample_data/r7_sync_edge_cases.json        12,509      12.22      0     PASS
 sample_data/sync_stress_scenarios.json     17,317      16.91      0     PASS
 --------------------------------------------------------------------------
-Total sample_data/ footprint: 238,504 bytes (232.91 KB)
+Total sample_data/ footprint: 239,871 bytes (234.25 KB)
 Metrics saved to: docs\offline-readiness-metrics.json
 ```
 
@@ -125,7 +125,7 @@ Telugu Unicode (U+0C00-0C7F) PASS
 
 ### Validator: verify_r7_conflict_sync.py
 ```text
-[PASS] R7 conflict-safe sync: 10/10 checks passed | convergence=50/50 | live=Pending Backend URL.
+[PASS] R7 conflict-safe sync: 10/10 checks passed | convergence=100/100 | live=Pending Backend URL.
 JSON: docs\r7-sync-metrics.json | MD: docs\r7-sync-qa-report.md
 ```
 
@@ -206,15 +206,17 @@ test_every_question_has_valid_answer (test_quiz_data.TestQuizData.test_every_que
 test_explanations_are_not_empty (test_quiz_data.TestQuizData.test_explanations_are_not_empty) ... ok
 test_quiz_json_loads_successfully (test_quiz_data.TestQuizData.test_quiz_json_loads_successfully) ... ok
 test_required_fields_and_difficulties_present (test_quiz_data.TestQuizData.test_required_fields_and_difficulties_present) ... ok
-test_50_shuffled_event_orders_converge_to_identical_sha256_hash (test_r7_conflict_sync.TestR7ConflictSync.test_50_shuffled_event_orders_converge_to_identical_sha256_hash) ... ok
+test_100_shuffled_event_orders_converge_to_identical_sha256_hash (test_r7_conflict_sync.TestR7ConflictSync.test_100_shuffled_event_orders_converge_to_identical_sha256_hash) ... ok
 test_5x_duplicate_replay_creates_zero_extra_mutations (test_r7_conflict_sync.TestR7ConflictSync.test_5x_duplicate_replay_creates_zero_extra_mutations) ... ok
+test_crdt_idempotency_commutativity_and_associativity (test_r7_conflict_sync.TestR7ConflictSync.test_crdt_idempotency_commutativity_and_associativity) ... ok
+test_http_429_retry_after_and_503_backoff_respect_cap (test_r7_conflict_sync.TestR7ConflictSync.test_http_429_retry_after_and_503_backoff_respect_cap) ... ok
 test_late_lower_score_quiz_retry_never_lowers_best_score (test_r7_conflict_sync.TestR7ConflictSync.test_late_lower_score_quiz_retry_never_lowers_best_score) ... ok
 test_mid_batch_drop_and_overlapping_resume_matches_uninterrupted_hash (test_r7_conflict_sync.TestR7ConflictSync.test_mid_batch_drop_and_overlapping_resume_matches_uninterrupted_hash) ... ok
-test_pairwise_commutativity_and_idempotent_self_merge (test_r7_conflict_sync.TestR7ConflictSync.test_pairwise_commutativity_and_idempotent_self_merge) ... ok
 test_poison_pill_records_isolated_without_blocking_valid_siblings (test_r7_conflict_sync.TestR7ConflictSync.test_poison_pill_records_isolated_without_blocking_valid_siblings) ... ok
 test_queue_backpressure_triggers_warning_without_dropping_events (test_r7_conflict_sync.TestR7ConflictSync.test_queue_backpressure_triggers_warning_without_dropping_events) ... ok
 test_same_millisecond_timestamp_ties_resolve_deterministically (test_r7_conflict_sync.TestR7ConflictSync.test_same_millisecond_timestamp_ties_resolve_deterministically) ... ok
-test_telugu_unicode_notes_survive_byte_for_byte (test_r7_conflict_sync.TestR7ConflictSync.test_telugu_unicode_notes_survive_byte_for_byte) ... ok
+test_telugu_nfc_and_nfd_normalize_identically (test_r7_conflict_sync.TestR7ConflictSync.test_telugu_nfc_and_nfd_normalize_identically) ... ok
+test_truncated_checkpoint_recovers_safely (test_r7_conflict_sync.TestR7ConflictSync.test_truncated_checkpoint_recovers_safely) ... ok
 test_unreachable_base_url_returns_diagnostic_and_bug_draft (test_r7_conflict_sync.TestR7ConflictSync.test_unreachable_base_url_returns_diagnostic_and_bug_draft) ... ok
 test_bilingual_events_preserve_telugu_unicode_end_to_end (test_student_journey_simulation.TestStudentJourneySimulation.test_bilingual_events_preserve_telugu_unicode_end_to_end) ... ok
 test_duplicate_event_ids_suppressed_without_double_counting (test_student_journey_simulation.TestStudentJourneySimulation.test_duplicate_event_ids_suppressed_without_double_counting) ... ok
@@ -230,7 +232,7 @@ test_resending_synced_batch_produces_zero_new_mutations (test_sync_stress_reconc
 test_telugu_unicode_notes_survive_queue_retry_reconciliation (test_sync_stress_reconciliation.TestSyncStressReconciliation.test_telugu_unicode_notes_survive_queue_retry_reconciliation) ... ok
 
 ----------------------------------------------------------------------
-Ran 97 tests in 0.098s
+Ran 99 tests in 0.114s
 
 OK
 ```

@@ -1,32 +1,32 @@
-# VidyaSetu – Round 7 Enhanced Conflict-Safe Sync QA Report
+# VidyaSetu – Round 7 Final-Hour Conflict-Safe Sync QA Report
 
-- **Generated (UTC):** `2026-12-27T05:23:19Z`
+- **Generated (UTC):** `2026-12-27T05:39:44Z`
 - **Overall Status:** `PASS` (`10/10` checks passed)
-- **SHA-256 Convergence Proof:** **`50/50` seeds converged** → `b434ba879d876a3f52cd653491e462b926bca48ad000e8b5e7dc5bfd0d289ac8`
-- **CRDT Merge Invariants:** Commutativity `PASS` | Self-Merge Idempotency `PASS`
-- **Queue Backpressure:** `WARN_SAFE` (`84.0%` bytes, `84.0%` events, zero silent drops)
+- **SHA-256 Convergence Proof:** **`100/100` seeds converged** → `621e8c9a4d642b69957a267225695018ddf6419fa7669ff99c10c1eb4a10c5d7`
+- **CRDT Laws:** Idempotency `PASS` | Commutativity `PASS` | Associativity `PASS`
+- **Telugu NFC Normalization:** `PASS` | **Checkpoint Recovery:** `PASS` | **Backpressure:** `WARN_SAFE`
 - **Live HTTP `/api/sync` Check:** `Pending Backend URL`
 
 ## 1. Automated Sync Certification Table
 | Scenario | Status | Detail |
 | :--- | :--- | :--- |
 | R7-SYNC-001: 5x duplicate replay | **PASS** | `accepted=1, dedup=4` |
-| R7-SYNC-002: 8-event drop + overlap resume | **PASS** | `hash=00f24ab097b854a9, overlap_dedup=2` |
-| CRDT: Commutativity & self-merge | **PASS** | `comm=True, self_merge=True` |
+| R7-SYNC-002: 10-event drop + overlap resume | **PASS** | `hash=a81c41f8d838919f, overlap_dedup=3` |
+| CRDT: Idempotency/Commutativity/Associativity | **PASS** | `idem=True, comm=True, assoc=True` |
 | R7-SYNC-004: Clock skew & ms tie-break | **PASS** | `status=completed, conflicts=6` |
 | R7-SYNC-005: Quiz best_score monotonicity | **PASS** | `best_score=3` |
-| R7-SYNC-006: Poison-pill dead-letter isolation | **PASS** | `accepted=2, dead_letter=5` |
-| R7-SYNC-007: Telugu UTF-8 byte-for-byte | **PASS** | `bytes=204, dedup=1` |
-| R7-SYNC-008: Retry/backoff schedule | **PASS** | `3 attempts, cap=30s, final=200 OK` |
-| R7-SYNC-009: Queue backpressure safety | **PASS** | `WARN_SAFE (84.0% bytes, 84.0% events)` |
-| CONV-50: 50-seed order-independence | **PASS** | `50/50 seeds hash=b434ba879d876a3f` |
+| R7-SYNC-006: Telugu NFC normalization | **PASS** | `nfc_eq_nfd=True, bytes=204` |
+| R7-SYNC-007: Poison-pill dead-letter isolation | **PASS** | `accepted=2, dead_letter=6` |
+| R7-SYNC-008: HTTP 429/503 Retry-After backoff | **PASS** | `429(Retry-After=2s) -> 503(4s) -> 200 OK (cap 30s)` |
+| R7-SYNC-009: Checkpoint recovery & backpressure | **PASS** | `RECOVERED_FROM_TRUNCATED_CHECKPOINT, WARN_SAFE` |
+| CONV-100: 100-seed order-independence | **PASS** | `100/100 seeds hash=621e8c9a4d642b69` |
 
 ## 2. Network Fault Profile Breakdown
 | Profile | Timeline Events |
 | :--- | ---: |
-| `mid_tunnel_cutoff` | 12 |
-| `proxy_replay_storm` | 12 |
-| `village_2g_flap` | 11 |
+| `mid_tunnel_cutoff` | 15 |
+| `proxy_replay_storm` | 13 |
+| `village_2g_flap` | 13 |
 
 ## 3. Dead-Letter Isolation Diagnostics
 | Event ID | Reason Code | Detail |
@@ -35,8 +35,9 @@
 | `<missing>` | `ERR_MISSING_EVENT_ID` | Missing or empty event_id. |
 | `r7-bad-ts` | `ERR_BAD_TIMESTAMP` | Invalid ISO-8601 UTC timestamp 'not-a-timestamp'. |
 | `r7-bad-lesson` | `ERR_UNKNOWN_LESSON` | Unknown lesson_id 'UNKNOWN-R7-999'. |
+| `r7-bad-type` | `ERR_INVALID_TYPE` | score must be int, got str. |
 | `r7-oversized` | `ERR_OVERSIZED_NOTE` | Note length 10500 exceeds 10000 chars. |
 
 ## 5. Manual Verification Checklist (When Backend/Frontend Merge)
-- **Charan (`POST /api/sync`):** Enforce `UNIQUE(event_id)`, reject `null`/malformed envelopes with explicit error codes, and preserve `best_score` monotonically.
-- **Nihitha (Offline Queue):** Apply capped exponential backoff (`1s -> 2s -> ...` max `30s`), warn above `80%` queue capacity without silently dropping events, and keep Telugu UTF-8 intact.
+- **Charan (`POST /api/sync`):** Enforce `UNIQUE(event_id)`, honor `429 Retry-After`, reject malformed/`null`/wrong-type records, and preserve `best_score` monotonically.
+- **Nihitha (Offline Queue):** Recover safely from truncated checkpoints, normalize Telugu notes to NFC, warn above `80%` queue capacity, and apply capped exponential backoff.

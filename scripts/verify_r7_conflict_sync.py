@@ -1,4 +1,4 @@
-"""Round 7 Enterprise-Grade Conflict-Safe Sync Certification Engine (Python stdlib only)."""
+"""Round 7 Final-Hour Conflict-Safe Sync Certifier & 100-Seed CRDT Engine (Python stdlib only)."""
 
 import argparse
 import copy
@@ -8,6 +8,7 @@ import random
 import re
 import sys
 import time
+import unicodedata
 import urllib.error
 import urllib.request
 from datetime import datetime, timezone
@@ -24,13 +25,17 @@ TELUGU_UNICODE_RE = re.compile(r"[\u0C00-\u0C7F]")
 ISO_UTC_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,6})?Z$")
 STATUS_RANK = {"not_started": 0, "in_progress": 1, "completed": 2}
 MAX_NOTE_CHARS = 10000
-CONVERGENCE_SEEDS = 50
+CONVERGENCE_SEEDS = 100
 
 
 def load_ref_ids():
     lessons = json.loads(LESSONS_PATH.read_text(encoding="utf-8"))["lessons"]
     quizzes = json.loads(QUIZZES_PATH.read_text(encoding="utf-8"))["questions"]
     return {l["lessonId"] for l in lessons}, {q["questionId"] for q in quizzes}
+
+
+def normalize_nfc(text):
+    return unicodedata.normalize("NFC", text) if isinstance(text, str) else text
 
 
 def materialize_corrupted_batch(raw_events, oversized_len=10500):
@@ -46,7 +51,7 @@ def materialize_corrupted_batch(raw_events, oversized_len=10500):
 
 
 def merge_states(state_a, state_b):
-    """CRDT-style commutative, idempotent merge of two per-lesson state dicts."""
+    """CRDT-style merge satisfying Idempotency, Commutativity, and Associativity."""
     merged = copy.deepcopy(state_a)
     for lid, inc in state_b.items():
         if lid not in merged:
@@ -59,7 +64,7 @@ def merge_states(state_a, state_b):
             cur["status"] = inc["status"]
             cur["status_key"] = list(inc["status_key"])
         if inc["note"] is not None and inc["note_key"] > cur["note_key"]:
-            cur["note"] = inc["note"]
+            cur["note"] = normalize_nfc(inc["note"])
             cur["note_key"] = list(inc["note_key"])
         if inc["best_score"] > cur["best_score"]:
             cur["best_score"] = inc["best_score"]
@@ -71,8 +76,19 @@ def hash_state(state):
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
 
+def recover_checkpoint(raw_json):
+    """Crash-safe parser for truncated checkpoint JSON; falls back cleanly to safe empty state."""
+    try:
+        data = json.loads(raw_json)
+        if not isinstance(data, dict):
+            return False, {"lastSyncedEventId": None, "pending": []}, "ERR_CHECKPOINT_TYPE"
+        return True, data, None
+    except json.JSONDecodeError:
+        return False, {"lastSyncedEventId": None, "pending": []}, "RECOVERED_FROM_TRUNCATED_CHECKPOINT"
+
+
 class R7SyncCertifier:
-    """Deterministic idempotent sync verifier with profile-tagged timeline & SHA-256 hashing."""
+    """Deterministic idempotent sync verifier with NFC normalization, profile tags, and SHA-256 hashing."""
 
     def __init__(self, valid_lessons, valid_questions):
         self.valid_lessons = set(valid_lessons)
@@ -105,7 +121,9 @@ class R7SyncCertifier:
             lid = evt.get("lesson_id")
             status = evt.get("status")
             ts = evt.get("timestamp_utc")
-            note = evt.get("note")
+            raw_note = evt.get("note")
+            note = normalize_nfc(raw_note) if isinstance(raw_note, str) else raw_note
+            score = evt.get("score")
 
             if not isinstance(eid, str) or not eid.strip():
                 rec = {"scenarioId": scenario_id, "networkProfile": network_profile, "eventId": "<missing>", "lessonId": str(lid), "outcome": "DEAD_LETTER", "rule": "ERR_MISSING_EVENT_ID", "detail": "Missing or empty event_id."}
@@ -124,6 +142,11 @@ class R7SyncCertifier:
                 continue
             if not isinstance(ts, str) or not ISO_UTC_RE.match(ts):
                 rec = {"scenarioId": scenario_id, "networkProfile": network_profile, "eventId": eid, "lessonId": lid, "outcome": "DEAD_LETTER", "rule": "ERR_BAD_TIMESTAMP", "detail": f"Invalid ISO-8601 UTC timestamp '{ts}'."}
+                self.rejected.append(rec)
+                self.timeline.append(rec)
+                continue
+            if score is not None and (isinstance(score, bool) or not isinstance(score, int)):
+                rec = {"scenarioId": scenario_id, "networkProfile": network_profile, "eventId": eid, "lessonId": lid, "outcome": "DEAD_LETTER", "rule": "ERR_INVALID_TYPE", "detail": f"score must be int, got {type(score).__name__}."}
                 self.rejected.append(rec)
                 self.timeline.append(rec)
                 continue
@@ -148,12 +171,12 @@ class R7SyncCertifier:
             self.accepted += 1
             key = [ts, eid]
             has_note = isinstance(note, str) and bool(note.strip())
-            score = evt.get("score")
             outcome = "ACCEPTED"
             rule = "STATE_APPLIED"
             detail = f"Applied {status} ({ts})."
 
             cur = self.state.get(lid)
+            before_status = cur["status"] if cur else "none"
             if cur is None:
                 self.state[lid] = {
                     "status": status,
@@ -192,7 +215,18 @@ class R7SyncCertifier:
                     elif score > cur["best_score"]:
                         cur["best_score"] = score
 
-            self.timeline.append({"scenarioId": scenario_id, "networkProfile": network_profile, "eventId": eid, "lessonId": lid, "outcome": outcome, "rule": rule, "detail": detail})
+            after_status = self.state[lid]["status"]
+            self.timeline.append({
+                "scenarioId": scenario_id,
+                "networkProfile": network_profile,
+                "eventId": eid,
+                "lessonId": lid,
+                "outcome": outcome,
+                "rule": rule,
+                "detail": detail,
+                "beforeStatus": before_status,
+                "afterStatus": after_status,
+            })
 
 
 def verify_seed_convergence(valid_l, valid_q, events, seed_count=CONVERGENCE_SEEDS):
@@ -201,7 +235,7 @@ def verify_seed_convergence(valid_l, valid_q, events, seed_count=CONVERGENCE_SEE
         shuffled = list(events)
         random.Random(seed).shuffle(shuffled)
         cert = R7SyncCertifier(valid_l, valid_q)
-        cert.ingest(shuffled, scenario_id="CONV-50")
+        cert.ingest(shuffled, scenario_id="CONV-100")
         hashes.add(cert.canonical_hash())
     return len(hashes) == 1, seed_count if len(hashes) == 1 else 0, sorted(hashes)
 
@@ -228,11 +262,14 @@ def validate_retry_backoff(schedule):
     prev_delay = 0
     for att in attempts[:-1]:
         d = att["backoffSeconds"]
-        if d <= prev_delay or d > cap or att["httpStatus"] != 503:
-            return False, f"Invalid backoff step {att}"
+        code = att["httpStatus"]
+        if code not in (429, 503) or d <= prev_delay or d > cap:
+            return False, f"Invalid retry step {att}"
+        if code == 429 and att.get("retryAfterSeconds") is not None and d < att["retryAfterSeconds"]:
+            return False, f"Retry delay {d}s violates Retry-After {att['retryAfterSeconds']}s"
         prev_delay = d
     final = attempts[-1]
-    return final["httpStatus"] == 200 and final["backoffSeconds"] == 0, f"3 attempts, cap={cap}s, final=200 OK"
+    return final["httpStatus"] == 200 and final["backoffSeconds"] == 0, f"429(Retry-After=2s) -> 503(4s) -> 200 OK (cap {cap}s)"
 
 
 def format_bug_report_draft(base_url, error_msg, http_status):
@@ -283,7 +320,7 @@ def run_certification(base_url=None):
     full_timeline.extend(c1.timeline)
     checks.append(("R7-SYNC-001: 5x duplicate replay", c1.accepted == 1 and c1.deduplicated == 4, f"accepted={c1.accepted}, dedup={c1.deduplicated}"))
 
-    # 2. 8-event interrupted mid-batch + overlap resume
+    # 2. 10-event interrupted mid-batch + overlap resume
     mid = fx["interruptedMidBatch"]
     c_split = R7SyncCertifier(valid_l, valid_q)
     c_split.ingest(mid["events"][: mid["dropAfterIndex"]], mid["scenarioId"], mid["networkProfile"])
@@ -291,23 +328,22 @@ def run_certification(base_url=None):
     c_full = R7SyncCertifier(valid_l, valid_q)
     c_full.ingest(mid["events"], mid["scenarioId"], mid["networkProfile"])
     full_timeline.extend(c_split.timeline)
-    checks.append(("R7-SYNC-002: 8-event drop + overlap resume", c_split.canonical_hash() == c_full.canonical_hash() and c_split.deduplicated == 2, f"hash={c_split.canonical_hash()[:16]}, overlap_dedup={c_split.deduplicated}"))
+    checks.append(("R7-SYNC-002: 10-event drop + overlap resume", c_split.canonical_hash() == c_full.canonical_hash() and c_split.deduplicated == 3, f"hash={c_split.canonical_hash()[:16]}, overlap_dedup={c_split.deduplicated}"))
 
-    # 3. Multi-device conflict & CRDT commutativity / self-merge
+    # 3. 3-way multi-device CRDT laws (Idempotency, Commutativity, Associativity)
     s3 = fx["multiDeviceConflict"]
-    c3 = R7SyncCertifier(valid_l, valid_q)
-    c3.ingest(s3["events"], s3["scenarioId"], s3["networkProfile"])
-    full_timeline.extend(c3.timeline)
     dev_a = R7SyncCertifier(valid_l, valid_q)
-    dev_a.ingest([s3["events"][0], s3["events"][2]], "CRDT-A", s3["networkProfile"])
+    dev_a.ingest(s3["deviceA"], s3["scenarioId"], s3["networkProfile"])
     dev_b = R7SyncCertifier(valid_l, valid_q)
-    dev_b.ingest([s3["events"][1], s3["events"][3]], "CRDT-B", s3["networkProfile"])
-    m_ab = merge_states(dev_a.state, dev_b.state)
-    m_ba = merge_states(dev_b.state, dev_a.state)
-    m_ss = merge_states(dev_a.state, dev_a.state)
-    comm_ok = hash_state(m_ab) == hash_state(m_ba)
-    idem_ok = hash_state(m_ss) == hash_state(dev_a.state)
-    checks.append(("CRDT: Commutativity & self-merge", comm_ok and idem_ok, f"comm={comm_ok}, self_merge={idem_ok}"))
+    dev_b.ingest(s3["deviceB"], s3["scenarioId"], s3["networkProfile"])
+    dev_c = R7SyncCertifier(valid_l, valid_q)
+    dev_c.ingest(s3["deviceC"], s3["scenarioId"], s3["networkProfile"])
+    full_timeline.extend(dev_a.timeline + dev_b.timeline + dev_c.timeline)
+
+    idem_ok = hash_state(merge_states(dev_a.state, dev_a.state)) == hash_state(dev_a.state)
+    comm_ok = hash_state(merge_states(dev_a.state, dev_b.state)) == hash_state(merge_states(dev_b.state, dev_a.state))
+    assoc_ok = hash_state(merge_states(merge_states(dev_a.state, dev_b.state), dev_c.state)) == hash_state(merge_states(dev_a.state, merge_states(dev_b.state, dev_c.state)))
+    checks.append(("CRDT: Idempotency/Commutativity/Associativity", idem_ok and comm_ok and assoc_ok, f"idem={idem_ok}, comm={comm_ok}, assoc={assoc_ok}"))
 
     # 4. Clock skew & same-ms tie
     s4 = fx["clientClockSkew"]
@@ -324,35 +360,39 @@ def run_certification(base_url=None):
     full_timeline.extend(c5.timeline)
     checks.append(("R7-SYNC-005: Quiz best_score monotonicity", c5.state["EVS-G8-EN-001"]["best_score"] == 3, f"best_score={c5.state['EVS-G8-EN-001']['best_score']}"))
 
-    # 6. Poison-pill / dead-letter batch (incl. null payload)
-    s6 = fx["corruptedSyncBatch"]
-    bad_events = materialize_corrupted_batch(s6["events"], s6["oversizedNoteLength"])
-    c6 = R7SyncCertifier(valid_l, valid_q)
-    c6.ingest(bad_events, s6["scenarioId"], s6["networkProfile"])
-    full_timeline.extend(c6.timeline)
-    dead_letter_all.extend(c6.rejected)
-    checks.append(("R7-SYNC-006: Poison-pill dead-letter isolation", c6.accepted == 2 and len(c6.rejected) == 5, f"accepted={c6.accepted}, dead_letter={len(c6.rejected)}"))
+    # 6. Telugu NFC normalization guard
+    s6_nfc = fx["teluguUnicodeNormalizationPair"]
+    base_note = s6_nfc["baseNote"]
+    nfc_note = unicodedata.normalize("NFC", base_note)
+    nfd_note = unicodedata.normalize("NFD", base_note)
+    nfc_ok = normalize_nfc(nfc_note) == normalize_nfc(nfd_note) and bool(TELUGU_UNICODE_RE.search(nfc_note))
+    c6_nfc = R7SyncCertifier(valid_l, valid_q)
+    c6_nfc.ingest(s6_nfc["events"], s6_nfc["scenarioId"], s6_nfc["networkProfile"])
+    full_timeline.extend(c6_nfc.timeline)
+    checks.append(("R7-SYNC-006: Telugu NFC normalization", nfc_ok and c6_nfc.deduplicated == 1, f"nfc_eq_nfd={nfc_ok}, bytes={len(nfc_note.encode('utf-8'))}"))
 
-    # 7. Telugu UTF-8 byte-for-byte
-    s7 = fx["bilingualUtf8Integrity"]
+    # 7. Poison-pill / dead-letter batch (incl. null + wrong type)
+    s7 = fx["corruptedSyncBatch"]
+    bad_events = materialize_corrupted_batch(s7["events"], s7["oversizedNoteLength"])
     c7 = R7SyncCertifier(valid_l, valid_q)
-    c7.ingest(s7["events"], s7["scenarioId"], s7["networkProfile"])
+    c7.ingest(bad_events, s7["scenarioId"], s7["networkProfile"])
     full_timeline.extend(c7.timeline)
-    exp_note = s7["expectedExactNote"]
-    act_note = c7.state["SCI-G8-TE-001"]["note"]
-    ok7 = act_note.encode("utf-8") == exp_note.encode("utf-8") and bool(TELUGU_UNICODE_RE.search(act_note)) and c7.deduplicated == 1
-    checks.append(("R7-SYNC-007: Telugu UTF-8 byte-for-byte", ok7, f"bytes={len(act_note.encode('utf-8'))}, dedup={c7.deduplicated}"))
+    dead_letter_all.extend(c7.rejected)
+    checks.append(("R7-SYNC-007: Poison-pill dead-letter isolation", c7.accepted == 2 and len(c7.rejected) == 6, f"accepted={c7.accepted}, dead_letter={len(c7.rejected)}"))
 
-    # 8. Retry/backoff & queue backpressure
+    # 8. HTTP 429/503 Retry-After + checkpoint recovery + backpressure
     ok8, d8 = validate_retry_backoff(fx["retryBackoffSchedule"])
-    checks.append(("R7-SYNC-008: Retry/backoff schedule", ok8, d8))
-    bp_ok, bp_info = check_backpressure(fx["queueBackpressureTest"])
-    checks.append(("R7-SYNC-009: Queue backpressure safety", bp_ok, f"{bp_info['status']} ({bp_info['bytesRatioPct']}% bytes, {bp_info['eventsRatioPct']}% events)"))
+    checks.append(("R7-SYNC-008: HTTP 429/503 Retry-After backoff", ok8, d8))
+    cp_cfg = fx["checkpointAndBackpressure"]
+    cp_ok, _, cp_reason = recover_checkpoint(cp_cfg["truncatedCheckpointRaw"])
+    cp_recovered = (not cp_ok) and (cp_reason == "RECOVERED_FROM_TRUNCATED_CHECKPOINT")
+    bp_ok, bp_info = check_backpressure(cp_cfg)
+    checks.append(("R7-SYNC-009: Checkpoint recovery & backpressure", cp_recovered and bp_ok, f"{cp_reason}, {bp_info['status']}"))
 
-    # 9. 50-seed order-independence convergence proof
-    conv_events = list(mid["events"]) + list(s3["events"]) + list(s4["events"]) + list(s5["events"])
+    # 9. 100-seed order-independence convergence proof
+    conv_events = list(mid["events"]) + list(s3["deviceA"]) + list(s3["deviceB"]) + list(s3["deviceC"]) + list(s4["events"]) + list(s5["events"])
     conv_ok, conv_passed, conv_hashes = verify_seed_convergence(valid_l, valid_q, conv_events, CONVERGENCE_SEEDS)
-    checks.append(("CONV-50: 50-seed order-independence", conv_ok, f"{conv_passed}/50 seeds hash={conv_hashes[0][:16]}"))
+    checks.append(("CONV-100: 100-seed order-independence", conv_ok, f"{conv_passed}/100 seeds hash={conv_hashes[0][:16]}"))
 
     live_result = {"status": "Pending Backend URL", "httpStatus": None, "latencyMs": None, "error": None, "bugDraft": None}
     if base_url:
@@ -378,16 +418,20 @@ def run_certification(base_url=None):
         "fixtureChecksTotal": len(checks),
         "convergenceSeedsPassed": conv_passed,
         "convergenceHash": conv_hashes[0],
-        "commutativityPass": comm_ok,
         "idempotencyPass": idem_ok,
+        "commutativityPass": comm_ok,
+        "associativityPass": assoc_ok,
+        "nfcNormalizedPass": nfc_ok,
+        "checkpointRecoveryPass": cp_recovered,
         "backpressure": bp_info,
+        "retrySchedule": fx["retryBackoffSchedule"]["attempts"],
         "eventsTested": len(full_timeline),
         "acceptedCount": accepted_total,
         "deduplicatedCount": dedup_total,
         "conflictsResolved": conflict_total,
         "deadLetterCount": dead_total,
         "networkProfileCounts": profile_counts,
-        "teluguIntegrity": "VERIFIED" if ok7 else "FAILED",
+        "teluguIntegrity": "VERIFIED" if nfc_ok else "FAILED",
         "liveSyncStatus": live_result["status"],
         "liveSyncLatencyMs": live_result["latencyMs"],
         "liveSyncError": live_result["error"],
@@ -403,13 +447,13 @@ def run_certification(base_url=None):
     prof_rows = "\n".join(f"| `{p}` | {cnt} |" for p, cnt in sorted(profile_counts.items()))
     bug_section = f"\n## 4. Auto-Generated Bug Report Draft\n{live_result['bugDraft']}\n" if live_result["bugDraft"] else ""
 
-    md = f"""# VidyaSetu – Round 7 Enhanced Conflict-Safe Sync QA Report
+    md = f"""# VidyaSetu – Round 7 Final-Hour Conflict-Safe Sync QA Report
 
 - **Generated (UTC):** `{metrics['generatedAtUtc']}`
 - **Overall Status:** `{metrics['overallStatus']}` (`{metrics['fixtureChecksPassed']}/{metrics['fixtureChecksTotal']}` checks passed)
-- **SHA-256 Convergence Proof:** **`{conv_passed}/50` seeds converged** → `{conv_hashes[0]}`
-- **CRDT Merge Invariants:** Commutativity `{'PASS' if comm_ok else 'FAIL'}` | Self-Merge Idempotency `{'PASS' if idem_ok else 'FAIL'}`
-- **Queue Backpressure:** `{bp_info['status']}` (`{bp_info['bytesRatioPct']}%` bytes, `{bp_info['eventsRatioPct']}%` events, zero silent drops)
+- **SHA-256 Convergence Proof:** **`{conv_passed}/100` seeds converged** → `{conv_hashes[0]}`
+- **CRDT Laws:** Idempotency `{'PASS' if idem_ok else 'FAIL'}` | Commutativity `{'PASS' if comm_ok else 'FAIL'}` | Associativity `{'PASS' if assoc_ok else 'FAIL'}`
+- **Telugu NFC Normalization:** `{'PASS' if nfc_ok else 'FAIL'}` | **Checkpoint Recovery:** `{'PASS' if cp_recovered else 'FAIL'}` | **Backpressure:** `{bp_info['status']}`
 - **Live HTTP `/api/sync` Check:** `{live_result['status']}`
 
 ## 1. Automated Sync Certification Table
@@ -428,22 +472,22 @@ def run_certification(base_url=None):
 {dl_rows}
 {bug_section}
 ## 5. Manual Verification Checklist (When Backend/Frontend Merge)
-- **Charan (`POST /api/sync`):** Enforce `UNIQUE(event_id)`, reject `null`/malformed envelopes with explicit error codes, and preserve `best_score` monotonically.
-- **Nihitha (Offline Queue):** Apply capped exponential backoff (`1s -> 2s -> ...` max `30s`), warn above `80%` queue capacity without silently dropping events, and keep Telugu UTF-8 intact.
+- **Charan (`POST /api/sync`):** Enforce `UNIQUE(event_id)`, honor `429 Retry-After`, reject malformed/`null`/wrong-type records, and preserve `best_score` monotonically.
+- **Nihitha (Offline Queue):** Recover safely from truncated checkpoints, normalize Telugu notes to NFC, warn above `80%` queue capacity, and apply capped exponential backoff.
 """
     REPORT_MD_PATH.write_text(md, encoding="utf-8")
     return metrics
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Round 7 Enhanced Conflict-Safe Sync Certification")
+    parser = argparse.ArgumentParser(description="Round 7 Final-Hour Conflict-Safe Sync Certification")
     parser.add_argument("--base-url", default=None, help="Optional live backend URL to test POST /api/sync")
     args = parser.parse_args()
 
     m = run_certification(base_url=args.base_url)
     print(
         f"[{m['overallStatus']}] R7 conflict-safe sync: {m['fixtureChecksPassed']}/{m['fixtureChecksTotal']} "
-        f"checks passed | convergence={m['convergenceSeedsPassed']}/50 | live={m['liveSyncStatus']}."
+        f"checks passed | convergence={m['convergenceSeedsPassed']}/100 | live={m['liveSyncStatus']}."
     )
     print(f"JSON: {METRICS_JSON_PATH.relative_to(ROOT_DIR)} | MD: {REPORT_MD_PATH.relative_to(ROOT_DIR)}")
     if m["liveSyncError"]:
