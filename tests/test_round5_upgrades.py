@@ -7,7 +7,8 @@ from types import SimpleNamespace
 
 from ai.assistant import VidyaSetuAssistant
 from ai.config import AIConfig
-from ai.misconceptions import analyze_error_patterns
+from ai.misconceptions import analyze_error_patterns, verify_misconception_corrected
+from ai.personalisation import generate_learning_path
 from ai.profiling import build_learner_profile
 from ai.response_validator import validate_mcq_list
 from ai.tutor import GuidedLearningEngine, InteractiveTeachingEngine, TeachingSession
@@ -95,6 +96,35 @@ class TestRound5Upgrades(unittest.TestCase):
                     }
                 ]
             )
+
+    def test_tutor_next_activity_misconception_verification_and_harder_readiness(self) -> None:
+        assistant = VidyaSetuAssistant(
+            config=AIConfig(api_key="valid-key"),
+            client=_FakeClient("Great! You explained it well."),
+        )
+        engine = InteractiveTeachingEngine(GuidedLearningEngine(assistant))
+        session = TeachingSession(topic="Fractions", language="en", stage_index=5)  # verification stage
+        step_res = engine.step(session, student_input="We convert to equivalent fractions first.")
+        self.assertTrue(step_res["understanding_verified"])
+        self.assertIn("practice quiz", step_res["recommended_next_activity"].lower())
+
+        misc = {"topic": "Force and Pressure", "triggers": ("pressure = force * area",)}
+        self.assertEqual(verify_misconception_corrected(misc, is_correct=True)["status"], "corrected")
+        self.assertEqual(
+            verify_misconception_corrected(misc, follow_up_answer="pressure = force * area")["status"],
+            "persisting",
+        )
+        self.assertEqual(verify_misconception_corrected(misc, follow_up_answer="")["status"], "insufficient_evidence")
+
+        ready_path = generate_learning_path(
+            progress_records=[{"lesson_id": "BIO001", "status": "completed"}],
+            quiz_attempts=[
+                {"lesson_id": "BIO001", "topic": "Cell", "score": 5, "total_questions": 5},
+                {"lesson_id": "BIO001", "topic": "Cell", "score": 4, "total_questions": 5},
+            ],
+        )
+        self.assertTrue(ready_path["ready_for_harder_concept"])
+        self.assertIn("mastery", ready_path["readiness_reason"].lower())
 
 
 if __name__ == "__main__":

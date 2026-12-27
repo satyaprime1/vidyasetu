@@ -90,6 +90,16 @@ def generate_learning_path(
         },
     ]
 
+    ready_for_harder = bool(
+        mastered_topics and not any(tp["status"] == "needs_revision" for tp in profile["topic_profiles"])
+    )
+    if ready_for_harder:
+        readiness_reason = f"Student demonstrated mastery in {', '.join(sorted(mastered_topics))} with no topics needing revision."
+    elif any(tp["status"] == "needs_revision" for tp in profile["topic_profiles"]):
+        readiness_reason = "Revise weak topics before advancing to harder concepts."
+    else:
+        readiness_reason = "Complete more practice attempts to establish readiness for harder concepts."
+
     return {
         "learning_goal": learning_goal,
         "current_lesson": current_lesson,
@@ -104,6 +114,8 @@ def generate_learning_path(
             for c in concepts_to_revise
         ],
         "suggested_difficulty": suggested_difficulty,
+        "ready_for_harder_concept": ready_for_harder,
+        "readiness_reason": readiness_reason,
         "next_topics": next_topics,
         "checkpoints": checkpoints,
     }

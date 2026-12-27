@@ -116,6 +116,13 @@ class InteractiveTeachingEngine:
             if not inferred_struggle:
                 session.advance_stage()
 
+        if inferred_struggle:
+            next_activity = f"Review a simpler example of {session.topic} before moving forward."
+        elif understanding_verified and session.current_stage == "verification":
+            next_activity = f"Attempt a practice quiz on {session.topic}."
+        else:
+            next_activity = f"Continue to stage '{session.current_stage}' for {session.topic}."
+
         return {
             **result,
             "topic": session.topic,
@@ -123,4 +130,5 @@ class InteractiveTeachingEngine:
             "next_stage": session.current_stage,
             "understanding_verified": understanding_verified,
             "checkpoints_completed": len(session.understanding_checkpoints),
+            "recommended_next_activity": next_activity,
         }

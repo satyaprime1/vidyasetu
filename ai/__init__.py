@@ -34,6 +34,7 @@ from .misconceptions import (
     analyze_error_patterns,
     detect_misconceptions,
     generate_corrective_explanation,
+    verify_misconception_corrected,
 )
 from .offline_assistant import (
     find_predefined_explanation,
@@ -150,4 +151,5 @@ __all__ = [
     "validate_mcq_list",
     "validate_revision_notes",
     "validate_step_by_step",
+    "verify_misconception_corrected",
 ]
