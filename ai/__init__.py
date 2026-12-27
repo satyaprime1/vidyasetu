@@ -5,6 +5,17 @@ from .analytics import analyze_learning_session
 from .assessment import analyze_submission_feedback, evaluate_mastery, plan_assessment
 from .assistant import VidyaSetuAssistant, ask_assistant
 from .cache_manager import AIResponseCache, DEFAULT_TTL_SECONDS, build_cache_key
+from .cognitive_engine import (
+    CognitiveAIEngine,
+    ConceptGraph,
+    ConceptNode,
+    TEACHING_STRATEGIES,
+    build_class8_curriculum_graph,
+    evaluate_intervention,
+    generate_explainable_recommendations,
+    predict_learning_gaps,
+    select_teaching_strategy,
+)
 from .config import AIConfig, get_ai_config
 from .context_manager import (
     LearningContext,
@@ -17,6 +28,7 @@ from .context_manager import (
 from .evaluator import REPRESENTATIVE_BENCHMARK_QUESTIONS, evaluate_ai_response
 from .evaluation import (
     check_repeated_consistency,
+    evaluate_gap_predictor,
     evaluate_round4_response,
     measure_latency,
     run_round4_benchmarks,
@@ -91,6 +103,9 @@ __all__ = [
     "AIConfig",
     "AIResponse",
     "AIResponseCache",
+    "CognitiveAIEngine",
+    "ConceptGraph",
+    "ConceptNode",
     "DEFAULT_TTL_SECONDS",
     "GeminiResult",
     "GeminiService",
@@ -102,6 +117,7 @@ __all__ = [
     "PROMPT_TYPES",
     "REPRESENTATIVE_BENCHMARK_QUESTIONS",
     "SUPPORTED_LANGUAGES",
+    "TEACHING_STRATEGIES",
     "VidyaSetuAssistant",
     "adapt_explanation_style",
     "analyze_error_patterns",
@@ -112,6 +128,7 @@ __all__ = [
     "ask_assistant",
     "build_adaptive_quiz_prompt",
     "build_cache_key",
+    "build_class8_curriculum_graph",
     "build_context_from_dict",
     "build_error_response",
     "build_learner_profile",
@@ -128,6 +145,8 @@ __all__ = [
     "detect_language",
     "detect_misconceptions",
     "evaluate_ai_response",
+    "evaluate_gap_predictor",
+    "evaluate_intervention",
     "evaluate_mastery",
     "evaluate_round4_response",
     "find_matching_terms",
@@ -135,6 +154,7 @@ __all__ = [
     "format_terminology_hint",
     "generate_corrective_explanation",
     "generate_diagnostic_assessment",
+    "generate_explainable_recommendations",
     "generate_learning_path",
     "generate_offline_revision_notes",
     "get_ai_config",
@@ -149,6 +169,7 @@ __all__ = [
     "parse_json_strict",
     "parse_practice_questions",
     "plan_assessment",
+    "predict_learning_gaps",
     "rank_lesson_matches",
     "recommend_revision_topics",
     "resolve_language",
@@ -157,6 +178,7 @@ __all__ = [
     "run_evaluation_suite",
     "run_round4_benchmarks",
     "search_downloaded_lessons",
+    "select_teaching_strategy",
     "trim_conversation_history",
     "validate_ai_response_payload",
     "validate_concept_explanation",
