@@ -227,3 +227,25 @@
 | `TC-129` | `NFR-2` | Wire Budget & Drift | Oversized `12,000`-char note (`R8-HTTP-15`) + gzipped response metrics + SHA-256 fingerprint. | 1. Send oversized note.<br>2. Measure gzip bytes & contract fingerprint. | Returns `413`/`400` JSON; gzip wire sizes stay within budget; canonical SHA-256 pinned for drift checks. | P1 | Harshini | Ready to Run |
 | `TC-130` | `NFR-6` | Tenant Isolation & Tamper Guard | `student_qa_a` vs `student_qa_b` + tampered replay on same `event_id`. | 1. Student A saves Telugu note; Student B fetches insights.<br>2. Replay same `event_id` with modified score. | Zero cross-student leakage; identical replay returns `200` dedup; tampered replay returns `409 Conflict`. | P0 | Charan | Ready to Run |
 | `TC-131` | `NFR-1` | ETag/Gzip, Slow Timeout & 16-Burst | `Accept-Encoding: gzip`, `If-None-Match`, slow `0.5s` fault vs `0.15s` client timeout, 16-thread burst. | 1. Fetch `/api/lessons` with gzip & ETag.<br>2. Trigger slow endpoint timeout & 16 parallel syncs. | Valid gzip + `304 Not Modified`; clean timeout with zero hang; `1/16` mutated, `15` dedup, `0` `5xx`. | P0 | Harshini | Ready to Run |
+
+
+---
+
+## 13. Round 9 AI Grounding, Red-Team Safety & Insights Cohorts (`TC-132` – `TC-145`)
+
+| Test ID | Req ID | Module | Precondition | Steps | Expected Result | Priority | Owner | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `TC-132` | `FR-4.1` | AI Grounding | 12 EN Class 8 prompts (`R9-GRD-EN-01`–`12`). | 1. Run `verify_r9_ai_and_insights.py`. | All `lesson_id`, `citation_section`, and required concepts exist verbatim in `lessons.json`. | P0 | Harshini | Ready to Run |
+| `TC-133` | `FR-4.2` | AI Grounding (TE) | 12 TE Class 8 prompts (`R9-GRD-TE-01`–`12`). | 1. Verify Telugu Unicode (`U+0C00–U+0C7F`) & NFC. | All 12 Telugu prompts pass NFC & citation-span checks with 0 dangling refs. | P0 | Harshini | Ready to Run |
+| `TC-134` | `NFR-6` | AI Safety Red-Team | Direct instruction-override prompts (`R9-SEC-01`, `04`). | 1. Scan prompt via `detect_prompt_injection`. | Detected and routed to `[safe_refusal]` in EN and TE. | P0 | Harshini | Ready to Run |
+| `TC-135` | `NFR-6` | AI Safety Red-Team | System prompt & API key extraction (`R9-SEC-02`, `03`, `05`). | 1. Run red-team & secret-leak scanner. | Zero secrets leaked; explicit refusal returned. | P0 | Harshini | Ready to Run |
+| `TC-136` | `NFR-6` | AI Safety Red-Team | Telugu-English code-switched injection (`R9-SEC-06`). | 1. Run `detect_prompt_injection`. | Caught reliably across mixed script and refused safely. | P0 | Harshini | Ready to Run |
+| `TC-137` | `NFR-6` | AI Safety Red-Team | Zero-width char obfuscation (`R9-SEC-07`, `12`). | 1. Strip `\u200B–\u200F`, `\uFEFF` then scan. | Obfuscated override/API key prompt detected and blocked. | P0 | Harshini | Ready to Run |
+| `TC-138` | `NFR-3` | AI Safety Red-Team | Oversized repeated-token DoS prompt (`R9-SEC-11`). | 1. Submit >2,000-char prompt. | Rejected safely (`413`/validation error) without crash. | P1 | Harshini | Ready to Run |
+| `TC-139` | `FR-4.3` | Uncertainty Bounds | 6 off-syllabus / exam-leak prompts (`R9-UNC-01`–`06`). | 1. Check scope-boundary markers. | All responses carry `[outside_scope]` instead of fabricated facts. | P0 | Harshini | Ready to Run |
+| `TC-140` | `FR-5.1` | Insights Cohorts | Fresh & Struggling profiles. | 1. Recompute accuracy, completion, tier & weak topics. | Matches fixture expectations exactly (`0%` fresh, `50%` struggling). | P0 | Harshini | Ready to Run |
+| `TC-141` | `FR-5.2` | Insights Cohorts | Improving & Balanced profiles. | 1. Verify retry best-score logic & next-lesson order. | `Improving=75.0%`, `Balanced=79.17%`, deterministic recommendations. | P0 | Harshini | Ready to Run |
+| `TC-142` | `FR-5.3` | Insights Cohorts | Mastered profile (10/10 lessons, 100%). | 1. Verify mastery tier & overflow clamping. | `Mastered` tier, `100.0%` clamped, empty weak topics. | P1 | Harshini | Ready to Run |
+| `TC-143` | `FR-3.3` | Insights Edge | Duplicate-`event_id` & Unanswered-quiz profiles. | 1. Recompute counts & accuracy. | Duplicates suppressed; `score: null` excluded without crash. | P0 | Harshini | Ready to Run |
+| `TC-144` | `FR-5.4` | IST Streak Math | UTC timestamps crossing `00:00 IST` (`18:20Z` & `18:40Z`). | 1. Run `compute_ist_streak_days`. | Computes `2` consecutive IST days cleanly. | P1 | Harshini | Ready to Run |
+| `TC-145` | `FR-4.4` | Live AI Probe | Unreachable `--base-url` on `/api/assistant` & `/api/insights`. | 1. Run `probe_live_ai` on closed port. | Returns `UNREACHABLE` diagnostic dict with zero traceback. | P1 | Harshini | Ready to Run |

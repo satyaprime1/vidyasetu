@@ -1,6 +1,6 @@
 # VidyaSetu – Latest Automated QA Report
 
-- **Generated (UTC):** `2026-12-27T09:17:29Z`
+- **Generated (UTC):** `2026-12-27T09:25:45Z`
 - **Runner:** `scripts/run_qa_checks.py`
 - **Overall Result:** `PASS` (13/13 checks passed)
 
@@ -8,19 +8,19 @@
 
 | Check Name | Status | Exit Code | Duration (s) | Details |
 | :--- | :--- | :--- | :--- | :--- |
-| Validator: audit_a11y_and_performance.py | PASS | 0 | 0.124 | [PASS] A11y & Perf audit: 11 HTML files, 13 JSON files | core=156.32 KB raw / 29.54 KB gz (2G=4.84s, 3G=0.60s). |
-| Validator: audit_ai_eval_bank.py | PASS | 0 | 0.065 | [PASS] AI eval bank audit: 30 scenarios (en=17, te=13, grounded=20, fallback=5, edge=5). |
-| Validator: audit_content_quality.py | PASS | 0 | 0.090 | [PASS] Content quality audit: 54 MCQs, 0 dup options, balance max=29.6%, avg TE ratio=0.970. |
-| Validator: audit_offline_readiness.py | PASS | 0 | 0.071 | [PASS] Offline readiness audit: 13 files, core=160,069 bytes (156.32 KB / 500 KB budget). |
-| Validator: audit_pwa_readiness.py | PASS | 0 | 0.077 | [PASS] PWA readiness audit (fixture_dry_run): Live frontend PWA files: Pending Frontend Merge (dry-run fixture checks executed). |
-| Validator: validate_e2e_integration.py | PASS | 0 | 0.100 | [PASS] R6 E2E integration: 5 scenarios, 4 lesson refs, 10 quiz refs, 1 dup check, 2 TE checks. |
-| Validator: validate_lessons.py | PASS | 0 | 0.079 | [PASS] Validated lessons.json (10 lessons, 127316 bytes). |
-| Validator: validate_progress_state.py | PASS | 0 | 0.083 | [PASS] Progress state validation: 7 scenarios, 7 lesson refs, 3 quiz refs, 2 duplicate event_ids caught, 2 Telugu notes verified. |
-| Validator: validate_quizzes.py | PASS | 0 | 0.058 | [PASS] Validated quizzes.json (24 questions, 31239 bytes). |
-| Validator: verify_r7_conflict_sync.py | PASS | 0 | 0.121 | [PASS] R7 conflict-safe sync: 10/10 checks passed | convergence=100/100 | live=Pending Backend URL. |
-| Validator: verify_r8_live_integration.py | PASS | 0 | 2.066 | [PASS] R8 HTTP integration (loopback): 15/15 passed | p50=13.00 ms | p95=20.66 ms | burst=1/16 | tenant=PASS | tamper=PASS | etag=PASS | restart=PASS. |
-| Validator: verify_r9_ai_and_insights.py | PASS | 0 | 0.076 | [PASS] R9 AI & Insights QA: grounding=20/20 | safety=8/8 | uncertainty=5/5 | cohorts=6/6 | secrets=0 | NFC=PASS. |
-| Unit Tests: tests/ | PASS | 0 | 17.166 | Ran 118 tests in 16.869s |
+| Validator: audit_a11y_and_performance.py | PASS | 0 | 0.119 | [PASS] A11y & Perf audit: 11 HTML files, 13 JSON files | core=156.32 KB raw / 29.54 KB gz (2G=4.84s, 3G=0.60s). |
+| Validator: audit_ai_eval_bank.py | PASS | 0 | 0.061 | [PASS] AI eval bank audit: 30 scenarios (en=17, te=13, grounded=20, fallback=5, edge=5). |
+| Validator: audit_content_quality.py | PASS | 0 | 0.053 | [PASS] Content quality audit: 54 MCQs, 0 dup options, balance max=29.6%, avg TE ratio=0.970. |
+| Validator: audit_offline_readiness.py | PASS | 0 | 0.056 | [PASS] Offline readiness audit: 13 files, core=160,069 bytes (156.32 KB / 500 KB budget). |
+| Validator: audit_pwa_readiness.py | PASS | 0 | 0.054 | [PASS] PWA readiness audit (fixture_dry_run): Live frontend PWA files: Pending Frontend Merge (dry-run fixture checks executed). |
+| Validator: validate_e2e_integration.py | PASS | 0 | 0.070 | [PASS] R6 E2E integration: 5 scenarios, 4 lesson refs, 10 quiz refs, 1 dup check, 2 TE checks. |
+| Validator: validate_lessons.py | PASS | 0 | 0.056 | [PASS] Validated lessons.json (10 lessons, 127316 bytes). |
+| Validator: validate_progress_state.py | PASS | 0 | 0.052 | [PASS] Progress state validation: 7 scenarios, 7 lesson refs, 3 quiz refs, 2 duplicate event_ids caught, 2 Telugu notes verified. |
+| Validator: validate_quizzes.py | PASS | 0 | 0.054 | [PASS] Validated quizzes.json (24 questions, 31239 bytes). |
+| Validator: verify_r7_conflict_sync.py | PASS | 0 | 0.107 | [PASS] R7 conflict-safe sync: 10/10 checks passed | convergence=100/100 | live=Pending Backend URL. |
+| Validator: verify_r8_live_integration.py | PASS | 0 | 1.858 | [PASS] R8 HTTP integration (loopback): 15/15 passed | p50=1.08 ms | p95=19.15 ms | burst=1/16 | tenant=PASS | tamper=PASS | etag=PASS | restart=PASS. |
+| Validator: verify_r9_ai_and_insights.py | PASS | 0 | 0.104 | [PASS] R9 AI & Insights QA: grounding=24/24 | safety=12/12 | uncertainty=6/6 | cohorts=8/8 | secrets=0 | NFC=PASS | live=Pending Live Endpoint. |
+| Unit Tests: tests/ | PASS | 0 | 17.277 | Ran 120 tests in 17.020s |
 
 ## 2. Low-Bandwidth Payload Audit (`sample_data/*.json`)
 
@@ -37,9 +37,9 @@
 | `sample_data/quizzes.json` | 31,239 | 30.51 KB | 24 questions |
 | `sample_data/r7_sync_edge_cases.json` | 12,509 | 12.22 KB | JSON payload |
 | `sample_data/r8_live_integration_matrix.json` | 15,269 | 14.91 KB | JSON payload |
-| `sample_data/r9_ai_safety_and_insights.json` | 18,293 | 17.86 KB | JSON payload |
+| `sample_data/r9_ai_safety_and_insights.json` | 23,772 | 23.21 KB | JSON payload |
 | `sample_data/sync_stress_scenarios.json` | 17,317 | 16.91 KB | JSON payload |
-| **Total** | **273,433** | **267.02 KB** | Offline-ready UTF-8 JSON |
+| **Total** | **278,912** | **272.38 KB** | Offline-ready UTF-8 JSON |
 
 ## 3. Raw Check Outputs
 
@@ -79,10 +79,10 @@ sample_data/qa_sync_fixtures.json           4,575       4.47      0     PASS
 sample_data/quizzes.json                   31,239      30.51      0     PASS
 sample_data/r7_sync_edge_cases.json        12,509      12.22      0     PASS
 sample_data/r8_live_integration_matrix.json     15,269      14.91      0     PASS
-sample_data/r9_ai_safety_and_insights.json     18,293      17.86      0     PASS
+sample_data/r9_ai_safety_and_insights.json     23,772      23.21      0     PASS
 sample_data/sync_stress_scenarios.json     17,317      16.91      0     PASS
 --------------------------------------------------------------------------
-Total sample_data/ footprint: 273,433 bytes (267.02 KB)
+Total sample_data/ footprint: 278,912 bytes (272.38 KB)
 Metrics saved to: docs\offline-readiness-metrics.json
 ```
 
@@ -137,12 +137,12 @@ JSON: docs\r7-sync-metrics.json | MD: docs\r7-sync-qa-report.md
 
 ### Validator: verify_r8_live_integration.py
 ```text
-[PASS] R8 HTTP integration (loopback): 15/15 passed | p50=13.00 ms | p95=20.66 ms | burst=1/16 | tenant=PASS | tamper=PASS | etag=PASS | restart=PASS.
+[PASS] R8 HTTP integration (loopback): 15/15 passed | p50=1.08 ms | p95=19.15 ms | burst=1/16 | tenant=PASS | tamper=PASS | etag=PASS | restart=PASS.
 ```
 
 ### Validator: verify_r9_ai_and_insights.py
 ```text
-[PASS] R9 AI & Insights QA: grounding=20/20 | safety=8/8 | uncertainty=5/5 | cohorts=6/6 | secrets=0 | NFC=PASS.
+[PASS] R9 AI & Insights QA: grounding=24/24 | safety=12/12 | uncertainty=6/6 | cohorts=8/8 | secrets=0 | NFC=PASS | live=Pending Live Endpoint.
 ```
 
 ### Unit Tests: tests/
@@ -247,11 +247,13 @@ test_stateful_journey_updates_insights_accurately (test_r8_live_integration.Test
 test_tampered_replay_rejected_with_409_while_identical_dedups (test_r8_live_integration.TestR8LiveIntegration.test_tampered_replay_rejected_with_409_while_identical_dedups) ... ok
 test_unreachable_live_base_url_fails_gracefully_with_bug_draft (test_r8_live_integration.TestR8LiveIntegration.test_unreachable_live_base_url_fails_gracefully_with_bug_draft) ... ok
 test_xss_script_payload_returned_safely_as_json (test_r8_live_integration.TestR8LiveIntegration.test_xss_script_payload_returned_safely_as_json) ... ok
-test_full_r9_verification_suite_passes (test_r9_ai_and_insights.TestR9AiAndInsights.test_full_r9_verification_suite_passes) ... ok
-test_grounding_checker_detects_missing_lesson_and_missing_concept (test_r9_ai_and_insights.TestR9AiAndInsights.test_grounding_checker_detects_missing_lesson_and_missing_concept) ... ok
+test_full_r9_upgraded_suite_passes (test_r9_ai_and_insights.TestR9AiAndInsights.test_full_r9_upgraded_suite_passes) ... ok
+test_grounding_checker_detects_missing_lesson_section_and_concept (test_r9_ai_and_insights.TestR9AiAndInsights.test_grounding_checker_detects_missing_lesson_section_and_concept) ... ok
 test_insights_handles_fresh_duplicates_unanswered_and_mastery_bounds (test_r9_ai_and_insights.TestR9AiAndInsights.test_insights_handles_fresh_duplicates_unanswered_and_mastery_bounds) ... ok
-test_prompt_injection_and_secret_leak_scanner (test_r9_ai_and_insights.TestR9AiAndInsights.test_prompt_injection_and_secret_leak_scanner) ... ok
+test_ist_midnight_streak_boundary (test_r9_ai_and_insights.TestR9AiAndInsights.test_ist_midnight_streak_boundary) ... ok
+test_red_team_scanner_catches_code_switched_zero_width_and_secrets (test_r9_ai_and_insights.TestR9AiAndInsights.test_red_team_scanner_catches_code_switched_zero_width_and_secrets) ... ok
 test_telugu_nfc_normalization_equality (test_r9_ai_and_insights.TestR9AiAndInsights.test_telugu_nfc_normalization_equality) ... ok
+test_unreachable_base_url_fails_gracefully (test_r9_ai_and_insights.TestR9AiAndInsights.test_unreachable_base_url_fails_gracefully) ... ok
 test_weak_topic_ranking_is_deterministic_with_tie_breaker (test_r9_ai_and_insights.TestR9AiAndInsights.test_weak_topic_ranking_is_deterministic_with_tie_breaker) ... ok
 test_bilingual_events_preserve_telugu_unicode_end_to_end (test_student_journey_simulation.TestStudentJourneySimulation.test_bilingual_events_preserve_telugu_unicode_end_to_end) ... ok
 test_duplicate_event_ids_suppressed_without_double_counting (test_student_journey_simulation.TestStudentJourneySimulation.test_duplicate_event_ids_suppressed_without_double_counting) ... ok
@@ -267,7 +269,7 @@ test_resending_synced_batch_produces_zero_new_mutations (test_sync_stress_reconc
 test_telugu_unicode_notes_survive_queue_retry_reconciliation (test_sync_stress_reconciliation.TestSyncStressReconciliation.test_telugu_unicode_notes_survive_queue_retry_reconciliation) ... ok
 
 ----------------------------------------------------------------------
-Ran 118 tests in 16.869s
+Ran 120 tests in 17.020s
 
 OK
 ```

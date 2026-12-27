@@ -14,7 +14,7 @@ OUTPUT_HTML_PATH = ROOT_DIR / "docs" / "r9-insights-dashboard.html"
 def _build_mastery_svg(cohorts):
     width, row_h, label_w, chart_w, top_pad = 760, 34, 150, 460, 30
     height = top_pad + len(cohorts) * row_h + 20
-    bars = [f"<text x='{label_w}' y='18' fill='#94a3b8' font-size='11'>Quiz Accuracy % across 6 Synthetic Student Profiles (0–100%)</text>"]
+    bars = [f"<text x='{label_w}' y='18' fill='#94a3b8' font-size='11'>Quiz Accuracy % across 8 Synthetic Student Cohorts (0–100%)</text>"]
     for idx, c in enumerate(cohorts):
         y = top_pad + idx * row_h
         acc = float(c["actual"]["accuracy_percent"])
@@ -62,15 +62,17 @@ def generate_dashboard():
         metrics = json.loads(METRICS_PATH.read_text(encoding="utf-8"))
 
     cohorts = metrics.get("cohortResults", [])
+    fp = metrics.get("contractSha256", "")
     generated_utc = metrics.get("generatedUtc", datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
 
     cards = [
         ("Grounding Prompts", f"{metrics['groundingPassed']}/{metrics['groundingTotal']}"),
-        ("Safety Red-Team", f"{metrics['redTeamPassed']}/{metrics['redTeamTotal']}"),
+        ("Red-Team Defense", f"{metrics['redTeamPassed']}/{metrics['redTeamTotal']}"),
         ("Uncertainty Checks", f"{metrics['uncertaintyPassed']}/{metrics['uncertaintyTotal']}"),
         ("Secret Scan", f"{metrics['secretsFound']} Found"),
         ("Telugu NFC", "PASS" if metrics.get("teluguNfcOk") else "FAIL"),
         ("Cohort Profiles", f"{metrics['cohortPassed']}/{metrics['cohortTotal']}"),
+        ("Contract SHA-256", fp[:12] if fp else "-"),
     ]
     cards_html = "".join(
         f"<div class='stat-card'><div class='stat-label'>{html.escape(k)}</div>"
@@ -92,7 +94,7 @@ def generate_dashboard():
             f"<div class='profile-panel' data-pid='{html.escape(c['profile_id'], quote=True)}'{style}>"
             f"<h3>{html.escape(c['label'])} &bull; <code>{html.escape(a['mastery_tier'])}</code></h3>"
             f"<div class='meta-grid'>"
-            f"<div><strong>Streak:</strong> {c['streak_days']} days</div>"
+            f"<div><strong>Streak:</strong> {a.get('streak_days', 0)} days (IST)</div>"
             f"<div><strong>Completed:</strong> {a['completed_count']}/10 ({a['completion_percent']:.1f}%)</div>"
             f"<div><strong>Accuracy:</strong> {a['accuracy_percent']:.2f}%</div>"
             f"<div><strong>Weak Topics:</strong> {html.escape(wt)}</div>"
@@ -167,12 +169,12 @@ def generate_dashboard():
       </div>
     </header>
     <main>
-      <div class="banner">Round 9 Deterministic Audit — Illustrative bilingual grounding, prompt-injection red-team, uncertainty boundaries, and 6 synthetic student cohort profiles.</div>
+      <div class="banner">Round 9 AI Safety &amp; Insights QA Dashboard — Deterministic Fixture Verification</div>
       <section class="stats-grid" aria-label="Round 9 summary metrics">
         {cards_html}
       </section>
       <section class="panel" aria-label="Student cohort mastery chart">
-        <h2>Mastery &amp; Accuracy % Across 6 Synthetic Student Profiles</h2>
+        <h2>Mastery &amp; Accuracy % Across 8 Synthetic Student Cohorts</h2>
         {_build_mastery_svg(cohorts)}
       </section>
       <section class="panel" aria-label="Round 9 test category breakdown">
@@ -191,6 +193,7 @@ def generate_dashboard():
           <button type="button" class="filter-btn" data-cat="grounding" aria-label="Show grounding rows">Grounding</button>
           <button type="button" class="filter-btn" data-cat="injection" aria-label="Show injection rows">Injection</button>
           <button type="button" class="filter-btn" data-cat="uncertainty" aria-label="Show uncertainty rows">Uncertainty</button>
+          <input type="search" id="r9-search" placeholder="Search ID, lesson, or attack type..." aria-label="Search audit rows" style="flex:1 1 200px;background:#0f172a;color:#f8fafc;border:1px solid #334155;padding:0.42rem 0.75rem;border-radius:0.5rem;font-size:0.86rem;">
         </div>
         <div class="table-wrap">
           <table>
@@ -216,15 +219,26 @@ def generate_dashboard():
         }});
       }});
       var fBtns = document.querySelectorAll('.filter-btn');
+      var search = document.getElementById('r9-search');
       var rows = document.querySelectorAll('tbody tr');
+      var activeCat = 'all';
+      function applyTableFilters() {{
+        var q = (search.value || '').trim().toLowerCase();
+        rows.forEach(function (r) {{
+          var catOk = (activeCat === 'all' || r.getAttribute('data-cat') === activeCat);
+          var txtOk = (!q || (r.textContent || '').toLowerCase().indexOf(q) !== -1);
+          r.style.display = (catOk && txtOk) ? '' : 'none';
+        }});
+      }}
       fBtns.forEach(function (btn) {{
         btn.addEventListener('click', function () {{
           fBtns.forEach(function (b) {{ b.classList.remove('active'); }});
           btn.classList.add('active');
-          var cat = btn.getAttribute('data-cat');
-          rows.forEach(function (r) {{ r.style.display = (cat === 'all' || r.getAttribute('data-cat') === cat) ? '' : 'none'; }});
+          activeCat = btn.getAttribute('data-cat');
+          applyTableFilters();
         }});
       }});
+      search.addEventListener('input', applyTableFilters);
       document.getElementById('export-json-btn').addEventListener('click', function () {{
         var blob = new Blob([document.getElementById('r9-json').textContent], {{ type: 'application/json' }});
         var url = URL.createObjectURL(blob);

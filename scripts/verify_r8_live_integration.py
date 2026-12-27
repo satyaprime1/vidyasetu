@@ -301,6 +301,11 @@ def _create_reference_server(lessons, quizzes, state_file=None, note_max_chars=1
                 with state_lock:
                     count = fault_counters.get("429-503", 0) + 1
                     fault_counters["429-503"] = count
+                if count in (1, 2):
+                    # Drain request body only on early 429/503 returns so Windows TCP does not send RST.
+                    drain_len = int(self.headers.get("Content-Length", "0") or 0)
+                    if drain_len > 0:
+                        self.rfile.read(drain_len)
                 if count == 1:
                     self._send_json(429, {"error": "Rate limit exceeded (simulated QA)."}, {"Retry-After": "0.02"})
                     return
