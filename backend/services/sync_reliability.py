@@ -163,3 +163,29 @@ def resolve_sync_conflict_for_student(conn, event_id, student_id, resolution, no
         (event_id,),
     ).fetchone()
     return dict(updated), "ok"
+
+
+def list_retryable_events_for_student(conn, student_id, page=1, limit=20):
+    """Return paginated retryable sync events owned by student_id."""
+    offset = (page - 1) * limit
+    total = conn.execute(
+        "SELECT COUNT(*) FROM activity_events WHERE student_id = ? AND lifecycle_state = 'retryable';",
+        (student_id,),
+    ).fetchone()[0]
+    rows = conn.execute(
+        """
+        SELECT event_id, student_id, event_type, entity_type, entity_id,
+               lifecycle_state, processing_attempts, last_attempt_at, last_error_code
+        FROM activity_events
+        WHERE student_id = ? AND lifecycle_state = 'retryable'
+        ORDER BY last_attempt_at DESC, id DESC
+        LIMIT ? OFFSET ?;
+        """,
+        (student_id, limit, offset),
+    ).fetchall()
+    return {
+        "retryable_events": [dict(r) for r in rows],
+        "page": page,
+        "limit": limit,
+        "total_retryable": int(total),
+    }

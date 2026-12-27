@@ -1110,6 +1110,22 @@
           "403": {"description": "Forbidden", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
         }
       }
+    },
+    "/api/sync/retryable": {
+      "get": {
+        "summary": "List retryable sync events for authenticated student",
+        "security": [{"BearerAuth": []}],
+        "parameters": [
+          {"name": "student_id", "in": "query", "required": false, "schema": {"type": "string"}},
+          {"name": "page", "in": "query", "required": false, "schema": {"type": "integer", "minimum": 1}},
+          {"name": "limit", "in": "query", "required": false, "schema": {"type": "integer", "minimum": 1}}
+        ],
+        "responses": {
+          "200": {"description": "Retryable events list", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/GenericSuccessResponse"}}}},
+          "401": {"description": "Unauthorized", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}},
+          "403": {"description": "Forbidden", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
+        }
+      }
     }
   }
 }

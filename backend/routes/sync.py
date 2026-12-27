@@ -13,6 +13,7 @@ from services.event_lifecycle import (
 from services.learning_insights_service import invalidate_insights_cache
 from services.sync_reliability import (
     fetch_event_status_for_student,
+    list_retryable_events_for_student,
     list_student_sync_conflicts,
     resolve_sync_conflict_for_student,
     upsert_retryable_event,
@@ -514,6 +515,46 @@ def resolve_sync_conflict(event_id):
 
     invalidate_insights_cache(student_id)
     return jsonify({"status": "success", "event": resolved}), 200
+
+
+@sync_bp.route("/sync/retryable", methods=["GET"])
+@require_auth()
+def list_retryable_sync_events():
+    """List bounded retryable sync events for the authenticated student."""
+    raw_student_id = request.args.get("student_id")
+    if raw_student_id is not None and (
+        not isinstance(raw_student_id, str) or not raw_student_id.strip()
+    ):
+        return error_response("'student_id' must be a non-empty string", 400)
+    student_id, auth_err = resolve_authorized_student_id(
+        raw_student_id.strip() if isinstance(raw_student_id, str) else None
+    )
+    if auth_err:
+        return auth_err
+
+    page = 1
+    if request.args.get("page") is not None:
+        page, err = parse_positive_int(request.args.get("page"), "page")
+        if err:
+            return error_response(err, 400)
+
+    limit = 20
+    if request.args.get("limit") is not None:
+        limit, err = parse_positive_int(request.args.get("limit"), "limit")
+        if err:
+            return error_response(err, 400)
+        if limit > 100:
+            return error_response("'limit' cannot exceed 100", 400)
+
+    try:
+        with db_session(current_app.config.get("DATABASE_PATH")) as conn:
+            payload = list_retryable_events_for_student(
+                conn, student_id, page=page, limit=limit
+            )
+    except sqlite3.Error:
+        return error_response("Database error while listing retryable events", 500)
+
+    return jsonify({"status": "success", "student_id": student_id, **payload}), 200
 
 
 @sync_bp.route("/sync", methods=["POST"])

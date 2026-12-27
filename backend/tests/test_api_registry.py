@@ -62,6 +62,7 @@ class TestAPIRegistry(unittest.TestCase):
             "/api/sync/conflicts",
             "/api/sync/conflicts/{event_id}/resolve",
             "/api/sync/events/{event_id}",
+            "/api/sync/retryable",
             "/api/sync/lessons/manifest",
             "/api/sync/lessons/changes",
             "/api/assistant",
