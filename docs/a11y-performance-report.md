@@ -1,6 +1,6 @@
 # VidyaSetu – Accessibility, Telugu Typography & Low-Bandwidth Performance Report
 
-- **Generated (UTC):** `2026-12-27T05:02:48Z`
+- **Generated (UTC):** `2026-12-27T05:23:18Z`
 - **Overall Status:** `PASS` (`9` HTML files audited, `11` JSON files benchmarked)
 - **Core Learning Bundle (`lessons.json` + `quizzes.json`):** `156.32 KB` raw → **`29.54 KB` gzipped** (`81.1%` savings)
 - **Core Bundle Estimated Download Time (gzipped):** Slow 2G (`50 kbps`): **`4.84s`** | Regular 3G (`400 kbps`): **`0.60s`** | Fast 4G (`4 Mbps`): **`0.061s`**
@@ -28,7 +28,7 @@
 | `docs/content-preview.html` | 214.95 KB | 31.93 KB | 85.1% | 5.23s | 0.65s | 0.065s |
 | `docs/qa-dashboard.html` | 10.87 KB | 3.03 KB | 72.1% | 0.50s | 0.06s | 0.006s |
 | `docs/qa-portal.html` | 17.35 KB | 4.41 KB | 74.6% | 0.72s | 0.09s | 0.009s |
-| `docs/r7-conflict-timeline.html` | 15.58 KB | 3.13 KB | 79.9% | 0.51s | 0.06s | 0.006s |
+| `docs/r7-conflict-timeline.html` | 24.89 KB | 4.25 KB | 82.9% | 0.70s | 0.09s | 0.009s |
 | `docs/student-progress-demo.html` | 8.38 KB | 2.81 KB | 66.5% | 0.46s | 0.06s | 0.006s |
 | `docs/study-packet.html` | 79.23 KB | 14.28 KB | 82.0% | 2.34s | 0.29s | 0.029s |
 | `docs/sync-qa-visualizer.html` | 21.99 KB | 3.27 KB | 85.1% | 0.54s | 0.07s | 0.007s |
@@ -41,5 +41,5 @@
 | `sample_data/pwa_audit_fixtures.json` | 1.57 KB | 0.73 KB | 53.5% | 0.12s | 0.01s | 0.001s |
 | `sample_data/qa_sync_fixtures.json` | 4.47 KB | 1.11 KB | 75.2% | 0.18s | 0.02s | 0.002s |
 | `sample_data/quizzes.json` | 30.51 KB | 5.77 KB | 81.1% | 0.95s | 0.12s | 0.012s |
-| `sample_data/r7_sync_edge_cases.json` | 9.28 KB | 2.05 KB | 77.9% | 0.34s | 0.04s | 0.004s |
+| `sample_data/r7_sync_edge_cases.json` | 10.88 KB | 2.50 KB | 77.0% | 0.41s | 0.05s | 0.005s |
 | `sample_data/sync_stress_scenarios.json` | 16.91 KB | 2.16 KB | 87.2% | 0.35s | 0.04s | 0.004s |

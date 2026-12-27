@@ -1,17 +1,34 @@
 {
-  "generatedAtUtc": "2026-12-27T05:02:48Z",
+  "generatedAtUtc": "2026-12-27T05:23:19Z",
   "overallStatus": "PASS",
-  "fixtureChecksPassed": 9,
-  "fixtureChecksTotal": 9,
-  "convergenceSeedsPassed": 20,
-  "convergenceHash": "61f8a97dfae2bb6d",
-  "eventsTested": 33,
+  "fixtureChecksPassed": 10,
+  "fixtureChecksTotal": 10,
+  "convergenceSeedsPassed": 50,
+  "convergenceHash": "b434ba879d876a3f52cd653491e462b926bca48ad000e8b5e7dc5bfd0d289ac8",
+  "commutativityPass": true,
+  "idempotencyPass": true,
+  "backpressure": {
+    "warningTriggered": true,
+    "zeroSilentDrops": true,
+    "bytesRatioPct": 84.0,
+    "eventsRatioPct": 84.0,
+    "status": "WARN_SAFE"
+  },
+  "eventsTested": 35,
+  "acceptedCount": 16,
   "deduplicatedCount": 7,
-  "conflictsResolved": 5,
+  "conflictsResolved": 7,
   "deadLetterCount": 5,
+  "networkProfileCounts": {
+    "proxy_replay_storm": 12,
+    "mid_tunnel_cutoff": 12,
+    "village_2g_flap": 11
+  },
   "teluguIntegrity": "VERIFIED",
   "liveSyncStatus": "Pending Backend URL",
+  "liveSyncLatencyMs": null,
   "liveSyncError": null,
+  "bugReportDraft": null,
   "checks": [
     {
       "name": "R7-SYNC-001: 5x duplicate replay",
@@ -21,17 +38,17 @@
     {
       "name": "R7-SYNC-002: 8-event drop + overlap resume",
       "status": "PASS",
-      "detail": "hash=a5de5244f2624b41, overlap_dedup=2"
+      "detail": "hash=00f24ab097b854a9, overlap_dedup=2"
     },
     {
-      "name": "R7-SYNC-003: Multi-device conflict & tie-break",
+      "name": "CRDT: Commutativity & self-merge",
       "status": "PASS",
-      "detail": "status=completed, conflicts=2"
+      "detail": "comm=True, self_merge=True"
     },
     {
-      "name": "R7-SYNC-004: +/-15m clock-skew guard",
+      "name": "R7-SYNC-004: Clock skew & ms tie-break",
       "status": "PASS",
-      "detail": "best_score=3, conflicts=3"
+      "detail": "status=completed, conflicts=6"
     },
     {
       "name": "R7-SYNC-005: Quiz best_score monotonicity",
@@ -54,22 +71,29 @@
       "detail": "3 attempts, cap=30s, final=200 OK"
     },
     {
-      "name": "CONV-20: 20-seed order-independence",
+      "name": "R7-SYNC-009: Queue backpressure safety",
       "status": "PASS",
-      "detail": "20/20 seeds hash=61f8a97dfae2bb6d"
+      "detail": "WARN_SAFE (84.0% bytes, 84.0% events)"
+    },
+    {
+      "name": "CONV-50: 50-seed order-independence",
+      "status": "PASS",
+      "detail": "50/50 seeds hash=b434ba879d876a3f"
     }
   ],
   "deadLetter": [
     {
       "scenarioId": "R7-SYNC-006",
-      "eventId": "<invalid>",
-      "lessonId": "<invalid>",
+      "networkProfile": "proxy_replay_storm",
+      "eventId": "<null>",
+      "lessonId": "<null>",
       "outcome": "DEAD_LETTER",
-      "rule": "ERR_NON_OBJECT",
-      "detail": "Non-object envelope rejected."
+      "rule": "ERR_NULL_PAYLOAD",
+      "detail": "Null event payload rejected."
     },
     {
       "scenarioId": "R7-SYNC-006",
+      "networkProfile": "proxy_replay_storm",
       "eventId": "<missing>",
       "lessonId": "SCI-G8-EN-001",
       "outcome": "DEAD_LETTER",
@@ -78,6 +102,7 @@
     },
     {
       "scenarioId": "R7-SYNC-006",
+      "networkProfile": "proxy_replay_storm",
       "eventId": "r7-bad-ts",
       "lessonId": "SCI-G8-EN-001",
       "outcome": "DEAD_LETTER",
@@ -86,6 +111,7 @@
     },
     {
       "scenarioId": "R7-SYNC-006",
+      "networkProfile": "proxy_replay_storm",
       "eventId": "r7-bad-lesson",
       "lessonId": "UNKNOWN-R7-999",
       "outcome": "DEAD_LETTER",
@@ -94,6 +120,7 @@
     },
     {
       "scenarioId": "R7-SYNC-006",
+      "networkProfile": "proxy_replay_storm",
       "eventId": "r7-oversized",
       "lessonId": "MATH-G8-EN-001",
       "outcome": "DEAD_LETTER",
@@ -104,14 +131,16 @@
   "timeline": [
     {
       "scenarioId": "R7-SYNC-001",
+      "networkProfile": "proxy_replay_storm",
       "eventId": "r7-dup-burst-001",
       "lessonId": "SCI-G8-EN-001",
       "outcome": "ACCEPTED",
       "rule": "STATE_APPLIED",
-      "detail": "Applied completed (2026-12-27T10:01:00Z)."
+      "detail": "Applied completed (2026-12-27T10:01:00.000Z)."
     },
     {
       "scenarioId": "R7-SYNC-001",
+      "networkProfile": "proxy_replay_storm",
       "eventId": "r7-dup-burst-001",
       "lessonId": "SCI-G8-EN-001",
       "outcome": "DEDUPLICATED",
@@ -120,6 +149,7 @@
     },
     {
       "scenarioId": "R7-SYNC-001",
+      "networkProfile": "proxy_replay_storm",
       "eventId": "r7-dup-burst-001",
       "lessonId": "SCI-G8-EN-001",
       "outcome": "DEDUPLICATED",
@@ -128,6 +158,7 @@
     },
     {
       "scenarioId": "R7-SYNC-001",
+      "networkProfile": "proxy_replay_storm",
       "eventId": "r7-dup-burst-001",
       "lessonId": "SCI-G8-EN-001",
       "outcome": "DEDUPLICATED",
@@ -136,6 +167,7 @@
     },
     {
       "scenarioId": "R7-SYNC-001",
+      "networkProfile": "proxy_replay_storm",
       "eventId": "r7-dup-burst-001",
       "lessonId": "SCI-G8-EN-001",
       "outcome": "DEDUPLICATED",
@@ -144,38 +176,43 @@
     },
     {
       "scenarioId": "R7-SYNC-002",
+      "networkProfile": "mid_tunnel_cutoff",
       "eventId": "r7-mid-001",
       "lessonId": "SCI-G8-EN-001",
       "outcome": "ACCEPTED",
       "rule": "STATE_APPLIED",
-      "detail": "Applied completed (2026-12-27T10:05:00Z)."
+      "detail": "Applied completed (2026-12-27T10:05:00.000Z)."
     },
     {
       "scenarioId": "R7-SYNC-002",
+      "networkProfile": "mid_tunnel_cutoff",
       "eventId": "r7-mid-002",
       "lessonId": "SCI-G8-TE-001",
       "outcome": "ACCEPTED",
       "rule": "STATE_APPLIED",
-      "detail": "Applied completed (2026-12-27T10:06:00Z)."
+      "detail": "Applied completed (2026-12-27T10:06:00.000Z)."
     },
     {
       "scenarioId": "R7-SYNC-002",
+      "networkProfile": "mid_tunnel_cutoff",
       "eventId": "r7-mid-003",
       "lessonId": "SCI-G8-EN-002",
       "outcome": "ACCEPTED",
       "rule": "STATE_APPLIED",
-      "detail": "Applied in_progress (2026-12-27T10:07:00Z)."
+      "detail": "Applied in_progress (2026-12-27T10:07:00.000Z)."
     },
     {
       "scenarioId": "R7-SYNC-002",
+      "networkProfile": "mid_tunnel_cutoff",
       "eventId": "r7-mid-004",
       "lessonId": "MATH-G8-EN-001",
       "outcome": "ACCEPTED",
       "rule": "STATE_APPLIED",
-      "detail": "Applied completed (2026-12-27T10:08:00Z)."
+      "detail": "Applied completed (2026-12-27T10:08:00.000Z)."
     },
     {
       "scenarioId": "R7-SYNC-002",
+      "networkProfile": "mid_tunnel_cutoff",
       "eventId": "r7-mid-003",
       "lessonId": "SCI-G8-EN-002",
       "outcome": "DEDUPLICATED",
@@ -184,6 +221,7 @@
     },
     {
       "scenarioId": "R7-SYNC-002",
+      "networkProfile": "mid_tunnel_cutoff",
       "eventId": "r7-mid-004",
       "lessonId": "MATH-G8-EN-001",
       "outcome": "DEDUPLICATED",
@@ -192,46 +230,52 @@
     },
     {
       "scenarioId": "R7-SYNC-002",
+      "networkProfile": "mid_tunnel_cutoff",
       "eventId": "r7-mid-005",
       "lessonId": "EVS-G8-EN-001",
       "outcome": "ACCEPTED",
       "rule": "STATE_APPLIED",
-      "detail": "Applied completed (2026-12-27T10:09:00Z)."
+      "detail": "Applied completed (2026-12-27T10:09:00.000Z)."
     },
     {
       "scenarioId": "R7-SYNC-002",
+      "networkProfile": "mid_tunnel_cutoff",
       "eventId": "r7-mid-006",
       "lessonId": "EVS-G8-TE-001",
       "outcome": "ACCEPTED",
       "rule": "STATE_APPLIED",
-      "detail": "Applied in_progress (2026-12-27T10:10:00Z)."
+      "detail": "Applied in_progress (2026-12-27T10:10:00.000Z)."
     },
     {
       "scenarioId": "R7-SYNC-002",
+      "networkProfile": "mid_tunnel_cutoff",
       "eventId": "r7-mid-007",
       "lessonId": "SCI-G8-EN-003",
       "outcome": "ACCEPTED",
       "rule": "STATE_APPLIED",
-      "detail": "Applied completed (2026-12-27T10:11:00Z)."
+      "detail": "Applied completed (2026-12-27T10:11:00.000Z)."
     },
     {
       "scenarioId": "R7-SYNC-002",
+      "networkProfile": "mid_tunnel_cutoff",
       "eventId": "r7-mid-008",
       "lessonId": "MATH-G8-TE-001",
       "outcome": "ACCEPTED",
       "rule": "STATE_APPLIED",
-      "detail": "Applied completed (2026-12-27T10:12:00Z)."
+      "detail": "Applied completed (2026-12-27T10:12:00.000Z)."
     },
     {
       "scenarioId": "R7-SYNC-003",
+      "networkProfile": "village_2g_flap",
       "eventId": "r7-dev-a-001",
       "lessonId": "SCI-G8-TE-002",
       "outcome": "ACCEPTED",
       "rule": "STATE_APPLIED",
-      "detail": "Applied completed (2026-12-27T10:15:00Z)."
+      "detail": "Applied completed (2026-12-27T10:15:00.000Z)."
     },
     {
       "scenarioId": "R7-SYNC-003",
+      "networkProfile": "village_2g_flap",
       "eventId": "r7-dev-b-001",
       "lessonId": "SCI-G8-TE-002",
       "outcome": "CONFLICT",
@@ -240,30 +284,34 @@
     },
     {
       "scenarioId": "R7-SYNC-003",
+      "networkProfile": "village_2g_flap",
       "eventId": "r7-dev-a-tie",
       "lessonId": "SCI-G8-EN-003",
       "outcome": "ACCEPTED",
       "rule": "STATE_APPLIED",
-      "detail": "Applied in_progress (2026-12-27T10:20:00Z)."
+      "detail": "Applied in_progress (2026-12-27T10:20:00.500Z)."
     },
     {
       "scenarioId": "R7-SYNC-003",
+      "networkProfile": "village_2g_flap",
       "eventId": "r7-dev-b-tie",
       "lessonId": "SCI-G8-EN-003",
       "outcome": "CONFLICT",
       "rule": "TIE_BREAK_EVENT_ID",
-      "detail": "Timestamp tie at 2026-12-27T10:20:00Z; 'r7-dev-b-tie' won deterministically."
+      "detail": "Timestamp tie at 2026-12-27T10:20:00.500Z; 'r7-dev-b-tie' won deterministically."
     },
     {
       "scenarioId": "R7-SYNC-004",
+      "networkProfile": "village_2g_flap",
       "eventId": "r7-skew-srv",
       "lessonId": "MATH-G8-EN-001",
       "outcome": "ACCEPTED",
       "rule": "STATE_APPLIED",
-      "detail": "Applied completed (2026-12-27T10:30:00Z)."
+      "detail": "Applied completed (2026-12-27T10:30:00.000Z)."
     },
     {
       "scenarioId": "R7-SYNC-004",
+      "networkProfile": "village_2g_flap",
       "eventId": "r7-skew-behind",
       "lessonId": "MATH-G8-EN-001",
       "outcome": "CONFLICT",
@@ -272,6 +320,7 @@
     },
     {
       "scenarioId": "R7-SYNC-004",
+      "networkProfile": "village_2g_flap",
       "eventId": "r7-skew-ahead",
       "lessonId": "MATH-G8-EN-001",
       "outcome": "CONFLICT",
@@ -279,15 +328,35 @@
       "detail": "Preserved 'completed' over incoming 'in_progress'."
     },
     {
+      "scenarioId": "R7-SYNC-004",
+      "networkProfile": "village_2g_flap",
+      "eventId": "r7-ms-tie-1",
+      "lessonId": "MATH-G8-EN-001",
+      "outcome": "CONFLICT",
+      "rule": "MONOTONIC_STATUS",
+      "detail": "Preserved 'completed' over incoming 'in_progress'."
+    },
+    {
+      "scenarioId": "R7-SYNC-004",
+      "networkProfile": "village_2g_flap",
+      "eventId": "r7-ms-tie-2",
+      "lessonId": "MATH-G8-EN-001",
+      "outcome": "CONFLICT",
+      "rule": "TIE_BREAK_EVENT_ID",
+      "detail": "Timestamp tie at 2026-12-27T10:46:00.250Z; 'r7-ms-tie-2' won deterministically."
+    },
+    {
       "scenarioId": "R7-SYNC-005",
+      "networkProfile": "village_2g_flap",
       "eventId": "r7-score-high",
       "lessonId": "EVS-G8-EN-001",
       "outcome": "ACCEPTED",
       "rule": "STATE_APPLIED",
-      "detail": "Applied completed (2026-12-27T10:40:00Z)."
+      "detail": "Applied completed (2026-12-27T10:40:00.000Z)."
     },
     {
       "scenarioId": "R7-SYNC-005",
+      "networkProfile": "village_2g_flap",
       "eventId": "r7-score-low-late",
       "lessonId": "EVS-G8-EN-001",
       "outcome": "CONFLICT",
@@ -296,22 +365,25 @@
     },
     {
       "scenarioId": "R7-SYNC-006",
+      "networkProfile": "proxy_replay_storm",
       "eventId": "r7-good-001",
       "lessonId": "SCI-G8-EN-003",
       "outcome": "ACCEPTED",
       "rule": "STATE_APPLIED",
-      "detail": "Applied completed (2026-12-27T10:50:00Z)."
+      "detail": "Applied completed (2026-12-27T10:50:00.000Z)."
     },
     {
       "scenarioId": "R7-SYNC-006",
-      "eventId": "<invalid>",
-      "lessonId": "<invalid>",
+      "networkProfile": "proxy_replay_storm",
+      "eventId": "<null>",
+      "lessonId": "<null>",
       "outcome": "DEAD_LETTER",
-      "rule": "ERR_NON_OBJECT",
-      "detail": "Non-object envelope rejected."
+      "rule": "ERR_NULL_PAYLOAD",
+      "detail": "Null event payload rejected."
     },
     {
       "scenarioId": "R7-SYNC-006",
+      "networkProfile": "proxy_replay_storm",
       "eventId": "<missing>",
       "lessonId": "SCI-G8-EN-001",
       "outcome": "DEAD_LETTER",
@@ -320,6 +392,7 @@
     },
     {
       "scenarioId": "R7-SYNC-006",
+      "networkProfile": "proxy_replay_storm",
       "eventId": "r7-bad-ts",
       "lessonId": "SCI-G8-EN-001",
       "outcome": "DEAD_LETTER",
@@ -328,6 +401,7 @@
     },
     {
       "scenarioId": "R7-SYNC-006",
+      "networkProfile": "proxy_replay_storm",
       "eventId": "r7-bad-lesson",
       "lessonId": "UNKNOWN-R7-999",
       "outcome": "DEAD_LETTER",
@@ -336,6 +410,7 @@
     },
     {
       "scenarioId": "R7-SYNC-006",
+      "networkProfile": "proxy_replay_storm",
       "eventId": "r7-oversized",
       "lessonId": "MATH-G8-EN-001",
       "outcome": "DEAD_LETTER",
@@ -344,22 +419,25 @@
     },
     {
       "scenarioId": "R7-SYNC-006",
+      "networkProfile": "proxy_replay_storm",
       "eventId": "r7-good-002",
       "lessonId": "EVS-G8-TE-001",
       "outcome": "ACCEPTED",
       "rule": "STATE_APPLIED",
-      "detail": "Applied completed (2026-12-27T10:53:00Z)."
+      "detail": "Applied completed (2026-12-27T10:53:00.000Z)."
     },
     {
       "scenarioId": "R7-SYNC-007",
+      "networkProfile": "mid_tunnel_cutoff",
       "eventId": "r7-utf8-te-001",
       "lessonId": "SCI-G8-TE-001",
       "outcome": "ACCEPTED",
       "rule": "STATE_APPLIED",
-      "detail": "Applied completed (2026-12-27T10:55:00Z)."
+      "detail": "Applied completed (2026-12-27T10:55:00.000Z)."
     },
     {
       "scenarioId": "R7-SYNC-007",
+      "networkProfile": "mid_tunnel_cutoff",
       "eventId": "r7-utf8-te-001",
       "lessonId": "SCI-G8-TE-001",
       "outcome": "DEDUPLICATED",

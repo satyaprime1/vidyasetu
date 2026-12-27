@@ -22,7 +22,7 @@
       color: var(--text);
       line-height: 1.55;
     }
-    .container { max-width: 1120px; margin: 0 auto; }
+    .container { max-width: 1140px; margin: 0 auto; }
     header {
       display: flex;
       flex-wrap: wrap;
@@ -50,41 +50,62 @@
       color: #dbeafe;
       padding: 0.75rem 1rem;
       border-radius: 0.6rem;
-      margin-bottom: 1.25rem;
+      margin-bottom: 0.9rem;
       font-size: 0.9rem;
+    }
+    .hash-banner {
+      background: #14532d;
+      border: 1px solid #22c55e;
+      color: #dcfce7;
+      padding: 0.75rem 1rem;
+      border-radius: 0.6rem;
+      margin-bottom: 1.2rem;
+      font-size: 0.88rem;
+      word-break: break-all;
     }
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
       gap: 0.85rem;
       margin-bottom: 1.25rem;
     }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 0.75rem; padding: 0.9rem 1rem; }
-    .label { color: var(--muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; }
-    .value { font-size: 1.4rem; font-weight: 700; color: var(--accent); margin-top: 0.2rem; }
-    .controls { display: flex; flex-wrap: wrap; gap: 0.55rem; margin-bottom: 1rem; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 0.75rem; padding: 0.85rem 1rem; }
+    .label { color: var(--muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    .value { font-size: 1.28rem; font-weight: 700; color: var(--accent); margin-top: 0.2rem; }
+    .controls { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.9rem; align-items: center; }
     .filter-btn {
       background: var(--card);
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 0.45rem 0.8rem;
+      padding: 0.42rem 0.75rem;
       border-radius: 0.5rem;
       cursor: pointer;
       font-weight: 600;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
     }
     .filter-btn.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
-    .table-wrap { overflow-x: auto; background: var(--card); border: 1px solid var(--border); border-radius: 0.75rem; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; text-align: left; }
+    .search-input {
+      flex: 1 1 210px;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.48rem 0.8rem;
+      border-radius: 0.5rem;
+      font-size: 0.88rem;
+    }
+    .table-wrap { overflow-x: auto; background: var(--card); border: 1px solid var(--border); border-radius: 0.75rem; margin-bottom: 1.2rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; text-align: left; }
     th, td { padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--border); vertical-align: top; }
-    th { color: var(--muted); font-size: 0.75rem; text-transform: uppercase; }
+    th { color: var(--muted); font-size: 0.74rem; text-transform: uppercase; }
     tr:last-child td { border-bottom: none; }
-    .pill { padding: 0.15rem 0.5rem; border-radius: 999px; font-size: 0.72rem; font-weight: 700; white-space: nowrap; }
+    details { background: var(--card); border: 1px solid var(--border); border-radius: 0.75rem; padding: 0.85rem 1rem; }
+    summary { cursor: pointer; font-weight: 700; color: var(--accent); }
+    .pill { padding: 0.14rem 0.5rem; border-radius: 999px; font-size: 0.71rem; font-weight: 700; white-space: nowrap; }
     .pill-pass { background: #14532d; color: #bbf7d0; }
     .pill-dup { background: #334155; color: #e2e8f0; }
     .pill-warn { background: #78350f; color: #fde68a; }
     .pill-fail { background: #7f1d1d; color: #fecaca; }
-    code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.85em; }
+    code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.84em; }
     footer { color: var(--muted); font-size: 0.8rem; margin-top: 1.5rem; text-align: center; }
   </style>
 </head>
@@ -93,59 +114,97 @@
     <header>
       <div>
         <h1>VidyaSetu – Round 7 Sync QA Timeline Viewer</h1>
-        <div class="subtitle">Generated (UTC): 2026-12-27T05:02:48Z &bull; Canonical Hash: <code>61f8a97dfae2bb6d</code></div>
+        <div class="subtitle">Generated (UTC): 2026-12-27T05:23:19Z &bull; 35 Timeline Steps</div>
       </div>
       <a class="nav-link" href="qa-portal.html">&larr; QA Portal</a>
     </header>
 
     <div class="banner">
-      <strong>Round 7 Sync QA Timeline Viewer — Fixture Simulation:</strong>
-      Illustrates arrival order, deterministic conflict rules, and dead-letter isolation from
-      <code>sample_data/r7_sync_edge_cases.json</code>. Zero external dependencies.
+      <strong>Round 7 Sync QA Timeline Viewer — Deterministic Fixture Simulation:</strong>
+      Replay bursts, network fault profiles, CRDT merge invariants, and dead-letter isolation. Zero external URLs.
+    </div>
+
+    <div class="hash-banner">
+      <strong>SHA-256 Convergence Proof:</strong> <code>b434ba879d876a3f52cd653491e462b926bca48ad000e8b5e7dc5bfd0d289ac8</code> &bull;
+      <strong>50/50 Seeds Converged</strong>
     </div>
 
     <main>
       <div class="grid">
-        <div class="card"><div class="label">Events Tested</div><div class="value">33</div></div>
+        <div class="card"><div class="label">Events Tested</div><div class="value">35</div></div>
+        <div class="card"><div class="label">Accepted</div><div class="value">16</div></div>
         <div class="card"><div class="label">Deduplicated</div><div class="value">7</div></div>
-        <div class="card"><div class="label">Conflicts Resolved</div><div class="value">5</div></div>
-        <div class="card"><div class="label">Dead-Letter Isolated</div><div class="value">5</div></div>
-        <div class="card"><div class="label">Convergence Seeds</div><div class="value">20/20</div></div>
+        <div class="card"><div class="label">Conflicts Resolved</div><div class="value">7</div></div>
+        <div class="card"><div class="label">Dead-Letter</div><div class="value">5</div></div>
+        <div class="card"><div class="label">CRDT / Idempotency</div><div class="value">PASS</div></div>
+        <div class="card"><div class="label">Backpressure</div><div class="value">WARN_SAFE</div></div>
         <div class="card"><div class="label">Telugu Integrity</div><div class="value">VERIFIED</div></div>
       </div>
 
       <div class="controls">
-        <button type="button" class="filter-btn active" onclick="filterRows('ALL', this)">All (33)</button>
-        <button type="button" class="filter-btn" onclick="filterRows('ACCEPTED', this)">Accepted</button>
-        <button type="button" class="filter-btn" onclick="filterRows('DEDUPLICATED', this)">Deduplicated</button>
-        <button type="button" class="filter-btn" onclick="filterRows('CONFLICT', this)">Conflict</button>
-        <button type="button" class="filter-btn" onclick="filterRows('DEAD_LETTER', this)">Dead-Letter</button>
+        <button type="button" class="filter-btn out-btn active" onclick="setOutcome('ALL', this)">All (35)</button>
+        <button type="button" class="filter-btn out-btn" onclick="setOutcome('ACCEPTED', this)">Accepted</button>
+        <button type="button" class="filter-btn out-btn" onclick="setOutcome('DEDUPLICATED', this)">Deduplicated</button>
+        <button type="button" class="filter-btn out-btn" onclick="setOutcome('CONFLICT', this)">Conflict</button>
+        <button type="button" class="filter-btn out-btn" onclick="setOutcome('DEAD_LETTER', this)">Dead-Letter</button>
+      </div>
+      <div class="controls">
+        <button type="button" class="filter-btn prof-btn active" onclick="setProfile('ALL', this)">All Profiles</button>
+        <button type="button" class="filter-btn prof-btn" onclick="setProfile('village_2g_flap', this)">village_2g_flap</button>
+        <button type="button" class="filter-btn prof-btn" onclick="setProfile('mid_tunnel_cutoff', this)">mid_tunnel_cutoff</button>
+        <button type="button" class="filter-btn prof-btn" onclick="setProfile('proxy_replay_storm', this)">proxy_replay_storm</button>
+        <input id="searchBox" class="search-input" type="search" aria-label="Search timeline events" placeholder="Search event ID, rule, or detail..." oninput="applyFilters()">
       </div>
 
       <div class="table-wrap">
         <table>
           <thead>
-            <tr><th>#</th><th>Scenario</th><th>Event ID</th><th>Lesson ID</th><th>Outcome</th><th>Resolution Rule</th><th>Final State Detail</th></tr>
+            <tr><th>#</th><th>Event ID</th><th>Network Profile</th><th>Scenario</th><th>Outcome</th><th>Resolution Rule / State</th></tr>
           </thead>
           <tbody>
-            <tr data-outcome='ACCEPTED'><td>#1</td><td><code>R7-SYNC-001</code></td><td><code>r7-dup-burst-001</code></td><td><code>SCI-G8-EN-001</code></td><td><span class='pill pill-pass'>ACCEPTED</span></td><td><code>STATE_APPLIED</code></td><td>Applied completed (2026-12-27T10:01:00Z).</td></tr><tr data-outcome='DEDUPLICATED'><td>#2</td><td><code>R7-SYNC-001</code></td><td><code>r7-dup-burst-001</code></td><td><code>SCI-G8-EN-001</code></td><td><span class='pill pill-dup'>DEDUPLICATED</span></td><td><code>IDEMPOTENT_SKIP</code></td><td>Duplicate event_id skipped cleanly.</td></tr><tr data-outcome='DEDUPLICATED'><td>#3</td><td><code>R7-SYNC-001</code></td><td><code>r7-dup-burst-001</code></td><td><code>SCI-G8-EN-001</code></td><td><span class='pill pill-dup'>DEDUPLICATED</span></td><td><code>IDEMPOTENT_SKIP</code></td><td>Duplicate event_id skipped cleanly.</td></tr><tr data-outcome='DEDUPLICATED'><td>#4</td><td><code>R7-SYNC-001</code></td><td><code>r7-dup-burst-001</code></td><td><code>SCI-G8-EN-001</code></td><td><span class='pill pill-dup'>DEDUPLICATED</span></td><td><code>IDEMPOTENT_SKIP</code></td><td>Duplicate event_id skipped cleanly.</td></tr><tr data-outcome='DEDUPLICATED'><td>#5</td><td><code>R7-SYNC-001</code></td><td><code>r7-dup-burst-001</code></td><td><code>SCI-G8-EN-001</code></td><td><span class='pill pill-dup'>DEDUPLICATED</span></td><td><code>IDEMPOTENT_SKIP</code></td><td>Duplicate event_id skipped cleanly.</td></tr><tr data-outcome='ACCEPTED'><td>#6</td><td><code>R7-SYNC-002</code></td><td><code>r7-mid-001</code></td><td><code>SCI-G8-EN-001</code></td><td><span class='pill pill-pass'>ACCEPTED</span></td><td><code>STATE_APPLIED</code></td><td>Applied completed (2026-12-27T10:05:00Z).</td></tr><tr data-outcome='ACCEPTED'><td>#7</td><td><code>R7-SYNC-002</code></td><td><code>r7-mid-002</code></td><td><code>SCI-G8-TE-001</code></td><td><span class='pill pill-pass'>ACCEPTED</span></td><td><code>STATE_APPLIED</code></td><td>Applied completed (2026-12-27T10:06:00Z).</td></tr><tr data-outcome='ACCEPTED'><td>#8</td><td><code>R7-SYNC-002</code></td><td><code>r7-mid-003</code></td><td><code>SCI-G8-EN-002</code></td><td><span class='pill pill-pass'>ACCEPTED</span></td><td><code>STATE_APPLIED</code></td><td>Applied in_progress (2026-12-27T10:07:00Z).</td></tr><tr data-outcome='ACCEPTED'><td>#9</td><td><code>R7-SYNC-002</code></td><td><code>r7-mid-004</code></td><td><code>MATH-G8-EN-001</code></td><td><span class='pill pill-pass'>ACCEPTED</span></td><td><code>STATE_APPLIED</code></td><td>Applied completed (2026-12-27T10:08:00Z).</td></tr><tr data-outcome='DEDUPLICATED'><td>#10</td><td><code>R7-SYNC-002</code></td><td><code>r7-mid-003</code></td><td><code>SCI-G8-EN-002</code></td><td><span class='pill pill-dup'>DEDUPLICATED</span></td><td><code>IDEMPOTENT_SKIP</code></td><td>Duplicate event_id skipped cleanly.</td></tr><tr data-outcome='DEDUPLICATED'><td>#11</td><td><code>R7-SYNC-002</code></td><td><code>r7-mid-004</code></td><td><code>MATH-G8-EN-001</code></td><td><span class='pill pill-dup'>DEDUPLICATED</span></td><td><code>IDEMPOTENT_SKIP</code></td><td>Duplicate event_id skipped cleanly.</td></tr><tr data-outcome='ACCEPTED'><td>#12</td><td><code>R7-SYNC-002</code></td><td><code>r7-mid-005</code></td><td><code>EVS-G8-EN-001</code></td><td><span class='pill pill-pass'>ACCEPTED</span></td><td><code>STATE_APPLIED</code></td><td>Applied completed (2026-12-27T10:09:00Z).</td></tr><tr data-outcome='ACCEPTED'><td>#13</td><td><code>R7-SYNC-002</code></td><td><code>r7-mid-006</code></td><td><code>EVS-G8-TE-001</code></td><td><span class='pill pill-pass'>ACCEPTED</span></td><td><code>STATE_APPLIED</code></td><td>Applied in_progress (2026-12-27T10:10:00Z).</td></tr><tr data-outcome='ACCEPTED'><td>#14</td><td><code>R7-SYNC-002</code></td><td><code>r7-mid-007</code></td><td><code>SCI-G8-EN-003</code></td><td><span class='pill pill-pass'>ACCEPTED</span></td><td><code>STATE_APPLIED</code></td><td>Applied completed (2026-12-27T10:11:00Z).</td></tr><tr data-outcome='ACCEPTED'><td>#15</td><td><code>R7-SYNC-002</code></td><td><code>r7-mid-008</code></td><td><code>MATH-G8-TE-001</code></td><td><span class='pill pill-pass'>ACCEPTED</span></td><td><code>STATE_APPLIED</code></td><td>Applied completed (2026-12-27T10:12:00Z).</td></tr><tr data-outcome='ACCEPTED'><td>#16</td><td><code>R7-SYNC-003</code></td><td><code>r7-dev-a-001</code></td><td><code>SCI-G8-TE-002</code></td><td><span class='pill pill-pass'>ACCEPTED</span></td><td><code>STATE_APPLIED</code></td><td>Applied completed (2026-12-27T10:15:00Z).</td></tr><tr data-outcome='CONFLICT'><td>#17</td><td><code>R7-SYNC-003</code></td><td><code>r7-dev-b-001</code></td><td><code>SCI-G8-TE-002</code></td><td><span class='pill pill-warn'>CONFLICT</span></td><td><code>MONOTONIC_STATUS</code></td><td>Preserved &#x27;completed&#x27; over incoming &#x27;in_progress&#x27;.</td></tr><tr data-outcome='ACCEPTED'><td>#18</td><td><code>R7-SYNC-003</code></td><td><code>r7-dev-a-tie</code></td><td><code>SCI-G8-EN-003</code></td><td><span class='pill pill-pass'>ACCEPTED</span></td><td><code>STATE_APPLIED</code></td><td>Applied in_progress (2026-12-27T10:20:00Z).</td></tr><tr data-outcome='CONFLICT'><td>#19</td><td><code>R7-SYNC-003</code></td><td><code>r7-dev-b-tie</code></td><td><code>SCI-G8-EN-003</code></td><td><span class='pill pill-warn'>CONFLICT</span></td><td><code>TIE_BREAK_EVENT_ID</code></td><td>Timestamp tie at 2026-12-27T10:20:00Z; &#x27;r7-dev-b-tie&#x27; won deterministically.</td></tr><tr data-outcome='ACCEPTED'><td>#20</td><td><code>R7-SYNC-004</code></td><td><code>r7-skew-srv</code></td><td><code>MATH-G8-EN-001</code></td><td><span class='pill pill-pass'>ACCEPTED</span></td><td><code>STATE_APPLIED</code></td><td>Applied completed (2026-12-27T10:30:00Z).</td></tr><tr data-outcome='CONFLICT'><td>#21</td><td><code>R7-SYNC-004</code></td><td><code>r7-skew-behind</code></td><td><code>MATH-G8-EN-001</code></td><td><span class='pill pill-warn'>CONFLICT</span></td><td><code>BEST_SCORE_GUARD</code></td><td>Preserved best_score=3 over late score=1.</td></tr><tr data-outcome='CONFLICT'><td>#22</td><td><code>R7-SYNC-004</code></td><td><code>r7-skew-ahead</code></td><td><code>MATH-G8-EN-001</code></td><td><span class='pill pill-warn'>CONFLICT</span></td><td><code>MONOTONIC_STATUS</code></td><td>Preserved &#x27;completed&#x27; over incoming &#x27;in_progress&#x27;.</td></tr><tr data-outcome='ACCEPTED'><td>#23</td><td><code>R7-SYNC-005</code></td><td><code>r7-score-high</code></td><td><code>EVS-G8-EN-001</code></td><td><span class='pill pill-pass'>ACCEPTED</span></td><td><code>STATE_APPLIED</code></td><td>Applied completed (2026-12-27T10:40:00Z).</td></tr><tr data-outcome='CONFLICT'><td>#24</td><td><code>R7-SYNC-005</code></td><td><code>r7-score-low-late</code></td><td><code>EVS-G8-EN-001</code></td><td><span class='pill pill-warn'>CONFLICT</span></td><td><code>BEST_SCORE_GUARD</code></td><td>Preserved best_score=3 over late score=1.</td></tr><tr data-outcome='ACCEPTED'><td>#25</td><td><code>R7-SYNC-006</code></td><td><code>r7-good-001</code></td><td><code>SCI-G8-EN-003</code></td><td><span class='pill pill-pass'>ACCEPTED</span></td><td><code>STATE_APPLIED</code></td><td>Applied completed (2026-12-27T10:50:00Z).</td></tr><tr data-outcome='DEAD_LETTER'><td>#26</td><td><code>R7-SYNC-006</code></td><td><code>&lt;invalid&gt;</code></td><td><code>&lt;invalid&gt;</code></td><td><span class='pill pill-fail'>DEAD_LETTER</span></td><td><code>ERR_NON_OBJECT</code></td><td>Non-object envelope rejected.</td></tr><tr data-outcome='DEAD_LETTER'><td>#27</td><td><code>R7-SYNC-006</code></td><td><code>&lt;missing&gt;</code></td><td><code>SCI-G8-EN-001</code></td><td><span class='pill pill-fail'>DEAD_LETTER</span></td><td><code>ERR_MISSING_EVENT_ID</code></td><td>Missing or empty event_id.</td></tr><tr data-outcome='DEAD_LETTER'><td>#28</td><td><code>R7-SYNC-006</code></td><td><code>r7-bad-ts</code></td><td><code>SCI-G8-EN-001</code></td><td><span class='pill pill-fail'>DEAD_LETTER</span></td><td><code>ERR_BAD_TIMESTAMP</code></td><td>Invalid ISO-8601 UTC timestamp &#x27;not-a-timestamp&#x27;.</td></tr><tr data-outcome='DEAD_LETTER'><td>#29</td><td><code>R7-SYNC-006</code></td><td><code>r7-bad-lesson</code></td><td><code>UNKNOWN-R7-999</code></td><td><span class='pill pill-fail'>DEAD_LETTER</span></td><td><code>ERR_UNKNOWN_LESSON</code></td><td>Unknown lesson_id &#x27;UNKNOWN-R7-999&#x27;.</td></tr><tr data-outcome='DEAD_LETTER'><td>#30</td><td><code>R7-SYNC-006</code></td><td><code>r7-oversized</code></td><td><code>MATH-G8-EN-001</code></td><td><span class='pill pill-fail'>DEAD_LETTER</span></td><td><code>ERR_OVERSIZED_NOTE</code></td><td>Note length 10500 exceeds 10000 chars.</td></tr><tr data-outcome='ACCEPTED'><td>#31</td><td><code>R7-SYNC-006</code></td><td><code>r7-good-002</code></td><td><code>EVS-G8-TE-001</code></td><td><span class='pill pill-pass'>ACCEPTED</span></td><td><code>STATE_APPLIED</code></td><td>Applied completed (2026-12-27T10:53:00Z).</td></tr><tr data-outcome='ACCEPTED'><td>#32</td><td><code>R7-SYNC-007</code></td><td><code>r7-utf8-te-001</code></td><td><code>SCI-G8-TE-001</code></td><td><span class='pill pill-pass'>ACCEPTED</span></td><td><code>STATE_APPLIED</code></td><td>Applied completed (2026-12-27T10:55:00Z).</td></tr><tr data-outcome='DEDUPLICATED'><td>#33</td><td><code>R7-SYNC-007</code></td><td><code>r7-utf8-te-001</code></td><td><code>SCI-G8-TE-001</code></td><td><span class='pill pill-dup'>DEDUPLICATED</span></td><td><code>IDEMPOTENT_SKIP</code></td><td>Duplicate event_id skipped cleanly.</td></tr>
+            <tr data-outcome='ACCEPTED' data-profile='proxy_replay_storm' data-search='r7-dup-burst-001 sci-g8-en-001 proxy_replay_storm state_applied applied completed (2026-12-27t10:01:00.000z).'><td>#1</td><td><code>r7-dup-burst-001</code></td><td><code>proxy_replay_storm</code></td><td><code>R7-SYNC-001</code></td><td><span class='pill pill-pass'>ACCEPTED</span></td><td><code>STATE_APPLIED</code> Applied completed (2026-12-27T10:01:00.000Z).</td></tr><tr data-outcome='DEDUPLICATED' data-profile='proxy_replay_storm' data-search='r7-dup-burst-001 sci-g8-en-001 proxy_replay_storm idempotent_skip duplicate event_id skipped cleanly.'><td>#2</td><td><code>r7-dup-burst-001</code></td><td><code>proxy_replay_storm</code></td><td><code>R7-SYNC-001</code></td><td><span class='pill pill-dup'>DEDUPLICATED</span></td><td><code>IDEMPOTENT_SKIP</code> Duplicate event_id skipped cleanly.</td></tr><tr data-outcome='DEDUPLICATED' data-profile='proxy_replay_storm' data-search='r7-dup-burst-001 sci-g8-en-001 proxy_replay_storm idempotent_skip duplicate event_id skipped cleanly.'><td>#3</td><td><code>r7-dup-burst-001</code></td><td><code>proxy_replay_storm</code></td><td><code>R7-SYNC-001</code></td><td><span class='pill pill-dup'>DEDUPLICATED</span></td><td><code>IDEMPOTENT_SKIP</code> Duplicate event_id skipped cleanly.</td></tr><tr data-outcome='DEDUPLICATED' data-profile='proxy_replay_storm' data-search='r7-dup-burst-001 sci-g8-en-001 proxy_replay_storm idempotent_skip duplicate event_id skipped cleanly.'><td>#4</td><td><code>r7-dup-burst-001</code></td><td><code>proxy_replay_storm</code></td><td><code>R7-SYNC-001</code></td><td><span class='pill pill-dup'>DEDUPLICATED</span></td><td><code>IDEMPOTENT_SKIP</code> Duplicate event_id skipped cleanly.</td></tr><tr data-outcome='DEDUPLICATED' data-profile='proxy_replay_storm' data-search='r7-dup-burst-001 sci-g8-en-001 proxy_replay_storm idempotent_skip duplicate event_id skipped cleanly.'><td>#5</td><td><code>r7-dup-burst-001</code></td><td><code>proxy_replay_storm</code></td><td><code>R7-SYNC-001</code></td><td><span class='pill pill-dup'>DEDUPLICATED</span></td><td><code>IDEMPOTENT_SKIP</code> Duplicate event_id skipped cleanly.</td></tr><tr data-outcome='ACCEPTED' data-profile='mid_tunnel_cutoff' data-search='r7-mid-001 sci-g8-en-001 mid_tunnel_cutoff state_applied applied completed (2026-12-27t10:05:00.000z).'><td>#6</td><td><code>r7-mid-001</code></td><td><code>mid_tunnel_cutoff</code></td><td><code>R7-SYNC-002</code></td><td><span class='pill pill-pass'>ACCEPTED</span></td><td><code>STATE_APPLIED</code> Applied completed (2026-12-27T10:05:00.000Z).</td></tr><tr data-outcome='ACCEPTED' data-profile='mid_tunnel_cutoff' data-search='r7-mid-002 sci-g8-te-001 mid_tunnel_cutoff state_applied applied completed (2026-12-27t10:06:00.000z).'><td>#7</td><td><code>r7-mid-002</code></td><td><code>mid_tunnel_cutoff</code></td><td><code>R7-SYNC-002</code></td><td><span class='pill pill-pass'>ACCEPTED</span></td><td><code>STATE_APPLIED</code> Applied completed (2026-12-27T10:06:00.000Z).</td></tr><tr data-outcome='ACCEPTED' data-profile='mid_tunnel_cutoff' data-search='r7-mid-003 sci-g8-en-002 mid_tunnel_cutoff state_applied applied in_progress (2026-12-27t10:07:00.000z).'><td>#8</td><td><code>r7-mid-003</code></td><td><code>mid_tunnel_cutoff</code></td><td><code>R7-SYNC-002</code></td><td><span class='pill pill-pass'>ACCEPTED</span></td><td><code>STATE_APPLIED</code> Applied in_progress (2026-12-27T10:07:00.000Z).</td></tr><tr data-outcome='ACCEPTED' data-profile='mid_tunnel_cutoff' data-search='r7-mid-004 math-g8-en-001 mid_tunnel_cutoff state_applied applied completed (2026-12-27t10:08:00.000z).'><td>#9</td><td><code>r7-mid-004</code></td><td><code>mid_tunnel_cutoff</code></td><td><code>R7-SYNC-002</code></td><td><span class='pill pill-pass'>ACCEPTED</span></td><td><code>STATE_APPLIED</code> Applied completed (2026-12-27T10:08:00.000Z).</td></tr><tr data-outcome='DEDUPLICATED' data-profile='mid_tunnel_cutoff' data-search='r7-mid-003 sci-g8-en-002 mid_tunnel_cutoff idempotent_skip duplicate event_id skipped cleanly.'><td>#10</td><td><code>r7-mid-003</code></td><td><code>mid_tunnel_cutoff</code></td><td><code>R7-SYNC-002</code></td><td><span class='pill pill-dup'>DEDUPLICATED</span></td><td><code>IDEMPOTENT_SKIP</code> Duplicate event_id skipped cleanly.</td></tr><tr data-outcome='DEDUPLICATED' data-profile='mid_tunnel_cutoff' data-search='r7-mid-004 math-g8-en-001 mid_tunnel_cutoff idempotent_skip duplicate event_id skipped cleanly.'><td>#11</td><td><code>r7-mid-004</code></td><td><code>mid_tunnel_cutoff</code></td><td><code>R7-SYNC-002</code></td><td><span class='pill pill-dup'>DEDUPLICATED</span></td><td><code>IDEMPOTENT_SKIP</code> Duplicate event_id skipped cleanly.</td></tr><tr data-outcome='ACCEPTED' data-profile='mid_tunnel_cutoff' data-search='r7-mid-005 evs-g8-en-001 mid_tunnel_cutoff state_applied applied completed (2026-12-27t10:09:00.000z).'><td>#12</td><td><code>r7-mid-005</code></td><td><code>mid_tunnel_cutoff</code></td><td><code>R7-SYNC-002</code></td><td><span class='pill pill-pass'>ACCEPTED</span></td><td><code>STATE_APPLIED</code> Applied completed (2026-12-27T10:09:00.000Z).</td></tr><tr data-outcome='ACCEPTED' data-profile='mid_tunnel_cutoff' data-search='r7-mid-006 evs-g8-te-001 mid_tunnel_cutoff state_applied applied in_progress (2026-12-27t10:10:00.000z).'><td>#13</td><td><code>r7-mid-006</code></td><td><code>mid_tunnel_cutoff</code></td><td><code>R7-SYNC-002</code></td><td><span class='pill pill-pass'>ACCEPTED</span></td><td><code>STATE_APPLIED</code> Applied in_progress (2026-12-27T10:10:00.000Z).</td></tr><tr data-outcome='ACCEPTED' data-profile='mid_tunnel_cutoff' data-search='r7-mid-007 sci-g8-en-003 mid_tunnel_cutoff state_applied applied completed (2026-12-27t10:11:00.000z).'><td>#14</td><td><code>r7-mid-007</code></td><td><code>mid_tunnel_cutoff</code></td><td><code>R7-SYNC-002</code></td><td><span class='pill pill-pass'>ACCEPTED</span></td><td><code>STATE_APPLIED</code> Applied completed (2026-12-27T10:11:00.000Z).</td></tr><tr data-outcome='ACCEPTED' data-profile='mid_tunnel_cutoff' data-search='r7-mid-008 math-g8-te-001 mid_tunnel_cutoff state_applied applied completed (2026-12-27t10:12:00.000z).'><td>#15</td><td><code>r7-mid-008</code></td><td><code>mid_tunnel_cutoff</code></td><td><code>R7-SYNC-002</code></td><td><span class='pill pill-pass'>ACCEPTED</span></td><td><code>STATE_APPLIED</code> Applied completed (2026-12-27T10:12:00.000Z).</td></tr><tr data-outcome='ACCEPTED' data-profile='village_2g_flap' data-search='r7-dev-a-001 sci-g8-te-002 village_2g_flap state_applied applied completed (2026-12-27t10:15:00.000z).'><td>#16</td><td><code>r7-dev-a-001</code></td><td><code>village_2g_flap</code></td><td><code>R7-SYNC-003</code></td><td><span class='pill pill-pass'>ACCEPTED</span></td><td><code>STATE_APPLIED</code> Applied completed (2026-12-27T10:15:00.000Z).</td></tr><tr data-outcome='CONFLICT' data-profile='village_2g_flap' data-search='r7-dev-b-001 sci-g8-te-002 village_2g_flap monotonic_status preserved &#x27;completed&#x27; over incoming &#x27;in_progress&#x27;.'><td>#17</td><td><code>r7-dev-b-001</code></td><td><code>village_2g_flap</code></td><td><code>R7-SYNC-003</code></td><td><span class='pill pill-warn'>CONFLICT</span></td><td><code>MONOTONIC_STATUS</code> Preserved &#x27;completed&#x27; over incoming &#x27;in_progress&#x27;.</td></tr><tr data-outcome='ACCEPTED' data-profile='village_2g_flap' data-search='r7-dev-a-tie sci-g8-en-003 village_2g_flap state_applied applied in_progress (2026-12-27t10:20:00.500z).'><td>#18</td><td><code>r7-dev-a-tie</code></td><td><code>village_2g_flap</code></td><td><code>R7-SYNC-003</code></td><td><span class='pill pill-pass'>ACCEPTED</span></td><td><code>STATE_APPLIED</code> Applied in_progress (2026-12-27T10:20:00.500Z).</td></tr><tr data-outcome='CONFLICT' data-profile='village_2g_flap' data-search='r7-dev-b-tie sci-g8-en-003 village_2g_flap tie_break_event_id timestamp tie at 2026-12-27t10:20:00.500z; &#x27;r7-dev-b-tie&#x27; won deterministically.'><td>#19</td><td><code>r7-dev-b-tie</code></td><td><code>village_2g_flap</code></td><td><code>R7-SYNC-003</code></td><td><span class='pill pill-warn'>CONFLICT</span></td><td><code>TIE_BREAK_EVENT_ID</code> Timestamp tie at 2026-12-27T10:20:00.500Z; &#x27;r7-dev-b-tie&#x27; won deterministically.</td></tr><tr data-outcome='ACCEPTED' data-profile='village_2g_flap' data-search='r7-skew-srv math-g8-en-001 village_2g_flap state_applied applied completed (2026-12-27t10:30:00.000z).'><td>#20</td><td><code>r7-skew-srv</code></td><td><code>village_2g_flap</code></td><td><code>R7-SYNC-004</code></td><td><span class='pill pill-pass'>ACCEPTED</span></td><td><code>STATE_APPLIED</code> Applied completed (2026-12-27T10:30:00.000Z).</td></tr><tr data-outcome='CONFLICT' data-profile='village_2g_flap' data-search='r7-skew-behind math-g8-en-001 village_2g_flap best_score_guard preserved best_score=3 over late score=1.'><td>#21</td><td><code>r7-skew-behind</code></td><td><code>village_2g_flap</code></td><td><code>R7-SYNC-004</code></td><td><span class='pill pill-warn'>CONFLICT</span></td><td><code>BEST_SCORE_GUARD</code> Preserved best_score=3 over late score=1.</td></tr><tr data-outcome='CONFLICT' data-profile='village_2g_flap' data-search='r7-skew-ahead math-g8-en-001 village_2g_flap monotonic_status preserved &#x27;completed&#x27; over incoming &#x27;in_progress&#x27;.'><td>#22</td><td><code>r7-skew-ahead</code></td><td><code>village_2g_flap</code></td><td><code>R7-SYNC-004</code></td><td><span class='pill pill-warn'>CONFLICT</span></td><td><code>MONOTONIC_STATUS</code> Preserved &#x27;completed&#x27; over incoming &#x27;in_progress&#x27;.</td></tr><tr data-outcome='CONFLICT' data-profile='village_2g_flap' data-search='r7-ms-tie-1 math-g8-en-001 village_2g_flap monotonic_status preserved &#x27;completed&#x27; over incoming &#x27;in_progress&#x27;.'><td>#23</td><td><code>r7-ms-tie-1</code></td><td><code>village_2g_flap</code></td><td><code>R7-SYNC-004</code></td><td><span class='pill pill-warn'>CONFLICT</span></td><td><code>MONOTONIC_STATUS</code> Preserved &#x27;completed&#x27; over incoming &#x27;in_progress&#x27;.</td></tr><tr data-outcome='CONFLICT' data-profile='village_2g_flap' data-search='r7-ms-tie-2 math-g8-en-001 village_2g_flap tie_break_event_id timestamp tie at 2026-12-27t10:46:00.250z; &#x27;r7-ms-tie-2&#x27; won deterministically.'><td>#24</td><td><code>r7-ms-tie-2</code></td><td><code>village_2g_flap</code></td><td><code>R7-SYNC-004</code></td><td><span class='pill pill-warn'>CONFLICT</span></td><td><code>TIE_BREAK_EVENT_ID</code> Timestamp tie at 2026-12-27T10:46:00.250Z; &#x27;r7-ms-tie-2&#x27; won deterministically.</td></tr><tr data-outcome='ACCEPTED' data-profile='village_2g_flap' data-search='r7-score-high evs-g8-en-001 village_2g_flap state_applied applied completed (2026-12-27t10:40:00.000z).'><td>#25</td><td><code>r7-score-high</code></td><td><code>village_2g_flap</code></td><td><code>R7-SYNC-005</code></td><td><span class='pill pill-pass'>ACCEPTED</span></td><td><code>STATE_APPLIED</code> Applied completed (2026-12-27T10:40:00.000Z).</td></tr><tr data-outcome='CONFLICT' data-profile='village_2g_flap' data-search='r7-score-low-late evs-g8-en-001 village_2g_flap best_score_guard preserved best_score=3 over late score=1.'><td>#26</td><td><code>r7-score-low-late</code></td><td><code>village_2g_flap</code></td><td><code>R7-SYNC-005</code></td><td><span class='pill pill-warn'>CONFLICT</span></td><td><code>BEST_SCORE_GUARD</code> Preserved best_score=3 over late score=1.</td></tr><tr data-outcome='ACCEPTED' data-profile='proxy_replay_storm' data-search='r7-good-001 sci-g8-en-003 proxy_replay_storm state_applied applied completed (2026-12-27t10:50:00.000z).'><td>#27</td><td><code>r7-good-001</code></td><td><code>proxy_replay_storm</code></td><td><code>R7-SYNC-006</code></td><td><span class='pill pill-pass'>ACCEPTED</span></td><td><code>STATE_APPLIED</code> Applied completed (2026-12-27T10:50:00.000Z).</td></tr><tr data-outcome='DEAD_LETTER' data-profile='proxy_replay_storm' data-search='&lt;null&gt; &lt;null&gt; proxy_replay_storm err_null_payload null event payload rejected.'><td>#28</td><td><code>&lt;null&gt;</code></td><td><code>proxy_replay_storm</code></td><td><code>R7-SYNC-006</code></td><td><span class='pill pill-fail'>DEAD_LETTER</span></td><td><code>ERR_NULL_PAYLOAD</code> Null event payload rejected.</td></tr><tr data-outcome='DEAD_LETTER' data-profile='proxy_replay_storm' data-search='&lt;missing&gt; sci-g8-en-001 proxy_replay_storm err_missing_event_id missing or empty event_id.'><td>#29</td><td><code>&lt;missing&gt;</code></td><td><code>proxy_replay_storm</code></td><td><code>R7-SYNC-006</code></td><td><span class='pill pill-fail'>DEAD_LETTER</span></td><td><code>ERR_MISSING_EVENT_ID</code> Missing or empty event_id.</td></tr><tr data-outcome='DEAD_LETTER' data-profile='proxy_replay_storm' data-search='r7-bad-ts sci-g8-en-001 proxy_replay_storm err_bad_timestamp invalid iso-8601 utc timestamp &#x27;not-a-timestamp&#x27;.'><td>#30</td><td><code>r7-bad-ts</code></td><td><code>proxy_replay_storm</code></td><td><code>R7-SYNC-006</code></td><td><span class='pill pill-fail'>DEAD_LETTER</span></td><td><code>ERR_BAD_TIMESTAMP</code> Invalid ISO-8601 UTC timestamp &#x27;not-a-timestamp&#x27;.</td></tr><tr data-outcome='DEAD_LETTER' data-profile='proxy_replay_storm' data-search='r7-bad-lesson unknown-r7-999 proxy_replay_storm err_unknown_lesson unknown lesson_id &#x27;unknown-r7-999&#x27;.'><td>#31</td><td><code>r7-bad-lesson</code></td><td><code>proxy_replay_storm</code></td><td><code>R7-SYNC-006</code></td><td><span class='pill pill-fail'>DEAD_LETTER</span></td><td><code>ERR_UNKNOWN_LESSON</code> Unknown lesson_id &#x27;UNKNOWN-R7-999&#x27;.</td></tr><tr data-outcome='DEAD_LETTER' data-profile='proxy_replay_storm' data-search='r7-oversized math-g8-en-001 proxy_replay_storm err_oversized_note note length 10500 exceeds 10000 chars.'><td>#32</td><td><code>r7-oversized</code></td><td><code>proxy_replay_storm</code></td><td><code>R7-SYNC-006</code></td><td><span class='pill pill-fail'>DEAD_LETTER</span></td><td><code>ERR_OVERSIZED_NOTE</code> Note length 10500 exceeds 10000 chars.</td></tr><tr data-outcome='ACCEPTED' data-profile='proxy_replay_storm' data-search='r7-good-002 evs-g8-te-001 proxy_replay_storm state_applied applied completed (2026-12-27t10:53:00.000z).'><td>#33</td><td><code>r7-good-002</code></td><td><code>proxy_replay_storm</code></td><td><code>R7-SYNC-006</code></td><td><span class='pill pill-pass'>ACCEPTED</span></td><td><code>STATE_APPLIED</code> Applied completed (2026-12-27T10:53:00.000Z).</td></tr><tr data-outcome='ACCEPTED' data-profile='mid_tunnel_cutoff' data-search='r7-utf8-te-001 sci-g8-te-001 mid_tunnel_cutoff state_applied applied completed (2026-12-27t10:55:00.000z).'><td>#34</td><td><code>r7-utf8-te-001</code></td><td><code>mid_tunnel_cutoff</code></td><td><code>R7-SYNC-007</code></td><td><span class='pill pill-pass'>ACCEPTED</span></td><td><code>STATE_APPLIED</code> Applied completed (2026-12-27T10:55:00.000Z).</td></tr><tr data-outcome='DEDUPLICATED' data-profile='mid_tunnel_cutoff' data-search='r7-utf8-te-001 sci-g8-te-001 mid_tunnel_cutoff idempotent_skip duplicate event_id skipped cleanly.'><td>#35</td><td><code>r7-utf8-te-001</code></td><td><code>mid_tunnel_cutoff</code></td><td><code>R7-SYNC-007</code></td><td><span class='pill pill-dup'>DEDUPLICATED</span></td><td><code>IDEMPOTENT_SKIP</code> Duplicate event_id skipped cleanly.</td></tr>
           </tbody>
         </table>
       </div>
+
+      <details>
+        <summary>Dead-Letter Diagnostics (5 isolated records)</summary>
+        <table style="margin-top:0.75rem;">
+          <thead><tr><th>Event ID</th><th>Reason Code</th><th>Detail</th></tr></thead>
+          <tbody><tr><td><code>&lt;null&gt;</code></td><td><code>ERR_NULL_PAYLOAD</code></td><td>Null event payload rejected.</td></tr><tr><td><code>&lt;missing&gt;</code></td><td><code>ERR_MISSING_EVENT_ID</code></td><td>Missing or empty event_id.</td></tr><tr><td><code>r7-bad-ts</code></td><td><code>ERR_BAD_TIMESTAMP</code></td><td>Invalid ISO-8601 UTC timestamp &#x27;not-a-timestamp&#x27;.</td></tr><tr><td><code>r7-bad-lesson</code></td><td><code>ERR_UNKNOWN_LESSON</code></td><td>Unknown lesson_id &#x27;UNKNOWN-R7-999&#x27;.</td></tr><tr><td><code>r7-oversized</code></td><td><code>ERR_OVERSIZED_NOTE</code></td><td>Note length 10500 exceeds 10000 chars.</td></tr></tbody>
+        </table>
+      </details>
     </main>
 
-    <footer>Team HEXO ELITE | Round 7 Sync QA by Sai Harshini Eemani</footer>
+    <footer>Team HEXO ELITE | Enhanced Round 7 Sync QA by Sai Harshini Eemani</footer>
   </div>
 
   <script>
-    function filterRows(outcome, btn) {
-      var btns = document.querySelectorAll('.filter-btn');
+    var curOutcome = 'ALL';
+    var curProfile = 'ALL';
+    function setOutcome(val, btn) {
+      curOutcome = val;
+      var btns = document.querySelectorAll('.out-btn');
       for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
       btn.classList.add('active');
-      var rows = document.querySelectorAll('tbody tr');
+      applyFilters();
+    }
+    function setProfile(val, btn) {
+      curProfile = val;
+      var btns = document.querySelectorAll('.prof-btn');
+      for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
+      btn.classList.add('active');
+      applyFilters();
+    }
+    function applyFilters() {
+      var q = document.getElementById('searchBox').value.trim().toLowerCase();
+      var rows = document.querySelectorAll('tbody tr[data-outcome]');
       for (var j = 0; j < rows.length; j++) {
         var r = rows[j];
-        r.style.display = (outcome === 'ALL' || r.getAttribute('data-outcome') === outcome) ? '' : 'none';
+        var okOut = (curOutcome === 'ALL' || r.getAttribute('data-outcome') === curOutcome);
+        var okProf = (curProfile === 'ALL' || r.getAttribute('data-profile') === curProfile);
+        var okQ = (!q || r.getAttribute('data-search').indexOf(q) !== -1);
+        r.style.display = (okOut && okProf && okQ) ? '' : 'none';
       }
     }
   </script>

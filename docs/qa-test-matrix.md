@@ -183,3 +183,23 @@
 | `TC-101` | `FR-3.5` | Conflict-Safe Sync | `--base-url` points to unreachable host. | 1. Run `verify_r7_conflict_sync.py --base-url http://127.0.0.1:9999`. | Fails cleanly with diagnostic error message and zero unhandled traceback. | P1 | Harshini | Ready to Run |
 | `TC-102` | `FR-3.4` | Conflict-Safe Sync | Valid sync events shuffled across 20 random seeds (`CONV-20`). | 1. Run `verify_r7_conflict_sync.py`. | All `20/20` seeds converge to the exact same canonical SHA-256 state hash. | P0 | Harshini | Ready to Run |
 | `TC-103` | `FR-3.5` | Conflict-Safe Sync | Transient `503` responses with exponential backoff (`R7-SYNC-008`). | 1. Validate retry schedule (`1s -> 2s -> 200 OK`, cap `30s`). | Delays stay capped and final attempt succeeds idempotently. | P1 | Harshini | Ready to Run |
+
+
+---
+
+## 11. Round 7 Enhanced CRDT, Convergence & Backpressure (`TC-104` – `TC-115`)
+
+| Test ID | Req ID | Module | Precondition | Steps | Expected Result | Priority | Owner | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `TC-104` | `FR-3.3` | Sync QA (Enhanced) | 5x replay burst under `proxy_replay_storm` (`R7-SYNC-001`). | 1. Send same `event_id` 5x.<br>2. Inspect mutation count. | Exactly `1` accepted, `4` deduplicated. | P0 | Harshini | Ready to Run |
+| `TC-105` | `FR-3.5` | Sync QA (Enhanced) | 8-event batch under `mid_tunnel_cutoff` (`R7-SYNC-002`). | 1. Drop after event 4.<br>2. Resume from event 3. | Identical SHA-256 state hash to uninterrupted sync; `2` overlaps deduplicated. | P0 | Harshini | Ready to Run |
+| `TC-106` | `FR-3.4` | Sync QA (Enhanced) | Valid multi-device events shuffled across 50 seeds (`CONV-50`). | 1. Run `verify_r7_conflict_sync.py`. | All `50/50` seeds produce identical canonical SHA-256 hash. | P0 | Harshini | Ready to Run |
+| `TC-107` | `FR-3.4` | Sync QA (Enhanced) | Conflicting Device A and Device B states. | 1. Compute `merge(A, B)` and `merge(B, A)`. | Identical canonical state hash (pairwise commutativity). | P0 | Harshini | Ready to Run |
+| `TC-108` | `FR-3.3` | Sync QA (Enhanced) | State `S` merged with itself. | 1. Compute `merge(S, S)`. | Equals `S` unchanged (idempotent self-merge). | P0 | Harshini | Ready to Run |
+| `TC-109` | `FR-3.4` | Sync QA (Enhanced) | Late lower-score quiz retry arrives after `3/3` (`R7-SYNC-005`). | 1. Ingest older `1/3` event. | `best_score` stays `3` monotonically. | P0 | Harshini | Ready to Run |
+| `TC-110` | `FR-3.4` | Sync QA (Enhanced) | Exact same-millisecond UTC tie (`r7-ms-tie-1`, `r7-ms-tie-2`). | 1. Ingest in forward and reverse order. | Winner is identical regardless of arrival order. | P1 | Harshini | Ready to Run |
+| `TC-111` | `FR-3.5` | Sync QA (Enhanced) | Poison-pill batch includes `null` payload & oversized note (`R7-SYNC-006`). | 1. Submit `corruptedSyncBatch`. | All `5` bad records isolated with error codes; `2` valid siblings succeed. | P0 | Harshini | Ready to Run |
+| `TC-112` | `NFR-2` | Sync QA (Enhanced) | Simulated queue at `86 KB / 420 events` (`R7-SYNC-009`). | 1. Run `check_backpressure`. | Emits `WARN_SAFE` warning with zero silent drops. | P1 | Harshini | Ready to Run |
+| `TC-113` | `FR-3.5` | Sync QA (Enhanced) | Transient `503` retry/backoff schedule (`R7-SYNC-008`). | 1. Validate delays (`1s -> 2s -> 200 OK`, cap `30s`). | Exponential schedule stays capped and terminates cleanly. | P1 | Harshini | Ready to Run |
+| `TC-114` | `NFR-4` | Sync QA (Enhanced) | Telugu Unicode note under `mid_tunnel_cutoff` (`R7-SYNC-007`). | 1. Queue, retry, and merge note. | Exact UTF-8 bytes preserved end-to-end. | P0 | Harshini | Ready to Run |
+| `TC-115` | `FR-3.5` | Sync QA (Enhanced) | Live `--base-url` unreachable on `POST /api/sync`. | 1. Run live probe against closed port. | Emits structured error + auto-generated bug report draft without traceback. | P1 | Harshini | Ready to Run |
