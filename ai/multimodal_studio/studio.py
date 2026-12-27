@@ -118,3 +118,16 @@ class AdaptiveMultimodalStudio:
             "language_quality": lang_quality,
             "source": "local_multimodal_studio",
         }
+
+    @staticmethod
+    def validate_cached_package(package: dict[str, Any]) -> dict[str, Any]:
+        """Validate a cached multimodal package before offline reuse."""
+        if not isinstance(package, dict) or not package.get("ok"):
+            return {"valid": False, "reason": "Package is missing or marked invalid."}
+        required_keys = ("lesson_reference", "simplified_explanation", "structured_study_notes")
+        missing = [k for k in required_keys if not package.get(k)]
+        if missing:
+            return {"valid": False, "reason": f"Incomplete cached package; missing: {', '.join(missing)}."}
+        if not package.get("package_validated"):
+            return {"valid": False, "reason": "Cached package was not trust-validated."}
+        return {"valid": True, "offline_ready": True, "unavailable_components": package.get("unavailable_components", [])}

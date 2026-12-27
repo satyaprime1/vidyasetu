@@ -22,6 +22,9 @@ def generate_micro_activity(
     if activity_type == "match_terms" and terms:
         instructions = f"Explain the meaning of '{terms[0]['term_en']}' ({terms[0]['term_te']}) in your own words."
         key_concepts = [terms[0]["term_en"].lower()]
+    elif activity_type == "explore_variable_change":
+        instructions = f"If one variable in {concept} increases while others stay constant, what changes and why?"
+        key_concepts = [w for w in concept.lower().split() if len(w) >= 3] + ["increase", "decrease"]
     elif activity_type == "arrange_steps" and len(step_guide) >= 2:
         instructions = f"Describe the first two steps to understand {concept}."
         key_concepts = [w for w in concept.lower().split() if len(w) >= 3]

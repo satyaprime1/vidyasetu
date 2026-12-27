@@ -11,6 +11,7 @@ from ai import (
     build_audio_narration,
     evaluate_micro_activity,
     explain_educational_diagram,
+    generate_micro_activity,
     generate_visual_diagram_spec,
     select_learning_formats,
     transform_lesson,
@@ -115,6 +116,35 @@ class TestRound8MultimodalStudio(unittest.TestCase):
         )
         self.assertEqual(score["status"], "evaluated")
         self.assertGreater(score["marks_awarded"], 0.0)
+
+    def test_rich_visual_types_variable_activity_and_cached_pack_validation(self) -> None:
+        flow = generate_visual_diagram_spec(root_concept="Voltage", diagram_type="process_flow")
+        self.assertTrue(flow["ok"])
+        self.assertGreaterEqual(len(flow["nodes"]), 2)
+
+        comp = generate_visual_diagram_spec(root_concept="Electric Current", diagram_type="comparison")
+        self.assertTrue(comp["ok"])
+
+        formula = generate_visual_diagram_spec(root_concept="Voltage", diagram_type="formula_breakdown")
+        self.assertEqual(formula["formula_breakdown"]["formula"], "V = I * R")
+
+        transformed = transform_lesson(lesson_id="PHY_ELEC", title="Electricity", content=self.lesson_text)
+        var_act = generate_micro_activity(
+            concept="Resistance",
+            transformed_lesson=transformed,
+            activity_type="explore_variable_change",
+        )
+        self.assertEqual(var_act["activity_type"], "explore_variable_change")
+
+        studio = AdaptiveMultimodalStudio()
+        pkg = studio.build_learning_package(
+            lesson_id="PHY_ELEC",
+            title="Electricity",
+            content=self.lesson_text,
+            root_concept="Electric Current",
+        )
+        self.assertTrue(studio.validate_cached_package(pkg)["valid"])
+        self.assertFalse(studio.validate_cached_package({"ok": True, "package_validated": False})["valid"])
 
 
 if __name__ == "__main__":
