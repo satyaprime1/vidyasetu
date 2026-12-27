@@ -1,4 +1,4 @@
-"""Features D & F — Dynamic Personal Learning Journey & Multi-Goal Planner."""
+"""Features D & F — Optimised Dynamic Learning Journey & Multi-Goal Planner."""
 
 from __future__ import annotations
 
@@ -9,17 +9,37 @@ from ai.cognitive_engine.concept_graph import ConceptGraph, build_class8_curricu
 from ai.orchestrator.module_router import IntelligentModuleRouter
 
 
+def validate_journey_completion(journey: dict[str, Any]) -> dict[str, Any]:
+    """Validate whether all required journey activities and reassessments are complete."""
+    activities = journey.get("activities", [])
+    total = len(activities)
+    completed = sum(1 for a in activities if a.get("status") == "completed")
+    pending_reassessments = [
+        a for a in activities if a.get("reassessment_required") and a.get("status") != "completed"
+    ]
+    is_complete = total > 0 and completed == total and not pending_reassessments
+    return {
+        "journey_id": journey.get("journey_id"),
+        "is_complete": is_complete,
+        "completed_steps": completed,
+        "total_steps": total,
+        "pending_reassessments": len(pending_reassessments),
+        "journey_status": "completed" if is_complete else str(journey.get("journey_status") or "active"),
+    }
+
+
 def build_personal_learning_journey(
     *,
     objective: str,
     target_concept: str,
     learner_state: dict[str, Any],
+    student_goal: dict[str, Any] | None = None,
     graph: ConceptGraph | None = None,
     router: IntelligentModuleRouter | None = None,
     journey_id: str | None = None,
     offline_mode: bool = True,
 ) -> dict[str, Any]:
-    """Build an adaptive, ordered learning journey rather than a single isolated action."""
+    """Build an adaptive, duplicate-free, prerequisite-ordered learning journey."""
     cg = graph or build_class8_curriculum_graph()
     mod_router = router or IntelligentModuleRouter(graph=cg)
 
@@ -34,10 +54,14 @@ def build_personal_learning_journey(
     high_risk = set(learner_state.get("retention_estimates", {}).get("high_risk_topics", []))
 
     activities: list[dict[str, Any]] = []
+    seen_pairs: set[tuple[str, str]] = set()
     step_num = 1
 
     def _add_step(action: str, concept: str, expected_outcome: str, criteria: str, reassess: bool) -> None:
         nonlocal step_num
+        if (action, concept) in seen_pairs:
+            return  # Duplicate activity prevention
+        seen_pairs.add((action, concept))
         sel = mod_router.select_module(
             action,
             context={"topic": concept, "lesson_content": objective},
@@ -59,7 +83,6 @@ def build_personal_learning_journey(
         )
         step_num += 1
 
-    # 1. Assess existing knowledge if no evidence for target_concept
     target_info = mastery.get(target_concept, {})
     has_target_evidence = target_info.get("observed", {}).get("attempt_count", 0) > 0
     if not has_target_evidence:
@@ -71,14 +94,13 @@ def build_personal_learning_journey(
             reassess=False,
         )
 
-    # 2. Prerequisite review (skip already mastered + low-risk prerequisites)
     for prereq in required_concepts[:-1]:
         p_info = mastery.get(prereq, {})
         p_acc = p_info.get("observed", {}).get("accuracy_percent")
         p_state = p_info.get("predicted", {}).get("longitudinal_state")
         is_solid = (p_state == "mastered" or (p_acc is not None and p_acc >= 80.0)) and prereq not in high_risk
         if is_solid:
-            continue  # Do not force unnecessary revision when sufficient understanding is shown
+            continue
         if prereq in misc_topics:
             _add_step(
                 "CORRECT_MISCONCEPTION",
@@ -96,7 +118,6 @@ def build_personal_learning_journey(
                 reassess=False,
             )
 
-    # 3. Target concept instruction / misconception correction / practice
     t_acc = target_info.get("observed", {}).get("accuracy_percent")
     if target_concept in misc_topics:
         _add_step(
@@ -130,7 +151,6 @@ def build_personal_learning_journey(
             reassess=False,
         )
 
-    # 4. Applied / experiential step if Science/Math simulation or project applies
     if target_concept in cg.nodes and cg.nodes[target_concept].subject in {"Science", "Mathematics"}:
         _add_step(
             "COMPLETE_VIRTUAL_EXPERIMENT",
@@ -140,7 +160,6 @@ def build_personal_learning_journey(
             reassess=False,
         )
 
-    # 5. Final reassessment
     _add_step(
         "COMPLETE_ACTIVE_RECALL",
         target_concept,
@@ -151,9 +170,12 @@ def build_personal_learning_journey(
 
     return {
         "journey_id": journey_id or f"journey-{uuid.uuid4().hex[:8]}",
+        "student_goal": student_goal or {"title": objective, "topic": target_concept},
         "learning_objective": objective,
         "target_concept": target_concept,
         "required_concepts": required_concepts,
+        "required_prerequisites": required_concepts[:-1],
+        "journey_status": "active",
         "starting_knowledge_state": {
             "completed_lessons": learner_state.get("completed_lessons", []),
             "target_mastery": target_info,
@@ -165,6 +187,7 @@ def build_personal_learning_journey(
             "insert_reexplanation_when_score_below": 60,
         },
         "student_editable": True,
+        "goals_modified_without_consent": False,
     }
 
 
@@ -174,12 +197,12 @@ def adapt_learning_journey(
     latest_score_percent: float,
     struggling: bool = False,
 ) -> dict[str, Any]:
-    """Adapt an existing learning journey based on observed student performance."""
+    """Adapt an existing learning journey and explain significant plan changes."""
     activities = list(journey.get("activities", []))
     target = journey.get("target_concept", "Concept")
+    explanation = "No plan change required."
 
     if struggling or latest_score_percent < 60.0:
-        # Insert a targeted re-explanation + easy practice before final reassessment
         insertion = {
             "step_number": len(activities) + 1,
             "action": "REEXPLAIN_CONCEPT",
@@ -192,12 +215,21 @@ def adapt_learning_journey(
             "status": "pending",
         }
         activities.insert(max(0, len(activities) - 1), insertion)
+        explanation = (
+            f"Added a targeted re-explanation of '{target}' because recent performance was "
+            f"{latest_score_percent}% (< 60%)."
+        )
     elif latest_score_percent >= 85.0:
-        # Remove pending redundant revision steps
+        before_len = len(activities)
         activities = [
             act for act in activities
             if not (act.get("status") == "pending" and act.get("action") == "REVISE_PREVIOUS_TOPIC")
         ]
+        if len(activities) < before_len:
+            explanation = (
+                f"Removed {before_len - len(activities)} redundant revision step(s) because "
+                f"recent performance reached {latest_score_percent}% (>= 85%)."
+            )
 
     for idx, act in enumerate(activities, start=1):
         act["step_number"] = idx
@@ -205,6 +237,7 @@ def adapt_learning_journey(
     updated = dict(journey)
     updated["activities"] = activities
     updated["adapted_for_score_percent"] = latest_score_percent
+    updated["adaptation_explanation"] = explanation
     return updated
 
 
@@ -214,33 +247,56 @@ def plan_multi_goal_journey(
     *,
     graph: ConceptGraph | None = None,
     available_resources: list[str] | None = None,
+    daily_study_minutes: int | None = None,
 ) -> dict[str, Any]:
-    """Prioritize multiple student goals transparently without irreversible lock-in."""
+    """Prioritize multiple student goals with prerequisite scheduling, conflict detection, and workload awareness."""
     if not goals:
         return {
             "status": "no_goals",
             "prioritized_goals": [],
-            "plan_items": [],
+            "goal_conflicts": [],
+            "workload_summary": None,
             "student_controllable": True,
+            "irreversible_actions_taken": False,
         }
 
     cg = graph or build_class8_curriculum_graph()
     mastery = learner_state.get("topic_mastery", {})
     high_risk = set(learner_state.get("retention_estimates", {}).get("high_risk_topics", []))
     resources = set(r.lower() for r in (available_resources or []))
+    mastered_set = {
+        t for t, info in mastery.items()
+        if (info.get("observed", {}).get("accuracy_percent") or 0) >= 80.0
+    }
 
     scored_goals: list[dict[str, Any]] = []
+    seen_topics: dict[str, str] = {}
+    goal_conflicts: list[dict[str, Any]] = []
+
     for idx, g in enumerate(goals):
         if not isinstance(g, dict):
             continue
+        gid = str(g.get("goal_id") or f"goal-{idx + 1}")
         title = str(g.get("title") or g.get("topic") or f"Goal {idx + 1}")
         topic = str(g.get("topic") or "").strip()
         goal_type = str(g.get("type") or "concept").lower()
-        importance = float(g.get("importance", 3))  # 1-5 scale
+        importance = float(g.get("importance", 3))
+
+        if topic:
+            if topic in seen_topics:
+                goal_conflicts.append(
+                    {
+                        "goal_ids": [seen_topics[topic], gid],
+                        "topic": topic,
+                        "issue": f"Duplicate or overlapping focus on '{topic}'.",
+                    }
+                )
+            seen_topics[topic] = gid
 
         gap_bonus = 0.0
         retention_bonus = 0.0
         prereq_penalty = 0.0
+        missing_prereqs: list[str] = []
         effort_minutes = g.get("estimated_minutes")
 
         if topic and topic in mastery:
@@ -250,11 +306,8 @@ def plan_multi_goal_journey(
         if topic and topic in high_risk:
             retention_bonus = 15.0
         if topic and topic in cg.nodes:
-            mastered_set = {
-                t for t, info in mastery.items()
-                if (info.get("observed", {}).get("accuracy_percent") or 0) >= 80.0
-            }
-            if cg.find_missing_prerequisites(topic, mastered_set):
+            missing_prereqs = cg.find_missing_prerequisites(topic, mastered_set)
+            if missing_prereqs:
                 prereq_penalty = 10.0
 
         req_res = {str(r).lower() for r in (g.get("required_resources") or [])}
@@ -262,16 +315,20 @@ def plan_multi_goal_journey(
         res_penalty = 0.0 if resource_available else 25.0
 
         priority_score = round(importance * 15.0 + gap_bonus + retention_bonus - prereq_penalty - res_penalty, 2)
+        goal_completed = bool(topic and topic in mastered_set and not missing_prereqs)
+
         scored_goals.append(
             {
-                "goal_id": g.get("goal_id") or f"goal-{idx + 1}",
+                "goal_id": gid,
                 "title": title,
                 "topic": topic or None,
                 "type": goal_type,
                 "student_importance": importance,
                 "priority_score": priority_score,
+                "missing_prerequisites": missing_prereqs,
                 "estimated_minutes": effort_minutes if isinstance(effort_minutes, (int, float)) else None,
                 "resource_available": resource_available,
+                "goal_completed": goal_completed,
                 "rationale": (
                     f"Importance={importance}, gap_bonus={gap_bonus}, "
                     f"retention_bonus={retention_bonus}, prereq_penalty={prereq_penalty}."
@@ -281,9 +338,37 @@ def plan_multi_goal_journey(
         )
 
     scored_goals.sort(key=lambda x: (-x["priority_score"], x["title"]))
+
+    # Workload-aware check ONLY when daily_study_minutes is explicitly provided
+    workload_summary = None
+    if isinstance(daily_study_minutes, int) and daily_study_minutes > 0:
+        scheduled: list[str] = []
+        deferred: list[str] = []
+        used = 0
+        for g in scored_goals:
+            est = g["estimated_minutes"] or 20
+            if used + est <= daily_study_minutes or not scheduled:
+                scheduled.append(g["goal_id"])
+                used += est
+            else:
+                deferred.append(g["goal_id"])
+        workload_summary = {
+            "daily_study_minutes": daily_study_minutes,
+            "scheduled_today": scheduled,
+            "deferred_for_later": deferred,
+            "estimated_total_minutes": used,
+        }
+
+    completed_count = sum(1 for g in scored_goals if g["goal_completed"])
     return {
         "status": "planned",
         "prioritized_goals": scored_goals,
+        "goal_conflicts": goal_conflicts,
+        "workload_summary": workload_summary,
+        "goal_completion_analysis": {
+            "completed_goals": completed_count,
+            "total_goals": len(scored_goals),
+        },
         "student_controllable": True,
         "irreversible_actions_taken": False,
     }

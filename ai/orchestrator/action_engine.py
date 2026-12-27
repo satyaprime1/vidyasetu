@@ -1,7 +1,8 @@
-"""Feature B — Next-Best-Learning-Action Engine for VidyaSetu Round 10."""
+"""Feature B — Optimised Next-Best-Learning-Action Engine for VidyaSetu Round 10."""
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from typing import Any
 
 from ai.cognitive_engine.concept_graph import ConceptGraph, build_class8_curriculum_graph
@@ -17,16 +18,48 @@ NEXT_BEST_ACTIONS: tuple[str, ...] = (
     "COMPLETE_VIRTUAL_EXPERIMENT",
     "CONTINUE_PROJECT",
     "COMPLETE_ORAL_ASSESSMENT",
+    "DEVELOP_COMPETENCY",
     "EXPLORE_ADVANCED_CONCEPT",
 )
+
+
+@dataclass(frozen=True)
+class DecisionPolicy:
+    """Configurable, transparent decision policy for Next-Best-Action selection."""
+
+    misconception_base_score: float = 92.0
+    prerequisite_gap_score: float = 84.0
+    active_recall_risk_score: float = 82.0
+    weak_topic_practice_score: float = 78.0
+    revision_risk_score: float = 76.0
+    goal_alignment_bonus: float = 10.0
+    outdated_evidence_penalty: float = 8.0
+    ineffective_outcome_penalty: float = 25.0
+    mastery_threshold_percent: float = 80.0
+    weak_threshold_percent: float = 60.0
+    tie_break_order: tuple[str, ...] = (
+        "CORRECT_MISCONCEPTION",
+        "REEXPLAIN_CONCEPT",
+        "COMPLETE_ACTIVE_RECALL",
+        "PRACTISE_WEAK_TOPIC",
+        "REVISE_PREVIOUS_TOPIC",
+        "STUDY_NEW_CONCEPT",
+        "COMPLETE_VIRTUAL_EXPERIMENT",
+        "ATTEMPT_MOCK_EXAM",
+        "CONTINUE_PROJECT",
+        "COMPLETE_ORAL_ASSESSMENT",
+        "DEVELOP_COMPETENCY",
+        "EXPLORE_ADVANCED_CONCEPT",
+    )
 
 
 def _effectiveness_penalty(
     action: str,
     topic: str | None,
     previous_outcomes: list[dict[str, Any]] | None,
+    penalty_amount: float,
 ) -> float:
-    """Penalize actions that were recently tried on the same topic and marked ineffective."""
+    """Penalize actions only when reliable prior outcome evidence shows they were ineffective."""
     if not previous_outcomes:
         return 0.0
     penalty = 0.0
@@ -34,8 +67,9 @@ def _effectiveness_penalty(
         if not isinstance(outcome, dict):
             continue
         if outcome.get("action") == action and (not topic or outcome.get("topic") == topic):
-            if outcome.get("classification") == "ineffective":
-                penalty += 25.0
+            cls = str(outcome.get("classification") or "").upper()
+            if cls in {"INEFFECTIVE", "NOT_EFFECTIVE"}:
+                penalty += penalty_amount
     return penalty
 
 
@@ -45,8 +79,11 @@ def score_candidate_actions(
     graph: ConceptGraph | None = None,
     available_lessons: list[dict[str, Any]] | None = None,
     previous_intervention_outcomes: list[dict[str, Any]] | None = None,
+    recent_actions: list[tuple[str, str | None]] | None = None,
+    policy: DecisionPolicy | None = None,
 ) -> list[dict[str, Any]]:
-    """Score all relevant candidate learning actions using transparent deterministic rules."""
+    """Score candidate learning actions using transparent, configurable rules."""
+    pol = policy or DecisionPolicy()
     cg = graph or build_class8_curriculum_graph()
     mastery = learner_state.get("topic_mastery", {})
     misconceptions = learner_state.get("identified_misconceptions", [])
@@ -56,6 +93,7 @@ def score_candidate_actions(
     preferences = learner_state.get("preferences", {})
     goals = learner_state.get("goals", [])
     completed_lessons = set(learner_state.get("completed_lessons", []))
+    outdated_topics = set(learner_state.get("data_quality", {}).get("outdated_topics", []))
 
     high_risk_topics = list(retention.get("high_risk_topics", []))
     readiness_report = exam_readiness.get("readiness_report", {})
@@ -65,18 +103,38 @@ def score_candidate_actions(
     goal_topics = {str(g.get("topic") or g.get("target") or "").strip() for g in goals if isinstance(g, dict)}
     goal_types = {str(g.get("type") or "").lower() for g in goals if isinstance(g, dict)}
     preferred_mode = str(preferences.get("preferred_format") or "").lower()
+    recent_set = set(recent_actions or [])
+
+    mastered_set = {
+        t for t, info in mastery.items()
+        if info.get("predicted", {}).get("longitudinal_state") == "mastered"
+        or (info.get("observed", {}).get("accuracy_percent") or 0) >= pol.mastery_threshold_percent
+    }
 
     candidates: list[dict[str, Any]] = []
 
     def _add(action: str, topic: str | None, base_score: float, reasons: list[str], evidence: list[str]) -> None:
+        # Avoid selecting actions with missing prerequisites (except diagnostic/remediation of prereqs themselves)
+        if topic and topic in cg.nodes and action in {"STUDY_NEW_CONCEPT", "EXPLORE_ADVANCED_CONCEPT"}:
+            missing = cg.find_missing_prerequisites(topic, mastered_set)
+            if missing:
+                return  # Gate blocked by missing prerequisites
+
         score = base_score
         if topic and topic in goal_topics:
-            score += 10.0
+            score += pol.goal_alignment_bonus
             reasons.append(f"Aligns with student goal '{topic}'.")
-        penalty = _effectiveness_penalty(action, topic, previous_intervention_outcomes)
+        if topic and topic in outdated_topics:
+            score -= pol.outdated_evidence_penalty
+            reasons.append(f"Evidence for '{topic}' is outdated; refresh recommended.")
+        if (action, topic) in recent_set:
+            score -= 12.0
+            reasons.append("Slightly deprioritized to avoid repeating an immediate prior action.")
+        penalty = _effectiveness_penalty(action, topic, previous_intervention_outcomes, pol.ineffective_outcome_penalty)
         if penalty > 0:
             score -= penalty
-            reasons.append("Adjusted down because prior similar intervention was ineffective.")
+            reasons.append("Adjusted down because prior similar intervention was not effective.")
+
         candidates.append(
             {
                 "action": action,
@@ -87,14 +145,14 @@ def score_candidate_actions(
             }
         )
 
-    # 1. Misconception correction (highest pedagogical priority when detected)
+    # 1. Misconception correction
     if misconceptions:
         first_misc = misconceptions[0]
         m_topic = first_misc.get("topic") or "Current Concept"
         _add(
             "CORRECT_MISCONCEPTION",
             m_topic,
-            92.0,
+            pol.misconception_base_score,
             [f"Active misconception detected in '{m_topic}'."],
             [f"misconception:{first_misc.get('id', 'detected')}"],
         )
@@ -105,28 +163,23 @@ def score_candidate_actions(
         _add(
             "COMPLETE_ACTIVE_RECALL",
             top_risk,
-            82.0,
+            pol.active_recall_risk_score,
             [f"High forgetting risk predicted for '{top_risk}'."],
             [f"forgetting_risk:high:{top_risk}"],
         )
         _add(
             "REVISE_PREVIOUS_TOPIC",
             top_risk,
-            76.0,
+            pol.revision_risk_score,
             [f"Spaced revision needed to stabilize retention for '{top_risk}'."],
             [f"retention_schedule:{top_risk}"],
         )
 
     # 3. Weak topics & prerequisites
-    mastered_set = {
-        t for t, info in mastery.items()
-        if info.get("predicted", {}).get("longitudinal_state") == "mastered"
-        or (info.get("observed", {}).get("accuracy_percent") or 0) >= 80.0
-    }
     weak_topics = [
         (t, info)
         for t, info in mastery.items()
-        if (info.get("observed", {}).get("accuracy_percent") is not None and info["observed"]["accuracy_percent"] < 60.0)
+        if (info.get("observed", {}).get("accuracy_percent") is not None and info["observed"]["accuracy_percent"] < pol.weak_threshold_percent)
         or info.get("predicted", {}).get("longitudinal_state") in {"needs_revision", "weak"}
     ]
     for topic, info in weak_topics[:3]:
@@ -137,7 +190,7 @@ def score_candidate_actions(
             _add(
                 "REEXPLAIN_CONCEPT",
                 prereq,
-                84.0,
+                pol.prerequisite_gap_score,
                 [f"Prerequisite '{prereq}' is not yet mastered before '{topic}'."],
                 [f"prerequisite_gap:{prereq}->{topic}"],
             )
@@ -145,15 +198,15 @@ def score_candidate_actions(
             _add(
                 "PRACTISE_WEAK_TOPIC",
                 topic,
-                78.0,
-                [f"Observed accuracy in '{topic}' is {acc}% (< 60%)."],
+                pol.weak_topic_practice_score,
+                [f"Observed accuracy in '{topic}' is {acc}% (< {pol.weak_threshold_percent}%)."],
                 [f"quiz_accuracy:{topic}={acc}%"],
             )
             if preferred_mode in {"visual", "audio", "multimodal"}:
                 _add(
                     "REEXPLAIN_CONCEPT",
                     topic,
-                    80.0,
+                    pol.weak_topic_practice_score + 2.0,
                     [f"Alternative {preferred_mode} explanation matches student preference for weak topic '{topic}'."],
                     [f"preference:{preferred_mode}", f"quiz_accuracy:{topic}={acc}%"],
                 )
@@ -162,7 +215,7 @@ def score_candidate_actions(
     if "exam" in goal_types or readiness_status in {"partially_ready", "ready", "needs_practice"}:
         exam_score = 74.0 if "exam" in goal_types else 64.0
         if readiness_status == "not_ready":
-            exam_score -= 15.0  # Prefer foundational revision before mock exam
+            exam_score -= 15.0
         _add(
             "ATTEMPT_MOCK_EXAM",
             next(iter(goal_topics), None),
@@ -171,7 +224,7 @@ def score_candidate_actions(
             [f"readiness_status:{readiness_status or 'unknown'}"],
         )
 
-    # 5. Virtual experiment (for Science/Physics/Math concepts or hands-on preference)
+    # 5. Virtual experiment
     if preferred_mode in {"interactive", "lab", "simulation"} or any(
         t in cg.nodes and cg.nodes[t].subject == "Science" for t in (goal_topics or mastery.keys())
     ):
@@ -195,10 +248,18 @@ def score_candidate_actions(
             [f"active_milestones:{len(project_progress.get('active_milestones', []))}"],
         )
 
-    # 7. Oral assessment for competency verification
+    # 7. Competency development & Oral assessment
     insufficient_comp = [
         c for c in competency_profiles if c.get("proficiency") in {"insufficient_evidence", "emerging"}
     ]
+    if insufficient_comp:
+        _add(
+            "DEVELOP_COMPETENCY",
+            next(iter(goal_topics), None),
+            63.0,
+            ["Competency profile shows emerging or insufficient evidence areas."],
+            [f"competency_gaps:{len(insufficient_comp)}"],
+        )
     if insufficient_comp or "oral" in preferred_mode:
         _add(
             "COMPLETE_ORAL_ASSESSMENT",
@@ -208,7 +269,7 @@ def score_candidate_actions(
             [f"competency_gaps:{len(insufficient_comp)}"],
         )
 
-    # 8. Study new concept (from available lessons or graph) or Explore advanced
+    # 8. Study new concept (respecting prerequisite gate)
     unstudied_lesson_topic = None
     for lesson in available_lessons or []:
         if isinstance(lesson, dict) and lesson.get("id") and lesson["id"] not in completed_lessons:
@@ -233,7 +294,8 @@ def score_candidate_actions(
             [f"mastered_count:{len(mastered_set)}"],
         )
 
-    candidates.sort(key=lambda c: (-c["score"], c["action"]))
+    tie_rank = {act: idx for idx, act in enumerate(pol.tie_break_order)}
+    candidates.sort(key=lambda c: (-c["score"], tie_rank.get(c["action"], 99), str(c.get("topic") or "")))
     return candidates
 
 
@@ -243,13 +305,30 @@ def select_next_best_action(
     graph: ConceptGraph | None = None,
     available_lessons: list[dict[str, Any]] | None = None,
     previous_intervention_outcomes: list[dict[str, Any]] | None = None,
+    recent_actions: list[tuple[str, str | None]] | None = None,
+    policy: DecisionPolicy | None = None,
+    require_evidence_when_empty: bool = False,
 ) -> dict[str, Any]:
-    """Select the single highest-scoring Next-Best-Learning-Action with alternatives."""
+    """Select the single highest-scoring Next-Best-Learning-Action with consistent tie-breaking."""
+    has_history = learner_state.get("data_quality", {}).get("has_sufficient_history", False)
+    if require_evidence_when_empty and not has_history and not learner_state.get("goals"):
+        return {
+            "selected_action": "INSUFFICIENT_EVIDENCE",
+            "target_topic": None,
+            "score": 0.0,
+            "reasons": ["No learner history or explicit learning goals provided."],
+            "supporting_evidence": [],
+            "alternatives": [],
+            "all_candidates": [],
+        }
+
     ranked = score_candidate_actions(
         learner_state,
         graph=graph,
         available_lessons=available_lessons,
         previous_intervention_outcomes=previous_intervention_outcomes,
+        recent_actions=recent_actions,
+        policy=policy,
     )
     best = ranked[0] if ranked else {
         "action": "STUDY_NEW_CONCEPT",

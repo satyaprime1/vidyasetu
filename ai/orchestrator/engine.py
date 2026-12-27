@@ -1,12 +1,14 @@
-"""Unified AI Learning Journey Orchestrator for VidyaSetu Round 10."""
+"""Optimised Unified AI Learning Journey Orchestrator for VidyaSetu Round 10."""
 
 from __future__ import annotations
 
+import time
+import uuid
 from datetime import datetime
 from typing import Any
 
 from ai.cognitive_engine.concept_graph import ConceptGraph, build_class8_curriculum_graph
-from ai.orchestrator.action_engine import select_next_best_action
+from ai.orchestrator.action_engine import DecisionPolicy, select_next_best_action
 from ai.orchestrator.conflict_resolver import build_decision_explanation, resolve_recommendation_conflicts
 from ai.orchestrator.intervention_intelligence import evaluate_intervention_effectiveness
 from ai.orchestrator.journey_memory import JourneyMemoryManager
@@ -27,11 +29,13 @@ class LearningJourneyOrchestrator:
         *,
         graph: ConceptGraph | None = None,
         memory: JourneyMemoryManager | None = None,
+        policy: DecisionPolicy | None = None,
     ) -> None:
         self.graph = graph or build_class8_curriculum_graph()
         self.state_engine = UnifiedLearnerStateEngine(graph=self.graph)
         self.router = IntelligentModuleRouter(graph=self.graph)
         self.memory = memory or JourneyMemoryManager()
+        self.policy = policy or DecisionPolicy()
 
     def orchestrate(
         self,
@@ -53,11 +57,16 @@ class LearningJourneyOrchestrator:
         cached_materials: dict[str, Any] | None = None,
         preferences: dict[str, Any] | None = None,
         engine_recommendations: list[dict[str, Any]] | None = None,
+        daily_study_minutes: int | None = None,
         reference_time: datetime | str | None = None,
         offline_mode: bool = True,
         execute_module: bool = True,
     ) -> dict[str, Any]:
-        """Run the complete Round 10 orchestration loop offline-first."""
+        """Run the complete Round 10 orchestration loop offline-first with tracing."""
+        t0 = time.perf_counter()
+        trace_id = f"orch-{uuid.uuid4().hex[:8]}"
+        lang = str((preferences or {}).get("language") or "en")
+
         learner_state = self.state_engine.build_state(
             student_id=student_id,
             goals=goals,
@@ -77,7 +86,6 @@ class LearningJourneyOrchestrator:
             offline_mode=offline_mode,
         )
 
-        # 1. Conflict resolution if multiple engines provided competing recommendations
         conflict_resolution = None
         if engine_recommendations:
             conflict_resolution = resolve_recommendation_conflicts(
@@ -86,12 +94,18 @@ class LearningJourneyOrchestrator:
                 graph=self.graph,
             )
 
-        # 2. Next-Best-Learning-Action selection
+        recent_actions = [
+            (r.get("action"), r.get("topic"))
+            for r in self.memory.past_recommendations[-2:]
+            if isinstance(r, dict) and r.get("action")
+        ]
         nba = select_next_best_action(
             learner_state,
             graph=self.graph,
             available_lessons=available_lessons,
             previous_intervention_outcomes=self.memory.intervention_outcomes,
+            recent_actions=recent_actions,
+            policy=self.policy,
         )
 
         selected_action = nba["selected_action"]
@@ -103,9 +117,7 @@ class LearningJourneyOrchestrator:
             if sel_rec and sel_rec.get("topic"):
                 target_topic = sel_rec["topic"]
 
-        # 3. Module routing (never calls online Gemini when offline_mode=True)
         lesson_ctx = (cached_materials or {}).get(target_topic or "", {})
-        module_result = None
         if execute_module:
             module_result = self.router.route_and_execute(
                 selected_action,
@@ -117,7 +129,7 @@ class LearningJourneyOrchestrator:
                     "lesson_id": lesson_ctx.get("lesson_id") if isinstance(lesson_ctx, dict) else None,
                 },
                 offline_mode=offline_mode,
-                language=str((preferences or {}).get("language") or "en"),
+                language=lang,
                 dedupe_key=student_id,
             )
         else:
@@ -128,8 +140,14 @@ class LearningJourneyOrchestrator:
                 offline_mode=offline_mode,
             )
 
-        # 4. Personal Learning Journey & Multi-Goal Plan
-        resumed = self.memory.resume_incomplete_journey(target_concept=target_topic)
+        goal_topic = (
+            str(goals[0].get("topic") or "").strip()
+            if goals and isinstance(goals[0], dict) and goals[0].get("topic")
+            else None
+        )
+        resumed = self.memory.resume_incomplete_journey(target_concept=target_topic) or (
+            self.memory.resume_incomplete_journey(target_concept=goal_topic) if goal_topic else None
+        ) or self.memory.resume_incomplete_journey()
         if resumed:
             journey = resumed["journey"]
         else:
@@ -142,24 +160,31 @@ class LearningJourneyOrchestrator:
                 objective=str(objective),
                 target_concept=target_topic or "Electric Current",
                 learner_state=learner_state,
+                student_goal=goals[0] if goals and isinstance(goals[0], dict) else None,
                 graph=self.graph,
                 router=self.router,
                 offline_mode=offline_mode,
             )
             self.memory.register_journey(journey)
 
-        multi_goal_plan = plan_multi_goal_journey(goals or [], learner_state, graph=self.graph)
+        multi_goal_plan = plan_multi_goal_journey(
+            goals or [],
+            learner_state,
+            graph=self.graph,
+            daily_study_minutes=daily_study_minutes,
+        )
 
-        # 5. Transparent Decision Explanation
         alt = nba["alternatives"][0] if nba.get("alternatives") else None
         explanation = build_decision_explanation(
             selected_action=selected_action,
             related_concept=target_topic,
             reasons=nba["reasons"],
             supporting_evidence=nba["supporting_evidence"],
+            evidence_timestamps=learner_state["data_quality"]["evidence_timestamps"],
             expected_outcome=f"Strengthen understanding and mastery of {target_topic or 'target concept'}.",
             confidence=min(0.95, max(0.3, nba["score"] / 100.0)),
             alternative_action=alt,
+            language=lang,
         )
         self.memory.record_recommendation({"action": selected_action, "topic": target_topic})
 
@@ -169,12 +194,15 @@ class LearningJourneyOrchestrator:
             if offline_mode
             else []
         )
+        latency_ms = round((time.perf_counter() - t0) * 1000.0, 3)
 
         return {
+            "trace_id": trace_id,
             "student_id": student_id,
             "offline_mode": offline_mode,
             "gemini_called": False,
             "decision_origin": "local_deterministic_orchestrator" if offline_mode else "hybrid_orchestrator",
+            "latency_ms": latency_ms,
             "unavailable_modules": unavailable_modules,
             "queued_outcomes": queued_outcomes,
             "learner_state": learner_state,
@@ -194,6 +222,7 @@ class LearningJourneyOrchestrator:
         topic: str,
         selected_intervention: str,
         activity_completed: bool,
+        selected_module: str | None = None,
         initial_assessment: dict[str, Any] | None = None,
         subsequent_assessment: dict[str, Any] | None = None,
         retention_outcome: dict[str, Any] | None = None,
@@ -204,20 +233,22 @@ class LearningJourneyOrchestrator:
             topic=topic,
             selected_intervention=selected_intervention,
             activity_completed=activity_completed,
+            selected_module=selected_module,
             initial_assessment=initial_assessment,
             subsequent_assessment=subsequent_assessment,
             retention_outcome=retention_outcome,
             remaining_gaps=remaining_gaps,
         )
-        self.memory.record_intervention_outcome(
-            {"action": selected_intervention, "topic": topic, "classification": effectiveness["classification"]}
-        )
+        if effectiveness.get("reliable_for_policy_update"):
+            self.memory.record_intervention_outcome(
+                {"action": selected_intervention, "topic": topic, "classification": effectiveness["classification"]}
+            )
         sub_pct = effectiveness.get("subsequent_percent")
         adapted_journey = (
             adapt_learning_journey(
                 journey,
                 latest_score_percent=float(sub_pct),
-                struggling=(effectiveness["classification"] == "ineffective"),
+                struggling=(effectiveness["classification"] in {"NOT_EFFECTIVE", "PARTIALLY_EFFECTIVE"}),
             )
             if isinstance(sub_pct, (int, float))
             else journey

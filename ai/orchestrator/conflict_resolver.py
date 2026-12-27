@@ -1,4 +1,4 @@
-"""Features G & J — Conflict Resolution & AI Decision Transparency for Round 10."""
+"""Features G & J — Optimised Conflict Resolution & AI Decision Transparency."""
 
 from __future__ import annotations
 
@@ -41,7 +41,6 @@ def resolve_recommendation_conflicts(
     if priorities:
         prio.update(priorities)
 
-    # Check if all recommendations report insufficient evidence
     sufficient_recs = [
         r for r in recommendations
         if not r.get("insufficient_evidence") and len(r.get("evidence", [])) >= min_evidence_count
@@ -61,7 +60,6 @@ def resolve_recommendation_conflicts(
             "alternative_recommendations": recommendations,
         }
 
-    # Detect conflicts (different actions or different target topics across engines)
     distinct_actions = {r.get("action") for r in sufficient_recs}
     distinct_topics = {r.get("topic") for r in sufficient_recs if r.get("topic")}
     conflicts_detected: list[dict[str, Any]] = []
@@ -86,7 +84,6 @@ def resolve_recommendation_conflicts(
         base_prio = float(prio.get(eng, 40))
         conf = float(rec.get("confidence", 0.5))
         topic = rec.get("topic")
-        # Prerequisite boost: if target topic has unmet prerequisites, penalize advancing before prereqs
         prereq_penalty = 0.0
         if topic and topic in cg.nodes and rec.get("action") in {"ATTEMPT_MOCK_EXAM", "EXPLORE_ADVANCED_CONCEPT"}:
             missing = cg.find_missing_prerequisites(topic, mastered_set)
@@ -118,11 +115,13 @@ def build_decision_explanation(
     related_concept: str | None,
     reasons: list[str],
     supporting_evidence: list[str],
+    evidence_timestamps: dict[str, str | None] | None = None,
     expected_outcome: str,
     confidence: float,
     alternative_action: dict[str, Any] | None = None,
+    language: str = "en",
 ) -> dict[str, Any]:
-    """Build a transparent, evidence-grounded explanation without fabricated claims."""
+    """Build a concise, evidence-grounded student-facing explanation without internal leakage."""
     bounded_conf = round(max(0.0, min(1.0, float(confidence))), 2)
     uncertainty = (
         "high_uncertainty"
@@ -130,11 +129,24 @@ def build_decision_explanation(
         else ("moderate_uncertainty" if bounded_conf < 0.75 else "low_uncertainty")
     )
 
+    concise_reason = " ".join(reasons) if reasons else "Insufficient evidence for detailed rationale."
+    if language.lower() == "te":
+        student_summary = f"సూచించిన అభ్యాస చర్య: {selected_action} ({related_concept or 'ప్రధాన అంశం'}). కారణం: {concise_reason}"
+    else:
+        student_summary = f"Recommended: {selected_action} on {related_concept or 'core concept'}. {concise_reason}"
+
+    relevant_ts = None
+    if evidence_timestamps and related_concept and related_concept in evidence_timestamps:
+        relevant_ts = evidence_timestamps[related_concept]
+
     return {
         "selected_action": selected_action,
+        "related_concepts": [related_concept] if related_concept else [],
         "related_concept": related_concept,
-        "reason": " ".join(reasons) if reasons else "Insufficient evidence for detailed rationale.",
+        "reason": concise_reason,
+        "student_summary": student_summary,
         "supporting_evidence": list(supporting_evidence),
+        "evidence_timestamp": relevant_ts,
         "expected_outcome": expected_outcome,
         "confidence": bounded_conf,
         "uncertainty": uncertainty,

@@ -1,7 +1,9 @@
-"""Feature A — Unified Learner State Engine for VidyaSetu Round 10."""
+"""Feature A — Optimised Unified Learner State Engine for VidyaSetu Round 10."""
 
 from __future__ import annotations
 
+import hashlib
+import json
 from datetime import datetime, timezone
 from typing import Any
 
@@ -26,6 +28,25 @@ def _parse_iso_dt(value: Any) -> datetime | None:
         return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
     except ValueError:
         return None
+
+
+def _dedupe_exact_records(records: list[dict[str, Any]] | None) -> tuple[list[dict[str, Any]], int]:
+    """Prevent duplicate evidence records (e.g., repeated quiz/revision payloads)."""
+    if not records:
+        return [], 0
+    seen: set[str] = set()
+    unique: list[dict[str, Any]] = []
+    removed = 0
+    for rec in records:
+        if not isinstance(rec, dict):
+            continue
+        sig = json.dumps(rec, sort_keys=True, default=str)
+        if sig in seen:
+            removed += 1
+            continue
+        seen.add(sig)
+        unique.append(rec)
+    return unique, removed
 
 
 def _dedupe_latest_observations(
@@ -54,7 +75,6 @@ def _dedupe_latest_observations(
             continue
 
         prev_ts, prev_idx, prev_rec = prev
-        # Detect conflicting status/score updates for the same key
         if prev_rec.get("status") != rec.get("status") or prev_rec.get("score") != rec.get("score"):
             conflicts.append(
                 {
@@ -91,6 +111,12 @@ class UnifiedLearnerStateEngine:
         self.exam_engine = exam_engine or ExamReadinessEngine(graph=self.graph)
         self.project_engine = project_engine or ProjectMentorEngine(graph=self.graph)
         self.passport_engine = passport_engine or CompetencyPassportEngine()
+        # Student-isolated state cache to avoid unnecessary repeated aggregation
+        self._state_cache: dict[tuple[str, str], dict[str, Any]] = {}
+
+    def _fingerprint(self, payload: dict[str, Any]) -> str:
+        raw = json.dumps(payload, sort_keys=True, default=str).encode("utf-8")
+        return hashlib.sha256(raw).hexdigest()[:16]
 
     def build_state(
         self,
@@ -112,15 +138,44 @@ class UnifiedLearnerStateEngine:
         reference_time: datetime | str | None = None,
         stale_after_days: int = DEFAULT_STALE_DAYS,
         offline_mode: bool = True,
+        use_cache: bool = True,
     ) -> dict[str, Any]:
         """Build a consistent, evidence-grounded learner state representation."""
         ref_dt = _parse_iso_dt(reference_time) or datetime.now(timezone.utc)
+        cache_key = (
+            student_id,
+            self._fingerprint(
+                {
+                    "goals": goals,
+                    "progress_records": progress_records,
+                    "quiz_attempts": quiz_attempts,
+                    "revision_history": revision_history,
+                    "mock_exam_history": mock_exam_history,
+                    "confidence_records": confidence_records,
+                    "project_milestones": project_milestones,
+                    "lab_results": lab_results,
+                    "what_if_results": what_if_results,
+                    "oral_viva_summaries": oral_viva_summaries,
+                    "teach_back_results": teach_back_results,
+                    "student_text": student_text,
+                    "preferences": preferences,
+                    "ref": ref_dt.date().isoformat() if reference_time is None else ref_dt.isoformat(),
+                    "stale_after_days": stale_after_days,
+                    "offline_mode": offline_mode,
+                }
+            ),
+        )
+        if use_cache and cache_key in self._state_cache:
+            cached = dict(self._state_cache[cache_key])
+            cached["state_cache_hit"] = True
+            return cached
+
         prefs = dict(preferences or {})
         preferred_language = str(prefs.get("language") or "en")
 
         deduped_progress, progress_conflicts = _dedupe_latest_observations(progress_records, "lesson_id")
-        valid_attempts = [a for a in (quiz_attempts or []) if isinstance(a, dict)]
-        valid_revisions = [r for r in (revision_history or []) if isinstance(r, dict)]
+        valid_attempts, dup_attempts_removed = _dedupe_exact_records(quiz_attempts)
+        valid_revisions, dup_revisions_removed = _dedupe_exact_records(revision_history)
 
         retention = self.retention_engine.run(
             quiz_attempts=valid_attempts,
@@ -176,7 +231,6 @@ class UnifiedLearnerStateEngine:
         insufficient_evidence_topics: list[str] = []
         outdated_topics: list[str] = []
 
-        # Observed timestamps and raw accuracy per topic from attempts/revisions
         latest_topic_ts: dict[str, datetime] = {}
         observed_scores: dict[str, list[float]] = {}
         for rec in valid_attempts + valid_revisions:
@@ -233,11 +287,23 @@ class UnifiedLearnerStateEngine:
             if isinstance(m, dict) and str(m.get("status") or "").lower() != "completed"
         ]
 
-        return {
+        has_history = len(valid_attempts) > 0 or len(deduped_progress) > 0
+        high_risk = retention["retention_predictions"].get("summary", {}).get("high_risk_topics", [])
+        state_summary = (
+            f"Topics tracked: {len(topic_mastery)}, Completed lessons: {len(base_profile.get('completed_lessons', []))}, "
+            f"Misconceptions: {len(misconceptions)}, High forgetting-risk topics: {len(high_risk)}, "
+            f"Outdated topics: {len(set(outdated_topics))}."
+            if has_history
+            else "No prior quiz or lesson progress recorded yet (cold start)."
+        )
+
+        result = {
             "student_id": student_id,
             "generated_at": ref_dt.isoformat(),
             "offline_mode": offline_mode,
             "gemini_called": False,
+            "state_cache_hit": False,
+            "state_summary": state_summary,
             "goals": [g for g in (goals or []) if isinstance(g, dict)],
             "completed_lessons": list(base_profile.get("completed_lessons", [])),
             "incomplete_lessons": list(base_profile.get("incomplete_lessons", [])),
@@ -245,7 +311,7 @@ class UnifiedLearnerStateEngine:
             "identified_misconceptions": misconceptions,
             "retention_estimates": {
                 "predictions": retention["retention_predictions"].get("predictions", []),
-                "high_risk_topics": retention["retention_predictions"].get("summary", {}).get("high_risk_topics", []),
+                "high_risk_topics": high_risk,
                 "revision_schedule": retention.get("revision_schedule", {}),
                 "learning_priorities": retention.get("learning_priorities", {}),
             },
@@ -275,12 +341,15 @@ class UnifiedLearnerStateEngine:
                 "insufficient_evidence_topics": sorted(set(insufficient_evidence_topics)),
                 "outdated_topics": sorted(set(outdated_topics)),
                 "conflicts_resolved": progress_conflicts,
-                "has_sufficient_history": len(valid_attempts) > 0 or len(deduped_progress) > 0,
+                "duplicate_records_removed": dup_attempts_removed + dup_revisions_removed,
+                "has_sufficient_history": has_history,
             },
-            # Preserve underlying engine summaries for downstream router reuse
             "_engine_cache": {
                 "retention": retention,
                 "exam": exam,
                 "passport": passport,
             },
         }
+        if use_cache:
+            self._state_cache[cache_key] = result
+        return result

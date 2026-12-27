@@ -1,0 +1,95 @@
+"""Phase 14 — Repeatable Evaluation & Benchmarking for Round 10 Orchestrator."""
+
+from __future__ import annotations
+
+import time
+from typing import Any
+
+from ai.orchestrator.engine import LearningJourneyOrchestrator
+
+
+def run_orchestrator_benchmark() -> dict[str, Any]:
+    """Evaluate Round 10 orchestrator vs a static baseline on synthetic student scenarios."""
+    scenarios: list[dict[str, Any]] = [
+        {
+            "label": "synthetic_misconception_student",
+            "expected_action": "CORRECT_MISCONCEPTION",
+            "kwargs": {
+                "student_id": "syn-1",
+                "quiz_attempts": [{"topic": "Force and Pressure", "score": 2, "total_questions": 5}],
+                "student_text": "pressure = force * area",
+            },
+        },
+        {
+            "label": "synthetic_prerequisite_gap_student",
+            "expected_action": "REEXPLAIN_CONCEPT",
+            "kwargs": {
+                "student_id": "syn-2",
+                "quiz_attempts": [
+                    {"topic": "Electric Current", "score": 1, "total_questions": 5},
+                    {"topic": "Electric Current", "score": 1, "total_questions": 5},
+                ],
+            },
+        },
+        {
+            "label": "synthetic_cold_start_student",
+            "expected_action": "STUDY_NEW_CONCEPT",
+            "kwargs": {
+                "student_id": "syn-3",
+                "goals": [{"goal_id": "g1", "title": "Start Electricity", "topic": "Electric Charge", "importance": 5}],
+            },
+        },
+        {
+            "label": "synthetic_mastered_student",
+            "expected_action": "EXPLORE_ADVANCED_CONCEPT",
+            "kwargs": {
+                "student_id": "syn-4",
+                "quiz_attempts": [
+                    {"topic": "Electric Charge", "score": 5, "total_questions": 5},
+                    {"topic": "Electric Charge", "score": 5, "total_questions": 5},
+                ],
+            },
+        },
+    ]
+
+    orch = LearningJourneyOrchestrator()
+    t0 = time.perf_counter()
+    results: list[dict[str, Any]] = []
+    hits = 0
+    baseline_hits = 0  # Static baseline always recommends STUDY_NEW_CONCEPT
+
+    for sc in scenarios:
+        out = orch.orchestrate(**sc["kwargs"], offline_mode=True)
+        actual = out["next_best_action"]["selected_action"]
+        matched = actual == sc["expected_action"]
+        if matched:
+            hits += 1
+        if sc["expected_action"] == "STUDY_NEW_CONCEPT":
+            baseline_hits += 1
+        results.append(
+            {
+                "scenario": sc["label"],
+                "expected_action": sc["expected_action"],
+                "actual_action": actual,
+                "matched": matched,
+                "latency_ms": out["latency_ms"],
+                "gemini_called": out["gemini_called"],
+            }
+        )
+
+    # Measure state cache hit latency on repeat call
+    t_cache0 = time.perf_counter()
+    cached_out = orch.orchestrate(**scenarios[0]["kwargs"], offline_mode=True)
+    cache_ms = round((time.perf_counter() - t_cache0) * 1000.0, 3)
+
+    total_ms = round((time.perf_counter() - t0) * 1000.0, 3)
+    return {
+        "scenario_count": len(scenarios),
+        "orchestrator_accuracy": round(hits / len(scenarios), 2),
+        "static_baseline_accuracy": round(baseline_hits / len(scenarios), 2),
+        "total_latency_ms": total_ms,
+        "repeat_state_cache_hit": cached_out["learner_state"]["state_cache_hit"],
+        "repeat_call_latency_ms": cache_ms,
+        "gemini_calls": 0,
+        "results": results,
+    }
