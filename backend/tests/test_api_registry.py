@@ -134,6 +134,9 @@ class TestAPIRegistry(unittest.TestCase):
             "/api/v1/multimodal/packages/{package_id}/manifest",
             "/api/v1/multimodal/sync/updates",
             "/api/v1/students/{student_id}/multimodal-activities",
+            "/api/v1/multimodal/packages/{package_code}/compare",
+            "/api/v1/multimodal/packages/{package_id}/manifest/verify",
+            "/api/v1/multimodal/health",
         }
         self.assertEqual(set(routes.keys()), expected_paths)
 

@@ -230,6 +230,38 @@ class TestMultimodalStudio(unittest.TestCase):
         self.assertEqual(act_list.status_code, 200)
         self.assertEqual(act_list.get_json()["pagination"]["total_records"], 1)
 
+        # 7. Version comparison, manifest checksum verify, and multimodal health diagnostics
+        cmp_res = self.client.get(
+            "/api/v1/multimodal/packages/PKG-SCI-1/compare?from_version=1&to_version=2",
+            headers=self.stu1_headers,
+        )
+        self.assertEqual(cmp_res.status_code, 200)
+        self.assertIn("simplified_notes", cmp_res.get_json()["comparison"]["changed_fields"])
+
+        verify_ok = self.client.post(
+            f"/api/v1/multimodal/packages/{pkg_id}/manifest/verify",
+            json={"manifest_checksum": m_body["manifest_checksum"]},
+            headers=self.stu1_headers,
+        )
+        self.assertEqual(verify_ok.status_code, 200)
+        self.assertTrue(verify_ok.get_json()["checksum_valid"])
+
+        verify_bad = self.client.post(
+            f"/api/v1/multimodal/packages/{pkg_id}/manifest/verify",
+            json={"manifest_checksum": "0" * 64},
+            headers=self.stu1_headers,
+        )
+        self.assertEqual(verify_bad.status_code, 200)
+        self.assertFalse(verify_bad.get_json()["checksum_valid"])
+
+        self.assertEqual(
+            self.client.get("/api/v1/multimodal/health", headers=self.stu1_headers).status_code,
+            403,
+        )
+        health = self.client.get("/api/v1/multimodal/health", headers=self.admin_headers)
+        self.assertEqual(health.status_code, 200)
+        self.assertEqual(health.get_json()["multimodal_health"]["total_packages"], 2)
+
 
 if __name__ == "__main__":
     unittest.main()
