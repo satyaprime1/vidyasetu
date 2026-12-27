@@ -527,3 +527,11 @@ See `docs/round4/backup_lifecycle.md`, `docs/round4/disaster_recovery.md`, and `
 - `POST /api/students/me/import` — Transactional import scoped to the authenticated student (`409` on duplicate package).
 
 See `docs/round4/authentication_architecture.md` and `docs/round4/security_and_access_control.md` for full token lifecycle, CLI provisioning (`flask auth-create-enrollment`), and production rules.
+
+---
+
+## 16. Executable OpenAPI 3.1 Contract & Compatibility Guard (Round 5)
+- Machine-readable contract: `docs/round5/backend/openapi.json` (baseline: `docs/round5/backend/openapi.baseline.json`).
+- Standardized error payload includes `status: "error"`, `error_code`, `message`, and `request_id`.
+- CLI verification: `flask api-contract-check` and `flask api-contract-report`.
+- Consumer & AI integration guides: `docs/round5/backend/frontend_contract.md` and `docs/round5/backend/ai_contract.md`.

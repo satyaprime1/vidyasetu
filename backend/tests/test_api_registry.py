@@ -1,0 +1,67 @@
+import os
+import tempfile
+import unittest
+
+from app import create_app
+from config import Config
+from services.api_contract_service import (
+    clear_openapi_cache,
+    extract_flask_routes,
+    load_openapi_spec,
+)
+
+
+class TestAPIRegistry(unittest.TestCase):
+    def setUp(self):
+        clear_openapi_cache()
+        self.tmpdir = tempfile.TemporaryDirectory()
+        self.db_path = os.path.join(self.tmpdir.name, "registry.db")
+
+        class TestCfg(Config):
+            DATABASE_PATH = self.db_path
+            TESTING = True
+
+        self.app = create_app(TestCfg)
+
+    def tearDown(self):
+        clear_openapi_cache()
+        self.tmpdir.cleanup()
+
+    def test_all_expected_blueprints_and_openapi_cache_work(self):
+        routes = extract_flask_routes(self.app)
+        expected_paths = {
+            "/api/health",
+            "/api/auth/enroll",
+            "/api/auth/login",
+            "/api/auth/refresh",
+            "/api/auth/logout",
+            "/api/auth/me",
+            "/api/lessons",
+            "/api/lessons/{lesson_id}",
+            "/api/progress",
+            "/api/progress/{student_id}",
+            "/api/quiz/generate",
+            "/api/quiz/submit",
+            "/api/quiz/attempts",
+            "/api/recommendations",
+            "/api/insights",
+            "/api/notes",
+            "/api/notes/{note_id}",
+            "/api/sync",
+            "/api/sync/events/{event_id}",
+            "/api/sync/lessons/manifest",
+            "/api/sync/lessons/changes",
+            "/api/assistant",
+            "/api/students/me/export",
+            "/api/students/me/import/preview",
+            "/api/students/me/import",
+        }
+        self.assertEqual(set(routes.keys()), expected_paths)
+
+        spec_1 = load_openapi_spec(use_cache=True)
+        spec_2 = load_openapi_spec(use_cache=True)
+        self.assertIs(spec_1, spec_2)
+
+
+if __name__ == "__main__":
+    unittest.main()

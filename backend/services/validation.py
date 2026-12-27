@@ -4,9 +4,35 @@ from datetime import datetime
 from flask import g, has_request_context, jsonify, request
 
 
-def error_response(message, status_code, details=None):
-    """Build a consistent JSON error response including request_id when available."""
-    payload = {"status": "error", "message": message}
+DEFAULT_ERROR_CODES = {
+    400: "bad_request",
+    401: "unauthorized",
+    403: "forbidden",
+    404: "not_found",
+    405: "method_not_allowed",
+    409: "conflict",
+    413: "payload_too_large",
+    429: "rate_limited",
+    500: "internal_error",
+    502: "bad_gateway",
+    503: "service_unavailable",
+    504: "gateway_timeout",
+}
+
+
+def error_response(message, status_code, details=None, error_code=None):
+    """Build a consistent JSON error response including error_code and request_id."""
+    resolved_code = error_code
+    if not resolved_code and isinstance(details, dict) and isinstance(details.get("code"), str):
+        resolved_code = details["code"]
+    if not resolved_code:
+        resolved_code = DEFAULT_ERROR_CODES.get(status_code, "error")
+
+    payload = {
+        "status": "error",
+        "error_code": resolved_code,
+        "message": message,
+    }
     if has_request_context() and getattr(g, "request_id", None):
         payload["request_id"] = g.request_id
     if details is not None:

@@ -95,6 +95,11 @@ Run `python benchmark_sync.py` (measures `time.perf_counter()`, SQLite trace ope
 | 500 events | 3325.01 ms | 137.52 ms | 3001 | 1008 | 65.13 ms | 18.39 ms | 6 |
 | 1000 events | 6543.86 ms | 222.82 ms | 6001 | 2009 | 144.41 ms | 26.74 ms | 7 |
 
+- **API Integration Guardian 5.0 (`services/api_contract_service.py`, `services/api_compatibility.py`, `cli/contract_cli.py`, `docs/round5/backend/openapi.json`)**:
+  - Machine-readable OpenAPI 3.1.0 contract covering all 25 paths / 29 HTTP operations, with mtime-cached parsing and `$ref` validation.
+  - Detects route/method/parameter drift and semantic breaking changes against `docs/round5/backend/openapi.baseline.json`.
+  - Protected CLI commands `flask api-contract-check` and `flask api-contract-report`, enforced in CI via `.github/workflows/backend-contract-check.yml`.
+
 - **Student Identity, Authentication & Authorization Engine (`services/auth_service.py`, `services/token_service.py`, `services/authorization.py`, `services/auth_audit.py`, `routes/auth.py`, `routes/students.py`, `cli/auth_cli.py`)**:
   - One-time, expiring enrollment tokens (`flask auth-create-enrollment`), normalized usernames, Werkzeug PBKDF2-SHA256 password hashing, and temporary lockout + rate-limited login.
   - Cryptographically random Bearer access/refresh tokens stored strictly as SHA-256 hashes in `auth_sessions`, with atomic refresh-token rotation and token-family replay revocation.

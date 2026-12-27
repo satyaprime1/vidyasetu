@@ -26,21 +26,25 @@ def health_check():
         )
     except sqlite3.Error:
         current_app.logger.error("Database health check encountered SQLite error")
-        return (
-            jsonify(
-                {
-                    "status": "error",
-                    "message": "Database connectivity check failed",
-                }
-            ),
+        return error_response(
+            "Database connectivity check failed",
             503,
+            error_code="database_unavailable",
         )
 
     if not healthy:
-        payload = {"status": "error", "message": "Database readiness check failed"}
+        details = {"checks": checks} if include_details else None
+        resp, code = error_response(
+            "Database readiness check failed",
+            503,
+            details=details,
+            error_code="database_not_ready",
+        )
         if include_details:
-            payload["checks"] = checks
-        return jsonify(payload), 503
+            body = resp.get_json()
+            body["checks"] = checks
+            return jsonify(body), code
+        return resp, code
 
     payload = {
         "status": "success",
