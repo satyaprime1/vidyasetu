@@ -309,6 +309,54 @@ SCHEMA_STATEMENTS = [
     CREATE INDEX IF NOT EXISTS idx_student_data_import_records_import
         ON student_data_import_records (import_id, source_table);
     """,
+    """
+    CREATE TABLE IF NOT EXISTS managed_backups (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        backup_id TEXT NOT NULL UNIQUE,
+        file_name TEXT NOT NULL UNIQUE,
+        file_path TEXT NOT NULL,
+        file_size_bytes INTEGER NOT NULL DEFAULT 0,
+        checksum_sha256 TEXT NOT NULL,
+        schema_version TEXT NOT NULL,
+        status TEXT NOT NULL CHECK (status IN ('creating', 'verified', 'corrupted', 'missing', 'restoring', 'deleted')),
+        created_at TEXT NOT NULL,
+        verified_at TEXT,
+        deleted_at TEXT
+    );
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS idx_managed_backups_status_created
+        ON managed_backups (status, created_at DESC, id DESC);
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS backup_retention_log (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        retention_run_id TEXT NOT NULL,
+        backup_id TEXT NOT NULL,
+        action TEXT NOT NULL CHECK (action IN ('dry_run_delete', 'deleted', 'skipped_last_valid', 'skipped_restoring', 'missing_file')),
+        reason TEXT NOT NULL,
+        executed_at TEXT NOT NULL
+    );
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS idx_backup_retention_log_run
+        ON backup_retention_log (retention_run_id, id ASC);
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS disaster_restore_log (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        restore_id TEXT NOT NULL UNIQUE,
+        backup_id TEXT NOT NULL,
+        pre_restore_backup_id TEXT,
+        status TEXT NOT NULL CHECK (status IN ('verified_ok', 'verification_failed', 'restored', 'failed_rolled_back')),
+        details TEXT,
+        executed_at TEXT NOT NULL
+    );
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS idx_disaster_restore_log_backup
+        ON disaster_restore_log (backup_id, executed_at DESC, id DESC);
+    """,
 ]
 
 ADDITIVE_COLUMN_MIGRATIONS = [

@@ -73,6 +73,15 @@ class Config:
     MAX_PORTABILITY_EXPORT_BYTES = int(
         os.environ.get("MAX_PORTABILITY_EXPORT_BYTES", str(10 * 1024 * 1024))
     )
+    MANAGED_BACKUP_DIR = os.environ.get(
+        "MANAGED_BACKUP_DIR", str(BASE_DIR / "backups")
+    )
+    BACKUP_RETENTION_MAX_COUNT = int(
+        os.environ.get("BACKUP_RETENTION_MAX_COUNT", "10")
+    )
+    BACKUP_RETENTION_MAX_AGE_DAYS = int(
+        os.environ.get("BACKUP_RETENTION_MAX_AGE_DAYS", "30")
+    )
     CORS_ORIGINS = [
         origin.strip()
         for origin in os.environ.get(

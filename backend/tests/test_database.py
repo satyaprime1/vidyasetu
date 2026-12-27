@@ -24,6 +24,9 @@ class TestDatabaseInitialization(unittest.TestCase):
         "recovery_audit_log",
         "student_data_imports",
         "student_data_import_records",
+        "managed_backups",
+        "backup_retention_log",
+        "disaster_restore_log",
     }
 
     def setUp(self):

@@ -95,6 +95,12 @@ Run `python benchmark_sync.py` (measures `time.perf_counter()`, SQLite trace ope
 | 500 events | 3325.01 ms | 137.52 ms | 3001 | 1008 | 65.13 ms | 18.39 ms | 6 |
 | 1000 events | 6543.86 ms | 222.82 ms | 6001 | 2009 | 144.41 ms | 26.74 ms | 7 |
 
+- **Managed SQLite Backup Lifecycle & Disaster Recovery (`services/managed_backup_service.py`, `services/disaster_recovery_service.py`, `cli/disaster_recovery_cli.py`)**:
+  - Creates consistent SQLite hot backups (`sqlite3.Connection.backup()`) into `MANAGED_BACKUP_DIR` under thread locking with SHA-256 checksums, `PRAGMA integrity_check(1)`, and metadata in `managed_backups`.
+  - Enforces configurable retention (`BACKUP_RETENTION_MAX_COUNT`, `BACKUP_RETENTION_MAX_AGE_DAYS`) with dry-run preview, last-valid-backup protection, active-restore protection, and audit logging in `backup_retention_log`.
+  - Verifies restore readiness (`verify_restore_readiness`), creates pre-restore snapshots, performs atomic confirmation-gated restores (`execute_disaster_restore`), and logs outcomes in `disaster_restore_log`.
+  - Protected Flask CLI commands: `flask backup-create`, `flask backup-list`, `flask backup-verify`, `flask backup-retention`, `flask backup-restore-check`, `flask db-backup-restore`.
+
 - **Cross-Device Student Data Portability (`services/student_data_export.py`, `services/student_data_import.py`, `cli/student_data_cli.py`)**:
   - Exports student-isolated learning records using natural keys (`lesson_code`, `sync_event_id`, `event_id`, `question_text`) so packages migrate across installations with differing auto-increment primary keys.
   - Excludes `correct_option` answer keys and enforces `MAX_PORTABILITY_EXPORT_BYTES` (10 MB default).

@@ -489,3 +489,18 @@ See `docs/round4/student_data_portability.md` for package format, deterministic 
   }
 }
 ```
+
+---
+
+## 14. Managed SQLite Backup Lifecycle & Disaster Recovery (Protected Flask CLI — Round 4.2)
+Whole-database SQLite backup, retention, and disaster-recovery operations are restricted to protected Flask CLI commands (`cli/disaster_recovery_cli.py`) and are **not exposed as public HTTP endpoints**.
+
+Protected Flask CLI commands:
+- `flask backup-create`
+- `flask backup-list [--include-deleted]`
+- `flask backup-verify --backup-id <id>`
+- `flask backup-retention [--dry-run | --apply] [--max-count N] [--max-age-days N]`
+- `flask backup-restore-check --backup-id <id>`
+- `flask db-backup-restore --backup-id <id> --confirm`
+
+See `docs/round4/backup_lifecycle.md`, `docs/round4/disaster_recovery.md`, and `docs/round4/backup_benchmarks.md` for table schemas (`managed_backups`, `backup_retention_log`, `disaster_restore_log`), safety guarantees, and benchmark results.
