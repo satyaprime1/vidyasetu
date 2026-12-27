@@ -103,6 +103,28 @@ _SAFE_PROJECT_CATALOG: tuple[dict[str, Any], ...] = (
 )
 
 
+_UNSAFE_PATTERNS = ("220v", "230v", "110v", "wall socket", "mains", "ac power", "high voltage")
+
+
+def validate_project_safety(project: dict[str, Any]) -> dict[str, Any]:
+    """Reject hazardous or mains-voltage project specifications."""
+    text = " ".join([
+        str(project.get("title") or ""),
+        str(project.get("objective") or ""),
+        " ".join(str(c) for c in project.get("required_components", [])),
+    ]).lower()
+    flagged = [pat for pat in _UNSAFE_PATTERNS if pat in text]
+    return {
+        "safe": len(flagged) == 0,
+        "flagged_hazards": flagged,
+        "reason": (
+            f"Unsafe high-voltage/mains pattern detected: {', '.join(flagged)}."
+            if flagged
+            else "Low-voltage / classroom-safe."
+        ),
+    }
+
+
 def map_concepts_to_projects(
     *,
     concepts: list[str] | None = None,

@@ -86,11 +86,18 @@ def verify_milestone_completion(
         max_marks=2.0,
     )
     passed = float(eval_res.get("concept_coverage") or 0.0) >= 0.50
+    verification_status = (
+        "ai_verified"
+        if passed
+        else ("evidence_supported" if eval_res.get("matched_concepts") else "student_reported")
+    )
 
     return {
         "stage_id": stage_id,
         "title": stage["title"],
         "completed": passed,
+        "verification_status": verification_status,
+        "physical_build_claimed": False,
         "concept_coverage": eval_res.get("concept_coverage"),
         "missing_concepts": eval_res.get("missing_concepts", []),
         "guidance": (

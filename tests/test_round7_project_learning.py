@@ -7,13 +7,17 @@ from unittest.mock import patch
 
 from ai import (
     ProjectMentorEngine,
+    ProjectSessionContext,
+    evaluate_project_learning_system,
     evaluate_project_reasoning,
     find_cross_subject_projects,
     generate_project_plan,
     guide_project_stage,
     map_concepts_to_projects,
     recommend_projects,
+    suggest_project_improvements,
     troubleshoot_project_issue,
+    validate_project_safety,
     verify_milestone_completion,
 )
 
@@ -111,6 +115,27 @@ class TestRound7ProjectLearning(unittest.TestCase):
             )
             self.assertEqual(completed["portfolio_entry"]["portfolio_status"], "verified_project_completion")
             self.assertEqual(len(completed["portfolio_entry"]["completed_milestones"]), 2)
+
+    def test_safety_rejection_context_continuity_improvements_and_eval(self) -> None:
+        unsafe = validate_project_safety({"title": "AC Lamp", "required_components": ["230V wall socket"]})
+        self.assertFalse(unsafe["safe"])
+
+        ctx = ProjectSessionContext(project_id="proj_elec_led_circuit")
+        ctx.record_turn(stage_id="understand_problem", student_response="Builds a safe 3V LED circuit.")
+        ctx.mark_milestone_verified("understand_problem")
+        self.assertEqual(ctx.to_summary()["turn_count"], 1)
+
+        imp = suggest_project_improvements(
+            project_id="proj_elec_led_circuit",
+            observed_results="LED glowed brightly on 3V cell.",
+        )
+        self.assertEqual(imp["status"], "evaluated")
+        self.assertGreater(len(imp["suggested_improvements"]), 0)
+
+        ev = evaluate_project_learning_system()
+        self.assertTrue(ev["safety_compliance_passed"])
+        self.assertEqual(ev["false_completion_rate"], 0.0)
+        self.assertTrue(ev["portfolio_truthfulness_passed"])
 
 
 if __name__ == "__main__":
