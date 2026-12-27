@@ -5,13 +5,9 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from ai.shared import ENGLISH_STOPWORDS
 from ai.trust_engine.consistency_checker import check_marking_consistency
 from ai.trust_engine.review_recommender import evaluate_review_need
-
-_STOPWORDS = {
-    "the", "is", "are", "was", "were", "a", "an", "of", "in", "to", "for",
-    "and", "or", "with", "that", "this", "it", "as", "by", "from", "on", "at",
-}
 
 
 def normalize_student_answer_text(text: str, *, input_mode: str = "text") -> str:
@@ -28,7 +24,7 @@ def _extract_reference_concepts(reference_answer: str) -> list[str]:
     seen: set[str] = set()
     concepts: list[str] = []
     for tok in tokens:
-        if len(tok) >= 4 and tok not in _STOPWORDS and tok not in seen:
+        if len(tok) >= 4 and tok not in ENGLISH_STOPWORDS and tok not in seen:
             seen.add(tok)
             concepts.append(tok)
     return concepts[:8]
@@ -149,7 +145,7 @@ def evaluate_subjective_answer(
         if c_lower in lower_ans:
             matched.append(concept)
         else:
-            c_words = [w for w in re.findall(r"[a-zA-Z0-9]+", c_lower) if w not in _STOPWORDS]
+            c_words = [w for w in re.findall(r"[a-zA-Z0-9]+", c_lower) if w not in ENGLISH_STOPWORDS]
             if c_words and all(w in lower_ans for w in c_words):
                 matched.append(concept)
             else:

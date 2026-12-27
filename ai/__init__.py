@@ -175,6 +175,14 @@ from .retention_engine import (
 )
 from .retention_engine.evaluation import evaluate_retention_models
 
+from .shared import (
+    ENGLISH_STOPWORDS,
+    PROMPT_VERSIONS,
+    extract_content_tokens,
+    redact_sensitive_info,
+    sanitize_untrusted_lesson_text,
+)
+from .unified_intelligence import UnifiedLearnerIntelligence
 from .trust_engine import (
     TrustValidationPipeline,
     VALID_RESPONSE_TYPES,
@@ -198,6 +206,7 @@ __all__ = [
     "ConceptNode",
     "DEFAULT_CLASS8_SCIENCE_SYLLABUS",
     "DEFAULT_TTL_SECONDS",
+    "ENGLISH_STOPWORDS",
     "ExamReadinessEngine",
     "GeminiResult",
     "GeminiService",
@@ -208,6 +217,7 @@ __all__ = [
     "LONGITUDINAL_STATES",
     "MAX_CONVERSATION_TURNS",
     "PROMPT_TYPES",
+    "PROMPT_VERSIONS",
     "PROJECT_MILESTONES",
     "ProjectMentorEngine",
     "ProjectSessionContext",
@@ -218,6 +228,7 @@ __all__ = [
     "SUPPORTED_LANGUAGES",
     "TEACHING_STRATEGIES",
     "TrustValidationPipeline",
+    "UnifiedLearnerIntelligence",
     "VALID_RESPONSE_TYPES",
     "VidyaSetuAssistant",
     "adapt_explanation_style",
@@ -277,6 +288,7 @@ __all__ = [
     "evaluate_round4_response",
     "evaluate_subjective_answer",
     "evaluate_telugu_english_quality",
+    "extract_content_tokens",
     "explain_readiness_gaps",
     "extract_concepts_from_lessons",
     "find_cross_subject_projects",
@@ -320,12 +332,14 @@ __all__ = [
     "recommend_projects",
     "recommend_revision_topics",
     "recover_structured_json",
+    "redact_sensitive_info",
     "resolve_language",
     "resolve_offline_hierarchy",
     "rule_based_offline_help",
     "run_evaluation_suite",
     "run_round4_benchmarks",
     "run_round7_benchmarks",
+    "sanitize_untrusted_lesson_text",
     "search_downloaded_lessons",
     "select_exam_questions",
     "select_revision_strategy",

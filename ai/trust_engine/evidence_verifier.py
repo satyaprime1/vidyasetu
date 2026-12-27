@@ -5,18 +5,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
-_STOPWORDS = {
-    "the", "is", "are", "was", "were", "a", "an", "of", "in", "to", "for",
-    "and", "or", "with", "that", "this", "it", "as", "by", "from", "on", "at",
-}
-
-
-def _content_tokens(text: str) -> set[str]:
-    return {
-        tok
-        for tok in re.findall(r"[a-zA-Z0-9_]+", text.lower())
-        if len(tok) >= 4 and tok not in _STOPWORDS
-    }
+from ai.shared import extract_content_tokens, sanitize_untrusted_lesson_text
 
 
 def verify_evidence_grounding(
@@ -59,13 +48,13 @@ def verify_evidence_grounding(
             "conflicting_sources": False,
         }
 
-    resp_tokens = _content_tokens(response_text)
+    resp_tokens = extract_content_tokens(response_text)
     matched_sources: list[dict[str, Any]] = []
     best_overlap = 0.0
 
     for src in sources:
-        src_text = f"{src.get('title', '')} {src.get('content', '')}"
-        src_tokens = _content_tokens(src_text)
+        src_text = f"{src.get('title', '')} {sanitize_untrusted_lesson_text(str(src.get('content', '')))}"
+        src_tokens = extract_content_tokens(src_text)
         if not resp_tokens or not src_tokens:
             overlap = 0.0
         else:

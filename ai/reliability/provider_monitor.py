@@ -24,14 +24,16 @@ class ProviderReliabilityMonitor:
         }
 
     @staticmethod
-    def _prompt_hash(prompt_key: str) -> str:
-        return hashlib.sha256(prompt_key.strip().encode("utf-8")).hexdigest()[:16]
+    def _prompt_hash(prompt_key: str, student_scope: str | None = None) -> str:
+        scoped = f"{student_scope.strip()}::{prompt_key}" if student_scope else prompt_key
+        return hashlib.sha256(scoped.strip().encode("utf-8")).hexdigest()[:16]
 
     def execute(
         self,
         prompt_key: str,
         fn: Callable[[], Any],
         *,
+        student_scope: str | None = None,
         offline_mode: bool = False,
         offline_fallback: Any = None,
     ) -> dict[str, Any]:
@@ -48,7 +50,7 @@ class ProviderReliabilityMonitor:
             }
 
         now = time.monotonic()
-        key = self._prompt_hash(prompt_key)
+        key = self._prompt_hash(prompt_key, student_scope=student_scope)
         if key in self._recent_responses:
             ts, cached_res = self._recent_responses[key]
             if now - ts <= self.duplicate_window_seconds:
