@@ -47,6 +47,12 @@ REQUIRED_TABLES = frozenset(
         "integration_events",
         "data_retention_policies",
         "data_governance_audit",
+        "learning_goals",
+        "learning_journeys",
+        "learning_journey_activities",
+        "learning_journey_history",
+        "ai_decision_records",
+        "learning_interventions",
     }
 )
 

@@ -9917,6 +9917,523 @@
           }
         }
       }
+    },
+    "/api/v1/journeys/{journey_id}/resume": {
+      "post": {
+        "summary": "Round 10 POST /api/v1/journeys/{journey_id}/resume",
+        "tags": [
+          "learning-journeys"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        },
+        "parameters": [
+          {
+            "name": "journey_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/journeys/{journey_id}/cancel": {
+      "post": {
+        "summary": "Round 10 POST /api/v1/journeys/{journey_id}/cancel",
+        "tags": [
+          "learning-journeys"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        },
+        "parameters": [
+          {
+            "name": "journey_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/journey-activities/{activity_id}/skip": {
+      "post": {
+        "summary": "Round 10 POST /api/v1/journey-activities/{activity_id}/skip",
+        "tags": [
+          "learning-journeys"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        },
+        "parameters": [
+          {
+            "name": "activity_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/journeys/{journey_id}": {
+      "get": {
+        "summary": "Round 10 GET /api/v1/journeys/{journey_id}",
+        "tags": [
+          "learning-journeys"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        },
+        "parameters": [
+          {
+            "name": "journey_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      },
+      "patch": {
+        "summary": "Round 10 PATCH /api/v1/journeys/{journey_id}",
+        "tags": [
+          "learning-journeys"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        },
+        "parameters": [
+          {
+            "name": "journey_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/students/{student_id}/journeys": {
+      "post": {
+        "summary": "Round 10 POST /api/v1/students/{student_id}/journeys",
+        "tags": [
+          "learning-journeys"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        },
+        "parameters": [
+          {
+            "name": "student_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "get": {
+        "summary": "Round 10 GET /api/v1/students/{student_id}/journeys",
+        "tags": [
+          "learning-journeys"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        },
+        "parameters": [
+          {
+            "name": "student_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/journeys/{journey_id}/history": {
+      "get": {
+        "summary": "Round 10 GET /api/v1/journeys/{journey_id}/history",
+        "tags": [
+          "learning-journeys"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        },
+        "parameters": [
+          {
+            "name": "journey_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/journey-activities/{activity_id}/start": {
+      "post": {
+        "summary": "Round 10 POST /api/v1/journey-activities/{activity_id}/start",
+        "tags": [
+          "learning-journeys"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        },
+        "parameters": [
+          {
+            "name": "activity_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/interventions/{intervention_id}": {
+      "patch": {
+        "summary": "Round 10 PATCH /api/v1/interventions/{intervention_id}",
+        "tags": [
+          "learning-journeys"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        },
+        "parameters": [
+          {
+            "name": "intervention_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/students/{student_id}/ai-decisions": {
+      "post": {
+        "summary": "Round 10 POST /api/v1/students/{student_id}/ai-decisions",
+        "tags": [
+          "learning-journeys"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        },
+        "parameters": [
+          {
+            "name": "student_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "get": {
+        "summary": "Round 10 GET /api/v1/students/{student_id}/ai-decisions",
+        "tags": [
+          "learning-journeys"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        },
+        "parameters": [
+          {
+            "name": "student_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/students/{student_id}/learning-goals": {
+      "post": {
+        "summary": "Round 10 POST /api/v1/students/{student_id}/learning-goals",
+        "tags": [
+          "learning-journeys"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        },
+        "parameters": [
+          {
+            "name": "student_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "get": {
+        "summary": "Round 10 GET /api/v1/students/{student_id}/learning-goals",
+        "tags": [
+          "learning-journeys"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        },
+        "parameters": [
+          {
+            "name": "student_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/journeys/{journey_id}/complete": {
+      "post": {
+        "summary": "Round 10 POST /api/v1/journeys/{journey_id}/complete",
+        "tags": [
+          "learning-journeys"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        },
+        "parameters": [
+          {
+            "name": "journey_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/journeys/{journey_id}/pause": {
+      "post": {
+        "summary": "Round 10 POST /api/v1/journeys/{journey_id}/pause",
+        "tags": [
+          "learning-journeys"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        },
+        "parameters": [
+          {
+            "name": "journey_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/learning-goals/{goal_id}": {
+      "patch": {
+        "summary": "Round 10 PATCH /api/v1/learning-goals/{goal_id}",
+        "tags": [
+          "learning-journeys"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        },
+        "parameters": [
+          {
+            "name": "goal_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/journeys/{journey_id}/activities": {
+      "post": {
+        "summary": "Round 10 POST /api/v1/journeys/{journey_id}/activities",
+        "tags": [
+          "learning-journeys"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        },
+        "parameters": [
+          {
+            "name": "journey_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      },
+      "get": {
+        "summary": "Round 10 GET /api/v1/journeys/{journey_id}/activities",
+        "tags": [
+          "learning-journeys"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        },
+        "parameters": [
+          {
+            "name": "journey_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/students/{student_id}/learner-state": {
+      "get": {
+        "summary": "Round 10 GET /api/v1/students/{student_id}/learner-state",
+        "tags": [
+          "learning-journeys"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        },
+        "parameters": [
+          {
+            "name": "student_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/students/{student_id}/interventions": {
+      "post": {
+        "summary": "Round 10 POST /api/v1/students/{student_id}/interventions",
+        "tags": [
+          "learning-journeys"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        },
+        "parameters": [
+          {
+            "name": "student_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "get": {
+        "summary": "Round 10 GET /api/v1/students/{student_id}/interventions",
+        "tags": [
+          "learning-journeys"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        },
+        "parameters": [
+          {
+            "name": "student_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/journey-activities/{activity_id}/complete": {
+      "post": {
+        "summary": "Round 10 POST /api/v1/journey-activities/{activity_id}/complete",
+        "tags": [
+          "learning-journeys"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        },
+        "parameters": [
+          {
+            "name": "activity_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      }
     }
   }
 }

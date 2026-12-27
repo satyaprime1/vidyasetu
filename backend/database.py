@@ -948,6 +948,163 @@ SCHEMA_STATEMENTS = [
     CREATE INDEX IF NOT EXISTS idx_data_governance_audit_student
         ON data_governance_audit (student_id, created_at DESC, id DESC);
     """,
+    """
+    CREATE TABLE IF NOT EXISTS learning_goals (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        goal_code TEXT NOT NULL UNIQUE,
+        student_id TEXT NOT NULL,
+        title TEXT NOT NULL,
+        subject TEXT,
+        priority INTEGER NOT NULL DEFAULT 1,
+        status TEXT NOT NULL DEFAULT 'active'
+            CHECK (status IN ('active', 'paused', 'completed', 'cancelled')),
+        target_date TEXT,
+        target_info_json TEXT NOT NULL DEFAULT '{}',
+        created_at TEXT NOT NULL DEFAULT (datetime('now')),
+        updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS idx_learning_goals_student_status
+        ON learning_goals (student_id, status, priority ASC, id DESC);
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS learning_journeys (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        journey_code TEXT NOT NULL UNIQUE,
+        student_id TEXT NOT NULL,
+        goal_id INTEGER,
+        title TEXT NOT NULL,
+        description TEXT,
+        status TEXT NOT NULL DEFAULT 'CREATED'
+            CHECK (status IN ('CREATED', 'ACTIVE', 'PAUSED', 'COMPLETED', 'CANCELLED')),
+        version INTEGER NOT NULL DEFAULT 1,
+        idempotency_key TEXT UNIQUE,
+        metadata_json TEXT NOT NULL DEFAULT '{}',
+        created_at TEXT NOT NULL DEFAULT (datetime('now')),
+        updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+        completed_at TEXT,
+        FOREIGN KEY (goal_id) REFERENCES learning_goals(id) ON DELETE SET NULL
+    );
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS idx_learning_journeys_student_status
+        ON learning_journeys (student_id, status, updated_at DESC, id DESC);
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS learning_journey_activities (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        journey_id INTEGER NOT NULL,
+        student_id TEXT NOT NULL,
+        activity_type TEXT NOT NULL
+            CHECK (activity_type IN (
+                'lesson_reading',
+                'simplified_explanation',
+                'telugu_explanation',
+                'audio_explanation',
+                'visual_diagram',
+                'interactive_activity',
+                'practice_quiz',
+                'revision_session',
+                'formal_assessment',
+                'ai_tutor_session',
+                'offline_package_study'
+            )),
+        title TEXT NOT NULL,
+        lesson_id INTEGER,
+        assessment_id INTEGER,
+        sequence_number INTEGER NOT NULL,
+        status TEXT NOT NULL DEFAULT 'pending'
+            CHECK (status IN ('pending', 'active', 'completed', 'skipped', 'cancelled')),
+        activity_event_id TEXT UNIQUE,
+        payload_json TEXT NOT NULL DEFAULT '{}',
+        outcome_json TEXT NOT NULL DEFAULT '{}',
+        started_at TEXT,
+        completed_at TEXT,
+        created_at TEXT NOT NULL DEFAULT (datetime('now')),
+        updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+        UNIQUE (journey_id, sequence_number),
+        FOREIGN KEY (journey_id) REFERENCES learning_journeys(id) ON DELETE CASCADE,
+        FOREIGN KEY (lesson_id) REFERENCES lessons(id) ON DELETE SET NULL,
+        FOREIGN KEY (assessment_id) REFERENCES assessments(id) ON DELETE SET NULL
+    );
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS idx_journey_activities_journey_seq
+        ON learning_journey_activities (journey_id, sequence_number ASC);
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS idx_journey_activities_student_status
+        ON learning_journey_activities (student_id, status, updated_at DESC);
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS learning_journey_history (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        journey_id INTEGER NOT NULL,
+        student_id TEXT NOT NULL,
+        version INTEGER NOT NULL,
+        event_type TEXT NOT NULL,
+        previous_status TEXT,
+        new_status TEXT,
+        actor_type TEXT NOT NULL DEFAULT 'system',
+        details_json TEXT NOT NULL DEFAULT '{}',
+        created_at TEXT NOT NULL DEFAULT (datetime('now')),
+        FOREIGN KEY (journey_id) REFERENCES learning_journeys(id) ON DELETE CASCADE
+    );
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS idx_journey_history_journey_ver
+        ON learning_journey_history (journey_id, version DESC, id DESC);
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS ai_decision_records (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        decision_id TEXT NOT NULL UNIQUE,
+        student_id TEXT NOT NULL,
+        journey_id INTEGER,
+        activity_id INTEGER,
+        selected_action TEXT NOT NULL,
+        selected_ai_module TEXT NOT NULL,
+        rationale_summary TEXT,
+        evidence_refs_json TEXT NOT NULL DEFAULT '[]',
+        execution_status TEXT NOT NULL DEFAULT 'recorded',
+        decided_at TEXT NOT NULL DEFAULT (datetime('now')),
+        created_at TEXT NOT NULL DEFAULT (datetime('now')),
+        FOREIGN KEY (journey_id) REFERENCES learning_journeys(id) ON DELETE SET NULL,
+        FOREIGN KEY (activity_id) REFERENCES learning_journey_activities(id) ON DELETE SET NULL
+    );
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS idx_ai_decision_records_student
+        ON ai_decision_records (student_id, decided_at DESC, id DESC);
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS learning_interventions (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        intervention_id TEXT NOT NULL UNIQUE,
+        student_id TEXT NOT NULL,
+        journey_id INTEGER,
+        activity_id INTEGER,
+        starting_assessment_id INTEGER,
+        subsequent_assessment_id INTEGER,
+        status TEXT NOT NULL DEFAULT 'active'
+            CHECK (status IN ('active', 'completed', 'cancelled')),
+        outcome_status TEXT NOT NULL DEFAULT 'pending'
+            CHECK (outcome_status IN ('pending', 'improved', 'unchanged', 'declined', 'inconclusive')),
+        outcome_metrics_json TEXT NOT NULL DEFAULT '{}',
+        created_at TEXT NOT NULL DEFAULT (datetime('now')),
+        updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+        completed_at TEXT,
+        FOREIGN KEY (journey_id) REFERENCES learning_journeys(id) ON DELETE SET NULL,
+        FOREIGN KEY (activity_id) REFERENCES learning_journey_activities(id) ON DELETE SET NULL,
+        FOREIGN KEY (starting_assessment_id) REFERENCES assessments(id) ON DELETE SET NULL,
+        FOREIGN KEY (subsequent_assessment_id) REFERENCES assessments(id) ON DELETE SET NULL
+    );
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS idx_learning_interventions_student
+        ON learning_interventions (student_id, status, created_at DESC, id DESC);
+    """,
 ]
 
 ADDITIVE_COLUMN_MIGRATIONS = [

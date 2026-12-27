@@ -145,6 +145,23 @@ class TestAPIRegistry(unittest.TestCase):
             "/api/v1/governance/retention-policy",
             "/api/v1/governance/students/{student_id}/preview",
             "/api/v1/governance/audit-log",
+            "/api/v1/students/{student_id}/learning-goals",
+            "/api/v1/learning-goals/{goal_id}",
+            "/api/v1/students/{student_id}/journeys",
+            "/api/v1/journeys/{journey_id}",
+            "/api/v1/journeys/{journey_id}/pause",
+            "/api/v1/journeys/{journey_id}/resume",
+            "/api/v1/journeys/{journey_id}/complete",
+            "/api/v1/journeys/{journey_id}/cancel",
+            "/api/v1/journeys/{journey_id}/history",
+            "/api/v1/journeys/{journey_id}/activities",
+            "/api/v1/journey-activities/{activity_id}/start",
+            "/api/v1/journey-activities/{activity_id}/complete",
+            "/api/v1/journey-activities/{activity_id}/skip",
+            "/api/v1/students/{student_id}/ai-decisions",
+            "/api/v1/students/{student_id}/interventions",
+            "/api/v1/interventions/{intervention_id}",
+            "/api/v1/students/{student_id}/learner-state",
         }
         self.assertEqual(set(routes.keys()), expected_paths)
 
