@@ -1,12 +1,12 @@
 {
   "schemaVersion": "1.2.0",
-  "generatedUtc": "2026-12-27T13:18:21Z",
+  "generatedUtc": "2026-12-27T13:24:06Z",
   "releaseStatus": "CERTIFIED FOR DEMO",
   "overallStatus": "PASS",
   "branch": "Harshini",
   "frontendPresent": false,
   "backendPresent": false,
-  "releaseFingerprintSha256": "683a9ae7682a197d6449d62d5327d2d26e64cd5b8f10ee47f98fa85f1e0b35f9",
+  "releaseFingerprintSha256": "83d160e2aea362396a2047fd77338d42cc4c6dc24155834194bdc8bf09ba4dbb",
   "determinismOk": true,
   "determinismChecks": [
     {
@@ -103,12 +103,12 @@
       "missing": []
     }
   ],
-  "totalRuntimeSeconds": 0.396,
+  "totalRuntimeSeconds": 0.38,
   "runtimeBudgetOk": true,
   "stepRuntimesSeconds": {
-    "html_audit_s": 0.014,
-    "hygiene_json_s": 0.015,
-    "determinism_2x_s": 0.365
+    "html_audit_s": 0.011,
+    "hygiene_json_s": 0.014,
+    "determinism_2x_s": 0.353
   },
   "htmlFilesAudited": 13,
   "htmlExternalUrlsTotal": 0,
@@ -119,15 +119,15 @@
   "checksPassed": 13,
   "checksTotal": 13,
   "artifactHashes": {
-    "docs/qa-summary.json": "1b5ee93f9f98792bd7140a7629eb4872fc227bbadbfce6db790f90f3d8e1948e",
-    "docs/offline-readiness-metrics.json": "2d49755a23c2f4bbbbbc7024296ad8dc5ac956a2801ba8af39586a0d5ffb1225",
-    "docs/content-quality-metrics.json": "f9049d765f9c0d2e44bcf7d079f625b026a9684fa1fbacb057f2c6d7c96324e3",
-    "docs/resilience-check-metrics.json": "9702f53eb36a7fd0acff06acb0e3e7d0511e270fa708b44380c9f39049ac3677",
-    "docs/a11y-performance-metrics.json": "1bf20f016cfa89b51808fcfa378432cfebfcacfe9deab9b272de443f3e79e6fc",
-    "docs/r6-integration-metrics.json": "247fa7692a8ae8d1c6fa72812bb4d98d9835de6fe391e3f712d581689edd1aa2",
-    "docs/r7-sync-metrics.json": "436e8fb815760b2f503f7c0912d39d83393f029479217e8d9c7017d1654ca1e1",
-    "docs/r8-integration-metrics.json": "8c4f299360d6659f20b7b7310f007308ef8221a93d9b0d97233a92a484f93a1f",
-    "docs/r9-ai-insights-metrics.json": "b89a99096a80fbc9770d672476330d35d225a7db85fcbbe08d354a68c777ba51"
+    "docs/qa-summary.json": "b4203c6e331f4430108a7f82df512cad5ead94b9e1a5d0f54ff5f9b7bf8a385e",
+    "docs/offline-readiness-metrics.json": "001b55812b517e7e2ddeafced69cb6cc46350f48feb14068d7da7e4b9a84a275",
+    "docs/content-quality-metrics.json": "fc7d672f48cb3287ad556719cfeb8dbd355ba483de459948964c27dec8ead20f",
+    "docs/resilience-check-metrics.json": "826f5bede186a4d2c2f8eee0154b75696893c0bad38f52c264133c8851bfa707",
+    "docs/a11y-performance-metrics.json": "1b8aa486457ea045c6dddc62abb0f445ee2511082b61347d139528fea55c2f7f",
+    "docs/r6-integration-metrics.json": "404d234db3c7decb9786884165750aa7ff2755d265994d4a9604adf26cb1ad68",
+    "docs/r7-sync-metrics.json": "3d70426568f7da2123b95ac8ead68b5fdaf50ebe3597994527dfd79246c1c218",
+    "docs/r8-integration-metrics.json": "1aca6b1960b0cf3d9780ef75ec76c7fa8cb043b39508305806e87b939c4ae120",
+    "docs/r9-ai-insights-metrics.json": "bf0436bfa3447f1c5f08ba7b880f229d5298fbf0e3db06d6b07b6af236447f85"
   },
   "rounds": [
     {
@@ -207,7 +207,7 @@
     },
     {
       "file": "qa-portal.html",
-      "bytes": 22028,
+      "bytes": 22036,
       "externalUrls": 0,
       "status": "PASS",
       "issues": []
@@ -221,7 +221,7 @@
     },
     {
       "file": "r11-judge-qa-cheatsheet.html",
-      "bytes": 72083,
+      "bytes": 86855,
       "externalUrls": 0,
       "status": "PASS",
       "issues": []
@@ -235,7 +235,7 @@
     },
     {
       "file": "r8-integration-dashboard.html",
-      "bytes": 58933,
+      "bytes": 58873,
       "externalUrls": 0,
       "status": "PASS",
       "issues": []

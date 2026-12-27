@@ -1,24 +1,25 @@
 # VidyaSetu – Round 11 Upgraded Clean-Room Submission Readiness Report
 
-- **Generated (UTC):** `2026-12-27T13:18:21Z`
+- **Generated (UTC):** `2026-12-27T13:24:06Z`
 - **Final Decision:** **`GO FOR SUBMISSION`**
-- **Clean-Room Bundle Source:** `ephemeral_clean_room_zip` (`sha256=3d8997de42d95315...`)
+- **Clean-Room Bundle Source:** `ephemeral_clean_room_zip` (`sha256=228e35af83f17e6a...`)
 - **R10 Manifest Immutability:** `PASS` (`9` artifacts verified, `tampered=0`)
 - **Extracted HTML Files:** `13` (`0` external URLs, `0` broken links)
 - **Extracted JSON Files:** `32` | **Telugu Round-Trip:** `PASS`
-- **Judge Q&A Evidence Paths:** `20/20` valid | **Secrets:** `0`
+- **Judge Q&A Evidence Paths:** `24/24` valid | **Secrets:** `0`
 
 ## 1. Go / No-Go Submission Scorecard
 
 | Gate | Result | Details |
 | :--- | :--- | :--- |
 | Clean-Room ZIP Extraction | **PASS** | 13 HTML, 32 JSON verified in fresh temp dir |
-| ZIP-Slip & Cross-Platform Paths | **PASS** | zip_slip=0, backslash_hrefs=0 |
+| Archive Security (Slip/Symlink/Collision/Bomb) | **PASS** | slip=0, symlink=0, collision=0, bomb=0 |
+| Clean-Room `python -B` Subprocess | **PASS** | Isolated temp extraction UTF-8 + Telugu check |
 | R10 Manifest Immutability | **PASS** | 9 SHA-256 checksums intact, 0 drift |
 | Zero External URLs & Broken Links | **PASS** | external=0, broken=0 |
 | Bundle & Repo Secret Hygiene | **PASS** | 0 sensitive files, 0 secrets, 0 __pycache__ |
 | Telugu Unicode ZIP Round-Trip | **PASS** | U+0C00–U+0C7F intact after extraction |
-| Judge Q&A Evidence Integrity | **PASS** | 20/20 cited files exist |
+| Judge Q&A Evidence Integrity | **PASS** | 24/24 cited files exist |
 
 ## 2. Live-Demo Contingency Quick Card
 

@@ -4,6 +4,8 @@ import argparse
 import hashlib
 import json
 import re
+import stat
+import subprocess
 import sys
 import tempfile
 import zipfile
@@ -99,33 +101,57 @@ def build_temp_release_bundle(target_zip, root_dir=ROOT_DIR):
 
 
 def audit_clean_room_zip(zip_path):
-    """Extract a ZIP into a fresh TemporaryDirectory and verify JSON, HTML, viewport, links, secrets, and Telugu."""
+    """Extract a ZIP into a fresh TemporaryDirectory with archive-security gates and subprocess UTF-8 proof."""
     zpath = Path(zip_path)
     if not zpath.exists():
         return {"status": "FAIL", "failures": [f"Missing ZIP archive: {zpath}"]}
 
     failures = []
-    html_checked = json_checked = broken_links = backslash_hrefs = external_urls = pycache_entries = sensitive_files = secrets_found = zip_slip_entries = 0
+    html_checked = json_checked = broken_links = backslash_hrefs = external_urls = 0
+    pycache_entries = sensitive_files = secrets_found = zip_slip_entries = symlink_entries = collision_entries = bomb_entries = 0
     telugu_found = False
+    subprocess_ok = False
 
     with tempfile.TemporaryDirectory() as tmpdir:
         tmp_root = Path(tmpdir)
         with zipfile.ZipFile(zpath, "r") as zf:
-            for name in zf.namelist():
+            infos = zf.infolist()
+            if len(infos) > 500:
+                failures.append(f"Excessive ZIP entry count: {len(infos)} > 500.")
+            seen_lower = set()
+            for zinfo in infos:
+                name = zinfo.filename
                 if is_unsafe_zip_member(name):
                     zip_slip_entries += 1
                     failures.append(f"Unsafe ZIP-slip / traversal member: '{name}'.")
+                mode = (zinfo.external_attr >> 16) & 0o170000
+                if mode == stat.S_IFLNK:
+                    symlink_entries += 1
+                    failures.append(f"Unsafe symlink entry in ZIP: '{name}'.")
+                norm_lower = name.replace("\\", "/").lower()
+                if norm_lower in seen_lower:
+                    collision_entries += 1
+                    failures.append(f"Case-insensitive filename collision in ZIP: '{name}'.")
+                seen_lower.add(norm_lower)
+                if zinfo.file_size > 1024 and (zinfo.compress_size == 0 or (zinfo.file_size / zinfo.compress_size) > 100.0):
+                    bomb_entries += 1
+                    failures.append(f"Abnormal compression ratio (>100:1) in ZIP: '{name}'.")
                 if "__pycache__" in name or name.endswith((".pyc", ".pyo")):
                     pycache_entries += 1
                     failures.append(f"Stray bytecode/pycache entry in ZIP: '{name}'.")
                 if is_sensitive_filename(name):
                     sensitive_files += 1
                     failures.append(f"Sensitive filename in ZIP: '{name}'.")
-            if zip_slip_entries > 0:
+            if zip_slip_entries > 0 or symlink_entries > 0 or bomb_entries > 0:
                 return {
                     "status": "FAIL",
-                    "zipSlipSafe": False,
+                    "archiveSecuritySafe": False,
+                    "zipSlipSafe": zip_slip_entries == 0,
                     "zipSlipEntries": zip_slip_entries,
+                    "symlinkEntries": symlink_entries,
+                    "collisionEntries": collision_entries,
+                    "bombEntries": bomb_entries,
+                    "subprocessOk": False,
                     "htmlChecked": 0,
                     "jsonChecked": 0,
                     "brokenLinks": 0,
@@ -138,6 +164,19 @@ def audit_clean_room_zip(zip_path):
                     "failures": failures,
                 }
             zf.extractall(tmp_root)
+
+        # Clean python -B subprocess check inside extracted temp directory
+        sub_code = (
+            "import json, pathlib, re; "
+            "te = re.compile(r'[\\u0C00-\\u0C7F]'); "
+            "files = sorted(pathlib.Path('.').rglob('*.json')); "
+            "found = any(te.search(f.read_text(encoding='utf-8')) and isinstance(json.loads(f.read_text(encoding='utf-8')), (dict, list)) for f in files); "
+            "assert files and found"
+        )
+        proc = subprocess.run([sys.executable, "-B", "-c", sub_code], cwd=str(tmp_root), capture_output=True, text=True)
+        subprocess_ok = proc.returncode == 0
+        if not subprocess_ok:
+            failures.append(f"Clean-room python -B subprocess check failed: {proc.stderr.strip()}")
 
         for jf in sorted(tmp_root.rglob("*.json")):
             json_checked += 1
@@ -185,10 +224,16 @@ def audit_clean_room_zip(zip_path):
     if not telugu_found:
         failures.append("Telugu Unicode (U+0C00-U+0C7F) missing after clean-room ZIP extraction.")
 
+    archive_safe = zip_slip_entries == 0 and symlink_entries == 0 and collision_entries == 0 and bomb_entries == 0
     return {
         "status": "PASS" if not failures else "FAIL",
+        "archiveSecuritySafe": archive_safe,
         "zipSlipSafe": zip_slip_entries == 0,
         "zipSlipEntries": zip_slip_entries,
+        "symlinkEntries": symlink_entries,
+        "collisionEntries": collision_entries,
+        "bombEntries": bomb_entries,
+        "subprocessOk": subprocess_ok,
         "htmlChecked": html_checked,
         "jsonChecked": json_checked,
         "brokenLinks": broken_links,
@@ -268,7 +313,8 @@ def run_submission_audit(write_outputs=True, check_r10_hashes=True):
             "| Gate | Result | Details |",
             "| :--- | :--- | :--- |",
             f"| Clean-Room ZIP Extraction | **{clean_room['status']}** | {clean_room.get('htmlChecked', 0)} HTML, {clean_room.get('jsonChecked', 0)} JSON verified in fresh temp dir |",
-            f"| ZIP-Slip & Cross-Platform Paths | **{'PASS' if clean_room.get('zipSlipSafe') and clean_room.get('backslashHrefs', 0) == 0 else 'FAIL'}** | zip_slip={clean_room.get('zipSlipEntries', 0)}, backslash_hrefs={clean_room.get('backslashHrefs', 0)} |",
+            f"| Archive Security (Slip/Symlink/Collision/Bomb) | **{'PASS' if clean_room.get('archiveSecuritySafe') and clean_room.get('backslashHrefs', 0) == 0 else 'FAIL'}** | slip={clean_room.get('zipSlipEntries', 0)}, symlink={clean_room.get('symlinkEntries', 0)}, collision={clean_room.get('collisionEntries', 0)}, bomb={clean_room.get('bombEntries', 0)} |",
+            f"| Clean-Room `python -B` Subprocess | **{'PASS' if clean_room.get('subprocessOk') else 'FAIL'}** | Isolated temp extraction UTF-8 + Telugu check |",
             f"| R10 Manifest Immutability | **{r10_immutability['status']}** | {r10_immutability['checked']} SHA-256 checksums intact, 0 drift |",
             f"| Zero External URLs & Broken Links | **{'PASS' if clean_room.get('externalUrls', 1) == 0 and clean_room.get('brokenLinks', 1) == 0 else 'FAIL'}** | external={clean_room.get('externalUrls', 0)}, broken={clean_room.get('brokenLinks', 0)} |",
             f"| Bundle & Repo Secret Hygiene | **{'PASS' if clean_room.get('secretsFound', 1) == 0 and not repo_sensitive and clean_room.get('pycacheEntries', 1) == 0 else 'FAIL'}** | 0 sensitive files, 0 secrets, 0 __pycache__ |",

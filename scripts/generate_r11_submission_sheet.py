@@ -12,6 +12,28 @@ AUDIT_JSON_PATH = ROOT_DIR / "docs" / "r11-submission-audit.json"
 OUTPUT_HTML_PATH = ROOT_DIR / "docs" / "r11-judge-qa-cheatsheet.html"
 
 
+def _build_category_svg(cards):
+    counts = {}
+    for c in cards:
+        cat = c["category"]
+        counts[cat] = counts.get(cat, 0) + 1
+    items = list(counts.items())
+    width, row_h, label_w, chart_w, top_pad = 780, 26, 200, 440, 24
+    height = top_pad + len(items) * row_h + 12
+    max_c = max((v for _, v in items), default=1)
+    bars = ["<text x='200' y='15' fill='#94a3b8' font-size='11'>Judge Q&amp;A Coverage Across 10 Categories</text>"]
+    for i, (cat, cnt) in enumerate(items):
+        y = top_pad + i * row_h
+        w = max(8.0, (cnt / max_c) * chart_w)
+        bars.append(
+            f"<text x='8' y='{y + 15}' fill='#e2e8f0' font-size='11'>{html.escape(cat)}</text>"
+            f"<rect x='{label_w}' y='{y + 4}' width='{chart_w}' height='14' rx='3' fill='#0f172a' stroke='#334155'/>"
+            f"<rect x='{label_w}' y='{y + 4}' width='{w:.1f}' height='14' rx='3' fill='#38bdf8'/>"
+            f"<text x='{label_w + chart_w + 10}' y='{y + 15}' fill='#cbd5e1' font-size='11' font-family='monospace'>{cnt} cards</text>"
+        )
+    return f"<svg viewBox='0 0 {width} {height}' role='img' aria-label='Judge Q and A category coverage chart' style='width:100%;height:auto;display:block;'>{''.join(bars)}</svg>"
+
+
 def generate_cheatsheet():
     rehearsal = json.loads(REHEARSAL_PATH.read_text(encoding="utf-8"))
     if not AUDIT_JSON_PATH.exists():
@@ -144,8 +166,8 @@ def generate_cheatsheet():
       <section class="banner" aria-label="Submission readiness summary">
         <strong>Submission Status: {html.escape(audit.get('goNoGoStatus', 'GO FOR SUBMISSION'))}</strong>
         <div class="pills">
-          <span class="pill">ZIP-Slip Gate: {'SAFE' if cr.get('zipSlipSafe', True) else 'FAIL'}</span>
-          <span class="pill">Clean-Room ZIP: {html.escape(cr.get('status', 'PASS'))}</span>
+          <span class="pill">Archive Security: {'ZIP-SLIP/BOMB/COLLISION: SAFE' if cr.get('archiveSecuritySafe', True) else 'FAIL'}</span>
+          <span class="pill">Clean-Room Subprocess: {'PASS' if cr.get('subprocessOk', True) else 'FAIL'}</span>
           <span class="pill">R10 Immutability: {html.escape(r10_imm.get('status', 'PASS'))}</span>
           <span class="pill">Evidence Links: {ev.get('verified', 0)}/{ev.get('total', 0)}</span>
           <span class="pill">External URLs: {cr.get('externalUrls', 0)}</span>
@@ -165,6 +187,10 @@ def generate_cheatsheet():
           <div class="mastery-track"><div class="mastery-fill" id="mastery-fill"></div></div>
         </div>
         <button type="button" class="timer-btn" id="random-drill-btn" aria-label="Pick a random Q&amp;A card for rehearsal">Random Q&amp;A Drill</button>
+      </section>
+      <section style="background:var(--card);border:1px solid var(--border);border-radius:0.75rem;padding:0.9rem 1.1rem;margin-bottom:1.15rem;" aria-label="Category coverage chart">
+        {_build_category_svg(cards)}
+        <div style="font-size:0.76rem;color:var(--muted);margin-top:0.4rem;">Shortcuts: <code>/</code> Search &bull; <code>Space</code> Start/Pause Timer &bull; <code>r</code> Random Q&amp;A Drill &bull; <code>Esc</code> Clear Search</div>
       </section>
       <section aria-label="Judge Q&amp;A cards">
         <h2>Judge Q&amp;A Quick Lookup ({len(cards)} Cards)</h2>
@@ -296,9 +322,23 @@ def generate_cheatsheet():
           masteryState[id] = !masteryState[id];
           try {{ localStorage.setItem(storageKey, JSON.stringify(masteryState)); }} catch (e) {{}}
           renderMastery();
+      document.addEventListener('keydown', function (e) {{
+        var inInput = (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA');
+        if (e.key === '/' && !inInput) {{ e.preventDefault(); search.focus(); }}
+        else if (e.key === 'Escape' && inInput) {{ search.value = ''; applyFilters(); search.blur(); }}
+        else if (e.key === ' ' && !inInput) {{ e.preventDefault(); document.getElementById(intervalId === null ? 'timer-start' : 'timer-pause').click(); }}
+        else if (e.key === 'r' && !inInput) {{ document.getElementById('random-drill-btn').click(); }}
+      }});
         }});
       }});
       renderMastery();
+      document.addEventListener('keydown', function (e) {{
+        var inInput = (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA');
+        if (e.key === '/' && !inInput) {{ e.preventDefault(); search.focus(); }}
+        else if (e.key === 'Escape' && inInput) {{ search.value = ''; applyFilters(); search.blur(); }}
+        else if (e.key === ' ' && !inInput) {{ e.preventDefault(); document.getElementById(intervalId === null ? 'timer-start' : 'timer-pause').click(); }}
+        else if (e.key === 'r' && !inInput) {{ document.getElementById('random-drill-btn').click(); }}
+      }});
     }})();
   </script>
 </body>

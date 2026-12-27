@@ -15,11 +15,11 @@ import verify_r11_submission_ready as r11  # noqa: E402
 
 
 class TestR11SubmissionReady(unittest.TestCase):
-    def test_rehearsal_fixture_loads_utf8_with_20_qa_and_8_playbooks(self):
+    def test_rehearsal_fixture_loads_utf8_with_24_qa_and_8_playbooks(self):
         path = ROOT_DIR / "sample_data" / "r11_judge_qa_and_rehearsal.json"
         data = json.loads(path.read_text(encoding="utf-8"))
         self.assertTrue(data["isIllustrativeQaData"])
-        self.assertEqual(len(data["judgeQaCards"]), 20)
+        self.assertEqual(len(data["judgeQaCards"]), 24)
         self.assertEqual(len(data["recoveryPlaybooks"]), 8)
         self.assertGreaterEqual(len(data["submissionChecklist"]), 6)
         for card in data["judgeQaCards"]:
@@ -43,6 +43,8 @@ class TestR11SubmissionReady(unittest.TestCase):
                 zf.writestr("sample_data/ok.json", json.dumps({"note": "తెలుగు"}, ensure_ascii=False))
             res = r11.audit_clean_room_zip(zpath)
             self.assertEqual(res["status"], "PASS")
+            self.assertTrue(res["subprocessOk"])
+            self.assertTrue(res["archiveSecuritySafe"])
             self.assertEqual(res["htmlChecked"], 2)
             self.assertEqual(res["jsonChecked"], 1)
             self.assertTrue(res["teluguRoundTripOk"])
@@ -61,6 +63,36 @@ class TestR11SubmissionReady(unittest.TestCase):
             self.assertEqual(res["status"], "FAIL")
             self.assertFalse(res["zipSlipSafe"])
             self.assertGreater(res["zipSlipEntries"], 0)
+
+    def test_archive_security_rejects_symlinks_collisions_and_zip_bombs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            # Symlink mode bits
+            z_sym = Path(tmp) / "sym.zip"
+            with zipfile.ZipFile(z_sym, "w") as zf:
+                zi = zipfile.ZipInfo("docs/link")
+                zi.external_attr = 0o120777 << 16
+                zf.writestr(zi, "/etc/passwd")
+            r_sym = r11.audit_clean_room_zip(z_sym)
+            self.assertEqual(r_sym["status"], "FAIL")
+            self.assertGreater(r_sym["symlinkEntries"], 0)
+
+            # Case-insensitive collision
+            z_col = Path(tmp) / "col.zip"
+            with zipfile.ZipFile(z_col, "w") as zf:
+                zf.writestr("docs/Report.md", "A")
+                zf.writestr("docs/report.md", "B")
+                zf.writestr("sample_data/ok.json", '{"note":"తెలుగు"}')
+            r_col = r11.audit_clean_room_zip(z_col)
+            self.assertEqual(r_col["status"], "FAIL")
+            self.assertGreater(r_col["collisionEntries"], 0)
+
+            # Extreme compression ratio (>100:1)
+            z_bomb = Path(tmp) / "bomb.zip"
+            with zipfile.ZipFile(z_bomb, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+                zf.writestr("docs/zeros.txt", "0" * 120000)
+            r_bomb = r11.audit_clean_room_zip(z_bomb)
+            self.assertEqual(r_bomb["status"], "FAIL")
+            self.assertGreater(r_bomb["bombEntries"], 0)
 
     def test_clean_room_zip_catches_cdn_missing_title_backslash_broken_link_and_pycache(self):
         with tempfile.TemporaryDirectory() as tmp:

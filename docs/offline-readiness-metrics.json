@@ -1,12 +1,12 @@
 {
-  "generatedAtUtc": "2026-12-27T13:18:01Z",
+  "generatedAtUtc": "2026-12-27T13:23:46Z",
   "overallStatus": "PASS",
   "coreBundleBytes": 160069,
   "coreBundleKB": 156.32,
   "coreBundleBudgetBytes": 512000,
   "withinBudget": true,
-  "totalSampleDataBytes": 303538,
-  "totalSampleDataKB": 296.42,
+  "totalSampleDataBytes": 306605,
+  "totalSampleDataKB": 299.42,
   "files": [
     {
       "file": "sample_data/ai_fallback_eval_bank.json",
@@ -73,8 +73,8 @@
     },
     {
       "file": "sample_data/r11_judge_qa_and_rehearsal.json",
-      "sizeBytes": 20466,
-      "sizeKB": 19.99,
+      "sizeBytes": 23533,
+      "sizeKB": 22.98,
       "externalUrlCount": 0,
       "status": "PASS"
     },

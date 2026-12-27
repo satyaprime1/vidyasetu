@@ -1,8 +1,8 @@
 {
-  "schemaVersion": "1.2.0",
-  "dataset": "VidyaSetu Round 11 Enhanced Clean-Room Submission, ZIP-Slip & Pitch Rehearsal Pack",
+  "schemaVersion": "1.3.0",
+  "dataset": "VidyaSetu Round 11 More-Enhanced Clean-Room, Archive-Security & Pitch Cockpit Pack",
   "isIllustrativeQaData": true,
-  "dataNotice": "ROUND 11 SUBMISSION REHEARSAL DATA ONLY — 20 evidence-backed Q&A cards across 8 categories, 8 live-demo recovery playbooks, and submission attribution checklist.",
+  "dataNotice": "ROUND 11 SUBMISSION REHEARSAL DATA ONLY — 24 evidence-backed Q&A cards across 10 categories, 8 live-demo recovery playbooks, and submission attribution checklist.",
   "judgeQaCards": [
     {
       "id": "R11-QA-01",
@@ -203,6 +203,46 @@
       "follow_up_answer": "Each lesson averages ~12.8 KB raw (~2.4 KB gzipped), so per-grade packs stay well under 500 KB and cache incrementally by offline_cache_priority.",
       "evidence_file": "docs/requirements.md",
       "verification_command": "python -B scripts/validate_e2e_integration.py"
+    },
+    {
+      "id": "R11-QA-21",
+      "category": "Privacy & Offline Trust",
+      "question": "Does VidyaSetu send student notes or quiz scores to third-party trackers offline?",
+      "concise_answer": "Zero third-party trackers or telemetry SDKs exist anywhere in our QA datasets or HTML viewers. Student progress stays local in IndexedDB/SQLite until explicitly synced to the team's backend.",
+      "follow_up_trap": "What about your own offline HTML QA dashboards?",
+      "follow_up_answer": "Every HTML artifact is verified to have 0 external http(s) URLs, so zero network requests ever leave the browser.",
+      "evidence_file": "docs/architecture.md",
+      "verification_command": "python -B scripts/verify_r10_release_freeze.py --audit-only"
+    },
+    {
+      "id": "R11-QA-22",
+      "category": "Privacy & Offline Trust",
+      "question": "How do you guarantee no API keys or student PII leaked into sample_data or docs?",
+      "concise_answer": "Multiple automated scanners (R9, R10, R11) screen all JSON, Markdown, and HTML files for API-key prefixes, .env/.pem/.key filenames, and confirm all learner cohorts are synthetic.",
+      "follow_up_trap": "Are any real student names or phone numbers in your test fixtures?",
+      "follow_up_answer": "Zero real student PII — all learner profiles use synthetic IDs like student_qa_a and Fresh/Struggling/Balanced cohorts.",
+      "evidence_file": "docs/r11-submission-readiness.md",
+      "verification_command": "python -B scripts/verify_r11_submission_ready.py"
+    },
+    {
+      "id": "R11-QA-23",
+      "category": "Roadmap & Handoff",
+      "question": "What happens immediately after teammates merge frontend/ and backend/ onto main?",
+      "concise_answer": "Charan and Satya run verify_r8_live_integration.py --base-url localhost:5000 --compare-to-loopback (with scheme prefix) and verify_r9_ai_and_insights.py to certify live endpoints against our loopback baseline.",
+      "follow_up_trap": "Will Nihitha's PWA Service Worker also be audited automatically?",
+      "follow_up_answer": "Yes — audit_pwa_readiness.py auto-detects frontend/public/manifest.json and sw.js as soon as frontend/ is present.",
+      "evidence_file": "docs/r6-integration-report.md",
+      "verification_command": "python -B scripts/audit_pwa_readiness.py"
+    },
+    {
+      "id": "R11-QA-24",
+      "category": "Roadmap & Handoff",
+      "question": "What are the post-hackathon next steps for VidyaSetu QA?",
+      "concise_answer": "Add Playwright browser E2E tests over the merged React PWA, expand bilingual Class 6-10 content packs, and wire live Gemini/Groq latency/grounding telemetry into the R9 dashboard.",
+      "follow_up_trap": "What is the biggest remaining integration risk right now?",
+      "follow_up_answer": "Live HTTP schema drift between Flask and React, which our R8 --compare-to-loopback SHA-256 fingerprint check is built to catch immediately.",
+      "evidence_file": "docs/known-risks-and-mitigations.md",
+      "verification_command": "python -B scripts/run_qa_checks.py"
     }
   ],
   "recoveryPlaybooks": [

@@ -1,9 +1,9 @@
 # VidyaSetu – Round 10 Final QA Release Certificate
 
-- **Generated (UTC):** `2026-12-27T13:18:21Z`
+- **Generated (UTC):** `2026-12-27T13:24:06Z`
 - **Release Status:** **`CERTIFIED FOR DEMO`**
 - **Branch:** `Harshini`
-- **Release SHA-256 Fingerprint:** `683a9ae7682a197d6449d62d5327d2d26e64cd5b8f10ee47f98fa85f1e0b35f9`
+- **Release SHA-256 Fingerprint:** `83d160e2aea362396a2047fd77338d42cc4c6dc24155834194bdc8bf09ba4dbb`
 - **QA Checks:** `13/13` | **Offline HTML Files:** `13` (`0` external URLs)
 - **JSON Hygiene:** `14/14` valid UTF-8 | **Secrets Found:** `0` | **Telugu Unicode:** `PASS`
 - **Teammate Merge Status:** `frontend/`: Pending Frontend Merge | `backend/`: Pending Backend Merge
@@ -40,15 +40,15 @@
 
 | Artifact | SHA-256 (prefix) |
 | :--- | :--- |
-| `docs/qa-summary.json` | `1b5ee93f9f98792b...` |
-| `docs/offline-readiness-metrics.json` | `2d49755a23c2f4bb...` |
-| `docs/content-quality-metrics.json` | `f9049d765f9c0d2e...` |
-| `docs/resilience-check-metrics.json` | `9702f53eb36a7fd0...` |
-| `docs/a11y-performance-metrics.json` | `1bf20f016cfa89b5...` |
-| `docs/r6-integration-metrics.json` | `247fa7692a8ae8d1...` |
-| `docs/r7-sync-metrics.json` | `436e8fb815760b2f...` |
-| `docs/r8-integration-metrics.json` | `8c4f299360d6659f...` |
-| `docs/r9-ai-insights-metrics.json` | `b89a99096a80fbc9...` |
+| `docs/qa-summary.json` | `b4203c6e331f4430...` |
+| `docs/offline-readiness-metrics.json` | `001b55812b517e7e...` |
+| `docs/content-quality-metrics.json` | `fc7d672f48cb3287...` |
+| `docs/resilience-check-metrics.json` | `826f5bede186a4d2...` |
+| `docs/a11y-performance-metrics.json` | `1b8aa486457ea045...` |
+| `docs/r6-integration-metrics.json` | `404d234db3c7decb...` |
+| `docs/r7-sync-metrics.json` | `3d70426568f7da21...` |
+| `docs/r8-integration-metrics.json` | `1aca6b1960b0cf3d...` |
+| `docs/r9-ai-insights-metrics.json` | `bf0436bfa3447f1c...` |
 
 ## 3. Exact Verification Commands
 
