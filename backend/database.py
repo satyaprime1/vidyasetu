@@ -182,6 +182,10 @@ SCHEMA_STATEMENTS = [
         ON quiz_responses (attempt_id);
     """,
     """
+    CREATE INDEX IF NOT EXISTS idx_quiz_responses_attempt_correct
+        ON quiz_responses (attempt_id, is_correct);
+    """,
+    """
     CREATE INDEX IF NOT EXISTS idx_quiz_responses_question_correct
         ON quiz_responses (question_id, is_correct);
     """,

@@ -95,6 +95,11 @@ Run `python benchmark_sync.py` (measures `time.perf_counter()`, SQLite trace ope
 | 500 events | 3325.01 ms | 137.52 ms | 3001 | 1008 | 65.13 ms | 18.39 ms | 6 |
 | 1000 events | 6543.86 ms | 222.82 ms | 6001 | 2009 | 144.41 ms | 26.74 ms | 7 |
 
+- **Learning Insights, Early-Warning & Reporting Engine (`services/learning_insights_service.py`, `services/learning_risk_service.py`, `services/learning_reports_service.py`, `routes/learning_insights.py`)**:
+  - Computes student activity summaries, lesson completion rates, quiz/activity trends, topic strengths/weaknesses, 7-day period comparisons, and bounded TTL caching.
+  - Classifies `Low`/`Medium`/`High` learning risk with configurable thresholds, evidence, timestamps, and small-dataset safeguards.
+  - Provides student-scoped and admin-only cohort reports in JSON and formula-safe CSV.
+
 - **Personalized Study Planner & Learning Goal Engine (`services/study_planner.py`, `services/study_analytics.py`, `routes/study_plans.py`)**:
   - Manages student-owned study plans (`active`, `paused`, `completed`, `archived`), daily/weekly learning goals, and non-overlapping scheduled study sessions (`start`, `pause`, `resume`, `complete`, reschedule).
   - Computes verified goal completion, study streaks, adherence, subject-wise progress, upcoming/overdue reminders, and adaptive adjustment signals from SQLite records.

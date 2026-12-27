@@ -546,3 +546,11 @@ All endpoints require `Authorization: Bearer <access_token>` and enforce student
 - `GET /api/students/<student_id>/study-goals`, `GET /api/students/<student_id>/study-planner/upcoming`, `GET /api/students/<student_id>/study-planner/overview`
 
 See `docs/round5/study_planner_implementation.md` and `docs/round5/study_planner_frontend_integration.md` for schemas, lifecycle transitions, and streak formulas.
+
+---
+
+## 18. Learning Insights, Early-Warning & Reporting (Round 5)
+- Student-scoped (`@require_auth()` + ownership): `GET /api/insights/student/<student_id>`, `/trends`, `/risk`, `/topics`, `/report?format=json|csv`
+- Admin-only (`role == "admin"`): `GET /api/insights/overview`, `/api/insights/overview/report?format=json|csv`
+
+See `docs/round5/backend/learning_insights_api.md` and `docs/round5/backend/learning_insights_benchmarks.md`.

@@ -118,6 +118,26 @@ class Config:
     STUDY_REMINDER_LEAD_MINUTES = int(
         os.environ.get("STUDY_REMINDER_LEAD_MINUTES", "30")
     )
+    RISK_INACTIVITY_DAYS = int(os.environ.get("RISK_INACTIVITY_DAYS", "14"))
+    RISK_DECLINING_QUIZ_DROP = float(
+        os.environ.get("RISK_DECLINING_QUIZ_DROP", "15.0")
+    )
+    RISK_LOW_COMPLETION_PERCENT = float(
+        os.environ.get("RISK_LOW_COMPLETION_PERCENT", "40.0")
+    )
+    RISK_MIN_QUIZ_ATTEMPTS_FOR_TREND = int(
+        os.environ.get("RISK_MIN_QUIZ_ATTEMPTS_FOR_TREND", "3")
+    )
+    RISK_HIGH_REVISION_COUNT = int(
+        os.environ.get("RISK_HIGH_REVISION_COUNT", "3")
+    )
+    RISK_ACTIVITY_DROP_RATIO = float(
+        os.environ.get("RISK_ACTIVITY_DROP_RATIO", "0.5")
+    )
+    INSIGHTS_CACHE_TTL_SECONDS = float(
+        os.environ.get("INSIGHTS_CACHE_TTL_SECONDS", "15.0")
+    )
+    CSV_EXPORT_MAX_ROWS = int(os.environ.get("CSV_EXPORT_MAX_ROWS", "5000"))
     CORS_ORIGINS = [
         origin.strip()
         for origin in os.environ.get(
