@@ -1,20 +1,29 @@
 """Learning insights route derived from SQLite data."""
 
 import sqlite3
-from flask import Blueprint, current_app, jsonify, request
+from flask import Blueprint, current_app, g, jsonify, request
 from database import get_db_connection
+from services.authorization import is_auth_required, require_auth, resolve_authorized_student_id
 from services.validation import error_response
 
 insights_bp = Blueprint("insights", __name__, url_prefix="/api")
 
 
 @insights_bp.route("/insights", methods=["GET"])
+@require_auth()
 def get_insights():
     """Calculate learning insights from stored lessons, progress, and quizzes."""
-    student_id = request.args.get("student_id")
-    if not isinstance(student_id, str) or not student_id.strip():
+    raw_student_id = request.args.get("student_id")
+    if raw_student_id is not None:
+        if not isinstance(raw_student_id, str) or not raw_student_id.strip():
+            return error_response("'student_id' query parameter is required", 400)
+        raw_student_id = raw_student_id.strip()
+    elif not is_auth_required() or getattr(g, "auth_account", {}).get("role") == "admin":
         return error_response("'student_id' query parameter is required", 400)
-    student_id = student_id.strip()
+
+    student_id, auth_err = resolve_authorized_student_id(raw_student_id)
+    if auth_err:
+        return auth_err
 
     threshold = float(current_app.config.get("REVISION_SCORE_THRESHOLD", 60.0))
 

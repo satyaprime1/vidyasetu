@@ -95,6 +95,11 @@ Run `python benchmark_sync.py` (measures `time.perf_counter()`, SQLite trace ope
 | 500 events | 3325.01 ms | 137.52 ms | 3001 | 1008 | 65.13 ms | 18.39 ms | 6 |
 | 1000 events | 6543.86 ms | 222.82 ms | 6001 | 2009 | 144.41 ms | 26.74 ms | 7 |
 
+- **Student Identity, Authentication & Authorization Engine (`services/auth_service.py`, `services/token_service.py`, `services/authorization.py`, `services/auth_audit.py`, `routes/auth.py`, `routes/students.py`, `cli/auth_cli.py`)**:
+  - One-time, expiring enrollment tokens (`flask auth-create-enrollment`), normalized usernames, Werkzeug PBKDF2-SHA256 password hashing, and temporary lockout + rate-limited login.
+  - Cryptographically random Bearer access/refresh tokens stored strictly as SHA-256 hashes in `auth_sessions`, with atomic refresh-token rotation and token-family replay revocation.
+  - Enforces student ownership across progress, quiz, recommendations, insights, notes, sync (including per-event batch checks), AI assistant, and authenticated student portability (`/api/students/me/export`, `/api/students/me/import/preview`, `/api/students/me/import`), plus RBAC (`admin` / `X-Internal-Service-Key` for `/api/quiz/generate` and `/api/health?details=true`).
+
 - **Managed SQLite Backup Lifecycle & Disaster Recovery (`services/managed_backup_service.py`, `services/disaster_recovery_service.py`, `cli/disaster_recovery_cli.py`)**:
   - Creates consistent SQLite hot backups (`sqlite3.Connection.backup()`) into `MANAGED_BACKUP_DIR` under thread locking with SHA-256 checksums, `PRAGMA integrity_check(1)`, and metadata in `managed_backups`.
   - Enforces configurable retention (`BACKUP_RETENTION_MAX_COUNT`, `BACKUP_RETENTION_MAX_AGE_DAYS`) with dry-run preview, last-valid-backup protection, active-restore protection, and audit logging in `backup_retention_log`.

@@ -13,6 +13,7 @@ from services.restore_service import (
     restore_student_backup,
     validate_backup_bundle,
 )
+from tests.auth_test_helper import AuthenticatedTestClient, make_authenticated_client
 
 
 class TestBackupRestoreEngine(unittest.TestCase):
@@ -37,7 +38,7 @@ class TestBackupRestoreEngine(unittest.TestCase):
                 "RATE_LIMIT_ENABLED": False,
             }
         )
-        self.client = self.app.test_client()
+        self.client = make_authenticated_client(self.app)
         self._seed_lessons(self.db_path)
         self._seed_lessons(self.target_db_path)
 

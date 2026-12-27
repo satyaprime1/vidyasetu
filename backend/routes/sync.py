@@ -5,6 +5,7 @@ import sqlite3
 from datetime import datetime, timezone
 from flask import Blueprint, current_app, jsonify, request
 from database import db_session, get_db_connection
+from services.authorization import is_auth_required, require_auth, resolve_authorized_student_id
 from services.event_lifecycle import (
     build_event_result,
     compute_event_payload_hash,
@@ -394,16 +395,25 @@ def _sync_with_savepoints(conn, student_id, candidates, now_iso, max_retries):
 
 
 @sync_bp.route("/sync/events/<event_id>", methods=["GET"])
+@require_auth()
 def get_sync_event_status(event_id):
     """Retrieve persistent lifecycle metadata for a student's sync event."""
-    student_id = request.args.get("student_id")
-    if not isinstance(student_id, str) or not student_id.strip():
+    raw_student_id = request.args.get("student_id")
+    if raw_student_id is not None:
+        if not isinstance(raw_student_id, str) or not raw_student_id.strip():
+            return error_response("'student_id' query parameter is required", 400)
+        raw_student_id = raw_student_id.strip()
+    elif not is_auth_required():
         return error_response("'student_id' query parameter is required", 400)
+
+    student_id, auth_err = resolve_authorized_student_id(raw_student_id)
+    if auth_err:
+        return auth_err
 
     try:
         with db_session(current_app.config.get("DATABASE_PATH")) as conn:
             event_info, outcome = fetch_event_status_for_student(
-                conn, event_id.strip(), student_id.strip()
+                conn, event_id.strip(), student_id
             )
     except sqlite3.Error:
         return error_response("Database error while retrieving sync event status", 500)
@@ -417,19 +427,36 @@ def get_sync_event_status(event_id):
 
 
 @sync_bp.route("/sync", methods=["POST"])
+@require_auth()
 def sync_events():
     """Process batched offline events with durable lifecycle and savepoint safety."""
     data, err_resp = parse_json_body()
     if err_resp:
         return err_resp
 
-    student_id, err = require_non_empty_str(data, "student_id")
-    if err:
-        return error_response(err, 400)
+    raw_student_id = data.get("student_id")
+    if raw_student_id is not None:
+        raw_student_id, err = require_non_empty_str(data, "student_id")
+        if err:
+            return error_response(err, 400)
+    elif not is_auth_required():
+        return error_response("'student_id' must be a non-empty string", 400)
+
+    student_id, auth_err = resolve_authorized_student_id(raw_student_id)
+    if auth_err:
+        return auth_err
 
     events = data.get("events")
     if not isinstance(events, list) or len(events) == 0:
         return error_response("'events' must be a non-empty array", 400)
+
+    for raw_event in events:
+        if isinstance(raw_event, dict) and raw_event.get("student_id") is not None:
+            evt_sid = str(raw_event.get("student_id")).strip()
+            if evt_sid and evt_sid != student_id:
+                _, evt_auth_err = resolve_authorized_student_id(evt_sid)
+                if evt_auth_err:
+                    return evt_auth_err
 
     max_batch_size = int(current_app.config.get("MAX_SYNC_BATCH_SIZE", 1000))
     if len(events) > max_batch_size:

@@ -11,6 +11,7 @@ from services.ai_provider import (
     clear_assistant_provider,
     register_assistant_provider,
 )
+from tests.auth_test_helper import AuthenticatedTestClient, make_authenticated_client
 
 
 class _DummyProvider(AssistantProvider):
@@ -36,7 +37,7 @@ class TestInsightsAndAssistant(unittest.TestCase):
         self.app = create_app(
             config_overrides={"TESTING": True, "DATABASE_PATH": self.db_path}
         )
-        self.client = self.app.test_client()
+        self.client = make_authenticated_client(self.app)
         self._seed_data()
 
     def tearDown(self):

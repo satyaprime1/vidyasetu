@@ -10,6 +10,7 @@ from app import create_app
 from database import db_session, db_transaction
 from services.data_integrity import run_integrity_audit
 from services.data_recovery import execute_safe_recovery
+from tests.auth_test_helper import AuthenticatedTestClient, make_authenticated_client
 
 
 class TestDataRecoveryEngine(unittest.TestCase):
@@ -25,7 +26,7 @@ class TestDataRecoveryEngine(unittest.TestCase):
                 "RATE_LIMIT_ENABLED": False,
             }
         )
-        self.client = self.app.test_client()
+        self.client = make_authenticated_client(self.app)
         with db_transaction(self.db_path, immediate=True) as conn:
             conn.execute(
                 "INSERT INTO lessons (lesson_code, subject, grade, title, content_en) "

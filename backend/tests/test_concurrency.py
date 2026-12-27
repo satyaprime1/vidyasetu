@@ -6,6 +6,7 @@ import threading
 import unittest
 from app import create_app
 from database import db_transaction
+from tests.auth_test_helper import AuthenticatedTestClient, make_authenticated_client
 
 
 class TestSQLiteConcurrency(unittest.TestCase):
@@ -21,6 +22,7 @@ class TestSQLiteConcurrency(unittest.TestCase):
                 "RATE_LIMIT_ENABLED": False,
             }
         )
+        self.client = make_authenticated_client(self.app)
         with db_transaction(self.db_path, immediate=True) as conn:
             conn.execute(
                 "INSERT INTO lessons (lesson_code, subject, grade, title, content_en) "
@@ -37,7 +39,7 @@ class TestSQLiteConcurrency(unittest.TestCase):
 
         def writer(idx):
             try:
-                client = self.app.test_client()
+                client = AuthenticatedTestClient(self.app.test_client(), self.client._token)
                 res = client.post(
                     "/api/sync",
                     json={
@@ -76,7 +78,7 @@ class TestSQLiteConcurrency(unittest.TestCase):
 
         def reader(idx):
             try:
-                client = self.app.test_client()
+                client = AuthenticatedTestClient(self.app.test_client(), self.client._token)
                 r1 = client.get("/api/progress/stu_conc")
                 r2 = client.get("/api/recommendations?student_id=stu_conc")
                 if r1.status_code != 200 or r2.status_code != 200:

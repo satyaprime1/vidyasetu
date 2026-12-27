@@ -3,6 +3,7 @@
 import sqlite3
 from flask import Blueprint, current_app, jsonify, request
 from database import db_session, db_transaction
+from services.authorization import is_auth_required, require_auth, resolve_authorized_student_id
 from services.notes_service import (
     create_student_note,
     delete_student_note,
@@ -23,6 +24,7 @@ ALLOWED_LIST_PARAMS = {"student_id", "lesson_id", "language", "page", "limit"}
 
 
 @notes_bp.route("/notes", methods=["GET"])
+@require_auth()
 def get_notes():
     """List paginated study notes for a student with optional filters."""
     unexpected = set(request.args.keys()) - ALLOWED_LIST_PARAMS
@@ -31,10 +33,17 @@ def get_notes():
             f"Unsupported query parameter(s): {', '.join(sorted(unexpected))}", 400
         )
 
-    student_id = request.args.get("student_id")
-    if not isinstance(student_id, str) or not student_id.strip():
+    raw_student_id = request.args.get("student_id")
+    if raw_student_id is not None:
+        if not isinstance(raw_student_id, str) or not raw_student_id.strip():
+            return error_response("'student_id' query parameter is required", 400)
+        raw_student_id = raw_student_id.strip()
+    elif not is_auth_required():
         return error_response("'student_id' query parameter is required", 400)
-    student_id = student_id.strip()
+
+    student_id, auth_err = resolve_authorized_student_id(raw_student_id)
+    if auth_err:
+        return auth_err
 
     lesson_id = None
     if request.args.get("lesson_id") is not None:
@@ -84,15 +93,24 @@ def get_notes():
 
 
 @notes_bp.route("/notes", methods=["POST"])
+@require_auth()
 def create_note():
     """Create a bilingual study note for a student."""
     data, err_resp = parse_json_body()
     if err_resp:
         return err_resp
 
-    student_id, err = require_non_empty_str(data, "student_id")
-    if err:
-        return error_response(err, 400)
+    raw_student_id = data.get("student_id")
+    if raw_student_id is not None:
+        raw_student_id, err = require_non_empty_str(data, "student_id")
+        if err:
+            return error_response(err, 400)
+    elif not is_auth_required():
+        return error_response("'student_id' must be a non-empty string", 400)
+
+    student_id, auth_err = resolve_authorized_student_id(raw_student_id)
+    if auth_err:
+        return auth_err
 
     title, err = require_non_empty_str(data, "title")
     if err:
@@ -152,6 +170,7 @@ def create_note():
 
 
 @notes_bp.route("/notes/<note_id>", methods=["PUT", "PATCH"])
+@require_auth()
 def update_note(note_id):
     """Update an existing study note owned by student_id."""
     parsed_id, err = parse_positive_int(note_id, "note_id")
@@ -162,9 +181,17 @@ def update_note(note_id):
     if err_resp:
         return err_resp
 
-    student_id, err = require_non_empty_str(data, "student_id")
-    if err:
-        return error_response(err, 400)
+    raw_student_id = data.get("student_id")
+    if raw_student_id is not None:
+        raw_student_id, err = require_non_empty_str(data, "student_id")
+        if err:
+            return error_response(err, 400)
+    elif not is_auth_required():
+        return error_response("'student_id' must be a non-empty string", 400)
+
+    student_id, auth_err = resolve_authorized_student_id(raw_student_id)
+    if auth_err:
+        return auth_err
 
     updates = {}
     if "title" in data:
@@ -214,16 +241,24 @@ def update_note(note_id):
 
 
 @notes_bp.route("/notes/<note_id>", methods=["DELETE"])
+@require_auth()
 def remove_note(note_id):
     """Delete a study note owned by student_id."""
     parsed_id, err = parse_positive_int(note_id, "note_id")
     if err:
         return error_response(err, 400)
 
-    student_id = request.args.get("student_id")
-    if not isinstance(student_id, str) or not student_id.strip():
+    raw_student_id = request.args.get("student_id")
+    if raw_student_id is not None:
+        if not isinstance(raw_student_id, str) or not raw_student_id.strip():
+            return error_response("'student_id' query parameter is required", 400)
+        raw_student_id = raw_student_id.strip()
+    elif not is_auth_required():
         return error_response("'student_id' query parameter is required", 400)
-    student_id = student_id.strip()
+
+    student_id, auth_err = resolve_authorized_student_id(raw_student_id)
+    if auth_err:
+        return auth_err
 
     try:
         with db_transaction(current_app.config.get("DATABASE_PATH"), immediate=True) as conn:

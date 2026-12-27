@@ -1,6 +1,7 @@
 """API route blueprints for VidyaSetu."""
 
 from routes.assistant import assistant_bp
+from routes.auth import auth_bp
 from routes.health import health_bp
 from routes.insights import insights_bp
 from routes.lesson_sync import lesson_sync_bp
@@ -9,10 +10,13 @@ from routes.notes import notes_bp
 from routes.progress import progress_bp
 from routes.quiz import quiz_bp
 from routes.recommendations import recommendations_bp
+from routes.students import students_bp
 from routes.sync import sync_bp
 
 ALL_BLUEPRINTS = [
     health_bp,
+    auth_bp,
+    students_bp,
     lessons_bp,
     notes_bp,
     progress_bp,
@@ -27,6 +31,7 @@ ALL_BLUEPRINTS = [
 __all__ = [
     "ALL_BLUEPRINTS",
     "assistant_bp",
+    "auth_bp",
     "health_bp",
     "insights_bp",
     "lesson_sync_bp",

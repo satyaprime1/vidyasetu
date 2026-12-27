@@ -8,6 +8,7 @@ from app import create_app
 from database import db_session, db_transaction
 from services.student_data_export import export_student_portability_package
 from services.student_data_import import import_student_portability_package
+from tests.auth_test_helper import AuthenticatedTestClient, make_authenticated_client
 
 
 class TestStudentCrossDeviceMigration(unittest.TestCase):
@@ -24,7 +25,7 @@ class TestStudentCrossDeviceMigration(unittest.TestCase):
         self.app_b = create_app(
             config_overrides={"TESTING": True, "DATABASE_PATH": self.dev_b_db, "RATE_LIMIT_ENABLED": False}
         )
-        self.client_a = self.app_a.test_client()
+        self.client_a = make_authenticated_client(self.app_a)
 
         # Device A: SCI-1 has id=1, MATH-1 has id=2
         with db_transaction(self.dev_a_db, immediate=True) as conn:

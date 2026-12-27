@@ -504,3 +504,26 @@ Protected Flask CLI commands:
 - `flask db-backup-restore --backup-id <id> --confirm`
 
 See `docs/round4/backup_lifecycle.md`, `docs/round4/disaster_recovery.md`, and `docs/round4/backup_benchmarks.md` for table schemas (`managed_backups`, `backup_retention_log`, `disaster_restore_log`), safety guarantees, and benchmark results.
+
+---
+
+## 15. Student Authentication, Authorization & Authenticated Portability
+
+### Authentication Endpoints (`/api/auth/*`)
+- `POST /api/auth/enroll` — `{ "enrollment_token": "...", "username": "...", "password": "..." }` -> `201` with sanitized `account` (student ID and role come strictly from the verified token).
+- `POST /api/auth/login` — `{ "username": "...", "password": "..." }` -> `200` with `access_token`, `refresh_token`, `token_type: "Bearer"`, `access_token_expires_at`, `refresh_token_expires_at`, `student`, `role`.
+- `POST /api/auth/refresh` — `{ "refresh_token": "..." }` -> `200` with rotated token pair (`401` and full family revocation on replay).
+- `POST /api/auth/logout` — `Authorization: Bearer <access_token>` (and/or `{ "refresh_token": "..." }`) -> `200`.
+- `GET /api/auth/me` — `Authorization: Bearer <access_token>` -> `200` with `account`, `student_id`, `role`.
+
+### Protected Student & Admin/Service Headers
+- Student endpoints (`/api/progress*`, `/api/quiz/submit`, `/api/quiz/attempts`, `/api/recommendations`, `/api/insights`, `/api/notes*`, `/api/sync*`, `/api/assistant`) require `Authorization: Bearer <access_token>`. Cross-student `student_id` access returns `403`.
+- `POST /api/quiz/generate` requires an `admin` Bearer token or `X-Internal-Service-Key: <INTERNAL_SERVICE_API_KEY>`.
+- `GET /api/health?details=true` requires an `admin` Bearer token.
+
+### Authenticated Student Data Portability (`/api/students/me/*`)
+- `GET /api/students/me/export` — Exports portability package for the authenticated student.
+- `POST /api/students/me/import/preview` — Dry-run preview scoped to the authenticated student (`403` on cross-student package).
+- `POST /api/students/me/import` — Transactional import scoped to the authenticated student (`409` on duplicate package).
+
+See `docs/round4/authentication_architecture.md` and `docs/round4/security_and_access_control.md` for full token lifecycle, CLI provisioning (`flask auth-create-enrollment`), and production rules.

@@ -2,7 +2,9 @@
 
 import sqlite3
 from flask import Blueprint, current_app, jsonify, request
+from services.authorization import authenticate_request, is_auth_required
 from services.database_health import check_database_health
+from services.validation import error_response
 
 health_bp = Blueprint("health", __name__, url_prefix="/api")
 
@@ -11,6 +13,12 @@ health_bp = Blueprint("health", __name__, url_prefix="/api")
 def health_check():
     """Verify backend and SQLite database operational readiness safely."""
     include_details = request.args.get("details", "").lower() == "true"
+    if include_details and is_auth_required():
+        account, err_resp = authenticate_request()
+        if err_resp:
+            return err_resp
+        if account["role"] != "admin":
+            return error_response("Forbidden: administrator role required for health details", 403)
 
     try:
         healthy, checks = check_database_health(

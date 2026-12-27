@@ -82,6 +82,33 @@ class Config:
     BACKUP_RETENTION_MAX_AGE_DAYS = int(
         os.environ.get("BACKUP_RETENTION_MAX_AGE_DAYS", "30")
     )
+    APP_ENV = os.environ.get("APP_ENV", os.environ.get("FLASK_ENV", "development")).lower()
+    AUTH_REQUIRED = os.environ.get("AUTH_REQUIRED", "true").lower() == "true"
+    AUTH_ALLOW_LEGACY_DEV_MODE = (
+        os.environ.get("AUTH_ALLOW_LEGACY_DEV_MODE", "false").lower() == "true"
+    )
+    ACCESS_TOKEN_TTL_SECONDS = int(
+        os.environ.get("ACCESS_TOKEN_TTL_SECONDS", "900")
+    )
+    REFRESH_TOKEN_TTL_SECONDS = int(
+        os.environ.get("REFRESH_TOKEN_TTL_SECONDS", str(7 * 24 * 3600))
+    )
+    ENROLLMENT_TOKEN_TTL_HOURS = int(
+        os.environ.get("ENROLLMENT_TOKEN_TTL_HOURS", "24")
+    )
+    AUTH_LOGIN_RATE_LIMIT_PER_MINUTE = int(
+        os.environ.get("AUTH_LOGIN_RATE_LIMIT_PER_MINUTE", "10")
+    )
+    AUTH_ENROLL_RATE_LIMIT_PER_MINUTE = int(
+        os.environ.get("AUTH_ENROLL_RATE_LIMIT_PER_MINUTE", "10")
+    )
+    AUTH_MAX_FAILED_LOGINS = int(
+        os.environ.get("AUTH_MAX_FAILED_LOGINS", "5")
+    )
+    AUTH_LOCKOUT_SECONDS = int(
+        os.environ.get("AUTH_LOCKOUT_SECONDS", "300")
+    )
+    INTERNAL_SERVICE_API_KEY = os.environ.get("INTERNAL_SERVICE_API_KEY", "")
     CORS_ORIGINS = [
         origin.strip()
         for origin in os.environ.get(

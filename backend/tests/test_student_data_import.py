@@ -18,6 +18,7 @@ from services.student_data_import import (
     import_student_portability_package,
     preview_student_import,
 )
+from tests.auth_test_helper import AuthenticatedTestClient, make_authenticated_client
 
 
 class TestStudentDataImport(unittest.TestCase):
@@ -33,7 +34,7 @@ class TestStudentDataImport(unittest.TestCase):
         self.dst_app = create_app(
             config_overrides={"TESTING": True, "DATABASE_PATH": self.dst_db, "RATE_LIMIT_ENABLED": False}
         )
-        self.src_client = self.src_app.test_client()
+        self.src_client = make_authenticated_client(self.src_app)
         self._seed_curriculum(self.src_db)
         self._seed_curriculum(self.dst_db)
 

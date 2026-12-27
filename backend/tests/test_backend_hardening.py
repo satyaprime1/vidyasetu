@@ -15,6 +15,7 @@ from services.ai_provider import (
     register_assistant_provider,
 )
 from services.rate_limiter import reset_rate_limiter
+from tests.auth_test_helper import AuthenticatedTestClient, make_authenticated_client
 
 
 class _FlakyThenSuccessProvider(AssistantProvider):
@@ -76,7 +77,7 @@ class TestBackendHardening(unittest.TestCase):
                 "AI_PROVIDER_TIMEOUT_SECONDS": 1.0,
             }
         )
-        self.client = self.app.test_client()
+        self.client = make_authenticated_client(self.app)
         self._seed_data()
 
     def tearDown(self):
@@ -194,7 +195,7 @@ class TestBackendHardening(unittest.TestCase):
         first_result = {}
 
         def run_first():
-            c = self.app.test_client()
+            c = AuthenticatedTestClient(self.app.test_client(), self.client._token)
             res = c.post("/api/assistant", json={"student_id": "stu_c1", "question": "Q1", "language": "en"})
             first_result["status"] = res.status_code
 

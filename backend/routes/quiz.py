@@ -5,6 +5,12 @@ import sqlite3
 import uuid
 from flask import Blueprint, current_app, jsonify, request
 from database import get_db_connection
+from services.authorization import (
+    is_auth_required,
+    require_admin_or_internal_service,
+    require_auth,
+    resolve_authorized_student_id,
+)
 from services.quiz_service import (
     fetch_quiz_attempt_history,
     persist_generated_quiz,
@@ -65,6 +71,7 @@ def _normalize_answers(raw_answers):
 
 
 @quiz_bp.route("/quiz/generate", methods=["POST"])
+@require_admin_or_internal_service()
 def store_generated_quiz():
     """Validate and persist AI-generated quiz questions for a lesson."""
     data, err_resp = parse_json_body()
@@ -91,12 +98,20 @@ def store_generated_quiz():
 
 
 @quiz_bp.route("/quiz/attempts", methods=["GET"])
+@require_auth()
 def get_quiz_attempts():
     """Return student quiz attempt history and topic-wise results."""
-    student_id = request.args.get("student_id")
-    if not isinstance(student_id, str) or not student_id.strip():
+    raw_student_id = request.args.get("student_id")
+    if raw_student_id is not None:
+        if not isinstance(raw_student_id, str) or not raw_student_id.strip():
+            return error_response("'student_id' query parameter is required", 400)
+        raw_student_id = raw_student_id.strip()
+    elif not is_auth_required():
         return error_response("'student_id' query parameter is required", 400)
-    student_id = student_id.strip()
+
+    student_id, auth_err = resolve_authorized_student_id(raw_student_id)
+    if auth_err:
+        return auth_err
 
     lesson_id = None
     raw_lesson_id = request.args.get("lesson_id")
@@ -127,15 +142,24 @@ def get_quiz_attempts():
 
 
 @quiz_bp.route("/quiz/submit", methods=["POST"])
+@require_auth()
 def submit_quiz():
     """Validate answers, grade quiz on the server, persist attempt and responses."""
     data, err_resp = parse_json_body()
     if err_resp:
         return err_resp
 
-    student_id, err = require_non_empty_str(data, "student_id")
-    if err:
-        return error_response(err, 400)
+    raw_student_id = data.get("student_id")
+    if raw_student_id is not None:
+        raw_student_id, err = require_non_empty_str(data, "student_id")
+        if err:
+            return error_response(err, 400)
+    elif not is_auth_required():
+        return error_response("'student_id' must be a non-empty string", 400)
+
+    student_id, auth_err = resolve_authorized_student_id(raw_student_id)
+    if auth_err:
+        return auth_err
 
     if current_app.config.get("RATE_LIMIT_ENABLED", True):
         limit = int(current_app.config.get("QUIZ_RATE_LIMIT_PER_MINUTE", 60))

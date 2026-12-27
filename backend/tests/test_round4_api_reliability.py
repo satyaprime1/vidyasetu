@@ -4,6 +4,7 @@ import os
 import tempfile
 import unittest
 from app import create_app
+from tests.auth_test_helper import AuthenticatedTestClient, make_authenticated_client
 
 
 class TestRound4APIReliability(unittest.TestCase):
@@ -20,7 +21,7 @@ class TestRound4APIReliability(unittest.TestCase):
                 "RATE_LIMIT_ENABLED": False,
             }
         )
-        self.client = self.app.test_client()
+        self.client = make_authenticated_client(self.app)
 
     def tearDown(self):
         self.temp_dir.cleanup()

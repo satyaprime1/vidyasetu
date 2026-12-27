@@ -7,6 +7,7 @@ import unittest
 from app import create_app
 from database import get_db_connection, init_db
 from services.lesson_sync import compute_lesson_content_hash
+from tests.auth_test_helper import AuthenticatedTestClient, make_authenticated_client
 
 
 class TestLessonSyncEngine(unittest.TestCase):
@@ -23,7 +24,7 @@ class TestLessonSyncEngine(unittest.TestCase):
                 "MAX_LESSON_SYNC_LIMIT": 500,
             }
         )
-        self.client = self.app.test_client()
+        self.client = make_authenticated_client(self.app)
 
     def tearDown(self):
         self.temp_dir.cleanup()

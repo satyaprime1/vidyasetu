@@ -357,6 +357,80 @@ SCHEMA_STATEMENTS = [
     CREATE INDEX IF NOT EXISTS idx_disaster_restore_log_backup
         ON disaster_restore_log (backup_id, executed_at DESC, id DESC);
     """,
+    """
+    CREATE TABLE IF NOT EXISTS auth_accounts (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        student_id TEXT NOT NULL UNIQUE,
+        username TEXT NOT NULL UNIQUE,
+        password_hash TEXT NOT NULL,
+        role TEXT NOT NULL DEFAULT 'student' CHECK (role IN ('student', 'admin')),
+        is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
+        failed_login_attempts INTEGER NOT NULL DEFAULT 0,
+        locked_until TEXT,
+        created_at TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP),
+        updated_at TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP),
+        last_login_at TEXT
+    );
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS idx_auth_accounts_role_active
+        ON auth_accounts (role, is_active);
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS auth_enrollment_tokens (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        token_hash TEXT NOT NULL UNIQUE,
+        student_id TEXT NOT NULL,
+        role TEXT NOT NULL DEFAULT 'student' CHECK (role IN ('student', 'admin')),
+        expires_at TEXT NOT NULL,
+        consumed_at TEXT,
+        created_at TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP)
+    );
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS idx_auth_enrollment_student
+        ON auth_enrollment_tokens (student_id, consumed_at);
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS auth_sessions (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        account_id INTEGER NOT NULL,
+        token_hash TEXT NOT NULL UNIQUE,
+        token_type TEXT NOT NULL CHECK (token_type IN ('access', 'refresh')),
+        token_family_id TEXT NOT NULL,
+        issued_at TEXT NOT NULL,
+        expires_at TEXT NOT NULL,
+        revoked_at TEXT,
+        replaced_by TEXT,
+        last_used_at TEXT,
+        FOREIGN KEY (account_id) REFERENCES auth_accounts (id) ON DELETE CASCADE
+    );
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS idx_auth_sessions_account_family
+        ON auth_sessions (account_id, token_family_id, token_type);
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS auth_audit_events (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        account_id INTEGER,
+        student_id TEXT,
+        event_type TEXT NOT NULL,
+        success INTEGER NOT NULL CHECK (success IN (0, 1)),
+        request_id TEXT,
+        metadata_json TEXT,
+        created_at TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP),
+        FOREIGN KEY (account_id) REFERENCES auth_accounts (id) ON DELETE SET NULL
+    );
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS idx_auth_audit_events_account_created
+        ON auth_audit_events (account_id, created_at DESC, id DESC);
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS idx_auth_audit_events_type_created
+        ON auth_audit_events (event_type, created_at DESC);
+    """,
 ]
 
 ADDITIVE_COLUMN_MIGRATIONS = [

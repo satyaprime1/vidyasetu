@@ -7,6 +7,7 @@ import tempfile
 import unittest
 from app import create_app
 from database import db_session, db_transaction, init_db
+from tests.auth_test_helper import AuthenticatedTestClient, make_authenticated_client
 
 
 class TestRound4DatabaseIntegrity(unittest.TestCase):
@@ -18,7 +19,7 @@ class TestRound4DatabaseIntegrity(unittest.TestCase):
         self.app = create_app(
             config_overrides={"TESTING": True, "DATABASE_PATH": self.db_path, "RATE_LIMIT_ENABLED": False}
         )
-        self.client = self.app.test_client()
+        self.client = make_authenticated_client(self.app)
         with db_transaction(self.db_path, immediate=True) as conn:
             conn.execute(
                 "INSERT INTO lessons (lesson_code, subject, grade, title, content_en) "

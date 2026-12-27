@@ -27,6 +27,10 @@ class TestDatabaseInitialization(unittest.TestCase):
         "managed_backups",
         "backup_retention_log",
         "disaster_restore_log",
+        "auth_accounts",
+        "auth_enrollment_tokens",
+        "auth_sessions",
+        "auth_audit_events",
     }
 
     def setUp(self):

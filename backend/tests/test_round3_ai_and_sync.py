@@ -11,6 +11,7 @@ from services.ai_provider import (
     clear_assistant_provider,
     register_assistant_provider,
 )
+from tests.auth_test_helper import AuthenticatedTestClient, make_authenticated_client
 
 
 class _SlowProvider(AssistantProvider):
@@ -59,7 +60,7 @@ class TestRound3AIAndSync(unittest.TestCase):
                 "AI_PROVIDER_TIMEOUT_SECONDS": 0.05,
             }
         )
-        self.client = self.app.test_client()
+        self.client = make_authenticated_client(self.app)
         conn = get_db_connection(self.db_path)
         try:
             with conn:

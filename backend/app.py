@@ -3,6 +3,7 @@
 from flask import Flask
 from flask_cors import CORS
 from cli import (
+    register_auth_commands,
     register_backup_commands,
     register_disaster_recovery_commands,
     register_integrity_commands,
@@ -22,6 +23,14 @@ def create_app(config_class=Config, config_overrides=None):
     if config_overrides:
         application.config.update(config_overrides)
 
+    if (
+        str(application.config.get("APP_ENV", "development")).lower() == "production"
+        and application.config.get("AUTH_ALLOW_LEGACY_DEV_MODE", False)
+    ):
+        raise RuntimeError(
+            "AUTH_ALLOW_LEGACY_DEV_MODE cannot be enabled in production"
+        )
+
     CORS(
         application,
         resources={r"/api/*": {"origins": application.config["CORS_ORIGINS"]}},
@@ -31,6 +40,7 @@ def create_app(config_class=Config, config_overrides=None):
     init_db(application.config["DATABASE_PATH"])
     for blueprint in ALL_BLUEPRINTS:
         application.register_blueprint(blueprint)
+    register_auth_commands(application)
     register_backup_commands(application)
     register_disaster_recovery_commands(application)
     register_integrity_commands(application)

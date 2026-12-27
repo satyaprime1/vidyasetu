@@ -7,6 +7,7 @@ import threading
 from flask import Blueprint, current_app, jsonify, request
 from database import get_db_connection
 from services.ai_provider import ai_circuit_breaker, get_assistant_provider
+from services.authorization import require_auth, resolve_authorized_student_id
 from services.rate_limiter import rate_limiter
 from services.validation import (
     error_response,
@@ -53,11 +54,23 @@ def _invoke_provider_with_timeout(
 
 
 @assistant_bp.route("/assistant", methods=["POST"])
+@require_auth()
 def ask_assistant():
     """Validate AI assistant request and delegate to registered AI provider safely."""
     data, err_resp = parse_json_body()
     if err_resp:
         return err_resp
+
+    raw_student_id = data.get("student_id")
+    if raw_student_id is not None and (
+        not isinstance(raw_student_id, str) or not raw_student_id.strip()
+    ):
+        return error_response("'student_id' must be a non-empty string", 400)
+    auth_student_id, auth_err = resolve_authorized_student_id(
+        raw_student_id.strip() if isinstance(raw_student_id, str) else None
+    )
+    if auth_err:
+        return auth_err
 
     question, err = require_non_empty_str(data, "question")
     if err:
@@ -71,7 +84,7 @@ def ask_assistant():
     language = raw_language.strip()
 
     if current_app.config.get("RATE_LIMIT_ENABLED", True):
-        rate_key = f"ai:{data.get('student_id') or request.remote_addr or 'anon'}"
+        rate_key = f"ai:{auth_student_id or request.remote_addr or 'anon'}"
         limit = int(current_app.config.get("AI_RATE_LIMIT_PER_MINUTE", 30))
         allowed, retry_after = rate_limiter.check(rate_key, limit)
         if not allowed:

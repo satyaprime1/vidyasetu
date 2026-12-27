@@ -10,6 +10,7 @@ from services.student_data_export import (
     ExportSizeLimitError,
     export_student_portability_package,
 )
+from tests.auth_test_helper import AuthenticatedTestClient, make_authenticated_client
 
 
 class TestStudentDataExport(unittest.TestCase):
@@ -25,7 +26,7 @@ class TestStudentDataExport(unittest.TestCase):
                 "RATE_LIMIT_ENABLED": False,
             }
         )
-        self.client = self.app.test_client()
+        self.client = make_authenticated_client(self.app)
         with db_transaction(self.db_path, immediate=True) as conn:
             conn.execute(
                 "INSERT INTO lessons (lesson_code, subject, grade, title, content_en) "

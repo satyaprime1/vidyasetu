@@ -5,6 +5,7 @@ import tempfile
 import unittest
 from app import create_app
 from database import get_db_connection
+from tests.auth_test_helper import AuthenticatedTestClient, make_authenticated_client
 
 
 class TestRound3Recommendations(unittest.TestCase):
@@ -16,7 +17,7 @@ class TestRound3Recommendations(unittest.TestCase):
         self.app = create_app(
             config_overrides={"TESTING": True, "DATABASE_PATH": self.db_path}
         )
-        self.client = self.app.test_client()
+        self.client = make_authenticated_client(self.app)
         self._seed_lessons_and_quizzes()
 
     def tearDown(self):

@@ -12,6 +12,7 @@ from services.event_lifecycle import (
     validate_transition,
 )
 from services.sync_reliability import upsert_retryable_event
+from tests.auth_test_helper import AuthenticatedTestClient, make_authenticated_client
 
 
 class TestRound4SyncReliability(unittest.TestCase):
@@ -28,7 +29,7 @@ class TestRound4SyncReliability(unittest.TestCase):
                 "RATE_LIMIT_ENABLED": False,
             }
         )
-        self.client = self.app.test_client()
+        self.client = make_authenticated_client(self.app)
         with db_transaction(self.db_path, immediate=True) as conn:
             conn.execute(
                 "INSERT INTO lessons (lesson_code, subject, grade, title, content_en) "
@@ -204,7 +205,7 @@ class TestRound4SyncReliability(unittest.TestCase):
         lock = threading.Lock()
 
         def worker(payload_val):
-            c = self.app.test_client()
+            c = AuthenticatedTestClient(self.app.test_client(), self.client._token)
             res = c.post(
                 "/api/sync",
                 json={

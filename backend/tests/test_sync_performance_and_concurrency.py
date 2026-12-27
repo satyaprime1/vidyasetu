@@ -6,6 +6,7 @@ import threading
 import unittest
 from app import create_app
 from database import get_db_connection
+from tests.auth_test_helper import AuthenticatedTestClient, make_authenticated_client
 
 
 class TestSyncPerformanceAndConcurrency(unittest.TestCase):
@@ -21,7 +22,7 @@ class TestSyncPerformanceAndConcurrency(unittest.TestCase):
                 "MAX_SYNC_BATCH_SIZE": 600,
             }
         )
-        self.client = self.app.test_client()
+        self.client = make_authenticated_client(self.app)
         self._seed_lessons()
 
     def tearDown(self):
@@ -160,7 +161,7 @@ class TestSyncPerformanceAndConcurrency(unittest.TestCase):
 
         def worker(worker_id):
             try:
-                client = self.app.test_client()
+                client = AuthenticatedTestClient(self.app.test_client(), self.client._token)
                 batch = [
                     {
                         "event_id": f"conc_shared_{i}" if i < 5 else f"conc_w{worker_id}_{i}",
