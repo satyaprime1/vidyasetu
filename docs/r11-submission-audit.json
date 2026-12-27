@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedUtc": "2026-12-27T13:06:57Z",
+  "goNoGoStatus": "GO FOR SUBMISSION",
+  "overallStatus": "PASS",
+  "bundleSource": "ephemeral_clean_room_zip",
+  "bundleSha256": "a23de4fc4d5f764ed112edddc91896c081ae9621d91155ccd7c736cecb514804",
+  "cleanRoom": {
+    "status": "PASS",
+    "htmlChecked": 13,
+    "jsonChecked": 32,
+    "brokenLinks": 0,
+    "externalUrls": 0,
+    "pycacheEntries": 0,
+    "sensitiveFiles": 0,
+    "teluguRoundTripOk": true,
+    "failures": []
+  },
+  "evidenceIntegrity": {
+    "total": 12,
+    "verified": 12,
+    "missing": [],
+    "status": "PASS"
+  },
+  "repoSensitiveFiles": [],
+  "qaCardsTotal": 12,
+  "playbooksTotal": 6,
+  "failures": []
+}

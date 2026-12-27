@@ -1,11 +1,11 @@
 # VidyaSetu – Round 10 Final QA Release Certificate
 
-- **Generated (UTC):** `2026-12-27T11:40:39Z`
+- **Generated (UTC):** `2026-12-27T13:07:16Z`
 - **Release Status:** **`CERTIFIED FOR DEMO`**
 - **Branch:** `Harshini`
-- **Release SHA-256 Fingerprint:** `f0f41d8396889e20892ffc0931b0c239e0d25c5bd7cbfd3dd4d7d58332658d9f`
-- **QA Checks:** `13/13` | **Offline HTML Files:** `12` (`0` external URLs)
-- **JSON Hygiene:** `13/13` valid UTF-8 | **Secrets Found:** `0` | **Telugu Unicode:** `PASS`
+- **Release SHA-256 Fingerprint:** `16f66399eee5d3075ac23d2633894a0a58fe062307b3e44447003c3c33bda40d`
+- **QA Checks:** `14/14` | **Offline HTML Files:** `13` (`0` external URLs)
+- **JSON Hygiene:** `14/14` valid UTF-8 | **Secrets Found:** `0` | **Telugu Unicode:** `PASS`
 - **Teammate Merge Status:** `frontend/`: Pending Frontend Merge | `backend/`: Pending Backend Merge
 
 ## 1. Round-by-Round Scorecard (Rounds 1–10)
@@ -40,15 +40,15 @@
 
 | Artifact | SHA-256 (prefix) |
 | :--- | :--- |
-| `docs/qa-summary.json` | `1d5e61fd98082620...` |
-| `docs/offline-readiness-metrics.json` | `b3645602f90c23a6...` |
-| `docs/content-quality-metrics.json` | `436a6bc4ecb41918...` |
-| `docs/resilience-check-metrics.json` | `345e66dcb148413f...` |
-| `docs/a11y-performance-metrics.json` | `645a6f1ad3e8b5e9...` |
-| `docs/r6-integration-metrics.json` | `987a9a666f34c081...` |
-| `docs/r7-sync-metrics.json` | `3cfbbad1fe93ee66...` |
-| `docs/r8-integration-metrics.json` | `5cbb9e32da540e19...` |
-| `docs/r9-ai-insights-metrics.json` | `d6c201aec81da334...` |
+| `docs/qa-summary.json` | `b2ff2e6a4740ecf4...` |
+| `docs/offline-readiness-metrics.json` | `f303fbbf0ef1147e...` |
+| `docs/content-quality-metrics.json` | `d3ab9dae94883f6c...` |
+| `docs/resilience-check-metrics.json` | `a201b8ed3c76375e...` |
+| `docs/a11y-performance-metrics.json` | `5f61c38456d398cd...` |
+| `docs/r6-integration-metrics.json` | `55ca3cc747b683eb...` |
+| `docs/r7-sync-metrics.json` | `76df853c10cd4296...` |
+| `docs/r8-integration-metrics.json` | `eba84a39b8178c2e...` |
+| `docs/r9-ai-insights-metrics.json` | `ea16b20074e9a296...` |
 
 ## 3. Exact Verification Commands
 

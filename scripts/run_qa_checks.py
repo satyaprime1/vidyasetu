@@ -31,6 +31,7 @@ def discover_checks():
         "generate_r8_integration_dashboard.py",
         "generate_r9_insights_dashboard.py",
         "generate_r10_judge_portal.py",
+        "generate_r11_submission_sheet.py",
         "verify_r10_release_freeze.py",
         "simulate_student_journey.py",
         "simulate_sync_engine_qa.py",
@@ -225,6 +226,7 @@ def main():
 
     import generate_bilingual_glossary
     import generate_qa_portal
+    import generate_r11_submission_sheet
     import generate_r7_conflict_viewer
     import generate_r8_integration_dashboard
     import generate_r9_insights_dashboard
@@ -255,6 +257,9 @@ def main():
 
     res_metrics = run_qa_resilience_checks.run_resilience_checks()
     print(f"Resilience report written to: docs/resilience-check-report.md ({res_metrics['overallStatus']})")
+
+    r11_cnt = generate_r11_submission_sheet.generate_cheatsheet()
+    print(f"R11 Q&A cheat-sheet written to: docs/r11-judge-qa-cheatsheet.html ({r11_cnt} cards)")
 
     portal_cnt = generate_qa_portal.generate_portal()
     print(f"QA Portal written to: docs/qa-portal.html ({portal_cnt} verified links)")

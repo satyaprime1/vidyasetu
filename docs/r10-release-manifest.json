@@ -1,12 +1,12 @@
 {
   "schemaVersion": "1.2.0",
-  "generatedUtc": "2026-12-27T11:40:39Z",
+  "generatedUtc": "2026-12-27T13:07:16Z",
   "releaseStatus": "CERTIFIED FOR DEMO",
   "overallStatus": "PASS",
   "branch": "Harshini",
   "frontendPresent": false,
   "backendPresent": false,
-  "releaseFingerprintSha256": "f0f41d8396889e20892ffc0931b0c239e0d25c5bd7cbfd3dd4d7d58332658d9f",
+  "releaseFingerprintSha256": "16f66399eee5d3075ac23d2633894a0a58fe062307b3e44447003c3c33bda40d",
   "determinismOk": true,
   "determinismChecks": [
     {
@@ -103,31 +103,31 @@
       "missing": []
     }
   ],
-  "totalRuntimeSeconds": 0.444,
+  "totalRuntimeSeconds": 0.385,
   "runtimeBudgetOk": true,
   "stepRuntimesSeconds": {
-    "html_audit_s": 0.01,
-    "hygiene_json_s": 0.014,
-    "determinism_2x_s": 0.419
+    "html_audit_s": 0.011,
+    "hygiene_json_s": 0.015,
+    "determinism_2x_s": 0.358
   },
-  "htmlFilesAudited": 12,
+  "htmlFilesAudited": 13,
   "htmlExternalUrlsTotal": 0,
-  "jsonFilesValid": 13,
-  "jsonFilesTotal": 13,
+  "jsonFilesValid": 14,
+  "jsonFilesTotal": 14,
   "secretsFound": 0,
   "teluguUnicodeOk": true,
-  "checksPassed": 13,
-  "checksTotal": 13,
+  "checksPassed": 14,
+  "checksTotal": 14,
   "artifactHashes": {
-    "docs/qa-summary.json": "1d5e61fd9808262022a35152afe201d21300d08bae177c95d40abd7377b6bd9a",
-    "docs/offline-readiness-metrics.json": "b3645602f90c23a607d7901387a052d4c5c42152b8054b504a8a00ff3997c1bb",
-    "docs/content-quality-metrics.json": "436a6bc4ecb419187042b7b66859e5cad441feb5218bf5550975f56bc9b8434b",
-    "docs/resilience-check-metrics.json": "345e66dcb148413f79a62c363394fadcf6260414f668b2deeade5ac0a721e9d5",
-    "docs/a11y-performance-metrics.json": "645a6f1ad3e8b5e908416cf313df178aa1c72d98bbe114a0143cff7852347f2d",
-    "docs/r6-integration-metrics.json": "987a9a666f34c0816d8357ce659e4d4079004d7d879d4933a58a2a2e262e5d66",
-    "docs/r7-sync-metrics.json": "3cfbbad1fe93ee66d13deff73fca928b9cc93935f415dfa63533703a4c22818b",
-    "docs/r8-integration-metrics.json": "5cbb9e32da540e19a3562316ecb5ed541d66963c2856b05f6399228bcf9e144c",
-    "docs/r9-ai-insights-metrics.json": "d6c201aec81da33485ac07386d65c76694089e588751c22255591536fabbf1ec"
+    "docs/qa-summary.json": "b2ff2e6a4740ecf43bd25cdb5dfcd200e9563b101153cecc30dea0cb80bebd2c",
+    "docs/offline-readiness-metrics.json": "f303fbbf0ef1147ef0e055fa1d1e1043bfb820bd4407be57500fd9d18bc0c806",
+    "docs/content-quality-metrics.json": "d3ab9dae94883f6c49627909a097b2a0f3f07522a888af4a662a00f186ee7d37",
+    "docs/resilience-check-metrics.json": "a201b8ed3c76375e1b26c86db82a43adcf79a50d1d3a55cd696cdf0a7666e97d",
+    "docs/a11y-performance-metrics.json": "5f61c38456d398cd9619a3d787678430bd3eaa79a450b16c3c683c57b47eac34",
+    "docs/r6-integration-metrics.json": "55ca3cc747b683eb4dc96f9373930f1dbd320bef3490a255ec396ebeef5704b6",
+    "docs/r7-sync-metrics.json": "76df853c10cd4296fdce4e8d7c85adbcfab569ec793a48f456979af577e8bf22",
+    "docs/r8-integration-metrics.json": "eba84a39b8178c2e659cf45adf206fd99f75d6f19a57229416f10f04382a29b9",
+    "docs/r9-ai-insights-metrics.json": "ea16b20074e9a29644edec86b7702b9def8f0f52167311d411d50683f45c4e99"
   },
   "rounds": [
     {
@@ -200,21 +200,28 @@
     },
     {
       "file": "qa-dashboard.html",
-      "bytes": 11976,
+      "bytes": 12362,
       "externalUrls": 0,
       "status": "PASS",
       "issues": []
     },
     {
       "file": "qa-portal.html",
-      "bytes": 21077,
+      "bytes": 22024,
       "externalUrls": 0,
       "status": "PASS",
       "issues": []
     },
     {
       "file": "r10-judge-command-center.html",
-      "bytes": 21816,
+      "bytes": 21924,
+      "externalUrls": 0,
+      "status": "PASS",
+      "issues": []
+    },
+    {
+      "file": "r11-judge-qa-cheatsheet.html",
+      "bytes": 34953,
       "externalUrls": 0,
       "status": "PASS",
       "issues": []
@@ -228,7 +235,7 @@
     },
     {
       "file": "r8-integration-dashboard.html",
-      "bytes": 58887,
+      "bytes": 58877,
       "externalUrls": 0,
       "status": "PASS",
       "issues": []

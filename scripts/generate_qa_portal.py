@@ -14,6 +14,7 @@ RESILIENCE_JSON_PATH = DOCS_DIR / "resilience-check-metrics.json"
 
 PORTAL_ITEMS = [
     ("r10-judge-command-center.html", "Interactive Tools", "R10 Judge Command Center", "Final release freeze banner, R1–R10 progress bar & one-click demo hub."),
+    ("r11-judge-qa-cheatsheet.html", "Interactive Tools", "R11 Judge Q&A Cheat-Sheet", "12 searchable Q&A cards, 6 failure-recovery playbooks & Copy Command."),
     ("qa-dashboard.html", "Interactive Tools", "QA Dashboard", "Pass/fail summary, content quality, and low-bandwidth bundle metrics."),
     ("content-preview.html", "Interactive Tools", "Content & Quiz Previewer", "Browse all 10 EN/TE lessons with live search and interactive MCQ checks."),
     ("study-packet.html", "Interactive Tools", "Flashcards & Study Packet", "76 bilingual flip-cards plus printable Class 8 summary sheets."),
@@ -33,6 +34,7 @@ PORTAL_ITEMS = [
     ("r8-live-integration-report.md", "Reports & Metrics", "Round 8 Live Integration Report", "TCP/IP HTTP status parity, latency, CORS/UTF-8 & live re-run command."),
     ("r9-ai-insights-report.md", "Reports & Metrics", "Round 9 AI Safety & Insights Report", "Grounding matrix, red-team safety, secret scan & 6-profile insights parity."),
     ("r10-final-qa-certificate.md", "Reports & Metrics", "Round 10 Final QA Certificate", "Tamper-proof SHA-256 release manifest, R1–R10 scorecard & commands."),
+    ("r11-submission-readiness.md", "Reports & Metrics", "Round 11 Submission Readiness", "Clean-room ZIP extraction audit, link integrity & Go/No-Go scorecard."),
     ("r10-judge-demo-runbook.md", "Demo Guides", "Round 10 3-Min Judge Runbook", "Click-by-click demo script, 5 judge Q&As & offline Wi-Fi fallback."),
     ("resilience-check-report.md", "Reports & Metrics", "Mutation Resilience Report", "Controlled defect-injection results proving validators catch real bugs."),
     ("latest-qa-report.md", "Reports & Metrics", "Latest Automated QA Report", "Full raw outputs from all validators and unit test suites."),
