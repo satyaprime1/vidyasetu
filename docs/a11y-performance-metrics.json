@@ -1,8 +1,8 @@
 {
-  "generatedAtUtc": "2026-12-27T07:21:44Z",
+  "generatedAtUtc": "2026-12-27T09:17:29Z",
   "overallStatus": "PASS",
-  "htmlFilesAudited": 10,
-  "jsonFilesBenchmarked": 12,
+  "htmlFilesAudited": 11,
+  "jsonFilesBenchmarked": 13,
   "coreBundleRawBytes": 160069,
   "coreBundleRawKB": 156.32,
   "coreBundleGzipBytes": 30252,
@@ -126,6 +126,22 @@
       "issues": []
     },
     {
+      "file": "r9-insights-dashboard.html",
+      "status": "PASS",
+      "hasDoctype": true,
+      "hasHtmlLang": true,
+      "hasViewport": true,
+      "hasTitle": true,
+      "h1Count": 1,
+      "emptyButtons": 0,
+      "unlabeledControls": 0,
+      "externalUrlCount": 0,
+      "brokenLocalLinks": [],
+      "hasTeluguUnicode": false,
+      "hasFontFallback": true,
+      "issues": []
+    },
+    {
       "file": "student-progress-demo.html",
       "status": "PASS",
       "hasDoctype": true,
@@ -210,25 +226,25 @@
     },
     {
       "file": "docs/qa-dashboard.html",
-      "rawBytes": 11550,
-      "rawKB": 11.28,
-      "gzipBytes": 3220,
-      "gzipKB": 3.14,
+      "rawBytes": 11927,
+      "rawKB": 11.65,
+      "gzipBytes": 3323,
+      "gzipKB": 3.25,
       "gzipSavingsPct": 72.1,
-      "slow2gSec": 0.515,
-      "regular3gSec": 0.064,
-      "fast4gSec": 0.006
+      "slow2gSec": 0.532,
+      "regular3gSec": 0.066,
+      "fast4gSec": 0.007
     },
     {
       "file": "docs/qa-portal.html",
-      "rawBytes": 18721,
-      "rawKB": 18.28,
-      "gzipBytes": 4704,
-      "gzipKB": 4.59,
-      "gzipSavingsPct": 74.9,
-      "slow2gSec": 0.753,
-      "regular3gSec": 0.094,
-      "fast4gSec": 0.009
+      "rawBytes": 19709,
+      "rawKB": 19.25,
+      "gzipBytes": 4864,
+      "gzipKB": 4.75,
+      "gzipSavingsPct": 75.3,
+      "slow2gSec": 0.778,
+      "regular3gSec": 0.097,
+      "fast4gSec": 0.01
     },
     {
       "file": "docs/r7-conflict-timeline.html",
@@ -243,14 +259,25 @@
     },
     {
       "file": "docs/r8-integration-dashboard.html",
-      "rawBytes": 58907,
-      "rawKB": 57.53,
-      "gzipBytes": 9369,
-      "gzipKB": 9.15,
+      "rawBytes": 58884,
+      "rawKB": 57.5,
+      "gzipBytes": 9334,
+      "gzipKB": 9.12,
       "gzipSavingsPct": 84.1,
-      "slow2gSec": 1.499,
+      "slow2gSec": 1.493,
       "regular3gSec": 0.187,
       "fast4gSec": 0.019
+    },
+    {
+      "file": "docs/r9-insights-dashboard.html",
+      "rawBytes": 28398,
+      "rawKB": 27.73,
+      "gzipBytes": 4943,
+      "gzipKB": 4.83,
+      "gzipSavingsPct": 82.6,
+      "slow2gSec": 0.791,
+      "regular3gSec": 0.099,
+      "fast4gSec": 0.01
     },
     {
       "file": "docs/student-progress-demo.html",
@@ -267,7 +294,7 @@
       "file": "docs/study-packet.html",
       "rawBytes": 81128,
       "rawKB": 79.23,
-      "gzipBytes": 14623,
+      "gzipBytes": 14624,
       "gzipKB": 14.28,
       "gzipSavingsPct": 82.0,
       "slow2gSec": 2.34,
@@ -405,6 +432,17 @@
       "slow2gSec": 0.545,
       "regular3gSec": 0.068,
       "fast4gSec": 0.007
+    },
+    {
+      "file": "sample_data/r9_ai_safety_and_insights.json",
+      "rawBytes": 18293,
+      "rawKB": 17.86,
+      "gzipBytes": 4177,
+      "gzipKB": 4.08,
+      "gzipSavingsPct": 77.2,
+      "slow2gSec": 0.668,
+      "regular3gSec": 0.084,
+      "fast4gSec": 0.008
     },
     {
       "file": "sample_data/sync_stress_scenarios.json",
