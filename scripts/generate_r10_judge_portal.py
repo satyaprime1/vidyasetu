@@ -62,6 +62,13 @@ def generate_judge_portal():
             f"<code>docs/{html.escape(fname)}</code></a>"
         )
 
+    trace_rows = "".join(
+        f"<tr data-round='{html.escape(tr['round'], quote=True)}'><td><strong>{html.escape(tr['pillar'])}</strong></td>"
+        f"<td>{html.escape(tr['round'])}</td><td><code>{html.escape(tr['fixture'])}</code></td>"
+        f"<td><code>{html.escape(tr['verifier'])}</code></td><td><code>{html.escape(tr['test'])}</code></td>"
+        f"<td><span class='pill'>{html.escape(tr['status'])}</span></td></tr>"
+        for tr in manifest.get("traceabilityRows", [])
+    )
     safe_json = json.dumps(manifest, ensure_ascii=False).replace("https://", "").replace("http://", "").replace("</", "<\\/")
 
     html_doc = f"""<!doctype html>
@@ -111,6 +118,7 @@ def generate_judge_portal():
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:0.45rem;">
           <span class="pill">{manifest.get('checksPassed', 0)}/{manifest.get('checksTotal', 0)} QA Checks</span>
+          <span class="pill">Determinism: {'PASS' if manifest.get('determinismOk') else 'FAIL'}</span>
           <span class="pill">{manifest.get('htmlExternalUrlsTotal', 0)} External URLs</span>
           <span class="pill">Secret Scan: {'CLEAN' if manifest.get('secretsFound', 0) == 0 else 'FAIL'}</span>
           <span class="pill">Telugu NFC: {'PASS' if manifest.get('teluguUnicodeOk') else 'FAIL'}</span>
@@ -123,6 +131,25 @@ def generate_judge_portal():
         <h2>Interactive Offline Viewers &amp; Reports</h2>
         <div class="grid">{''.join(cards_html)}</div>
       </section>
+      <section class="panel" style="margin-top:1.25rem;" aria-label="End-to-end traceability explorer">
+        <h2>End-to-End Traceability Matrix (R1–R10)</h2>
+        <div style="overflow-x:auto;">
+          <table style="width:100%;border-collapse:collapse;font-size:0.8rem;">
+            <thead><tr style="color:#94a3b8;text-align:left;"><th style="padding:0.45rem;">Pillar</th><th style="padding:0.45rem;">Round</th><th style="padding:0.45rem;">Fixture</th><th style="padding:0.45rem;">Verifier</th><th style="padding:0.45rem;">Unit Test</th><th style="padding:0.45rem;">Status</th></tr></thead>
+            <tbody>{trace_rows}</tbody>
+          </table>
+        </div>
+      </section>
+      <details class="panel" aria-label="3-minute live demo script">
+        <summary style="cursor:pointer;font-weight:700;color:#38bdf8;">Collapsible 3-Minute Live Demo Script (Zero Wi-Fi Needed)</summary>
+        <ol style="margin-top:0.75rem;font-size:0.88rem;line-height:1.65;">
+          <li><strong>0:00–0:30:</strong> Show CERTIFIED FOR DEMO banner, Determinism PASS, 0 External URLs, and Master SHA-256 above.</li>
+          <li><strong>0:30–1:05:</strong> Open <code>r7-conflict-timeline.html</code> — 100/100 shuffled-seed CRDT convergence &amp; dead-letter isolation.</li>
+          <li><strong>1:05–1:40:</strong> Open <code>r8-integration-dashboard.html</code> — 15/15 real-socket HTTP endpoints, 16-thread burst, tenant isolation &amp; tamper guard.</li>
+          <li><strong>1:40–2:15:</strong> Open <code>r9-insights-dashboard.html</code> — 24 paired EN/TE grounding checks, 16 red-team defenses &amp; 10 IST learner cohorts.</li>
+          <li><strong>2:15–3:00:</strong> Open <code>bilingual-glossary.html</code> and run <code>python -B scripts/run_qa_checks.py</code>.</li>
+        </ol>
+      </details>
     </main>
     <footer>VidyaSetu Round 10 Judge Command Center &bull; 100% Offline-First, Zero External Dependencies</footer>
   </div>

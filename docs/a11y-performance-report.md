@@ -1,6 +1,6 @@
 # VidyaSetu – Accessibility, Telugu Typography & Low-Bandwidth Performance Report
 
-- **Generated (UTC):** `2026-12-27T11:25:12Z`
+- **Generated (UTC):** `2026-12-27T11:33:07Z`
 - **Overall Status:** `PASS` (`12` HTML files audited, `13` JSON files benchmarked)
 - **Core Learning Bundle (`lessons.json` + `quizzes.json`):** `156.32 KB` raw → **`29.54 KB` gzipped** (`81.1%` savings)
 - **Core Bundle Estimated Download Time (gzipped):** Slow 2G (`50 kbps`): **`4.84s`** | Regular 3G (`400 kbps`): **`0.60s`** | Fast 4G (`4 Mbps`): **`0.061s`**
@@ -29,11 +29,11 @@
 | `docs/ai-fallback-qa-simulator.html` | 47.04 KB | 8.10 KB | 82.8% | 1.33s | 0.17s | 0.017s |
 | `docs/bilingual-glossary.html` | 44.28 KB | 7.18 KB | 83.8% | 1.18s | 0.15s | 0.015s |
 | `docs/content-preview.html` | 214.95 KB | 31.93 KB | 85.1% | 5.23s | 0.65s | 0.065s |
-| `docs/qa-dashboard.html` | 11.70 KB | 3.28 KB | 72.0% | 0.54s | 0.07s | 0.007s |
+| `docs/qa-dashboard.html` | 11.70 KB | 3.27 KB | 72.0% | 0.54s | 0.07s | 0.007s |
 | `docs/qa-portal.html` | 20.58 KB | 5.04 KB | 75.5% | 0.82s | 0.10s | 0.010s |
-| `docs/r10-judge-command-center.html` | 12.88 KB | 4.09 KB | 68.3% | 0.67s | 0.08s | 0.008s |
+| `docs/r10-judge-command-center.html` | 19.30 KB | 5.32 KB | 72.4% | 0.87s | 0.11s | 0.011s |
 | `docs/r7-conflict-timeline.html` | 33.07 KB | 5.94 KB | 82.0% | 0.97s | 0.12s | 0.012s |
-| `docs/r8-integration-dashboard.html` | 57.52 KB | 9.15 KB | 84.1% | 1.50s | 0.19s | 0.019s |
+| `docs/r8-integration-dashboard.html` | 57.54 KB | 9.16 KB | 84.1% | 1.50s | 0.19s | 0.019s |
 | `docs/r9-insights-dashboard.html` | 40.30 KB | 5.96 KB | 85.2% | 0.98s | 0.12s | 0.012s |
 | `docs/student-progress-demo.html` | 8.38 KB | 2.81 KB | 66.5% | 0.46s | 0.06s | 0.006s |
 | `docs/study-packet.html` | 79.23 KB | 14.28 KB | 82.0% | 2.34s | 0.29s | 0.029s |

@@ -33,6 +33,17 @@ TRACKED_ARTIFACTS = [
 ]
 
 
+TRACEABILITY_PILLARS = [
+    {"pillar": "Curriculum Content", "round": "R1–R3", "fixture": "sample_data/lessons.json", "verifier": "scripts/validate_lessons.py", "test": "tests/test_lesson_data.py", "metric": "docs/content-quality-metrics.json", "dashboard": "docs/content-preview.html"},
+    {"pillar": "Offline Caching", "round": "R4", "fixture": "sample_data/offline_cache_scenarios.json", "verifier": "scripts/audit_offline_readiness.py", "test": "tests/test_offline_cache_scenarios.py", "metric": "docs/offline-readiness-metrics.json", "dashboard": "docs/qa-dashboard.html"},
+    {"pillar": "Progress Persistence", "round": "R5", "fixture": "sample_data/progress_persistence_scenarios.json", "verifier": "scripts/validate_progress_state.py", "test": "tests/test_progress_persistence.py", "metric": "docs/progress-validation-metrics.json", "dashboard": "docs/student-progress-demo.html"},
+    {"pillar": "CRDT Conflict-Safe Sync", "round": "R7", "fixture": "sample_data/r7_sync_edge_cases.json", "verifier": "scripts/verify_r7_conflict_sync.py", "test": "tests/test_r7_conflict_sync.py", "metric": "docs/r7-sync-metrics.json", "dashboard": "docs/r7-conflict-timeline.html"},
+    {"pillar": "HTTP Integration", "round": "R8", "fixture": "sample_data/r8_live_integration_matrix.json", "verifier": "scripts/verify_r8_live_integration.py", "test": "tests/test_r8_live_integration.py", "metric": "docs/r8-integration-metrics.json", "dashboard": "docs/r8-integration-dashboard.html"},
+    {"pillar": "AI Grounding & Safety", "round": "R9", "fixture": "sample_data/r9_ai_safety_and_insights.json", "verifier": "scripts/verify_r9_ai_and_insights.py", "test": "tests/test_r9_ai_and_insights.py", "metric": "docs/r9-ai-insights-metrics.json", "dashboard": "docs/r9-insights-dashboard.html"},
+    {"pillar": "Learning Insights", "round": "R9", "fixture": "sample_data/r9_ai_safety_and_insights.json", "verifier": "scripts/verify_r9_ai_and_insights.py", "test": "tests/test_ai_fallback_and_insights.py", "metric": "docs/r9-ai-insights-metrics.json", "dashboard": "docs/r9-insights-dashboard.html"},
+]
+
+
 def _sha256_file(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
@@ -42,16 +53,68 @@ def compute_release_fingerprint(artifact_hashes):
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
 
+def compare_deterministic_payloads(run1, run2):
+    """Compare two metric dicts ignoring wall-clock timestamp keys."""
+    ignore = {"generatedUtc", "generatedAtUtc", "timestamp", "timestampUtc"}
+    clean1 = {k: v for k, v in (run1 or {}).items() if k not in ignore}
+    clean2 = {k: v for k, v in (run2 or {}).items() if k not in ignore}
+    h1 = hashlib.sha256(json.dumps(clean1, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
+    h2 = hashlib.sha256(json.dumps(clean2, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
+    return {"match": h1 == h2, "hashRun1": h1, "hashRun2": h2}
+
+
+def check_traceability(pillars, root_dir):
+    rows = []
+    issues = []
+    root = Path(root_dir)
+    for row in pillars:
+        missing = []
+        for field in ("fixture", "verifier", "test", "metric", "dashboard"):
+            rel = row.get(field, "")
+            if not rel or not (root / rel).exists():
+                missing.append(f"{field}:{rel}")
+        if missing:
+            issues.append(f"Traceability gap in '{row.get('pillar')}': {', '.join(missing)}")
+        rows.append({**row, "status": "PASS" if not missing else "FAIL", "missing": missing})
+    return rows, issues
+
+
+def _run_determinism_checks():
+    """Run R7 and R9 deterministic verifiers twice and verify identical canonical hashes."""
+    checks = []
+    for label, script_name, metric_rel, hash_key in (
+        ("R7 Sync Convergence", "verify_r7_conflict_sync.py", "docs/r7-sync-metrics.json", "convergenceHash"),
+        ("R9 AI & Insights", "verify_r9_ai_and_insights.py", "docs/r9-ai-insights-metrics.json", "contractSha256"),
+    ):
+        script_path = ROOT_DIR / "scripts" / script_name
+        metric_path = ROOT_DIR / metric_rel
+        if not script_path.exists():
+            continue
+        p1 = subprocess.run([sys.executable, "-B", str(script_path)], cwd=str(ROOT_DIR), capture_output=True, text=True)
+        m1 = json.loads(metric_path.read_text(encoding="utf-8")) if metric_path.exists() else {}
+        p2 = subprocess.run([sys.executable, "-B", str(script_path)], cwd=str(ROOT_DIR), capture_output=True, text=True)
+        m2 = json.loads(metric_path.read_text(encoding="utf-8")) if metric_path.exists() else {}
+        cmp_res = compare_deterministic_payloads(m1, m2)
+        h_match = m1.get(hash_key) == m2.get(hash_key) and bool(m1.get(hash_key))
+        ok = p1.returncode == 0 and p2.returncode == 0 and cmp_res["match"] and h_match
+        checks.append({"check": label, "script": script_name, "status": "PASS" if ok else "FAIL", "hash": str(m2.get(hash_key, ""))[:16], "identical": cmp_res["match"]})
+    return checks
+
+
 def audit_html_content(html_text, sibling_dir):
-    """Audit a single HTML string for offline-first invariants and broken relative links."""
+    """Audit a single HTML string for offline-first, a11y landmarks, and broken relative links."""
     issues = []
     lower = html_text.lower()
     if "<!doctype html>" not in lower:
         issues.append("Missing <!doctype html>.")
     if '<html lang="en">' not in lower and "<html lang='en'>" not in lower:
         issues.append("Missing <html lang=\"en\">.")
+    if "<title>" not in lower or "</title>" not in lower:
+        issues.append("Missing <title> tag.")
     if 'name="viewport"' not in lower and "name='viewport'" not in lower:
         issues.append("Missing viewport meta tag.")
+    if "<main" not in lower and "<header" not in lower:
+        issues.append("Missing semantic landmark (<main> or <header>).")
     urls = EXTERNAL_URL_RE.findall(html_text)
     if urls:
         issues.append(f"Found {len(urls)} external URL(s).")
@@ -141,6 +204,16 @@ def run_freeze_audit(write_outputs=True, run_runner=False, runner_summary=None):
             telugu_ok = False
             failures.append(f"Missing expected Telugu Unicode in {ta.relative_to(ROOT_DIR)}.")
 
+    # 4b. Determinism / Zero-Flake Proof & End-to-End Traceability
+    determinism_checks = _run_determinism_checks()
+    for dc in determinism_checks:
+        if dc["status"] != "PASS":
+            failures.append(f"Determinism check failed: {dc['check']}")
+    determinism_ok = all(dc["status"] == "PASS" for dc in determinism_checks)
+
+    traceability_rows, trace_issues = check_traceability(TRACEABILITY_PILLARS, ROOT_DIR)
+    failures.extend(trace_issues)
+
     # 5. SHA-256 hashes of key R1-R9 artifacts
     artifact_hashes = {}
     for rel in TRACKED_ARTIFACTS:
@@ -168,7 +241,7 @@ def run_freeze_audit(write_outputs=True, run_runner=False, runner_summary=None):
 
     overall_pass = len(failures) == 0
     manifest = {
-        "schemaVersion": "1.0.0",
+        "schemaVersion": "1.1.0",
         "generatedUtc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "releaseStatus": "CERTIFIED FOR DEMO" if overall_pass else "FAILED FREEZE",
         "overallStatus": "PASS" if overall_pass else "FAIL",
@@ -176,6 +249,9 @@ def run_freeze_audit(write_outputs=True, run_runner=False, runner_summary=None):
         "frontendPresent": (ROOT_DIR / "frontend").exists(),
         "backendPresent": (ROOT_DIR / "backend").exists(),
         "releaseFingerprintSha256": release_fingerprint,
+        "determinismOk": determinism_ok,
+        "determinismChecks": determinism_checks,
+        "traceabilityRows": traceability_rows,
         "htmlFilesAudited": len(html_files),
         "htmlExternalUrlsTotal": total_html_urls,
         "jsonFilesValid": json_ok,
@@ -213,7 +289,18 @@ def run_freeze_audit(write_outputs=True, run_runner=False, runner_summary=None):
         lines.extend(
             [
                 "",
-                "## 2. Frozen Artifact SHA-256 Checksums",
+                "## 2. Determinism Proof & End-to-End Traceability",
+                "",
+                f"- **Determinism / Zero-Flake Proof:** `{'PASS' if determinism_ok else 'FAIL'}` ({len(determinism_checks)} verifiers executed 2x)",
+                "",
+                "| Pillar | Round | Fixture | Verifier | Unit Test | Dashboard | Status |",
+                "| :--- | :--- | :--- | :--- | :--- | :--- | :--- |",
+                *[
+                    f"| {tr['pillar']} | {tr['round']} | `{tr['fixture']}` | `{tr['verifier']}` | `{tr['test']}` | `{tr['dashboard']}` | **{tr['status']}** |"
+                    for tr in traceability_rows
+                ],
+                "",
+                "## 3. Frozen Artifact SHA-256 Checksums",
                 "",
                 "| Artifact | SHA-256 (prefix) |",
                 "| :--- | :--- |",

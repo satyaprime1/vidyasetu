@@ -1,12 +1,108 @@
 {
-  "schemaVersion": "1.0.0",
-  "generatedUtc": "2026-12-27T11:25:32Z",
+  "schemaVersion": "1.1.0",
+  "generatedUtc": "2026-12-27T11:33:28Z",
   "releaseStatus": "CERTIFIED FOR DEMO",
   "overallStatus": "PASS",
   "branch": "Harshini",
   "frontendPresent": false,
   "backendPresent": false,
-  "releaseFingerprintSha256": "7db36972ecf7c2034bdfcd91878fe2e488933019ad06e6e080260c259150e540",
+  "releaseFingerprintSha256": "b28e0c96f46008bf3d419ef7adca0ac152cdbf80f015507cb3a8cfb09aac78bb",
+  "determinismOk": true,
+  "determinismChecks": [
+    {
+      "check": "R7 Sync Convergence",
+      "script": "verify_r7_conflict_sync.py",
+      "status": "PASS",
+      "hash": "621e8c9a4d642b69",
+      "identical": true
+    },
+    {
+      "check": "R9 AI & Insights",
+      "script": "verify_r9_ai_and_insights.py",
+      "status": "PASS",
+      "hash": "ce5477dc283d75cb",
+      "identical": true
+    }
+  ],
+  "traceabilityRows": [
+    {
+      "pillar": "Curriculum Content",
+      "round": "R1–R3",
+      "fixture": "sample_data/lessons.json",
+      "verifier": "scripts/validate_lessons.py",
+      "test": "tests/test_lesson_data.py",
+      "metric": "docs/content-quality-metrics.json",
+      "dashboard": "docs/content-preview.html",
+      "status": "PASS",
+      "missing": []
+    },
+    {
+      "pillar": "Offline Caching",
+      "round": "R4",
+      "fixture": "sample_data/offline_cache_scenarios.json",
+      "verifier": "scripts/audit_offline_readiness.py",
+      "test": "tests/test_offline_cache_scenarios.py",
+      "metric": "docs/offline-readiness-metrics.json",
+      "dashboard": "docs/qa-dashboard.html",
+      "status": "PASS",
+      "missing": []
+    },
+    {
+      "pillar": "Progress Persistence",
+      "round": "R5",
+      "fixture": "sample_data/progress_persistence_scenarios.json",
+      "verifier": "scripts/validate_progress_state.py",
+      "test": "tests/test_progress_persistence.py",
+      "metric": "docs/progress-validation-metrics.json",
+      "dashboard": "docs/student-progress-demo.html",
+      "status": "PASS",
+      "missing": []
+    },
+    {
+      "pillar": "CRDT Conflict-Safe Sync",
+      "round": "R7",
+      "fixture": "sample_data/r7_sync_edge_cases.json",
+      "verifier": "scripts/verify_r7_conflict_sync.py",
+      "test": "tests/test_r7_conflict_sync.py",
+      "metric": "docs/r7-sync-metrics.json",
+      "dashboard": "docs/r7-conflict-timeline.html",
+      "status": "PASS",
+      "missing": []
+    },
+    {
+      "pillar": "HTTP Integration",
+      "round": "R8",
+      "fixture": "sample_data/r8_live_integration_matrix.json",
+      "verifier": "scripts/verify_r8_live_integration.py",
+      "test": "tests/test_r8_live_integration.py",
+      "metric": "docs/r8-integration-metrics.json",
+      "dashboard": "docs/r8-integration-dashboard.html",
+      "status": "PASS",
+      "missing": []
+    },
+    {
+      "pillar": "AI Grounding & Safety",
+      "round": "R9",
+      "fixture": "sample_data/r9_ai_safety_and_insights.json",
+      "verifier": "scripts/verify_r9_ai_and_insights.py",
+      "test": "tests/test_r9_ai_and_insights.py",
+      "metric": "docs/r9-ai-insights-metrics.json",
+      "dashboard": "docs/r9-insights-dashboard.html",
+      "status": "PASS",
+      "missing": []
+    },
+    {
+      "pillar": "Learning Insights",
+      "round": "R9",
+      "fixture": "sample_data/r9_ai_safety_and_insights.json",
+      "verifier": "scripts/verify_r9_ai_and_insights.py",
+      "test": "tests/test_ai_fallback_and_insights.py",
+      "metric": "docs/r9-ai-insights-metrics.json",
+      "dashboard": "docs/r9-insights-dashboard.html",
+      "status": "PASS",
+      "missing": []
+    }
+  ],
   "htmlFilesAudited": 12,
   "htmlExternalUrlsTotal": 0,
   "jsonFilesValid": 13,
@@ -16,15 +112,15 @@
   "checksPassed": 13,
   "checksTotal": 13,
   "artifactHashes": {
-    "docs/qa-summary.json": "bb1107dcc4e92e59f28b5f331b8c8b39cfb75b558634a98b3bb26259ee7d6d1e",
-    "docs/offline-readiness-metrics.json": "1509c1884e42bd74c75b60f0afb86fb1114c4cc878d1fde1e83dc3e40ed61725",
-    "docs/content-quality-metrics.json": "aa55e67b15c5d54f3f04051d20d8e87fc9aca8ca4d97db62efd485161d173be5",
-    "docs/resilience-check-metrics.json": "ccecb38939eed44193f5226217719595f68ca4d85f2840acfdda23e1360be735",
-    "docs/a11y-performance-metrics.json": "6dc1442ce68992ee362b4687140c371dad7ad706b5da33188bece6adf51e731e",
-    "docs/r6-integration-metrics.json": "c3d2fa38e8b7ba11084d1007bb21cfec4ddd970909fb336a76fc424e23e5c5e4",
-    "docs/r7-sync-metrics.json": "51ebbb2c9e21a110120a7321719c235daaea540301cb0ed550cfc96ba9df5b98",
-    "docs/r8-integration-metrics.json": "1830cf5ffabc0669a7fbd08ef565d61cbfe3e2620a1905707ec64501203f8d3a",
-    "docs/r9-ai-insights-metrics.json": "6b1e0dd8870e07558236dc5922e39c6bf3ea2ac7f1a09d41a7236af179c0cdac"
+    "docs/qa-summary.json": "ff5f7bf6134aff262634951c8385040ea66e89640508f1e5ac2ab7706fc9e6d6",
+    "docs/offline-readiness-metrics.json": "07c197c12037763a40520f6eca1e901dd34790e81095e32fc5bb91667f23b9d6",
+    "docs/content-quality-metrics.json": "5c438116eed402fde00cd2fc3aba498409ee6df8eb51f8ed653659216cb4eb8c",
+    "docs/resilience-check-metrics.json": "1b1204d7be7ad1e7e2fe24f7221c8f3c2bea92fddb97bde827358dd726ce7fe6",
+    "docs/a11y-performance-metrics.json": "2cbc7f92114d83994c27c348c661bbcc6d63edfffd28c772079d0c84a0b9d711",
+    "docs/r6-integration-metrics.json": "590b3f2ff69ad3d298a1d157c5912891c275cfa24a0386078752abeb9960a322",
+    "docs/r7-sync-metrics.json": "4cb8618f10e8e02cf3995cc96c011e020c777c6b1ef7204d5625d41863fc4c04",
+    "docs/r8-integration-metrics.json": "d4f6218c092bc89c01649273be96dbe2da5b007631bd2cb666e951b2ec4dde65",
+    "docs/r9-ai-insights-metrics.json": "93c5a6b40f1a7f5dd30c88e7d296d93205232b07e8b93b2d9eb309d83ec07824"
   },
   "rounds": [
     {
@@ -111,7 +207,7 @@
     },
     {
       "file": "r10-judge-command-center.html",
-      "bytes": 13194,
+      "bytes": 19761,
       "externalUrls": 0,
       "status": "PASS",
       "issues": []
@@ -125,7 +221,7 @@
     },
     {
       "file": "r8-integration-dashboard.html",
-      "bytes": 58896,
+      "bytes": 58925,
       "externalUrls": 0,
       "status": "PASS",
       "issues": []

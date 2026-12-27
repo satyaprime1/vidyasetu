@@ -39,6 +39,8 @@
    - *A:* Round 9 tests **24 paired EN/TE grounding prompts** (verified verbatim against `lessons.json`), **16 red-team injection attacks** (including code-switched and zero-width obfuscated prompts), **8 `[outside_scope]` uncertainty boundaries**, and automated secret scanning (**0 leaks**).
 5. **Q: Are teammates' live Flask endpoints tested yet?**
    - *A:* On branch `Harshini`, `frontend/` and `backend/` are marked **Pending Merge**. Our Round 8 harness already runs the full suite over real TCP/IP loopback sockets and is ready for one-line live cutover with `python -B scripts/verify_r8_live_integration.py --base-url http://localhost:5000 --compare-to-loopback`.
+6. **Q: How do you prove your QA results are reproducible and zero-flake?**
+   - *A:* Round 10 executes core deterministic verifiers (`verify_r7_conflict_sync.py` and `verify_r9_ai_and_insights.py`) **twice in a row** and proves identical canonical SHA-256 hashes (ignoring wall-clock timestamps), pinned inside `docs/r10-release-manifest.json`.
 
 ---
 

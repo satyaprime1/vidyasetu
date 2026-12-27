@@ -1,9 +1,9 @@
 # VidyaSetu – Round 10 Final QA Release Certificate
 
-- **Generated (UTC):** `2026-12-27T11:25:32Z`
+- **Generated (UTC):** `2026-12-27T11:33:28Z`
 - **Release Status:** **`CERTIFIED FOR DEMO`**
 - **Branch:** `Harshini`
-- **Release SHA-256 Fingerprint:** `7db36972ecf7c2034bdfcd91878fe2e488933019ad06e6e080260c259150e540`
+- **Release SHA-256 Fingerprint:** `b28e0c96f46008bf3d419ef7adca0ac152cdbf80f015507cb3a8cfb09aac78bb`
 - **QA Checks:** `13/13` | **Offline HTML Files:** `12` (`0` external URLs)
 - **JSON Hygiene:** `13/13` valid UTF-8 | **Secrets Found:** `0` | **Telugu Unicode:** `PASS`
 - **Teammate Merge Status:** `frontend/`: Pending Frontend Merge | `backend/`: Pending Backend Merge
@@ -22,19 +22,33 @@
 | **R9** | Paired EN/TE Grounding, 16 Red-Team & 10 Cohorts | **PASS** |
 | **R10** | Final Regression Freeze & Judge Command Center | **PASS** |
 
-## 2. Frozen Artifact SHA-256 Checksums
+## 2. Determinism Proof & End-to-End Traceability
+
+- **Determinism / Zero-Flake Proof:** `PASS` (2 verifiers executed 2x)
+
+| Pillar | Round | Fixture | Verifier | Unit Test | Dashboard | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| Curriculum Content | R1–R3 | `sample_data/lessons.json` | `scripts/validate_lessons.py` | `tests/test_lesson_data.py` | `docs/content-preview.html` | **PASS** |
+| Offline Caching | R4 | `sample_data/offline_cache_scenarios.json` | `scripts/audit_offline_readiness.py` | `tests/test_offline_cache_scenarios.py` | `docs/qa-dashboard.html` | **PASS** |
+| Progress Persistence | R5 | `sample_data/progress_persistence_scenarios.json` | `scripts/validate_progress_state.py` | `tests/test_progress_persistence.py` | `docs/student-progress-demo.html` | **PASS** |
+| CRDT Conflict-Safe Sync | R7 | `sample_data/r7_sync_edge_cases.json` | `scripts/verify_r7_conflict_sync.py` | `tests/test_r7_conflict_sync.py` | `docs/r7-conflict-timeline.html` | **PASS** |
+| HTTP Integration | R8 | `sample_data/r8_live_integration_matrix.json` | `scripts/verify_r8_live_integration.py` | `tests/test_r8_live_integration.py` | `docs/r8-integration-dashboard.html` | **PASS** |
+| AI Grounding & Safety | R9 | `sample_data/r9_ai_safety_and_insights.json` | `scripts/verify_r9_ai_and_insights.py` | `tests/test_r9_ai_and_insights.py` | `docs/r9-insights-dashboard.html` | **PASS** |
+| Learning Insights | R9 | `sample_data/r9_ai_safety_and_insights.json` | `scripts/verify_r9_ai_and_insights.py` | `tests/test_ai_fallback_and_insights.py` | `docs/r9-insights-dashboard.html` | **PASS** |
+
+## 3. Frozen Artifact SHA-256 Checksums
 
 | Artifact | SHA-256 (prefix) |
 | :--- | :--- |
-| `docs/qa-summary.json` | `bb1107dcc4e92e59...` |
-| `docs/offline-readiness-metrics.json` | `1509c1884e42bd74...` |
-| `docs/content-quality-metrics.json` | `aa55e67b15c5d54f...` |
-| `docs/resilience-check-metrics.json` | `ccecb38939eed441...` |
-| `docs/a11y-performance-metrics.json` | `6dc1442ce68992ee...` |
-| `docs/r6-integration-metrics.json` | `c3d2fa38e8b7ba11...` |
-| `docs/r7-sync-metrics.json` | `51ebbb2c9e21a110...` |
-| `docs/r8-integration-metrics.json` | `1830cf5ffabc0669...` |
-| `docs/r9-ai-insights-metrics.json` | `6b1e0dd8870e0755...` |
+| `docs/qa-summary.json` | `ff5f7bf6134aff26...` |
+| `docs/offline-readiness-metrics.json` | `07c197c12037763a...` |
+| `docs/content-quality-metrics.json` | `5c438116eed402fd...` |
+| `docs/resilience-check-metrics.json` | `1b1204d7be7ad1e7...` |
+| `docs/a11y-performance-metrics.json` | `2cbc7f92114d8399...` |
+| `docs/r6-integration-metrics.json` | `590b3f2ff69ad3d2...` |
+| `docs/r7-sync-metrics.json` | `4cb8618f10e8e02c...` |
+| `docs/r8-integration-metrics.json` | `d4f6218c092bc89c...` |
+| `docs/r9-ai-insights-metrics.json` | `93c5a6b40f1a7f5d...` |
 
 ## 3. Exact Verification Commands
 

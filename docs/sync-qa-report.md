@@ -1,6 +1,6 @@
 # VidyaSetu – Sync Stress QA Report
 
-- **Generated (UTC):** `2026-12-27T11:25:32Z`
+- **Generated (UTC):** `2026-12-27T11:33:27Z`
 - **Overall Status:** `PASS`
 - **Dataset:** `sample_data/sync_stress_scenarios.json` (`4` batches, `45` queued events)
 
