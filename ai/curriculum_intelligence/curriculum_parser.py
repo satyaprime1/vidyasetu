@@ -9,6 +9,9 @@ from typing import Any
 _PAGE_MARKER_RE = re.compile(r"\[page\s+(\d+)\]", re.IGNORECASE)
 _CHAPTER_RE = re.compile(r"^(?:chapter|unit)\s*\d*[:.\-]?\s*(.+)$", re.IGNORECASE)
 _OUTCOME_RE = re.compile(r"^(?:lo|outcome|objective|\d+[.)]|[-*])\s*(.+)$", re.IGNORECASE)
+_YEAR_RE = re.compile(r"\b(20\d{2}\s*[-–]\s*20\d{2}|20\d{2})\b")
+
+SUPPORTED_FORMATS = {"text", "pdf_text", "docx_text", "structured"}
 
 _TERM_SYNONYMS: dict[str, str] = {
     "potential difference": "Voltage",
@@ -33,9 +36,23 @@ def parse_curriculum_document(
     source_name: str = "supplied_curriculum",
     version: str = "v1",
     is_official: bool = False,
+    format_type: str = "auto",
 ) -> dict[str, Any]:
-    """Parse plain/PDF-extracted text or structured syllabus into traceable chapters and outcomes."""
-    if source_data is None or (isinstance(source_data, str) and not source_data.strip()):
+    """Parse plain/PDF/DOCX-extracted text or structured syllabus into traceable chapters and outcomes."""
+    fmt = format_type.strip().lower()
+    if fmt != "auto" and fmt not in SUPPORTED_FORMATS:
+        return {
+            "ok": False,
+            "error": f"Unsupported document format '{format_type}'.",
+            "source_name": source_name,
+            "version": version,
+            "is_official": is_official,
+            "chapters": [],
+            "learning_outcomes": [],
+            "warnings": [f"Unsupported format: {format_type}"],
+        }
+
+    if not isinstance(source_data, (str, dict)) or (isinstance(source_data, str) and not source_data.strip()):
         return {
             "ok": False,
             "error": "Unreadable or empty curriculum document.",
@@ -53,9 +70,11 @@ def parse_curriculum_document(
     seen_sections: set[str] = set()
     duplicate_sections: list[str] = []
 
+    academic_year: str | None = None
     if isinstance(source_data, dict):
         subject = str(source_data.get("subject") or "General").strip()
         grade = str(source_data.get("grade") or source_data.get("class") or "Class 8").strip()
+        academic_year = str(source_data.get("academic_year")).strip() if source_data.get("academic_year") else None
         raw_chapters = source_data.get("chapters") or []
         if not raw_chapters:
             return {
@@ -145,6 +164,8 @@ def parse_curriculum_document(
 
         subject = "Science" if "science" in text.lower() else ("Mathematics" if "math" in text.lower() else "General")
         grade = "Class 8" if "class 8" in text.lower() or "grade 8" in text.lower() else "Unspecified"
+        ym = _YEAR_RE.search(text)
+        academic_year = ym.group(1) if ym else None
         current_page: int | None = None
         pages_seen: list[int] = []
         current_chapter: dict[str, Any] | None = None
@@ -225,6 +246,7 @@ def parse_curriculum_document(
         "is_official": is_official,
         "subject": subject,
         "grade": grade,
+        "academic_year": academic_year,
         "chapters": chapters,
         "learning_outcomes": outcomes,
         "duplicate_sections": duplicate_sections,

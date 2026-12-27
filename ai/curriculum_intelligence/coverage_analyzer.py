@@ -95,12 +95,39 @@ def analyze_curriculum_coverage_gaps(
         else:
             status = "FULLY_COVERED"
 
+        # Evidence-based prioritisation score (higher = more urgent to address)
+        # Factors: gap severity + outcome importance + prerequisite dependents + practical & assessment need
+        severity_weight = {
+            "NOT_COVERED": 40.0,
+            "MISALIGNED": 35.0,
+            "PARTIALLY_COVERED": 25.0,
+            "DUPLICATED": 15.0,
+            "INSUFFICIENT_EVIDENCE": 10.0,
+            "FULLY_COVERED": 0.0,
+        }[status]
+        importance_weight = float(lo.get("importance", 3)) * 5.0
+        prereq_dependents = sum(
+            len(cg.get_dependents(c)) for c in (mapping.get("concepts") or []) if c in cg.nodes
+        )
+        practical_bonus = 10.0 if (practical_req and not (activities or projects)) else 0.0
+        assessment_bonus = 10.0 if len(questions) < cfg.min_questions_per_outcome else 0.0
+        priority_score = round(
+            severity_weight + (importance_weight if status != "FULLY_COVERED" else 0.0) + prereq_dependents * 5.0 + practical_bonus + assessment_bonus,
+            2,
+        )
+
         outcome_reports.append(
             {
                 "outcome_id": lo_id,
                 "chapter": lo.get("chapter"),
                 "description": lo.get("description"),
                 "status": status,
+                "priority_score": priority_score,
+                "priority_rationale": (
+                    f"status={status} (+{severity_weight}), importance={lo.get('importance', 3)}, "
+                    f"downstream_dependents={prereq_dependents}, practical_gap={practical_bonus > 0}, "
+                    f"assessment_gap={assessment_bonus > 0}"
+                ),
                 "gaps": gaps,
                 "counts": {
                     "lessons": len(lessons),
@@ -110,6 +137,8 @@ def analyze_curriculum_coverage_gaps(
                 },
             }
         )
+
+    outcome_reports.sort(key=lambda r: (-r.get("priority_score", 0.0), r["outcome_id"]))
 
     summary = {st: sum(1 for r in outcome_reports if r["status"] == st) for st in COVERAGE_STATUSES}
     return {

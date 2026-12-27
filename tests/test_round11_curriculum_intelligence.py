@@ -12,8 +12,10 @@ from ai.curriculum_intelligence import (
     analyze_curriculum_version_diff,
     audit_multimodal_curriculum_consistency,
     generate_content_improvements,
+    generate_controlled_curriculum_draft,
     map_outcomes_to_resources,
     parse_curriculum_document,
+    run_curriculum_benchmark,
     run_multilingual_curriculum_benchmark,
     verify_bilingual_outcome_alignment,
 )
@@ -227,6 +229,39 @@ class TestRound11CurriculumIntelligence(unittest.TestCase):
         # Version change must NOT return stale cached result
         r2 = engine.analyze(curriculum_source=syl_v2, version="v2", offline_mode=True)
         self.assertFalse(r2["cache_hit"])
+
+    def test_unsupported_format_controlled_draft_and_benchmark(self) -> None:
+        bad_fmt = parse_curriculum_document("text", format_type="exe_binary")
+        self.assertFalse(bad_fmt["ok"])
+        self.assertIn("Unsupported", bad_fmt["error"])
+
+        parsed_yr = parse_curriculum_document(
+            "Class 8 Science 2026-2027\nChapter 1: Electricity\n1. Understand electric current.",
+            format_type="pdf_text",
+        )
+        self.assertTrue(parsed_yr["ok"])
+        self.assertEqual(parsed_yr["academic_year"], "2026-2027")
+
+        draft = generate_controlled_curriculum_draft(
+            outcome={
+                "outcome_id": "LO-E1",
+                "description": "Explain electric current in a circuit.",
+                "concepts": ["Electric Current"],
+                "source_ref": "sci_v1",
+            },
+            draft_type="telugu_explanation",
+        )
+        self.assertTrue(draft["ok"])
+        self.assertTrue(draft["requires_human_review"])
+        self.assertFalse(draft["officially_approved"])
+        self.assertIn("Electric Charge", draft["prerequisites_respected"])
+
+        bench = run_curriculum_benchmark()
+        self.assertTrue(bench["extraction_ok"])
+        self.assertEqual(bench["mapping_precision"], 1.0)
+        self.assertEqual(bench["mapping_recall"], 1.0)
+        self.assertTrue(bench["large_doc_200_outcomes_ok"])
+        self.assertEqual(bench["gemini_calls"], 0)
 
 
 if __name__ == "__main__":
