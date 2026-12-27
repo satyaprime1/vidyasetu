@@ -309,7 +309,10 @@ export default function LessonDetailsPage({
         {/* Right: Active Topic Content */}
         <section className="space-y-5 lg:col-span-8">
           {activeTopic && (
-            <div className="rounded-3xl border border-[#EDE9FE] bg-white p-6 shadow-xs sm:p-8">
+            <div
+              key={activeTopic.id}
+              className="vs-popover-enter rounded-3xl border border-[#EDE9FE] bg-white p-6 shadow-xs sm:p-8"
+            >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <span className="text-xs font-bold uppercase tracking-wider text-[#8B5CF6]">

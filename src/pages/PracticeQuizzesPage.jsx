@@ -172,7 +172,7 @@ export default function PracticeQuizzesPage({
       {/* Active Quiz Panel */}
       <div className="rounded-3xl border border-[#EDE9FE] bg-white p-6 shadow-xs sm:p-8">
         {submitted ? (
-          <div className="space-y-6">
+          <div className="vs-popover-enter space-y-6">
             {/* Final Score & Performance Summary */}
             <div className="flex flex-col items-center rounded-2xl bg-[#F8F7FF] p-6 text-center">
               <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#EDE9FE] text-[#4338CA]">
@@ -349,7 +349,7 @@ export default function PracticeQuizzesPage({
             {/* Instant Check Answer Feedback */}
             {isChecked && (
               <div
-                className={`mt-5 rounded-2xl border p-4 text-xs leading-relaxed ${
+                className={`vs-popover-enter mt-5 rounded-2xl border p-4 text-xs leading-relaxed ${
                   selectedOpt === currentQ.correctIndex
                     ? 'border-emerald-200 bg-emerald-50/70 text-[#172033]'
                     : 'border-rose-200 bg-rose-50/70 text-[#172033]'

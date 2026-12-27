@@ -137,12 +137,12 @@ export default function TopNav({
           >
             <Bell className="h-4 w-4 sm:h-[18px] sm:w-[18px]" />
             {unreadCount > 0 && (
-              <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-[#8B5CF6]" />
+              <span className="vs-unread-dot absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-[#8B5CF6]" />
             )}
           </button>
 
           {showNotifications && (
-            <div className="vs-glass-popover absolute right-0 mt-2 w-72 rounded-2xl border border-[#EDE9FE] p-3 sm:w-80">
+            <div className="vs-glass-popover vs-popover-enter absolute right-0 mt-2 w-72 rounded-2xl border border-[#EDE9FE] p-3 sm:w-80">
               <div className="mb-2 flex items-center justify-between px-1">
                 <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
                   Notifications

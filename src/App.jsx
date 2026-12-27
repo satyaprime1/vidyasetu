@@ -1133,7 +1133,9 @@ export default function App() {
 
         <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
           <Suspense key={`${syntheticId}-${activeStudent.id}`} fallback={<PageLoader />}>
-            {renderPage()}
+            <div key={activePage} className="vs-page-enter">
+              {renderPage()}
+            </div>
           </Suspense>
         </main>
       </div>

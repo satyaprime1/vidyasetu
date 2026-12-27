@@ -103,7 +103,7 @@ export default function DashboardPage({
       {/* 2. Key Statistics */}
       <section aria-label="Learning Statistics">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {DASHBOARD_STATS.map((stat) => {
+          {DASHBOARD_STATS.map((stat, idx) => {
             const val =
               stat.id === 'lessons'
                 ? `${completedLessonsCount}/${lessons.length}`
@@ -111,28 +111,33 @@ export default function DashboardPage({
                 ? `${student.streakDays} Days`
                 : stat.value;
             return (
-              <StatCard
+              <div
                 key={stat.id}
-                id={stat.id}
-                label={t[stat.key]}
-                value={val}
-                subtext={
-                  stat.id === 'hours'
-                    ? `${todayMinutes}/${dailyGoalTarget}m today`
-                    : stat.subtext
-                }
-                trend={stat.trend}
-                color={stat.color}
-                rightSlot={
-                  stat.id === 'hours' ? (
-                    <DailyGoalRing
-                      minutesToday={todayMinutes}
-                      targetMinutes={dailyGoalTarget}
-                      compact
-                    />
-                  ) : undefined
-                }
-              />
+                className="vs-stagger-item"
+                style={{ '--stagger-idx': idx }}
+              >
+                <StatCard
+                  id={stat.id}
+                  label={t[stat.key]}
+                  value={val}
+                  subtext={
+                    stat.id === 'hours'
+                      ? `${todayMinutes}/${dailyGoalTarget}m today`
+                      : stat.subtext
+                  }
+                  trend={stat.trend}
+                  color={stat.color}
+                  rightSlot={
+                    stat.id === 'hours' ? (
+                      <DailyGoalRing
+                        minutesToday={todayMinutes}
+                        targetMinutes={dailyGoalTarget}
+                        compact
+                      />
+                    ) : undefined
+                  }
+                />
+              </div>
             );
           })}
         </div>
@@ -263,7 +268,8 @@ export default function DashboardPage({
               return (
                 <div
                   key={rec.lesson_id || rec.lesson_code || idx}
-                  className="vs-card flex flex-col justify-between rounded-2xl border border-[#EDE9FE] bg-white p-4"
+                  style={{ '--stagger-idx': idx }}
+                  className="vs-card vs-card-interactive vs-stagger-item flex flex-col justify-between rounded-2xl border border-[#EDE9FE] bg-white p-4"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2 text-[11px] font-semibold">

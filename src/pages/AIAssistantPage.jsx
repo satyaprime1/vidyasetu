@@ -316,7 +316,7 @@ export default function AIAssistantPage({
                 return (
                   <div
                     key={msg.id}
-                    className={`flex items-start gap-3 ${
+                    className={`vs-msg-enter flex items-start gap-3 ${
                       isAI ? 'justify-start' : 'justify-end'
                     }`}
                   >

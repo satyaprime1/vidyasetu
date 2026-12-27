@@ -77,7 +77,7 @@ export default function SyncStatusIndicator({
       </button>
 
       {open && (
-        <div className="vs-glass-popover absolute right-0 mt-2 w-72 rounded-2xl border border-[#EDE9FE] p-4 text-xs">
+        <div className="vs-glass-popover vs-popover-enter absolute right-0 mt-2 w-72 rounded-2xl border border-[#EDE9FE] p-4 text-xs">
           <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
             <span className="font-bold text-[#172033]">Offline Sync Status</span>
             <span className="font-semibold text-[#4338CA]">{label}</span>
