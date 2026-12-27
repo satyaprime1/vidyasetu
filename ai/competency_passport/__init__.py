@@ -1,0 +1,17 @@
+"""VidyaSetu Round 9 AI Competency Intelligence & Student Skill Passport Engine."""
+
+from ai.competency_passport.competency_framework import (
+    COMPETENCY_DEFINITIONS,
+    PROFICIENCY_LEVELS,
+)
+from ai.competency_passport.evidence_aggregator import aggregate_validated_evidence
+from ai.competency_passport.mastery_analyzer import analyze_competency_mastery
+from ai.competency_passport.passport_engine import CompetencyPassportEngine
+
+__all__ = [
+    "COMPETENCY_DEFINITIONS",
+    "CompetencyPassportEngine",
+    "PROFICIENCY_LEVELS",
+    "aggregate_validated_evidence",
+    "analyze_competency_mastery",
+]

@@ -129,6 +129,13 @@ from .exam_intelligence import (
     select_exam_questions,
 )
 from .exam_intelligence.evaluation import evaluate_readiness_calibration
+from .competency_passport import (
+    COMPETENCY_DEFINITIONS,
+    CompetencyPassportEngine,
+    PROFICIENCY_LEVELS,
+    aggregate_validated_evidence,
+    analyze_competency_mastery,
+)
 from .experiential_learning import (
     SIMULATION_SPECS,
     evaluate_what_if_prediction,
@@ -236,9 +243,11 @@ __all__ = [
     "AdaptiveMultimodalStudio",
     "AssessmentIntelligenceEngine",
     "COGNITIVE_CATEGORIES",
+    "COMPETENCY_DEFINITIONS",
     "COVERAGE_STATUSES",
     "CURATED_TELUGU_SCIENCE_TERMS",
     "CognitiveAIEngine",
+    "CompetencyPassportEngine",
     "ConceptGraph",
     "ConceptNode",
     "DEFAULT_CLASS8_SCIENCE_SYLLABUS",
@@ -255,6 +264,7 @@ __all__ = [
     "LONGITUDINAL_STATES",
     "MAX_CONVERSATION_TURNS",
     "OralVivaSession",
+    "PROFICIENCY_LEVELS",
     "PROMPT_TYPES",
     "PROMPT_VERSIONS",
     "PROJECT_MILESTONES",
@@ -275,6 +285,8 @@ __all__ = [
     "VidyaSetuAssistant",
     "adapt_explanation_style",
     "adjusted_retention_probability",
+    "aggregate_validated_evidence",
+    "analyze_competency_mastery",
     "analyze_confidence_calibration",
     "analyze_error_patterns",
     "analyze_learning_session",
