@@ -23,7 +23,9 @@ def discover_checks():
         "generate_content_preview.py",
         "generate_study_packet.py",
         "generate_progress_report.py",
+        "generate_sync_visualizer.py",
         "simulate_student_journey.py",
+        "simulate_sync_engine_qa.py",
     }
     for script in sorted(SCRIPTS_DIR.glob("*.py")):
         if script.name in excluded:
@@ -195,10 +197,18 @@ def main():
     print(f"Progress demo written to: docs/student-progress-demo.html ({p_cnt} scenarios)")
 
     import simulate_student_journey
+    import simulate_sync_engine_qa
+    import generate_sync_visualizer
 
     sim_results = simulate_student_journey.run_and_write_reports()
     print(f"E2E simulation written to: docs/e2e-simulation-report.md ({sim_results['overallStatus']})")
-    sim_failed = sim_results["overallStatus"] != "PASS"
+
+    sync_out = simulate_sync_engine_qa.run_simulation()
+    print(f"Sync stress report written to: docs/sync-qa-report.md ({sync_out['overallStatus']})")
+    sync_rows = generate_sync_visualizer.generate_visualizer()
+    print(f"Sync visualizer written to: docs/sync-qa-visualizer.html ({sync_rows} trace rows)")
+
+    sim_failed = sim_results["overallStatus"] != "PASS" or sync_out["overallStatus"] != "PASS"
     sys.exit(1 if failures or dash_summary["overallStatus"] != "PASS" or sim_failed else 0)
 
 

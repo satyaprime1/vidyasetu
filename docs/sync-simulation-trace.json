@@ -1,0 +1,586 @@
+{
+  "generatedAtUtc": "2026-12-27T01:10:29Z",
+  "overallStatus": "PASS",
+  "batchCount": 4,
+  "totalQueuedEvents": 45,
+  "summary": {
+    "totalTraceRows": 50,
+    "accepted": 27,
+    "deduplicated": 13,
+    "conflicted": 4,
+    "rejected": 6,
+    "uniqueAcceptedIds": 31,
+    "teluguNotesIntact": 4
+  },
+  "invariants": {
+    "atLeast40Events": true,
+    "zeroDuplicateIdsAccepted": true,
+    "deadLetterCapturedBadRecords": true,
+    "conflictsResolvedDeterministically": true,
+    "teluguUnicodeNotesPreserved": true
+  },
+  "deadLetter": [
+    {
+      "batchId": "batch-04-partial-failure-dead-letter",
+      "eventId": "",
+      "lessonId": "SCI-G8-EN-001",
+      "timestampUtc": "2026-12-27T06:31:00Z",
+      "outcome": "REJECTED",
+      "reasonCode": "ERR_MISSING_EVENT_ID",
+      "detail": "Missing or empty 'event_id'.",
+      "attempt": 1
+    },
+    {
+      "batchId": "batch-04-partial-failure-dead-letter",
+      "eventId": "str-bad-002",
+      "lessonId": "NO-SUCH-LESSON-999",
+      "timestampUtc": "2026-12-27T06:32:00Z",
+      "outcome": "REJECTED",
+      "reasonCode": "ERR_UNKNOWN_LESSON",
+      "detail": "Unknown lesson_id 'NO-SUCH-LESSON-999'.",
+      "attempt": 1
+    },
+    {
+      "batchId": "batch-04-partial-failure-dead-letter",
+      "eventId": "str-bad-003",
+      "lessonId": "SCI-G8-TE-001",
+      "timestampUtc": "2026-12-27T06:33:00Z",
+      "outcome": "REJECTED",
+      "reasonCode": "ERR_EMPTY_NOTE",
+      "detail": "Empty or whitespace-only study_note.",
+      "attempt": 1
+    },
+    {
+      "batchId": "batch-04-partial-failure-dead-letter",
+      "eventId": "str-bad-004",
+      "lessonId": "MATH-G8-EN-001",
+      "timestampUtc": "2026-12-27T06:35:00Z",
+      "outcome": "REJECTED",
+      "reasonCode": "ERR_INVALID_SCORE",
+      "detail": "Score -2/3 out of range.",
+      "attempt": 1
+    },
+    {
+      "batchId": "batch-04-partial-failure-dead-letter",
+      "eventId": "str-bad-005",
+      "lessonId": "SCI-G8-EN-002",
+      "timestampUtc": "2026-12-27T06:36:00Z",
+      "outcome": "REJECTED",
+      "reasonCode": "ERR_INVALID_STATUS",
+      "detail": "Invalid status 'corrupted_status'.",
+      "attempt": 1
+    },
+    {
+      "batchId": "batch-04-partial-failure-dead-letter",
+      "eventId": "str-bad-006",
+      "lessonId": "EVS-G8-TE-001",
+      "timestampUtc": "2026-12-27T06:38:00Z",
+      "outcome": "REJECTED",
+      "reasonCode": "ERR_UNKNOWN_QUESTION",
+      "detail": "Unknown question_id 'UNKNOWN-Q-404'.",
+      "attempt": 1
+    }
+  ],
+  "trace": [
+    {
+      "batchId": "batch-01-valid-bilingual",
+      "eventId": "str-001",
+      "lessonId": "SCI-G8-EN-001",
+      "timestampUtc": "2026-12-27T06:00:00Z",
+      "outcome": "ACCEPTED",
+      "reasonCode": "OK",
+      "detail": "Applied lesson_status (in_progress).",
+      "attempt": 1
+    },
+    {
+      "batchId": "batch-01-valid-bilingual",
+      "eventId": "str-002",
+      "lessonId": "SCI-G8-EN-001",
+      "timestampUtc": "2026-12-27T06:05:00Z",
+      "outcome": "ACCEPTED",
+      "reasonCode": "OK",
+      "detail": "Applied lesson_status (completed).",
+      "attempt": 1
+    },
+    {
+      "batchId": "batch-01-valid-bilingual",
+      "eventId": "str-003",
+      "lessonId": "SCI-G8-TE-001",
+      "timestampUtc": "2026-12-27T06:07:00Z",
+      "outcome": "ACCEPTED",
+      "reasonCode": "OK",
+      "detail": "Applied lesson_status (completed).",
+      "attempt": 1
+    },
+    {
+      "batchId": "batch-01-valid-bilingual",
+      "eventId": "str-004",
+      "lessonId": "SCI-G8-EN-002",
+      "timestampUtc": "2026-12-27T06:08:00Z",
+      "outcome": "ACCEPTED",
+      "reasonCode": "OK",
+      "detail": "Applied lesson_status (in_progress).",
+      "attempt": 1
+    },
+    {
+      "batchId": "batch-01-valid-bilingual",
+      "eventId": "str-005",
+      "lessonId": "SCI-G8-TE-002",
+      "timestampUtc": "2026-12-27T06:09:00Z",
+      "outcome": "ACCEPTED",
+      "reasonCode": "OK",
+      "detail": "Applied study_note (in_progress).",
+      "attempt": 1
+    },
+    {
+      "batchId": "batch-01-valid-bilingual",
+      "eventId": "str-006",
+      "lessonId": "SCI-G8-EN-003",
+      "timestampUtc": "2026-12-27T06:10:00Z",
+      "outcome": "ACCEPTED",
+      "reasonCode": "OK",
+      "detail": "Applied lesson_status (completed).",
+      "attempt": 1
+    },
+    {
+      "batchId": "batch-01-valid-bilingual",
+      "eventId": "str-007",
+      "lessonId": "SCI-G8-TE-003",
+      "timestampUtc": "2026-12-27T06:11:00Z",
+      "outcome": "ACCEPTED",
+      "reasonCode": "OK",
+      "detail": "Applied lesson_status (in_progress).",
+      "attempt": 1
+    },
+    {
+      "batchId": "batch-01-valid-bilingual",
+      "eventId": "str-008",
+      "lessonId": "MATH-G8-EN-001",
+      "timestampUtc": "2026-12-27T06:12:00Z",
+      "outcome": "ACCEPTED",
+      "reasonCode": "OK",
+      "detail": "Applied quiz_attempt (in_progress).",
+      "attempt": 1
+    },
+    {
+      "batchId": "batch-01-valid-bilingual",
+      "eventId": "str-009",
+      "lessonId": "MATH-G8-TE-001",
+      "timestampUtc": "2026-12-27T06:13:00Z",
+      "outcome": "ACCEPTED",
+      "reasonCode": "OK",
+      "detail": "Applied study_note (in_progress).",
+      "attempt": 1
+    },
+    {
+      "batchId": "batch-01-valid-bilingual",
+      "eventId": "str-010",
+      "lessonId": "EVS-G8-EN-001",
+      "timestampUtc": "2026-12-27T06:14:00Z",
+      "outcome": "ACCEPTED",
+      "reasonCode": "OK",
+      "detail": "Applied lesson_status (completed).",
+      "attempt": 1
+    },
+    {
+      "batchId": "batch-01-valid-bilingual",
+      "eventId": "str-011",
+      "lessonId": "EVS-G8-TE-001",
+      "timestampUtc": "2026-12-27T06:15:00Z",
+      "outcome": "ACCEPTED",
+      "reasonCode": "OK",
+      "detail": "Applied study_note (in_progress).",
+      "attempt": 1
+    },
+    {
+      "batchId": "batch-01-valid-bilingual",
+      "eventId": "str-012",
+      "lessonId": "SCI-G8-EN-002",
+      "timestampUtc": "2026-12-27T06:16:00Z",
+      "outcome": "ACCEPTED",
+      "reasonCode": "OK",
+      "detail": "Applied quiz_attempt (completed).",
+      "attempt": 1
+    },
+    {
+      "batchId": "batch-02-duplicate-replays",
+      "eventId": "str-002",
+      "lessonId": "SCI-G8-EN-001",
+      "timestampUtc": "2026-12-27T06:05:00Z",
+      "outcome": "DEDUPLICATED",
+      "reasonCode": "IDEMPOTENT_SKIP",
+      "detail": "Duplicate event_id suppressed without mutating state.",
+      "attempt": 1
+    },
+    {
+      "batchId": "batch-02-duplicate-replays",
+      "eventId": "str-003",
+      "lessonId": "SCI-G8-TE-001",
+      "timestampUtc": "2026-12-27T06:07:00Z",
+      "outcome": "DEDUPLICATED",
+      "reasonCode": "IDEMPOTENT_SKIP",
+      "detail": "Duplicate event_id suppressed without mutating state.",
+      "attempt": 1
+    },
+    {
+      "batchId": "batch-02-duplicate-replays",
+      "eventId": "str-005",
+      "lessonId": "SCI-G8-TE-002",
+      "timestampUtc": "2026-12-27T06:09:00Z",
+      "outcome": "DEDUPLICATED",
+      "reasonCode": "IDEMPOTENT_SKIP",
+      "detail": "Duplicate event_id suppressed without mutating state.",
+      "attempt": 1
+    },
+    {
+      "batchId": "batch-02-duplicate-replays",
+      "eventId": "str-008",
+      "lessonId": "MATH-G8-EN-001",
+      "timestampUtc": "2026-12-27T06:12:00Z",
+      "outcome": "DEDUPLICATED",
+      "reasonCode": "IDEMPOTENT_SKIP",
+      "detail": "Duplicate event_id suppressed without mutating state.",
+      "attempt": 1
+    },
+    {
+      "batchId": "batch-02-duplicate-replays",
+      "eventId": "str-009",
+      "lessonId": "MATH-G8-TE-001",
+      "timestampUtc": "2026-12-27T06:13:00Z",
+      "outcome": "DEDUPLICATED",
+      "reasonCode": "IDEMPOTENT_SKIP",
+      "detail": "Duplicate event_id suppressed without mutating state.",
+      "attempt": 1
+    },
+    {
+      "batchId": "batch-02-duplicate-replays",
+      "eventId": "str-002",
+      "lessonId": "SCI-G8-EN-001",
+      "timestampUtc": "2026-12-27T06:05:00Z",
+      "outcome": "DEDUPLICATED",
+      "reasonCode": "IDEMPOTENT_SKIP",
+      "detail": "Duplicate event_id suppressed without mutating state.",
+      "attempt": 2
+    },
+    {
+      "batchId": "batch-02-duplicate-replays",
+      "eventId": "str-003",
+      "lessonId": "SCI-G8-TE-001",
+      "timestampUtc": "2026-12-27T06:07:00Z",
+      "outcome": "DEDUPLICATED",
+      "reasonCode": "IDEMPOTENT_SKIP",
+      "detail": "Duplicate event_id suppressed without mutating state.",
+      "attempt": 2
+    },
+    {
+      "batchId": "batch-02-duplicate-replays",
+      "eventId": "str-005",
+      "lessonId": "SCI-G8-TE-002",
+      "timestampUtc": "2026-12-27T06:09:00Z",
+      "outcome": "DEDUPLICATED",
+      "reasonCode": "IDEMPOTENT_SKIP",
+      "detail": "Duplicate event_id suppressed without mutating state.",
+      "attempt": 2
+    },
+    {
+      "batchId": "batch-02-duplicate-replays",
+      "eventId": "str-008",
+      "lessonId": "MATH-G8-EN-001",
+      "timestampUtc": "2026-12-27T06:12:00Z",
+      "outcome": "DEDUPLICATED",
+      "reasonCode": "IDEMPOTENT_SKIP",
+      "detail": "Duplicate event_id suppressed without mutating state.",
+      "attempt": 2
+    },
+    {
+      "batchId": "batch-02-duplicate-replays",
+      "eventId": "str-009",
+      "lessonId": "MATH-G8-TE-001",
+      "timestampUtc": "2026-12-27T06:13:00Z",
+      "outcome": "DEDUPLICATED",
+      "reasonCode": "IDEMPOTENT_SKIP",
+      "detail": "Duplicate event_id suppressed without mutating state.",
+      "attempt": 2
+    },
+    {
+      "batchId": "batch-02-duplicate-replays",
+      "eventId": "str-010",
+      "lessonId": "EVS-G8-EN-001",
+      "timestampUtc": "2026-12-27T06:14:00Z",
+      "outcome": "DEDUPLICATED",
+      "reasonCode": "IDEMPOTENT_SKIP",
+      "detail": "Duplicate event_id suppressed without mutating state.",
+      "attempt": 2
+    },
+    {
+      "batchId": "batch-02-duplicate-replays",
+      "eventId": "str-011",
+      "lessonId": "EVS-G8-TE-001",
+      "timestampUtc": "2026-12-27T06:15:00Z",
+      "outcome": "DEDUPLICATED",
+      "reasonCode": "IDEMPOTENT_SKIP",
+      "detail": "Duplicate event_id suppressed without mutating state.",
+      "attempt": 2
+    },
+    {
+      "batchId": "batch-02-duplicate-replays",
+      "eventId": "str-012",
+      "lessonId": "SCI-G8-EN-002",
+      "timestampUtc": "2026-12-27T06:16:00Z",
+      "outcome": "DEDUPLICATED",
+      "reasonCode": "IDEMPOTENT_SKIP",
+      "detail": "Duplicate event_id suppressed without mutating state.",
+      "attempt": 2
+    },
+    {
+      "batchId": "batch-02-duplicate-replays",
+      "eventId": "str-013",
+      "lessonId": "SCI-G8-TE-002",
+      "timestampUtc": "2026-12-27T06:18:00Z",
+      "outcome": "ACCEPTED",
+      "reasonCode": "OK",
+      "detail": "Applied quiz_attempt (completed).",
+      "attempt": 2
+    },
+    {
+      "batchId": "batch-02-duplicate-replays",
+      "eventId": "str-014",
+      "lessonId": "EVS-G8-EN-001",
+      "timestampUtc": "2026-12-27T06:19:00Z",
+      "outcome": "ACCEPTED",
+      "reasonCode": "OK",
+      "detail": "Applied quiz_attempt (completed).",
+      "attempt": 2
+    },
+    {
+      "batchId": "batch-03-out-of-order-clock-skew",
+      "eventId": "str-015",
+      "lessonId": "SCI-G8-EN-001",
+      "timestampUtc": "2026-12-27T06:15:00Z",
+      "outcome": "CONFLICT_RESOLVED",
+      "reasonCode": "MONOTONIC_PRESERVED",
+      "detail": "Kept 'completed' over incoming 'in_progress'.",
+      "attempt": 1
+    },
+    {
+      "batchId": "batch-03-out-of-order-clock-skew",
+      "eventId": "str-016",
+      "lessonId": "SCI-G8-TE-001",
+      "timestampUtc": "2026-12-27T06:27:00Z",
+      "outcome": "CONFLICT_RESOLVED",
+      "reasonCode": "MONOTONIC_PRESERVED",
+      "detail": "Kept 'completed' over incoming 'in_progress'.",
+      "attempt": 1
+    },
+    {
+      "batchId": "batch-03-out-of-order-clock-skew",
+      "eventId": "str-017",
+      "lessonId": "MATH-G8-EN-001",
+      "timestampUtc": "2026-12-27T06:22:00Z",
+      "outcome": "ACCEPTED",
+      "reasonCode": "OK",
+      "detail": "Applied quiz_attempt (in_progress).",
+      "attempt": 1
+    },
+    {
+      "batchId": "batch-03-out-of-order-clock-skew",
+      "eventId": "str-018",
+      "lessonId": "MATH-G8-EN-001",
+      "timestampUtc": "2026-12-27T06:20:00Z",
+      "outcome": "ACCEPTED",
+      "reasonCode": "OK",
+      "detail": "Applied quiz_attempt (completed).",
+      "attempt": 1
+    },
+    {
+      "batchId": "batch-03-out-of-order-clock-skew",
+      "eventId": "str-019",
+      "lessonId": "MATH-G8-TE-001",
+      "timestampUtc": "2026-12-27T06:25:00Z",
+      "outcome": "ACCEPTED",
+      "reasonCode": "OK",
+      "detail": "Applied study_note (in_progress).",
+      "attempt": 1
+    },
+    {
+      "batchId": "batch-03-out-of-order-clock-skew",
+      "eventId": "str-020",
+      "lessonId": "MATH-G8-TE-001",
+      "timestampUtc": "2026-12-27T06:25:00Z",
+      "outcome": "CONFLICT_RESOLVED",
+      "reasonCode": "TIE_BREAK_EVENT_ID",
+      "detail": "Timestamp tie at 2026-12-27T06:25:00Z; event_id 'str-020' won note update.",
+      "attempt": 1
+    },
+    {
+      "batchId": "batch-03-out-of-order-clock-skew",
+      "eventId": "str-021",
+      "lessonId": "EVS-G8-TE-001",
+      "timestampUtc": "2026-12-27T06:21:00Z",
+      "outcome": "ACCEPTED",
+      "reasonCode": "OK",
+      "detail": "Applied quiz_attempt (completed).",
+      "attempt": 1
+    },
+    {
+      "batchId": "batch-03-out-of-order-clock-skew",
+      "eventId": "str-022",
+      "lessonId": "EVS-G8-TE-001",
+      "timestampUtc": "2026-12-27T06:23:00Z",
+      "outcome": "ACCEPTED",
+      "reasonCode": "OK",
+      "detail": "Applied quiz_attempt (completed).",
+      "attempt": 1
+    },
+    {
+      "batchId": "batch-03-out-of-order-clock-skew",
+      "eventId": "str-023",
+      "lessonId": "SCI-G8-TE-003",
+      "timestampUtc": "2026-12-27T06:24:00Z",
+      "outcome": "ACCEPTED",
+      "reasonCode": "OK",
+      "detail": "Applied quiz_attempt (completed).",
+      "attempt": 1
+    },
+    {
+      "batchId": "batch-03-out-of-order-clock-skew",
+      "eventId": "str-024",
+      "lessonId": "SCI-G8-EN-003",
+      "timestampUtc": "2026-12-27T06:02:00Z",
+      "outcome": "CONFLICT_RESOLVED",
+      "reasonCode": "MONOTONIC_PRESERVED",
+      "detail": "Kept 'completed' over incoming 'in_progress'.",
+      "attempt": 1
+    },
+    {
+      "batchId": "batch-03-out-of-order-clock-skew",
+      "eventId": "str-025",
+      "lessonId": "SCI-G8-EN-003",
+      "timestampUtc": "2026-12-27T06:26:00Z",
+      "outcome": "ACCEPTED",
+      "reasonCode": "OK",
+      "detail": "Applied study_note (completed).",
+      "attempt": 1
+    },
+    {
+      "batchId": "batch-03-out-of-order-clock-skew",
+      "eventId": "str-026",
+      "lessonId": "SCI-G8-TE-002",
+      "timestampUtc": "2026-12-27T06:28:00Z",
+      "outcome": "ACCEPTED",
+      "reasonCode": "OK",
+      "detail": "Applied study_note (completed).",
+      "attempt": 1
+    },
+    {
+      "batchId": "batch-04-partial-failure-dead-letter",
+      "eventId": "str-027",
+      "lessonId": "MATH-G8-TE-001",
+      "timestampUtc": "2026-12-27T06:30:00Z",
+      "outcome": "ACCEPTED",
+      "reasonCode": "OK",
+      "detail": "Applied lesson_status (completed).",
+      "attempt": 1
+    },
+    {
+      "batchId": "batch-04-partial-failure-dead-letter",
+      "eventId": "",
+      "lessonId": "SCI-G8-EN-001",
+      "timestampUtc": "2026-12-27T06:31:00Z",
+      "outcome": "REJECTED",
+      "reasonCode": "ERR_MISSING_EVENT_ID",
+      "detail": "Missing or empty 'event_id'.",
+      "attempt": 1
+    },
+    {
+      "batchId": "batch-04-partial-failure-dead-letter",
+      "eventId": "str-bad-002",
+      "lessonId": "NO-SUCH-LESSON-999",
+      "timestampUtc": "2026-12-27T06:32:00Z",
+      "outcome": "REJECTED",
+      "reasonCode": "ERR_UNKNOWN_LESSON",
+      "detail": "Unknown lesson_id 'NO-SUCH-LESSON-999'.",
+      "attempt": 1
+    },
+    {
+      "batchId": "batch-04-partial-failure-dead-letter",
+      "eventId": "str-bad-003",
+      "lessonId": "SCI-G8-TE-001",
+      "timestampUtc": "2026-12-27T06:33:00Z",
+      "outcome": "REJECTED",
+      "reasonCode": "ERR_EMPTY_NOTE",
+      "detail": "Empty or whitespace-only study_note.",
+      "attempt": 1
+    },
+    {
+      "batchId": "batch-04-partial-failure-dead-letter",
+      "eventId": "str-028",
+      "lessonId": "EVS-G8-EN-001",
+      "timestampUtc": "2026-12-27T06:34:00Z",
+      "outcome": "ACCEPTED",
+      "reasonCode": "OK",
+      "detail": "Applied study_note (completed).",
+      "attempt": 1
+    },
+    {
+      "batchId": "batch-04-partial-failure-dead-letter",
+      "eventId": "str-bad-004",
+      "lessonId": "MATH-G8-EN-001",
+      "timestampUtc": "2026-12-27T06:35:00Z",
+      "outcome": "REJECTED",
+      "reasonCode": "ERR_INVALID_SCORE",
+      "detail": "Score -2/3 out of range.",
+      "attempt": 1
+    },
+    {
+      "batchId": "batch-04-partial-failure-dead-letter",
+      "eventId": "str-bad-005",
+      "lessonId": "SCI-G8-EN-002",
+      "timestampUtc": "2026-12-27T06:36:00Z",
+      "outcome": "REJECTED",
+      "reasonCode": "ERR_INVALID_STATUS",
+      "detail": "Invalid status 'corrupted_status'.",
+      "attempt": 1
+    },
+    {
+      "batchId": "batch-04-partial-failure-dead-letter",
+      "eventId": "str-029",
+      "lessonId": "SCI-G8-EN-002",
+      "timestampUtc": "2026-12-27T06:37:00Z",
+      "outcome": "ACCEPTED",
+      "reasonCode": "OK",
+      "detail": "Applied study_note (completed).",
+      "attempt": 1
+    },
+    {
+      "batchId": "batch-04-partial-failure-dead-letter",
+      "eventId": "str-bad-006",
+      "lessonId": "EVS-G8-TE-001",
+      "timestampUtc": "2026-12-27T06:38:00Z",
+      "outcome": "REJECTED",
+      "reasonCode": "ERR_UNKNOWN_QUESTION",
+      "detail": "Unknown question_id 'UNKNOWN-Q-404'.",
+      "attempt": 1
+    },
+    {
+      "batchId": "batch-04-partial-failure-dead-letter",
+      "eventId": "str-030",
+      "lessonId": "SCI-G8-TE-003",
+      "timestampUtc": "2026-12-27T06:39:00Z",
+      "outcome": "ACCEPTED",
+      "reasonCode": "OK",
+      "detail": "Applied study_note (completed).",
+      "attempt": 1
+    },
+    {
+      "batchId": "batch-04-partial-failure-dead-letter",
+      "eventId": "str-031",
+      "lessonId": "MATH-G8-TE-001",
+      "timestampUtc": "2026-12-27T06:40:00Z",
+      "outcome": "ACCEPTED",
+      "reasonCode": "OK",
+      "detail": "Applied quiz_attempt (completed).",
+      "attempt": 1
+    }
+  ]
+}

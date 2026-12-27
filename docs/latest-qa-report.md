@@ -1,6 +1,6 @@
 # VidyaSetu – Latest Automated QA Report
 
-- **Generated (UTC):** `2026-12-27T01:03:08Z`
+- **Generated (UTC):** `2026-12-27T01:10:28Z`
 - **Runner:** `scripts/run_qa_checks.py`
 - **Overall Result:** `PASS` (6/6 checks passed)
 
@@ -9,11 +9,11 @@
 | Check Name | Status | Exit Code | Duration (s) | Details |
 | :--- | :--- | :--- | :--- | :--- |
 | Validator: audit_content_quality.py | PASS | 0 | 0.045 | [PASS] Content quality audit: 54 MCQs, 0 dup options, balance max=29.6%, avg TE ratio=0.970. |
-| Validator: audit_offline_readiness.py | PASS | 0 | 0.046 | [PASS] Offline readiness audit: 5 files, core=160,069 bytes (156.32 KB / 500 KB budget). |
+| Validator: audit_offline_readiness.py | PASS | 0 | 0.050 | [PASS] Offline readiness audit: 6 files, core=160,069 bytes (156.32 KB / 500 KB budget). |
 | Validator: validate_lessons.py | PASS | 0 | 0.046 | [PASS] Validated lessons.json (10 lessons, 127316 bytes). |
-| Validator: validate_progress_state.py | PASS | 0 | 0.045 | [PASS] Progress state validation: 7 scenarios, 7 lesson refs, 3 quiz refs, 2 duplicate event_ids caught, 2 Telugu notes verified. |
-| Validator: validate_quizzes.py | PASS | 0 | 0.043 | [PASS] Validated quizzes.json (24 questions, 31239 bytes). |
-| Unit Tests: tests/ | PASS | 0 | 0.114 | Ran 50 tests in 0.017s |
+| Validator: validate_progress_state.py | PASS | 0 | 0.043 | [PASS] Progress state validation: 7 scenarios, 7 lesson refs, 3 quiz refs, 2 duplicate event_ids caught, 2 Telugu notes verified. |
+| Validator: validate_quizzes.py | PASS | 0 | 0.048 | [PASS] Validated quizzes.json (24 questions, 31239 bytes). |
+| Unit Tests: tests/ | PASS | 0 | 0.117 | Ran 56 tests in 0.020s |
 
 ## 2. Low-Bandwidth Payload Audit (`sample_data/*.json`)
 
@@ -24,7 +24,8 @@
 | `sample_data/progress_persistence_scenarios.json` | 5,991 | 5.85 KB | JSON payload |
 | `sample_data/qa_sync_fixtures.json` | 4,575 | 4.47 KB | QA sync fixtures |
 | `sample_data/quizzes.json` | 31,239 | 30.51 KB | 24 questions |
-| **Total** | **173,061** | **169.00 KB** | Offline-ready UTF-8 JSON |
+| `sample_data/sync_stress_scenarios.json` | 17,317 | 16.91 KB | JSON payload |
+| **Total** | **190,378** | **185.92 KB** | Offline-ready UTF-8 JSON |
 
 ## 3. Raw Check Outputs
 
@@ -37,7 +38,7 @@ Metrics saved to: docs\content-quality-metrics.json
 
 ### Validator: audit_offline_readiness.py
 ```text
-[PASS] Offline readiness audit: 5 files, core=160,069 bytes (156.32 KB / 500 KB budget).
+[PASS] Offline readiness audit: 6 files, core=160,069 bytes (156.32 KB / 500 KB budget).
 --------------------------------------------------------------------------
 File                                        Bytes         KB   URLs   Status
 --------------------------------------------------------------------------
@@ -46,8 +47,9 @@ sample_data/offline_cache_scenarios.json      2,426       2.37      0     PASS
 sample_data/progress_persistence_scenarios.json      5,991       5.85      0     PASS
 sample_data/qa_sync_fixtures.json           4,575       4.47      0     PASS
 sample_data/quizzes.json                   31,239      30.51      0     PASS
+sample_data/sync_stress_scenarios.json     17,317      16.91      0     PASS
 --------------------------------------------------------------------------
-Total sample_data/ footprint: 173,061 bytes (169.00 KB)
+Total sample_data/ footprint: 190,378 bytes (185.92 KB)
 Metrics saved to: docs\offline-readiness-metrics.json
 ```
 
@@ -134,9 +136,15 @@ test_learning_insights_accuracy_clamping_and_weak_topics (test_student_journey_s
 test_malformed_payload_rejected_without_crashing_queue (test_student_journey_simulation.TestStudentJourneySimulation.test_malformed_payload_rejected_without_crashing_queue) ... ok
 test_offline_download_captures_valid_lessons_and_byte_footprint (test_student_journey_simulation.TestStudentJourneySimulation.test_offline_download_captures_valid_lessons_and_byte_footprint) ... ok
 test_out_of_order_timestamps_resolve_deterministically (test_student_journey_simulation.TestStudentJourneySimulation.test_out_of_order_timestamps_resolve_deterministically) ... ok
+test_clock_skew_and_tied_timestamps_resolve_deterministically (test_sync_stress_reconciliation.TestSyncStressReconciliation.test_clock_skew_and_tied_timestamps_resolve_deterministically) ... ok
+test_dead_letter_events_include_reason_codes (test_sync_stress_reconciliation.TestSyncStressReconciliation.test_dead_letter_events_include_reason_codes) ... ok
+test_out_of_order_events_converge_to_same_final_state (test_sync_stress_reconciliation.TestSyncStressReconciliation.test_out_of_order_events_converge_to_same_final_state) ... ok
+test_partial_batch_commits_valid_siblings_and_isolates_bad_records (test_sync_stress_reconciliation.TestSyncStressReconciliation.test_partial_batch_commits_valid_siblings_and_isolates_bad_records) ... ok
+test_resending_synced_batch_produces_zero_new_mutations (test_sync_stress_reconciliation.TestSyncStressReconciliation.test_resending_synced_batch_produces_zero_new_mutations) ... ok
+test_telugu_unicode_notes_survive_queue_retry_reconciliation (test_sync_stress_reconciliation.TestSyncStressReconciliation.test_telugu_unicode_notes_survive_queue_retry_reconciliation) ... ok
 
 ----------------------------------------------------------------------
-Ran 50 tests in 0.017s
+Ran 56 tests in 0.020s
 
 OK
 ```

@@ -1,0 +1,464 @@
+{
+  "schemaVersion": "1.0.0",
+  "dataset": "VidyaSetu Sync Stress Test Scenarios",
+  "isIllustrativeFixture": true,
+  "fixtureNotice": "ILLUSTRATIVE QA STRESS-TEST DATA ONLY — non-production mock sync events, duplicates, clock skews, and dead-letter payloads.",
+  "batches": [
+    {
+      "batchId": "batch-01-valid-bilingual",
+      "description": "Valid English and Telugu completions, notes, and quiz attempts.",
+      "simulateNetworkDropAfter": null,
+      "events": [
+        {
+          "event_id": "str-001",
+          "lesson_id": "SCI-G8-EN-001",
+          "event_type": "lesson_status",
+          "language_code": "en",
+          "status": "in_progress",
+          "note": "Started Photosynthesis basics.",
+          "timestamp_utc": "2026-12-27T06:00:00Z"
+        },
+        {
+          "event_id": "str-002",
+          "lesson_id": "SCI-G8-EN-001",
+          "event_type": "lesson_status",
+          "language_code": "en",
+          "status": "completed",
+          "note": "Completed English Photosynthesis lesson.",
+          "timestamp_utc": "2026-12-27T06:05:00Z"
+        },
+        {
+          "event_id": "str-003",
+          "lesson_id": "SCI-G8-TE-001",
+          "event_type": "lesson_status",
+          "language_code": "te",
+          "status": "completed",
+          "note": "కిరణజన్య సంయోగక్రియ: 6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂.\nపత్రహరితం సూర్యకాంతిని గ్రహిస్తుంది!",
+          "timestamp_utc": "2026-12-27T06:07:00Z"
+        },
+        {
+          "event_id": "str-004",
+          "lesson_id": "SCI-G8-EN-002",
+          "event_type": "lesson_status",
+          "language_code": "en",
+          "status": "in_progress",
+          "note": "Reading light-dependent stage.",
+          "timestamp_utc": "2026-12-27T06:08:00Z"
+        },
+        {
+          "event_id": "str-005",
+          "lesson_id": "SCI-G8-TE-002",
+          "event_type": "study_note",
+          "language_code": "te",
+          "status": "in_progress",
+          "note": "పోషక నాళాలు (Phloem) ఆహారాన్ని రవాణా చేస్తాయి; \"సహజీవనం\" చాలా ముఖ్యమైన భావన.",
+          "timestamp_utc": "2026-12-27T06:09:00Z"
+        },
+        {
+          "event_id": "str-006",
+          "lesson_id": "SCI-G8-EN-003",
+          "event_type": "lesson_status",
+          "language_code": "en",
+          "status": "completed",
+          "note": "Reviewed balanced diet and villi.",
+          "timestamp_utc": "2026-12-27T06:10:00Z"
+        },
+        {
+          "event_id": "str-007",
+          "lesson_id": "SCI-G8-TE-003",
+          "event_type": "lesson_status",
+          "language_code": "te",
+          "status": "in_progress",
+          "note": "సమతుల్య ఆహారం మరియు విటమిన్ల గురించి గమనికలు.",
+          "timestamp_utc": "2026-12-27T06:11:00Z"
+        },
+        {
+          "event_id": "str-008",
+          "lesson_id": "MATH-G8-EN-001",
+          "event_type": "quiz_attempt",
+          "language_code": "en",
+          "status": "in_progress",
+          "question_id": "QUIZ-MATH-LIN-EN-001",
+          "score": 1,
+          "max_score": 3,
+          "timestamp_utc": "2026-12-27T06:12:00Z"
+        },
+        {
+          "event_id": "str-009",
+          "lesson_id": "MATH-G8-TE-001",
+          "event_type": "study_note",
+          "language_code": "te",
+          "status": "in_progress",
+          "note": "రేఖీయ సమీకరణాలు: 3x - 5 = 16 => x = 7.\nసరిచూపు: LHS = RHS.",
+          "timestamp_utc": "2026-12-27T06:13:00Z"
+        },
+        {
+          "event_id": "str-010",
+          "lesson_id": "EVS-G8-EN-001",
+          "event_type": "lesson_status",
+          "language_code": "en",
+          "status": "completed",
+          "note": "Rainwater harvesting recharge pit notes.",
+          "timestamp_utc": "2026-12-27T06:14:00Z"
+        },
+        {
+          "event_id": "str-011",
+          "lesson_id": "EVS-G8-TE-001",
+          "event_type": "study_note",
+          "language_code": "te",
+          "status": "in_progress",
+          "note": "నీటి సంరక్షణ — బిందు సేద్యం (Drip irrigation) వల్ల నీరు ఆదా అవుతుంది! <100% verify & save>",
+          "timestamp_utc": "2026-12-27T06:15:00Z"
+        },
+        {
+          "event_id": "str-012",
+          "lesson_id": "SCI-G8-EN-002",
+          "event_type": "quiz_attempt",
+          "language_code": "en",
+          "status": "completed",
+          "question_id": "QUIZ-SCI-ADV-EN-001",
+          "score": 2,
+          "max_score": 3,
+          "timestamp_utc": "2026-12-27T06:16:00Z"
+        }
+      ]
+    },
+    {
+      "batchId": "batch-02-duplicate-replays",
+      "description": "8 exact duplicate event_id replays after timeout plus 2 new valid events.",
+      "simulateNetworkDropAfter": 5,
+      "events": [
+        {
+          "event_id": "str-002",
+          "lesson_id": "SCI-G8-EN-001",
+          "event_type": "lesson_status",
+          "language_code": "en",
+          "status": "completed",
+          "note": "Completed English Photosynthesis lesson.",
+          "timestamp_utc": "2026-12-27T06:05:00Z"
+        },
+        {
+          "event_id": "str-003",
+          "lesson_id": "SCI-G8-TE-001",
+          "event_type": "lesson_status",
+          "language_code": "te",
+          "status": "completed",
+          "note": "కిరణజన్య సంయోగక్రియ: 6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂.\nపత్రహరితం సూర్యకాంతిని గ్రహిస్తుంది!",
+          "timestamp_utc": "2026-12-27T06:07:00Z"
+        },
+        {
+          "event_id": "str-005",
+          "lesson_id": "SCI-G8-TE-002",
+          "event_type": "study_note",
+          "language_code": "te",
+          "status": "in_progress",
+          "note": "పోషక నాళాలు (Phloem) ఆహారాన్ని రవాణా చేస్తాయి; \"సహజీవనం\" చాలా ముఖ్యమైన భావన.",
+          "timestamp_utc": "2026-12-27T06:09:00Z"
+        },
+        {
+          "event_id": "str-008",
+          "lesson_id": "MATH-G8-EN-001",
+          "event_type": "quiz_attempt",
+          "language_code": "en",
+          "status": "in_progress",
+          "question_id": "QUIZ-MATH-LIN-EN-001",
+          "score": 1,
+          "max_score": 3,
+          "timestamp_utc": "2026-12-27T06:12:00Z"
+        },
+        {
+          "event_id": "str-009",
+          "lesson_id": "MATH-G8-TE-001",
+          "event_type": "study_note",
+          "language_code": "te",
+          "status": "in_progress",
+          "note": "రేఖీయ సమీకరణాలు: 3x - 5 = 16 => x = 7.\nసరిచూపు: LHS = RHS.",
+          "timestamp_utc": "2026-12-27T06:13:00Z"
+        },
+        {
+          "event_id": "str-010",
+          "lesson_id": "EVS-G8-EN-001",
+          "event_type": "lesson_status",
+          "language_code": "en",
+          "status": "completed",
+          "note": "Rainwater harvesting recharge pit notes.",
+          "timestamp_utc": "2026-12-27T06:14:00Z"
+        },
+        {
+          "event_id": "str-011",
+          "lesson_id": "EVS-G8-TE-001",
+          "event_type": "study_note",
+          "language_code": "te",
+          "status": "in_progress",
+          "note": "నీటి సంరక్షణ — బిందు సేద్యం (Drip irrigation) వల్ల నీరు ఆదా అవుతుంది! <100% verify & save>",
+          "timestamp_utc": "2026-12-27T06:15:00Z"
+        },
+        {
+          "event_id": "str-012",
+          "lesson_id": "SCI-G8-EN-002",
+          "event_type": "quiz_attempt",
+          "language_code": "en",
+          "status": "completed",
+          "question_id": "QUIZ-SCI-ADV-EN-001",
+          "score": 2,
+          "max_score": 3,
+          "timestamp_utc": "2026-12-27T06:16:00Z"
+        },
+        {
+          "event_id": "str-013",
+          "lesson_id": "SCI-G8-TE-002",
+          "event_type": "quiz_attempt",
+          "language_code": "te",
+          "status": "completed",
+          "question_id": "QUIZ-SCI-ADV-TE-001",
+          "score": 3,
+          "max_score": 3,
+          "note": "అన్ని ప్రశ్నలు సరిగ్గా సమాధానం ఇచ్చాను!",
+          "timestamp_utc": "2026-12-27T06:18:00Z"
+        },
+        {
+          "event_id": "str-014",
+          "lesson_id": "EVS-G8-EN-001",
+          "event_type": "quiz_attempt",
+          "language_code": "en",
+          "status": "completed",
+          "question_id": "QUIZ-EVS-WAT-EN-001",
+          "score": 3,
+          "max_score": 3,
+          "timestamp_utc": "2026-12-27T06:19:00Z"
+        }
+      ]
+    },
+    {
+      "batchId": "batch-03-out-of-order-clock-skew",
+      "description": "Out-of-order timestamps, +/-10m clock skew, tie-break pair, and quiz retries.",
+      "simulateNetworkDropAfter": null,
+      "events": [
+        {
+          "event_id": "str-015",
+          "lesson_id": "SCI-G8-EN-001",
+          "event_type": "lesson_status",
+          "language_code": "en",
+          "status": "in_progress",
+          "note": "Clock-skewed stale tab update.",
+          "timestamp_utc": "2026-12-27T06:15:00Z"
+        },
+        {
+          "event_id": "str-016",
+          "lesson_id": "SCI-G8-TE-001",
+          "event_type": "lesson_status",
+          "language_code": "te",
+          "status": "in_progress",
+          "note": "10m forward clock-skew downgrade attempt.",
+          "timestamp_utc": "2026-12-27T06:27:00Z"
+        },
+        {
+          "event_id": "str-017",
+          "lesson_id": "MATH-G8-EN-001",
+          "event_type": "quiz_attempt",
+          "language_code": "en",
+          "status": "in_progress",
+          "question_id": "QUIZ-MATH-LIN-EN-002",
+          "score": 2,
+          "max_score": 3,
+          "timestamp_utc": "2026-12-27T06:22:00Z"
+        },
+        {
+          "event_id": "str-018",
+          "lesson_id": "MATH-G8-EN-001",
+          "event_type": "quiz_attempt",
+          "language_code": "en",
+          "status": "completed",
+          "question_id": "QUIZ-MATH-LIN-EN-003",
+          "score": 3,
+          "max_score": 3,
+          "timestamp_utc": "2026-12-27T06:20:00Z"
+        },
+        {
+          "event_id": "str-019",
+          "lesson_id": "MATH-G8-TE-001",
+          "event_type": "study_note",
+          "language_code": "te",
+          "status": "in_progress",
+          "note": "టై-బ్రేక్ గమనిక A",
+          "timestamp_utc": "2026-12-27T06:25:00Z"
+        },
+        {
+          "event_id": "str-020",
+          "lesson_id": "MATH-G8-TE-001",
+          "event_type": "study_note",
+          "language_code": "te",
+          "status": "in_progress",
+          "note": "టై-బ్రేక్ గమనిక B — చివరి విజేత",
+          "timestamp_utc": "2026-12-27T06:25:00Z"
+        },
+        {
+          "event_id": "str-021",
+          "lesson_id": "EVS-G8-TE-001",
+          "event_type": "quiz_attempt",
+          "language_code": "te",
+          "status": "completed",
+          "question_id": "QUIZ-EVS-WAT-TE-001",
+          "score": 2,
+          "max_score": 3,
+          "timestamp_utc": "2026-12-27T06:21:00Z"
+        },
+        {
+          "event_id": "str-022",
+          "lesson_id": "EVS-G8-TE-001",
+          "event_type": "quiz_attempt",
+          "language_code": "te",
+          "status": "completed",
+          "question_id": "QUIZ-EVS-WAT-TE-002",
+          "score": 3,
+          "max_score": 3,
+          "timestamp_utc": "2026-12-27T06:23:00Z"
+        },
+        {
+          "event_id": "str-023",
+          "lesson_id": "SCI-G8-TE-003",
+          "event_type": "quiz_attempt",
+          "language_code": "te",
+          "status": "completed",
+          "question_id": "QUIZ-SCI-HUM-TE-001",
+          "score": 3,
+          "max_score": 3,
+          "timestamp_utc": "2026-12-27T06:24:00Z"
+        },
+        {
+          "event_id": "str-024",
+          "lesson_id": "SCI-G8-EN-003",
+          "event_type": "quiz_attempt",
+          "language_code": "en",
+          "status": "in_progress",
+          "question_id": "QUIZ-SCI-HUM-EN-001",
+          "score": 1,
+          "max_score": 3,
+          "timestamp_utc": "2026-12-27T06:02:00Z"
+        },
+        {
+          "event_id": "str-025",
+          "lesson_id": "SCI-G8-EN-003",
+          "event_type": "study_note",
+          "language_code": "en",
+          "status": "completed",
+          "note": "Keep completed status even with -10m skewed note.",
+          "timestamp_utc": "2026-12-27T06:26:00Z"
+        },
+        {
+          "event_id": "str-026",
+          "lesson_id": "SCI-G8-TE-002",
+          "event_type": "study_note",
+          "language_code": "te",
+          "status": "completed",
+          "note": "పత్రరంధ్రాలు & మెగ్నీషియం పాత్ర స్పష్టమైంది.",
+          "timestamp_utc": "2026-12-27T06:28:00Z"
+        }
+      ]
+    },
+    {
+      "batchId": "batch-04-partial-failure-dead-letter",
+      "description": "Valid sibling records mixed with malformed/invalid dead-letter events.",
+      "simulateNetworkDropAfter": null,
+      "events": [
+        {
+          "event_id": "str-027",
+          "lesson_id": "MATH-G8-TE-001",
+          "event_type": "lesson_status",
+          "language_code": "te",
+          "status": "completed",
+          "note": "రేఖీయ సమీకరణాలు పూర్తయింది.",
+          "timestamp_utc": "2026-12-27T06:30:00Z"
+        },
+        {
+          "event_id": "",
+          "lesson_id": "SCI-G8-EN-001",
+          "event_type": "lesson_status",
+          "status": "completed",
+          "timestamp_utc": "2026-12-27T06:31:00Z"
+        },
+        {
+          "event_id": "str-bad-002",
+          "lesson_id": "NO-SUCH-LESSON-999",
+          "event_type": "lesson_status",
+          "status": "completed",
+          "timestamp_utc": "2026-12-27T06:32:00Z"
+        },
+        {
+          "event_id": "str-bad-003",
+          "lesson_id": "SCI-G8-TE-001",
+          "event_type": "study_note",
+          "language_code": "te",
+          "status": "in_progress",
+          "note": "   ",
+          "timestamp_utc": "2026-12-27T06:33:00Z"
+        },
+        {
+          "event_id": "str-028",
+          "lesson_id": "EVS-G8-EN-001",
+          "event_type": "study_note",
+          "language_code": "en",
+          "status": "completed",
+          "note": "Valid sibling saved despite bad records in same batch.",
+          "timestamp_utc": "2026-12-27T06:34:00Z"
+        },
+        {
+          "event_id": "str-bad-004",
+          "lesson_id": "MATH-G8-EN-001",
+          "event_type": "quiz_attempt",
+          "status": "completed",
+          "question_id": "QUIZ-MATH-LIN-EN-001",
+          "score": -2,
+          "max_score": 3,
+          "timestamp_utc": "2026-12-27T06:35:00Z"
+        },
+        {
+          "event_id": "str-bad-005",
+          "lesson_id": "SCI-G8-EN-002",
+          "event_type": "lesson_status",
+          "status": "corrupted_status",
+          "timestamp_utc": "2026-12-27T06:36:00Z"
+        },
+        {
+          "event_id": "str-029",
+          "lesson_id": "SCI-G8-EN-002",
+          "event_type": "study_note",
+          "language_code": "en",
+          "status": "completed",
+          "note": "Advanced photosynthesis review complete.",
+          "timestamp_utc": "2026-12-27T06:37:00Z"
+        },
+        {
+          "event_id": "str-bad-006",
+          "lesson_id": "EVS-G8-TE-001",
+          "event_type": "quiz_attempt",
+          "status": "completed",
+          "question_id": "UNKNOWN-Q-404",
+          "score": 1,
+          "max_score": 3,
+          "timestamp_utc": "2026-12-27T06:38:00Z"
+        },
+        {
+          "event_id": "str-030",
+          "lesson_id": "SCI-G8-TE-003",
+          "event_type": "study_note",
+          "language_code": "te",
+          "status": "completed",
+          "note": "జీర్ణవ్యవస్థ చూషకాలు (Villi) రివిజన్ పూర్తయింది!",
+          "timestamp_utc": "2026-12-27T06:39:00Z"
+        },
+        {
+          "event_id": "str-031",
+          "lesson_id": "MATH-G8-TE-001",
+          "event_type": "quiz_attempt",
+          "language_code": "te",
+          "status": "completed",
+          "question_id": "QUIZ-MATH-LIN-TE-001",
+          "score": 3,
+          "max_score": 3,
+          "timestamp_utc": "2026-12-27T06:40:00Z"
+        }
+      ]
+    }
+  ]
+}

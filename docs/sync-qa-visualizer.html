@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VidyaSetu – Offline Sync QA Visualizer</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 1.5rem;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, "Noto Sans Telugu", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container { max-width: 1120px; margin: 0 auto; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1rem;
+      margin-bottom: 1rem;
+    }
+    h1 { margin: 0; font-size: 1.45rem; }
+    .subtitle { color: var(--muted); font-size: 0.9rem; }
+    .header-actions { display: flex; gap: 0.65rem; align-items: center; flex-wrap: wrap; }
+    .nav-link {
+      color: var(--accent);
+      text-decoration: none;
+      border: 1px solid var(--border);
+      padding: 0.4rem 0.85rem;
+      border-radius: 0.5rem;
+      font-size: 0.85rem;
+      background: var(--card);
+    }
+    .overall-badge { background: #166534; color: #fff; padding: 0.35rem 0.85rem; border-radius: 999px; font-weight: 700; font-size: 0.85rem; }
+    .banner {
+      background: #172554;
+      border: 1px solid #1d4ed8;
+      color: #dbeafe;
+      padding: 0.75rem 1rem;
+      border-radius: 0.6rem;
+      margin-bottom: 1.25rem;
+      font-size: 0.9rem;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 0.9rem;
+      margin-bottom: 1.25rem;
+    }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 0.75rem; padding: 0.9rem 1rem; }
+    .label { color: var(--muted); font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    .value { font-size: 1.45rem; font-weight: 700; color: var(--accent); margin-top: 0.2rem; }
+    .controls { display: flex; flex-wrap: wrap; gap: 0.55rem; margin-bottom: 1rem; }
+    .filter-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.8rem;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+    .filter-btn.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+    .table-wrap { overflow-x: auto; background: var(--card); border: 1px solid var(--border); border-radius: 0.75rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; text-align: left; }
+    th, td { padding: 0.65rem 0.8rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { color: var(--muted); font-size: 0.75rem; text-transform: uppercase; }
+    tr:last-child td { border-bottom: none; }
+    .pill { padding: 0.15rem 0.5rem; border-radius: 999px; font-size: 0.72rem; font-weight: 700; white-space: nowrap; }
+    .pill-pass { background: #14532d; color: #bbf7d0; }
+    .pill-dup { background: #334155; color: #e2e8f0; }
+    .pill-warn { background: #78350f; color: #fde68a; }
+    .pill-fail { background: #7f1d1d; color: #fecaca; }
+    code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.85em; }
+    footer { color: var(--muted); font-size: 0.8rem; margin-top: 1.5rem; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>VidyaSetu – Offline Sync QA Visualizer</h1>
+        <div class="subtitle">Generated (UTC): 2026-12-27T01:10:29Z &bull; 4 Batches &bull; 50 Trace Rows</div>
+      </div>
+      <div class="header-actions">
+        <a class="nav-link" href="qa-dashboard.html">&larr; QA Dashboard</a>
+        <span class="overall-badge">PASS</span>
+      </div>
+    </header>
+
+    <div class="banner">
+      <strong>Illustrative QA Simulation — Not Production Backend:</strong>
+      Reconciliation trace generated from <code>sample_data/sync_stress_scenarios.json</code>.
+      Works 100% offline with zero external dependencies.
+    </div>
+
+    <div class="grid">
+      <div class="card"><div class="label">Total Queued</div><div class="value">45</div></div>
+      <div class="card"><div class="label">Accepted</div><div class="value">27</div></div>
+      <div class="card"><div class="label">Deduplicated</div><div class="value">13</div></div>
+      <div class="card"><div class="label">Conflicted / Merged</div><div class="value">4</div></div>
+      <div class="card"><div class="label">Rejected (Dead-Letter)</div><div class="value">6</div></div>
+      <div class="card"><div class="label">Sync Integrity</div><div class="value">PASS</div></div>
+    </div>
+
+    <div class="controls">
+      <button type="button" class="filter-btn active" onclick="filterOutcome('ALL', this)">All (50)</button>
+      <button type="button" class="filter-btn" onclick="filterOutcome('ACCEPTED', this)">Accepted (27)</button>
+      <button type="button" class="filter-btn" onclick="filterOutcome('DEDUPLICATED', this)">Deduplicated (13)</button>
+      <button type="button" class="filter-btn" onclick="filterOutcome('CONFLICT_RESOLVED', this)">Conflict Resolved (4)</button>
+      <button type="button" class="filter-btn" onclick="filterOutcome('REJECTED', this)">Rejected (6)</button>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Batch</th><th>Event ID</th><th>Lesson ID</th><th>Timestamp (UTC)</th><th>Try</th><th>Outcome</th><th>Detail</th></tr>
+        </thead>
+        <tbody>
+          <tr data-outcome='ACCEPTED'><td><code>batch-01-valid-bilingual</code></td><td><code>str-001</code></td><td><code>SCI-G8-EN-001</code></td><td>2026-12-27T06:00:00Z</td><td>#1</td><td><span class='pill pill-pass'>ACCEPTED</span></td><td><code>OK</code> Applied lesson_status (in_progress).</td></tr><tr data-outcome='ACCEPTED'><td><code>batch-01-valid-bilingual</code></td><td><code>str-002</code></td><td><code>SCI-G8-EN-001</code></td><td>2026-12-27T06:05:00Z</td><td>#1</td><td><span class='pill pill-pass'>ACCEPTED</span></td><td><code>OK</code> Applied lesson_status (completed).</td></tr><tr data-outcome='ACCEPTED'><td><code>batch-01-valid-bilingual</code></td><td><code>str-003</code></td><td><code>SCI-G8-TE-001</code></td><td>2026-12-27T06:07:00Z</td><td>#1</td><td><span class='pill pill-pass'>ACCEPTED</span></td><td><code>OK</code> Applied lesson_status (completed).</td></tr><tr data-outcome='ACCEPTED'><td><code>batch-01-valid-bilingual</code></td><td><code>str-004</code></td><td><code>SCI-G8-EN-002</code></td><td>2026-12-27T06:08:00Z</td><td>#1</td><td><span class='pill pill-pass'>ACCEPTED</span></td><td><code>OK</code> Applied lesson_status (in_progress).</td></tr><tr data-outcome='ACCEPTED'><td><code>batch-01-valid-bilingual</code></td><td><code>str-005</code></td><td><code>SCI-G8-TE-002</code></td><td>2026-12-27T06:09:00Z</td><td>#1</td><td><span class='pill pill-pass'>ACCEPTED</span></td><td><code>OK</code> Applied study_note (in_progress).</td></tr><tr data-outcome='ACCEPTED'><td><code>batch-01-valid-bilingual</code></td><td><code>str-006</code></td><td><code>SCI-G8-EN-003</code></td><td>2026-12-27T06:10:00Z</td><td>#1</td><td><span class='pill pill-pass'>ACCEPTED</span></td><td><code>OK</code> Applied lesson_status (completed).</td></tr><tr data-outcome='ACCEPTED'><td><code>batch-01-valid-bilingual</code></td><td><code>str-007</code></td><td><code>SCI-G8-TE-003</code></td><td>2026-12-27T06:11:00Z</td><td>#1</td><td><span class='pill pill-pass'>ACCEPTED</span></td><td><code>OK</code> Applied lesson_status (in_progress).</td></tr><tr data-outcome='ACCEPTED'><td><code>batch-01-valid-bilingual</code></td><td><code>str-008</code></td><td><code>MATH-G8-EN-001</code></td><td>2026-12-27T06:12:00Z</td><td>#1</td><td><span class='pill pill-pass'>ACCEPTED</span></td><td><code>OK</code> Applied quiz_attempt (in_progress).</td></tr><tr data-outcome='ACCEPTED'><td><code>batch-01-valid-bilingual</code></td><td><code>str-009</code></td><td><code>MATH-G8-TE-001</code></td><td>2026-12-27T06:13:00Z</td><td>#1</td><td><span class='pill pill-pass'>ACCEPTED</span></td><td><code>OK</code> Applied study_note (in_progress).</td></tr><tr data-outcome='ACCEPTED'><td><code>batch-01-valid-bilingual</code></td><td><code>str-010</code></td><td><code>EVS-G8-EN-001</code></td><td>2026-12-27T06:14:00Z</td><td>#1</td><td><span class='pill pill-pass'>ACCEPTED</span></td><td><code>OK</code> Applied lesson_status (completed).</td></tr><tr data-outcome='ACCEPTED'><td><code>batch-01-valid-bilingual</code></td><td><code>str-011</code></td><td><code>EVS-G8-TE-001</code></td><td>2026-12-27T06:15:00Z</td><td>#1</td><td><span class='pill pill-pass'>ACCEPTED</span></td><td><code>OK</code> Applied study_note (in_progress).</td></tr><tr data-outcome='ACCEPTED'><td><code>batch-01-valid-bilingual</code></td><td><code>str-012</code></td><td><code>SCI-G8-EN-002</code></td><td>2026-12-27T06:16:00Z</td><td>#1</td><td><span class='pill pill-pass'>ACCEPTED</span></td><td><code>OK</code> Applied quiz_attempt (completed).</td></tr><tr data-outcome='DEDUPLICATED'><td><code>batch-02-duplicate-replays</code></td><td><code>str-002</code></td><td><code>SCI-G8-EN-001</code></td><td>2026-12-27T06:05:00Z</td><td>#1</td><td><span class='pill pill-dup'>DEDUPLICATED</span></td><td><code>IDEMPOTENT_SKIP</code> Duplicate event_id suppressed without mutating state.</td></tr><tr data-outcome='DEDUPLICATED'><td><code>batch-02-duplicate-replays</code></td><td><code>str-003</code></td><td><code>SCI-G8-TE-001</code></td><td>2026-12-27T06:07:00Z</td><td>#1</td><td><span class='pill pill-dup'>DEDUPLICATED</span></td><td><code>IDEMPOTENT_SKIP</code> Duplicate event_id suppressed without mutating state.</td></tr><tr data-outcome='DEDUPLICATED'><td><code>batch-02-duplicate-replays</code></td><td><code>str-005</code></td><td><code>SCI-G8-TE-002</code></td><td>2026-12-27T06:09:00Z</td><td>#1</td><td><span class='pill pill-dup'>DEDUPLICATED</span></td><td><code>IDEMPOTENT_SKIP</code> Duplicate event_id suppressed without mutating state.</td></tr><tr data-outcome='DEDUPLICATED'><td><code>batch-02-duplicate-replays</code></td><td><code>str-008</code></td><td><code>MATH-G8-EN-001</code></td><td>2026-12-27T06:12:00Z</td><td>#1</td><td><span class='pill pill-dup'>DEDUPLICATED</span></td><td><code>IDEMPOTENT_SKIP</code> Duplicate event_id suppressed without mutating state.</td></tr><tr data-outcome='DEDUPLICATED'><td><code>batch-02-duplicate-replays</code></td><td><code>str-009</code></td><td><code>MATH-G8-TE-001</code></td><td>2026-12-27T06:13:00Z</td><td>#1</td><td><span class='pill pill-dup'>DEDUPLICATED</span></td><td><code>IDEMPOTENT_SKIP</code> Duplicate event_id suppressed without mutating state.</td></tr><tr data-outcome='DEDUPLICATED'><td><code>batch-02-duplicate-replays</code></td><td><code>str-002</code></td><td><code>SCI-G8-EN-001</code></td><td>2026-12-27T06:05:00Z</td><td>#2</td><td><span class='pill pill-dup'>DEDUPLICATED</span></td><td><code>IDEMPOTENT_SKIP</code> Duplicate event_id suppressed without mutating state.</td></tr><tr data-outcome='DEDUPLICATED'><td><code>batch-02-duplicate-replays</code></td><td><code>str-003</code></td><td><code>SCI-G8-TE-001</code></td><td>2026-12-27T06:07:00Z</td><td>#2</td><td><span class='pill pill-dup'>DEDUPLICATED</span></td><td><code>IDEMPOTENT_SKIP</code> Duplicate event_id suppressed without mutating state.</td></tr><tr data-outcome='DEDUPLICATED'><td><code>batch-02-duplicate-replays</code></td><td><code>str-005</code></td><td><code>SCI-G8-TE-002</code></td><td>2026-12-27T06:09:00Z</td><td>#2</td><td><span class='pill pill-dup'>DEDUPLICATED</span></td><td><code>IDEMPOTENT_SKIP</code> Duplicate event_id suppressed without mutating state.</td></tr><tr data-outcome='DEDUPLICATED'><td><code>batch-02-duplicate-replays</code></td><td><code>str-008</code></td><td><code>MATH-G8-EN-001</code></td><td>2026-12-27T06:12:00Z</td><td>#2</td><td><span class='pill pill-dup'>DEDUPLICATED</span></td><td><code>IDEMPOTENT_SKIP</code> Duplicate event_id suppressed without mutating state.</td></tr><tr data-outcome='DEDUPLICATED'><td><code>batch-02-duplicate-replays</code></td><td><code>str-009</code></td><td><code>MATH-G8-TE-001</code></td><td>2026-12-27T06:13:00Z</td><td>#2</td><td><span class='pill pill-dup'>DEDUPLICATED</span></td><td><code>IDEMPOTENT_SKIP</code> Duplicate event_id suppressed without mutating state.</td></tr><tr data-outcome='DEDUPLICATED'><td><code>batch-02-duplicate-replays</code></td><td><code>str-010</code></td><td><code>EVS-G8-EN-001</code></td><td>2026-12-27T06:14:00Z</td><td>#2</td><td><span class='pill pill-dup'>DEDUPLICATED</span></td><td><code>IDEMPOTENT_SKIP</code> Duplicate event_id suppressed without mutating state.</td></tr><tr data-outcome='DEDUPLICATED'><td><code>batch-02-duplicate-replays</code></td><td><code>str-011</code></td><td><code>EVS-G8-TE-001</code></td><td>2026-12-27T06:15:00Z</td><td>#2</td><td><span class='pill pill-dup'>DEDUPLICATED</span></td><td><code>IDEMPOTENT_SKIP</code> Duplicate event_id suppressed without mutating state.</td></tr><tr data-outcome='DEDUPLICATED'><td><code>batch-02-duplicate-replays</code></td><td><code>str-012</code></td><td><code>SCI-G8-EN-002</code></td><td>2026-12-27T06:16:00Z</td><td>#2</td><td><span class='pill pill-dup'>DEDUPLICATED</span></td><td><code>IDEMPOTENT_SKIP</code> Duplicate event_id suppressed without mutating state.</td></tr><tr data-outcome='ACCEPTED'><td><code>batch-02-duplicate-replays</code></td><td><code>str-013</code></td><td><code>SCI-G8-TE-002</code></td><td>2026-12-27T06:18:00Z</td><td>#2</td><td><span class='pill pill-pass'>ACCEPTED</span></td><td><code>OK</code> Applied quiz_attempt (completed).</td></tr><tr data-outcome='ACCEPTED'><td><code>batch-02-duplicate-replays</code></td><td><code>str-014</code></td><td><code>EVS-G8-EN-001</code></td><td>2026-12-27T06:19:00Z</td><td>#2</td><td><span class='pill pill-pass'>ACCEPTED</span></td><td><code>OK</code> Applied quiz_attempt (completed).</td></tr><tr data-outcome='CONFLICT_RESOLVED'><td><code>batch-03-out-of-order-clock-skew</code></td><td><code>str-015</code></td><td><code>SCI-G8-EN-001</code></td><td>2026-12-27T06:15:00Z</td><td>#1</td><td><span class='pill pill-warn'>CONFLICT_RESOLVED</span></td><td><code>MONOTONIC_PRESERVED</code> Kept &#x27;completed&#x27; over incoming &#x27;in_progress&#x27;.</td></tr><tr data-outcome='CONFLICT_RESOLVED'><td><code>batch-03-out-of-order-clock-skew</code></td><td><code>str-016</code></td><td><code>SCI-G8-TE-001</code></td><td>2026-12-27T06:27:00Z</td><td>#1</td><td><span class='pill pill-warn'>CONFLICT_RESOLVED</span></td><td><code>MONOTONIC_PRESERVED</code> Kept &#x27;completed&#x27; over incoming &#x27;in_progress&#x27;.</td></tr><tr data-outcome='ACCEPTED'><td><code>batch-03-out-of-order-clock-skew</code></td><td><code>str-017</code></td><td><code>MATH-G8-EN-001</code></td><td>2026-12-27T06:22:00Z</td><td>#1</td><td><span class='pill pill-pass'>ACCEPTED</span></td><td><code>OK</code> Applied quiz_attempt (in_progress).</td></tr><tr data-outcome='ACCEPTED'><td><code>batch-03-out-of-order-clock-skew</code></td><td><code>str-018</code></td><td><code>MATH-G8-EN-001</code></td><td>2026-12-27T06:20:00Z</td><td>#1</td><td><span class='pill pill-pass'>ACCEPTED</span></td><td><code>OK</code> Applied quiz_attempt (completed).</td></tr><tr data-outcome='ACCEPTED'><td><code>batch-03-out-of-order-clock-skew</code></td><td><code>str-019</code></td><td><code>MATH-G8-TE-001</code></td><td>2026-12-27T06:25:00Z</td><td>#1</td><td><span class='pill pill-pass'>ACCEPTED</span></td><td><code>OK</code> Applied study_note (in_progress).</td></tr><tr data-outcome='CONFLICT_RESOLVED'><td><code>batch-03-out-of-order-clock-skew</code></td><td><code>str-020</code></td><td><code>MATH-G8-TE-001</code></td><td>2026-12-27T06:25:00Z</td><td>#1</td><td><span class='pill pill-warn'>CONFLICT_RESOLVED</span></td><td><code>TIE_BREAK_EVENT_ID</code> Timestamp tie at 2026-12-27T06:25:00Z; event_id &#x27;str-020&#x27; won note update.</td></tr><tr data-outcome='ACCEPTED'><td><code>batch-03-out-of-order-clock-skew</code></td><td><code>str-021</code></td><td><code>EVS-G8-TE-001</code></td><td>2026-12-27T06:21:00Z</td><td>#1</td><td><span class='pill pill-pass'>ACCEPTED</span></td><td><code>OK</code> Applied quiz_attempt (completed).</td></tr><tr data-outcome='ACCEPTED'><td><code>batch-03-out-of-order-clock-skew</code></td><td><code>str-022</code></td><td><code>EVS-G8-TE-001</code></td><td>2026-12-27T06:23:00Z</td><td>#1</td><td><span class='pill pill-pass'>ACCEPTED</span></td><td><code>OK</code> Applied quiz_attempt (completed).</td></tr><tr data-outcome='ACCEPTED'><td><code>batch-03-out-of-order-clock-skew</code></td><td><code>str-023</code></td><td><code>SCI-G8-TE-003</code></td><td>2026-12-27T06:24:00Z</td><td>#1</td><td><span class='pill pill-pass'>ACCEPTED</span></td><td><code>OK</code> Applied quiz_attempt (completed).</td></tr><tr data-outcome='CONFLICT_RESOLVED'><td><code>batch-03-out-of-order-clock-skew</code></td><td><code>str-024</code></td><td><code>SCI-G8-EN-003</code></td><td>2026-12-27T06:02:00Z</td><td>#1</td><td><span class='pill pill-warn'>CONFLICT_RESOLVED</span></td><td><code>MONOTONIC_PRESERVED</code> Kept &#x27;completed&#x27; over incoming &#x27;in_progress&#x27;.</td></tr><tr data-outcome='ACCEPTED'><td><code>batch-03-out-of-order-clock-skew</code></td><td><code>str-025</code></td><td><code>SCI-G8-EN-003</code></td><td>2026-12-27T06:26:00Z</td><td>#1</td><td><span class='pill pill-pass'>ACCEPTED</span></td><td><code>OK</code> Applied study_note (completed).</td></tr><tr data-outcome='ACCEPTED'><td><code>batch-03-out-of-order-clock-skew</code></td><td><code>str-026</code></td><td><code>SCI-G8-TE-002</code></td><td>2026-12-27T06:28:00Z</td><td>#1</td><td><span class='pill pill-pass'>ACCEPTED</span></td><td><code>OK</code> Applied study_note (completed).</td></tr><tr data-outcome='ACCEPTED'><td><code>batch-04-partial-failure-dead-letter</code></td><td><code>str-027</code></td><td><code>MATH-G8-TE-001</code></td><td>2026-12-27T06:30:00Z</td><td>#1</td><td><span class='pill pill-pass'>ACCEPTED</span></td><td><code>OK</code> Applied lesson_status (completed).</td></tr><tr data-outcome='REJECTED'><td><code>batch-04-partial-failure-dead-letter</code></td><td><code></code></td><td><code>SCI-G8-EN-001</code></td><td>2026-12-27T06:31:00Z</td><td>#1</td><td><span class='pill pill-fail'>REJECTED</span></td><td><code>ERR_MISSING_EVENT_ID</code> Missing or empty &#x27;event_id&#x27;.</td></tr><tr data-outcome='REJECTED'><td><code>batch-04-partial-failure-dead-letter</code></td><td><code>str-bad-002</code></td><td><code>NO-SUCH-LESSON-999</code></td><td>2026-12-27T06:32:00Z</td><td>#1</td><td><span class='pill pill-fail'>REJECTED</span></td><td><code>ERR_UNKNOWN_LESSON</code> Unknown lesson_id &#x27;NO-SUCH-LESSON-999&#x27;.</td></tr><tr data-outcome='REJECTED'><td><code>batch-04-partial-failure-dead-letter</code></td><td><code>str-bad-003</code></td><td><code>SCI-G8-TE-001</code></td><td>2026-12-27T06:33:00Z</td><td>#1</td><td><span class='pill pill-fail'>REJECTED</span></td><td><code>ERR_EMPTY_NOTE</code> Empty or whitespace-only study_note.</td></tr><tr data-outcome='ACCEPTED'><td><code>batch-04-partial-failure-dead-letter</code></td><td><code>str-028</code></td><td><code>EVS-G8-EN-001</code></td><td>2026-12-27T06:34:00Z</td><td>#1</td><td><span class='pill pill-pass'>ACCEPTED</span></td><td><code>OK</code> Applied study_note (completed).</td></tr><tr data-outcome='REJECTED'><td><code>batch-04-partial-failure-dead-letter</code></td><td><code>str-bad-004</code></td><td><code>MATH-G8-EN-001</code></td><td>2026-12-27T06:35:00Z</td><td>#1</td><td><span class='pill pill-fail'>REJECTED</span></td><td><code>ERR_INVALID_SCORE</code> Score -2/3 out of range.</td></tr><tr data-outcome='REJECTED'><td><code>batch-04-partial-failure-dead-letter</code></td><td><code>str-bad-005</code></td><td><code>SCI-G8-EN-002</code></td><td>2026-12-27T06:36:00Z</td><td>#1</td><td><span class='pill pill-fail'>REJECTED</span></td><td><code>ERR_INVALID_STATUS</code> Invalid status &#x27;corrupted_status&#x27;.</td></tr><tr data-outcome='ACCEPTED'><td><code>batch-04-partial-failure-dead-letter</code></td><td><code>str-029</code></td><td><code>SCI-G8-EN-002</code></td><td>2026-12-27T06:37:00Z</td><td>#1</td><td><span class='pill pill-pass'>ACCEPTED</span></td><td><code>OK</code> Applied study_note (completed).</td></tr><tr data-outcome='REJECTED'><td><code>batch-04-partial-failure-dead-letter</code></td><td><code>str-bad-006</code></td><td><code>EVS-G8-TE-001</code></td><td>2026-12-27T06:38:00Z</td><td>#1</td><td><span class='pill pill-fail'>REJECTED</span></td><td><code>ERR_UNKNOWN_QUESTION</code> Unknown question_id &#x27;UNKNOWN-Q-404&#x27;.</td></tr><tr data-outcome='ACCEPTED'><td><code>batch-04-partial-failure-dead-letter</code></td><td><code>str-030</code></td><td><code>SCI-G8-TE-003</code></td><td>2026-12-27T06:39:00Z</td><td>#1</td><td><span class='pill pill-pass'>ACCEPTED</span></td><td><code>OK</code> Applied study_note (completed).</td></tr><tr data-outcome='ACCEPTED'><td><code>batch-04-partial-failure-dead-letter</code></td><td><code>str-031</code></td><td><code>MATH-G8-TE-001</code></td><td>2026-12-27T06:40:00Z</td><td>#1</td><td><span class='pill pill-pass'>ACCEPTED</span></td><td><code>OK</code> Applied quiz_attempt (completed).</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <footer>Team HEXO ELITE | Sync Stress QA by Sai Harshini Eemani</footer>
+  </div>
+
+  <script>
+    function filterOutcome(outcome, btn) {
+      var btns = document.querySelectorAll('.filter-btn');
+      for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
+      btn.classList.add('active');
+      var rows = document.querySelectorAll('tbody tr');
+      for (var j = 0; j < rows.length; j++) {
+        var r = rows[j];
+        r.style.display = (outcome === 'ALL' || r.getAttribute('data-outcome') === outcome) ? '' : 'none';
+      }
+    }
+  </script>
+</body>
+</html>
