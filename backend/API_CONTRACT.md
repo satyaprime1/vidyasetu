@@ -564,3 +564,16 @@ See `docs/round5/backend/learning_insights_api.md` and `docs/round5/backend/lear
 - `GET /api/health/ready` and `GET /api/assistant/context/<student_id>`.
 
 See `docs/round6/backend/api_changes.md` and `docs/round6/backend/ai_integration_contract.md`.
+
+
+---
+
+## Round 7: Unified Learner Evidence Endpoints
+
+- `GET /api/v1/students/<student_id>/evidence`
+- `GET /api/v1/students/<student_id>/evidence/summary`
+- `GET /api/v1/students/<student_id>/evidence/history`
+- `GET /api/v1/students/<student_id>/evidence/topics`
+- `GET /api/v1/students/<student_id>/evidence/types`
+
+All 5 endpoints require Bearer authentication (student owner or admin) or `X-Internal-Service-Key` and are validated in `docs/round5/backend/openapi.json` (`67` total operations).

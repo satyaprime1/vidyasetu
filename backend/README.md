@@ -186,3 +186,12 @@ Measured comparing initial full download vs. incremental sync after 5 changes (4
 | 100 lessons | 28.86 ms | 104.28 KB | 11.93 ms | 4.36 KB |
 | 500 lessons | 39.96 ms | 526.54 KB | 12.40 ms | 4.36 KB |
 | 1000 lessons | 67.25 ms | 1054.48 KB | 9.81 ms | 4.36 KB |
+
+
+## Round 7: Unified Learner Evidence Service
+- `GET /api/v1/students/<student_id>/evidence` — Filterable, paginated unified evidence across `learning_progress`, `quiz_attempts`, `activity_events`, `study_sessions`, `learning_goal_milestones`, `notes`, and derived recommendations.
+- `GET /api/v1/students/<student_id>/evidence/summary` — Aggregated counts, completion, quiz accuracy, and study time summary.
+- `GET /api/v1/students/<student_id>/evidence/history` — Chronological evidence timeline.
+- `GET /api/v1/students/<student_id>/evidence/topics` — Subject and topic evidence aggregations.
+- `GET /api/v1/students/<student_id>/evidence/types` — Supported evidence types and source table mappings.
+- See `docs/round7/backend/` for full audit, API docs, security review, benchmark report, and testing report.
