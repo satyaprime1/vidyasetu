@@ -10984,6 +10984,75 @@
           }
         }
       }
+    },
+    "/api/v1/learning-groups/{group_id}/status": {
+      "patch": {
+        "summary": "Round 11 PATCH /api/v1/learning-groups/{group_id}/status",
+        "tags": [
+          "collaboration"
+        ],
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/api/v1/socratic-discussions/{discussion_id}/participants": {
+      "post": {
+        "summary": "Round 11 POST /api/v1/socratic-discussions/{discussion_id}/participants",
+        "tags": [
+          "collaboration"
+        ],
+        "parameters": [
+          {
+            "name": "discussion_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/api/v1/learning-groups/{group_id}/activity-summary": {
+      "get": {
+        "summary": "Round 11 GET /api/v1/learning-groups/{group_id}/activity-summary",
+        "tags": [
+          "collaboration"
+        ],
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
     }
   }
 }

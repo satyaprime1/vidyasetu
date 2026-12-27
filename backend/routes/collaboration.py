@@ -14,11 +14,13 @@ from services.authorization import (
 )
 from services.collaboration_service import (
     CollaborationError,
+    add_discussion_participant,
     add_group_member,
     close_socratic_discussion,
     create_learning_group,
     create_peer_teaching_session,
     create_socratic_discussion,
+    get_group_activity_summary,
     get_group_detail,
     get_group_history,
     list_discussion_messages,
@@ -28,6 +30,7 @@ from services.collaboration_service import (
     post_discussion_message,
     remove_group_member,
     update_group_member_role,
+    update_group_status,
     update_peer_teaching_session,
 )
 from services.validation import error_response, parse_json_body
@@ -280,5 +283,59 @@ def close_socratic_discussion_route(discussion_id: int):
             is_admin_or_internal=is_admin_or_internal,
         )
         return jsonify({"status": "success", "discussion": discussion}), 200
+    except CollaborationError as exc:
+        return error_response(exc.message, exc.status_code, error_code=exc.error_code)
+
+
+@collaboration_bp.patch("/api/v1/learning-groups/<int:group_id>/status")
+@_require_student_or_internal
+def update_group_status_route(group_id: int):
+    actor_id, is_admin_or_internal = _actor_context()
+    payload, parse_err = parse_json_body()
+    if parse_err is not None:
+        return parse_err
+    try:
+        group = update_group_status(
+            group_id,
+            actor_id,
+            str(payload.get("status", "")),
+            is_admin_or_internal=is_admin_or_internal,
+        )
+        return jsonify({"status": "success", "group": group}), 200
+    except CollaborationError as exc:
+        return error_response(exc.message, exc.status_code, error_code=exc.error_code)
+
+
+@collaboration_bp.get("/api/v1/learning-groups/<int:group_id>/activity-summary")
+@_require_student_or_internal
+def get_group_activity_summary_route(group_id: int):
+    actor_id, is_admin_or_internal = _actor_context()
+    try:
+        summary = get_group_activity_summary(
+            group_id,
+            actor_id,
+            is_admin_or_internal=is_admin_or_internal,
+        )
+        return jsonify({"status": "success", "summary": summary}), 200
+    except CollaborationError as exc:
+        return error_response(exc.message, exc.status_code, error_code=exc.error_code)
+
+
+@collaboration_bp.post("/api/v1/socratic-discussions/<int:discussion_id>/participants")
+@_require_student_or_internal
+def add_discussion_participant_route(discussion_id: int):
+    actor_id, is_admin_or_internal = _actor_context()
+    payload, parse_err = parse_json_body()
+    if parse_err is not None:
+        return parse_err
+    try:
+        participant = add_discussion_participant(
+            discussion_id,
+            actor_id,
+            payload.get("student_id", ""),
+            role=payload.get("role", "participant"),
+            is_admin_or_internal=is_admin_or_internal,
+        )
+        return jsonify({"status": "success", "participant": participant}), 201
     except CollaborationError as exc:
         return error_response(exc.message, exc.status_code, error_code=exc.error_code)

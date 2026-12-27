@@ -188,6 +188,8 @@ def add_group_member(
         grp = conn.execute("SELECT * FROM learning_groups WHERE id = ?", (group_id,)).fetchone()
         if grp is None:
             raise CollaborationError(f"Learning group {group_id} not found.", 404)
+        if grp["status"] != "active":
+            raise CollaborationError(f"Cannot add members to a {grp['status']} group.", 409)
         if not is_admin_or_internal:
             _ensure_group_member(conn, group_id, actor_id, require_manager=True)
 
@@ -382,8 +384,11 @@ def create_peer_teaching_session(actor_id: str, payload: dict[str, Any]) -> tupl
 
         group_id = payload.get("group_id")
         if group_id is not None:
-            if conn.execute("SELECT id FROM learning_groups WHERE id = ?", (group_id,)).fetchone() is None:
+            grp = conn.execute("SELECT id, status FROM learning_groups WHERE id = ?", (group_id,)).fetchone()
+            if grp is None:
                 raise CollaborationError(f"Learning group {group_id} not found.", 404)
+            if grp["status"] != "active":
+                raise CollaborationError(f"Cannot create peer teaching session in a {grp['status']} group.", 409)
 
         lesson_id = payload.get("lesson_id")
         if lesson_id is not None:
@@ -516,8 +521,11 @@ def create_socratic_discussion(creator_id: str, payload: dict[str, Any]) -> dict
     with db_transaction() as conn:
         group_id = payload.get("group_id")
         if group_id is not None:
-            if conn.execute("SELECT id FROM learning_groups WHERE id = ?", (group_id,)).fetchone() is None:
+            grp = conn.execute("SELECT id, status FROM learning_groups WHERE id = ?", (group_id,)).fetchone()
+            if grp is None:
                 raise CollaborationError(f"Learning group {group_id} not found.", 404)
+            if grp["status"] != "active":
+                raise CollaborationError(f"Cannot create discussion in a {grp['status']} group.", 409)
 
         lesson_id = payload.get("lesson_id")
         if lesson_id is not None:
@@ -696,3 +704,167 @@ def close_socratic_discussion(
         )
         updated = conn.execute("SELECT * FROM socratic_discussions WHERE id = ?", (discussion_id,)).fetchone()
         return _serialize_discussion(updated)
+
+
+def update_group_status(
+    group_id: int,
+    actor_id: str,
+    new_status: str,
+    *,
+    is_admin_or_internal: bool = False,
+) -> dict[str, Any]:
+    """Transition a learning group's lifecycle status ('active', 'archived', 'closed')."""
+    if new_status not in GROUP_STATUSES:
+        raise CollaborationError(f"Field 'status' must be one of {sorted(GROUP_STATUSES)}.", 400)
+
+    with db_transaction() as conn:
+        grp = conn.execute("SELECT * FROM learning_groups WHERE id = ?", (group_id,)).fetchone()
+        if grp is None:
+            raise CollaborationError(f"Learning group {group_id} not found.", 404)
+        if not is_admin_or_internal:
+            caller_role = _ensure_group_member(conn, group_id, actor_id, require_manager=True)
+            if caller_role != "owner":
+                raise CollaborationError("Only the group owner or an admin can change group status.", 403, "FORBIDDEN")
+
+        now = _utc_now()
+        conn.execute(
+            "UPDATE learning_groups SET status = ?, updated_at = ? WHERE id = ?",
+            (new_status, now, group_id),
+        )
+        conn.execute(
+            """
+            INSERT INTO learning_group_history (
+                group_id, student_id, actor_id, event_type, previous_role, new_role, details_json, created_at
+            )
+            VALUES (?, ?, ?, 'status_updated', NULL, NULL, ?, ?)
+            """,
+            (
+                group_id,
+                grp["owner_student_id"],
+                actor_id,
+                _dump_json({"previous_status": grp["status"], "new_status": new_status}),
+                now,
+            ),
+        )
+        updated = conn.execute("SELECT * FROM learning_groups WHERE id = ?", (group_id,)).fetchone()
+        return _serialize_group(updated)
+
+
+def get_group_activity_summary(
+    group_id: int,
+    actor_id: str,
+    *,
+    is_admin_or_internal: bool = False,
+) -> dict[str, Any]:
+    """Aggregate active members, peer teaching sessions, and discussions for a group."""
+    with db_session() as conn:
+        grp = conn.execute("SELECT * FROM learning_groups WHERE id = ?", (group_id,)).fetchone()
+        if grp is None:
+            raise CollaborationError(f"Learning group {group_id} not found.", 404)
+        if not is_admin_or_internal:
+            _ensure_group_member(conn, group_id, actor_id)
+
+        member_count = conn.execute(
+            "SELECT COUNT(*) AS cnt FROM learning_group_members WHERE group_id = ? AND status = 'active'",
+            (group_id,),
+        ).fetchone()["cnt"]
+        pt_row = conn.execute(
+            """
+            SELECT
+                COUNT(*) AS total,
+                SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) AS completed
+            FROM peer_teaching_sessions
+            WHERE group_id = ?
+            """,
+            (group_id,),
+        ).fetchone()
+        disc_row = conn.execute(
+            """
+            SELECT
+                COUNT(*) AS total,
+                SUM(CASE WHEN status = 'open' THEN 1 ELSE 0 END) AS open_count
+            FROM socratic_discussions
+            WHERE group_id = ?
+            """,
+            (group_id,),
+        ).fetchone()
+        msg_count = conn.execute(
+            """
+            SELECT COUNT(*) AS cnt
+            FROM socratic_discussion_messages m
+            JOIN socratic_discussions d ON d.id = m.discussion_id
+            WHERE d.group_id = ? AND m.moderation_status != 'hidden'
+            """,
+            (group_id,),
+        ).fetchone()["cnt"]
+
+        return {
+            "group_id": group_id,
+            "group_code": grp["group_code"],
+            "status": grp["status"],
+            "active_members": int(member_count or 0),
+            "peer_teaching_sessions": {
+                "total": int(pt_row["total"] or 0),
+                "completed": int(pt_row["completed"] or 0),
+            },
+            "socratic_discussions": {
+                "total": int(disc_row["total"] or 0),
+                "open": int(disc_row["open_count"] or 0),
+                "visible_messages": int(msg_count or 0),
+            },
+        }
+
+
+def add_discussion_participant(
+    discussion_id: int,
+    actor_id: str,
+    target_student_id: str,
+    *,
+    role: str = "participant",
+    is_admin_or_internal: bool = False,
+) -> dict[str, Any]:
+    """Add a participant to an open Socratic discussion."""
+    if not isinstance(target_student_id, str) or not target_student_id.strip():
+        raise CollaborationError("Field 'student_id' must be a non-empty string.", 400)
+    if role not in PARTICIPANT_ROLES:
+        raise CollaborationError(f"Field 'role' must be one of {sorted(PARTICIPANT_ROLES)}.", 400)
+
+    target_id = target_student_id.strip()
+    with db_transaction() as conn:
+        disc = conn.execute("SELECT * FROM socratic_discussions WHERE id = ?", (discussion_id,)).fetchone()
+        if disc is None:
+            raise CollaborationError(f"Discussion {discussion_id} not found.", 404)
+        if disc["status"] != "open":
+            raise CollaborationError(f"Cannot add participants to a {disc['status']} discussion.", 409)
+        if not is_admin_or_internal:
+            caller = conn.execute(
+                "SELECT role FROM socratic_discussion_participants WHERE discussion_id = ? AND student_id = ?",
+                (discussion_id, actor_id),
+            ).fetchone()
+            if caller is None or (disc["created_by"] != actor_id and caller["role"] != "facilitator"):
+                raise CollaborationError(
+                    "Only the discussion creator or facilitator can add participants.",
+                    403,
+                    "FORBIDDEN",
+                )
+
+        existing = conn.execute(
+            "SELECT id FROM socratic_discussion_participants WHERE discussion_id = ? AND student_id = ?",
+            (discussion_id, target_id),
+        ).fetchone()
+        if existing is not None:
+            raise CollaborationError("Student is already a participant in this discussion.", 409)
+
+        now = _utc_now()
+        cursor = conn.execute(
+            """
+            INSERT INTO socratic_discussion_participants (discussion_id, student_id, role, joined_at)
+            VALUES (?, ?, ?, ?)
+            """,
+            (discussion_id, target_id, role, now),
+        )
+        row = conn.execute(
+            "SELECT * FROM socratic_discussion_participants WHERE id = ?",
+            (cursor.lastrowid,),
+        ).fetchone()
+        return dict(row)
