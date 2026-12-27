@@ -1,6 +1,7 @@
 """Flask application entrypoint for the VidyaSetu backend."""
 
 from flask import Flask
+from werkzeug.exceptions import HTTPException
 from flask_cors import CORS
 from cli import (
     register_auth_commands,
@@ -77,6 +78,13 @@ def register_error_handlers(application):
 
     @application.errorhandler(500)
     def internal_server_error(_error):
+        return error_response("Internal server error", 500)
+
+    @application.errorhandler(Exception)
+    def unhandled_exception(error):
+        if isinstance(error, HTTPException):
+            return error_response(str(error.description), error.code or 500)
+        application.logger.exception("Unhandled backend exception")
         return error_response("Internal server error", 500)
 
 

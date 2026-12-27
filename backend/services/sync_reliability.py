@@ -89,3 +89,77 @@ def fetch_event_status_for_student(conn, event_id, student_id):
     if row["student_id"] != student_id:
         return None, "forbidden"
     return dict(row), "ok"
+
+
+VALID_CONFLICT_RESOLUTIONS = frozenset({"keep_server", "accept_client", "dismiss"})
+
+
+def list_student_sync_conflicts(conn, student_id, page=1, limit=20):
+    """Return paginated unresolved sync conflict events owned by student_id."""
+    offset = (page - 1) * limit
+    total = conn.execute(
+        "SELECT COUNT(*) FROM activity_events WHERE student_id = ? AND sync_status = 'conflict';",
+        (student_id,),
+    ).fetchone()[0]
+    rows = conn.execute(
+        """
+        SELECT event_id, student_id, event_type, entity_type, entity_id,
+               payload_hash, sync_status, lifecycle_state, processing_attempts,
+               client_timestamp, received_at, last_attempt_at, conflict_reason
+        FROM activity_events
+        WHERE student_id = ? AND sync_status = 'conflict'
+        ORDER BY last_attempt_at DESC, id DESC
+        LIMIT ? OFFSET ?;
+        """,
+        (student_id, limit, offset),
+    ).fetchall()
+    return {
+        "conflicts": [dict(r) for r in rows],
+        "page": page,
+        "limit": limit,
+        "total_conflicts": int(total),
+    }
+
+
+def resolve_sync_conflict_for_student(conn, event_id, student_id, resolution, now_iso):
+    """Resolve an ambiguous sync conflict deterministically under manual review."""
+    if resolution not in VALID_CONFLICT_RESOLUTIONS:
+        return None, "invalid_resolution"
+
+    row = conn.execute(
+        "SELECT * FROM activity_events WHERE event_id = ?;", (event_id,)
+    ).fetchone()
+    if row is None:
+        return None, "not_found"
+    if row["student_id"] != student_id:
+        return None, "forbidden"
+    if row["sync_status"] != "conflict":
+        return None, "not_conflict"
+
+    next_sync_status = "synced" if resolution in ("keep_server", "accept_client") else "conflict"
+    next_lifecycle = "processed" if resolution in ("keep_server", "accept_client") else "rejected"
+    prior_reason = row["conflict_reason"] or ""
+    resolution_note = f"{prior_reason} [resolved:{resolution}@{now_iso}]".strip()
+
+    conn.execute(
+        """
+        UPDATE activity_events
+        SET sync_status = ?,
+            lifecycle_state = ?,
+            processed_at = ?,
+            conflict_reason = ?,
+            updated_at = CURRENT_TIMESTAMP
+        WHERE event_id = ?;
+        """,
+        (next_sync_status, next_lifecycle, now_iso, resolution_note, event_id),
+    )
+    updated = conn.execute(
+        """
+        SELECT event_id, student_id, event_type, entity_type, entity_id,
+               sync_status, lifecycle_state, processed_at, conflict_reason
+        FROM activity_events
+        WHERE event_id = ?;
+        """,
+        (event_id,),
+    ).fetchone()
+    return dict(updated), "ok"

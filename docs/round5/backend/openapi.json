@@ -1049,6 +1049,67 @@
           "404": {"description": "Not found", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
         }
       }
+    },
+    "/api/health/ready": {
+      "get": {
+        "summary": "Separate application liveness and dependency readiness check",
+        "parameters": [
+          {"name": "details", "in": "query", "required": false, "schema": {"type": "string", "enum": ["true", "false"]}}
+        ],
+        "responses": {
+          "200": {"description": "Ready", "content": {"application/json": {"schema": {"type": "object"}}}},
+          "401": {"description": "Unauthorized for details=true", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}},
+          "403": {"description": "Admin required for details=true", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}},
+          "503": {"description": "Dependencies not ready", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
+        }
+      }
+    },
+    "/api/sync/conflicts": {
+      "get": {
+        "summary": "List unresolved sync conflicts for authenticated student",
+        "security": [{"BearerAuth": []}],
+        "parameters": [
+          {"name": "student_id", "in": "query", "required": false, "schema": {"type": "string"}},
+          {"name": "page", "in": "query", "required": false, "schema": {"type": "integer", "minimum": 1}},
+          {"name": "limit", "in": "query", "required": false, "schema": {"type": "integer", "minimum": 1}}
+        ],
+        "responses": {
+          "200": {"description": "Conflicts list", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/GenericSuccessResponse"}}}},
+          "401": {"description": "Unauthorized", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}},
+          "403": {"description": "Forbidden", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
+        }
+      }
+    },
+    "/api/sync/conflicts/{event_id}/resolve": {
+      "post": {
+        "summary": "Resolve an ambiguous sync conflict event",
+        "security": [{"BearerAuth": []}],
+        "parameters": [{"name": "event_id", "in": "path", "required": true, "schema": {"type": "string"}}],
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object"}}}},
+        "responses": {
+          "200": {"description": "Conflict resolved", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/GenericSuccessResponse"}}}},
+          "400": {"description": "Invalid resolution", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}},
+          "401": {"description": "Unauthorized", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}},
+          "403": {"description": "Forbidden", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}},
+          "404": {"description": "Event not found", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}},
+          "409": {"description": "Not in conflict state", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
+        }
+      }
+    },
+    "/api/assistant/context/{student_id}": {
+      "get": {
+        "summary": "Get authorized student learning context for AI integration",
+        "security": [{"BearerAuth": []}, {"InternalServiceKey": []}],
+        "parameters": [
+          {"name": "student_id", "in": "path", "required": true, "schema": {"type": "string"}},
+          {"name": "lesson_id", "in": "query", "required": false, "schema": {"type": "integer", "minimum": 1}}
+        ],
+        "responses": {
+          "200": {"description": "AI student context", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/GenericSuccessResponse"}}}},
+          "401": {"description": "Unauthorized", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}},
+          "403": {"description": "Forbidden", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}}
+        }
+      }
     }
   }
 }

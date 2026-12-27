@@ -31,6 +31,7 @@ class TestAPIRegistry(unittest.TestCase):
         routes = extract_flask_routes(self.app)
         expected_paths = {
             "/api/health",
+            "/api/health/ready",
             "/api/auth/enroll",
             "/api/auth/login",
             "/api/auth/refresh",
@@ -58,10 +59,13 @@ class TestAPIRegistry(unittest.TestCase):
             "/api/notes",
             "/api/notes/{note_id}",
             "/api/sync",
+            "/api/sync/conflicts",
+            "/api/sync/conflicts/{event_id}/resolve",
             "/api/sync/events/{event_id}",
             "/api/sync/lessons/manifest",
             "/api/sync/lessons/changes",
             "/api/assistant",
+            "/api/assistant/context/{student_id}",
             "/api/students/me/export",
             "/api/students/me/import/preview",
             "/api/students/me/import",

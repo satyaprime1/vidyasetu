@@ -7,6 +7,7 @@ import uuid
 from flask import g, request
 
 _SAFE_REQUEST_ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
+_SENSITIVE_CACHE_PREFIXES = ("/api/auth", "/api/students", "/api/insights", "/api/assistant")
 
 
 def init_observability(application):
@@ -34,6 +35,11 @@ def init_observability(application):
             else 0.0
         )
         response.headers["X-Request-ID"] = request_id
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("X-Frame-Options", "DENY")
+        response.headers.setdefault("Referrer-Policy", "no-referrer")
+        if request.path.startswith(_SENSITIVE_CACHE_PREFIXES):
+            response.headers.setdefault("Cache-Control", "no-store")
 
         application.logger.info(
             "request_id=%s method=%s path=%s status=%s duration_ms=%.2f",

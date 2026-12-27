@@ -4,7 +4,7 @@ import json
 import sqlite3
 from datetime import datetime, timezone
 from flask import Blueprint, current_app, jsonify, request
-from database import db_session, get_db_connection
+from database import db_session, db_transaction, get_db_connection
 from services.authorization import is_auth_required, require_auth, resolve_authorized_student_id
 from services.event_lifecycle import (
     build_event_result,
@@ -13,6 +13,8 @@ from services.event_lifecycle import (
 from services.learning_insights_service import invalidate_insights_cache
 from services.sync_reliability import (
     fetch_event_status_for_student,
+    list_student_sync_conflicts,
+    resolve_sync_conflict_for_student,
     upsert_retryable_event,
 )
 from services.validation import (
@@ -425,6 +427,93 @@ def get_sync_event_status(event_id):
         return error_response("Sync event belongs to another student", 403)
 
     return jsonify({"status": "success", "event": event_info}), 200
+
+
+@sync_bp.route("/sync/conflicts", methods=["GET"])
+@require_auth()
+def list_sync_conflicts():
+    """List unresolved sync conflict events for the authenticated student."""
+    raw_student_id = request.args.get("student_id")
+    if raw_student_id is not None and (
+        not isinstance(raw_student_id, str) or not raw_student_id.strip()
+    ):
+        return error_response("'student_id' must be a non-empty string", 400)
+    student_id, auth_err = resolve_authorized_student_id(
+        raw_student_id.strip() if isinstance(raw_student_id, str) else None
+    )
+    if auth_err:
+        return auth_err
+
+    page = 1
+    if request.args.get("page") is not None:
+        page, err = parse_positive_int(request.args.get("page"), "page")
+        if err:
+            return error_response(err, 400)
+
+    limit = 20
+    if request.args.get("limit") is not None:
+        limit, err = parse_positive_int(request.args.get("limit"), "limit")
+        if err:
+            return error_response(err, 400)
+        if limit > 100:
+            return error_response("'limit' cannot exceed 100", 400)
+
+    try:
+        with db_session(current_app.config.get("DATABASE_PATH")) as conn:
+            payload = list_student_sync_conflicts(
+                conn, student_id, page=page, limit=limit
+            )
+    except sqlite3.Error:
+        return error_response("Database error while listing sync conflicts", 500)
+
+    return jsonify({"status": "success", "student_id": student_id, **payload}), 200
+
+
+@sync_bp.route("/sync/conflicts/<event_id>/resolve", methods=["POST"])
+@require_auth()
+def resolve_sync_conflict(event_id):
+    """Resolve an ambiguous sync conflict event for the authenticated student."""
+    data, err_resp = parse_json_body()
+    if err_resp:
+        return err_resp
+
+    resolution, err = require_non_empty_str(data, "resolution")
+    if err:
+        return error_response(err, 400)
+
+    raw_student_id = data.get("student_id")
+    if raw_student_id is not None and (
+        not isinstance(raw_student_id, str) or not raw_student_id.strip()
+    ):
+        return error_response("'student_id' must be a non-empty string", 400)
+    student_id, auth_err = resolve_authorized_student_id(
+        raw_student_id.strip() if isinstance(raw_student_id, str) else None
+    )
+    if auth_err:
+        return auth_err
+
+    now_iso = datetime.now(timezone.utc).isoformat()
+    try:
+        with db_transaction(current_app.config.get("DATABASE_PATH"), immediate=True) as conn:
+            resolved, outcome = resolve_sync_conflict_for_student(
+                conn, event_id.strip(), student_id, resolution, now_iso
+            )
+    except sqlite3.Error:
+        return error_response("Database error while resolving sync conflict", 500)
+
+    if outcome == "invalid_resolution":
+        return error_response(
+            "'resolution' must be one of: keep_server, accept_client, dismiss", 400
+        )
+    if outcome == "not_found":
+        return error_response("Sync event not found", 404)
+    if outcome == "forbidden":
+        return error_response("Sync event belongs to another student", 403)
+    if outcome == "not_conflict":
+        return error_response("Sync event is not currently in conflict state", 409)
+
+    invalidate_insights_cache(student_id)
+    return jsonify({"status": "success", "event": resolved}), 200
 
 
 @sync_bp.route("/sync", methods=["POST"])

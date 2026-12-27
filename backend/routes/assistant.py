@@ -6,8 +6,15 @@ import sqlite3
 import threading
 from flask import Blueprint, current_app, jsonify, request
 from database import get_db_connection
+from services.ai_context_service import build_authorized_ai_context
 from services.ai_provider import ai_circuit_breaker, get_assistant_provider
-from services.authorization import require_auth, resolve_authorized_student_id
+from services.authorization import (
+    authenticate_request,
+    has_valid_internal_service_key,
+    is_auth_required,
+    require_auth,
+    resolve_authorized_student_id,
+)
 from services.rate_limiter import rate_limiter
 from services.validation import (
     error_response,
@@ -318,3 +325,38 @@ def ask_assistant():
         )
     finally:
         sem.release()
+
+
+@assistant_bp.route("/assistant/context/<student_id>", methods=["GET"])
+def get_assistant_student_context(student_id):
+    """Return authorized, sanitized student learning context for AI integration."""
+    if not isinstance(student_id, str) or not student_id.strip():
+        return error_response("'student_id' must be a non-empty string", 400)
+    target_sid = student_id.strip()
+
+    if is_auth_required() and not has_valid_internal_service_key():
+        _acc, err_resp = authenticate_request()
+        if err_resp:
+            return err_resp
+        target_sid, auth_err = resolve_authorized_student_id(target_sid)
+        if auth_err:
+            return auth_err
+
+    lesson_id = None
+    if request.args.get("lesson_id") is not None:
+        lesson_id, err = parse_positive_int(request.args.get("lesson_id"), "lesson_id")
+        if err:
+            return error_response(err, 400)
+
+    threshold = float(current_app.config.get("REVISION_SCORE_THRESHOLD", 60.0))
+    try:
+        context = build_authorized_ai_context(
+            current_app.config.get("DATABASE_PATH"),
+            target_sid,
+            lesson_id=lesson_id,
+            revision_threshold=threshold,
+        )
+    except sqlite3.Error:
+        return error_response("Database error while building AI learning context", 500)
+
+    return jsonify({"status": "success", "context": context}), 200
