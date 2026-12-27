@@ -55,6 +55,7 @@ class UnifiedLearnerIntelligence:
             reference_time=reference_time,
             offline_mode=offline_mode,
             include_mock_exam=False,
+            precomputed_retention_result=retention,
         )
         confidence = (
             exam["confidence_calibration"]

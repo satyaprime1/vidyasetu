@@ -43,18 +43,23 @@ class ExamReadinessEngine:
         offline_mode: bool = True,
         include_mock_exam: bool = True,
         mock_exam_questions: int = 6,
+        precomputed_retention_result: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         """Run the full exam readiness and preparation pipeline offline-first."""
         syllabus_data = analyze_syllabus(syllabus, subject=subject, graph=self.graph)
 
-        retention_result = self.retention_engine.run(
-            quiz_attempts=quiz_attempts,
-            revision_history=revision_history,
-            progress_records=progress_records,
-            preferred_language=preferred_language,
-            reference_time=reference_time,
-            offline_mode=offline_mode,
-            include_active_recall=False,
+        retention_result = (
+            precomputed_retention_result
+            if precomputed_retention_result is not None
+            else self.retention_engine.run(
+                quiz_attempts=quiz_attempts,
+                revision_history=revision_history,
+                progress_records=progress_records,
+                preferred_language=preferred_language,
+                reference_time=reference_time,
+                offline_mode=offline_mode,
+                include_active_recall=False,
+            )
         )
 
         coverage_report = analyze_syllabus_coverage(
