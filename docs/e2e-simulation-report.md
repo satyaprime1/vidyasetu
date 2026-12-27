@@ -1,6 +1,6 @@
 # VidyaSetu – End-to-End Student Journey Simulation Report
 
-- **Generated (UTC):** `2026-12-27T04:43:42Z`
+- **Generated (UTC):** `2026-12-27T05:02:48Z`
 - **Overall Result:** `PASS`
 - **Dataset:** `sample_data/lessons.json` + `sample_data/quizzes.json` (illustrative simulation, not live Flask/React traffic)
 

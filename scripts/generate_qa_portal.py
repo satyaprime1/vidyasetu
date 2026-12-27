@@ -20,6 +20,7 @@ PORTAL_ITEMS = [
     ("sync-qa-visualizer.html", "Interactive Tools", "Sync QA Visualizer", "Filterable trace of 50 conflict-safe sync reconciliation rows."),
     ("ai-fallback-qa-simulator.html", "Interactive Tools", "AI-Fallback QA Simulator", "Inspector for 30 grounded Q&A, offline fallback, and safety scenarios."),
     ("bilingual-glossary.html", "Interactive Tools", "Bilingual Curriculum Glossary", "Searchable EN/TE glossary extracted from all 10 Class 8 lessons."),
+    ("r7-conflict-timeline.html", "Interactive Tools", "R7 Conflict Timeline Viewer", "Interactive timeline of replay bursts, conflicts, dead-letter & 20-seed hash."),
     ("a11y-performance-report.md", "Reports & Metrics", "A11y & Performance Report", "HTML accessibility audit, Telugu font readiness, gzip savings & 2G/3G times."),
     ("api-smoke-test-report.md", "Reports & Metrics", "API Smoke-Test Report", "Dry-run & live-ready contract verification for all 6 core backend endpoints."),
     ("r6-integration-report.md", "Reports & Metrics", "Round 6 E2E Integration Report", "5-module integration readiness, schema-drift check, and bug triage table."),

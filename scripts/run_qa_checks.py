@@ -27,6 +27,7 @@ def discover_checks():
         "generate_ai_qa_simulator.py",
         "generate_qa_portal.py",
         "generate_bilingual_glossary.py",
+        "generate_r7_conflict_viewer.py",
         "simulate_student_journey.py",
         "simulate_sync_engine_qa.py",
         "run_qa_resilience_checks.py",
@@ -220,9 +221,13 @@ def main():
 
     import generate_bilingual_glossary
     import generate_qa_portal
+    import generate_r7_conflict_viewer
     import run_api_smoke_tests
     import run_qa_resilience_checks
     import track_qa_regression
+
+    r7_steps = generate_r7_conflict_viewer.generate_viewer()
+    print(f"R7 conflict timeline written to: docs/r7-conflict-timeline.html ({r7_steps} steps)")
 
     reg_ok, _, reg_created = track_qa_regression.run_regression_check()
     print(f"Regression diff written to: docs/qa-regression-diff.md ({'BASELINE CREATED' if reg_created else ('PASS' if reg_ok else 'REGRESSED')})")
