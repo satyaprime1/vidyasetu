@@ -8,6 +8,7 @@ from datetime import datetime
 from typing import Any
 
 from ai.cognitive_engine.concept_graph import ConceptGraph, build_class8_curriculum_graph
+from ai.feedback_intelligence.correction_memory import CorrectionMemoryStore
 from ai.orchestrator.action_engine import DecisionPolicy, select_next_best_action
 from ai.orchestrator.conflict_resolver import build_decision_explanation, resolve_recommendation_conflicts
 from ai.orchestrator.intervention_intelligence import evaluate_intervention_effectiveness
@@ -30,12 +31,14 @@ class LearningJourneyOrchestrator:
         graph: ConceptGraph | None = None,
         memory: JourneyMemoryManager | None = None,
         policy: DecisionPolicy | None = None,
+        correction_memory: CorrectionMemoryStore | None = None,
     ) -> None:
         self.graph = graph or build_class8_curriculum_graph()
         self.state_engine = UnifiedLearnerStateEngine(graph=self.graph)
         self.router = IntelligentModuleRouter(graph=self.graph)
         self.memory = memory or JourneyMemoryManager()
         self.policy = policy or DecisionPolicy()
+        self.correction_memory = correction_memory
 
     def orchestrate(
         self,
@@ -189,6 +192,11 @@ class LearningJourneyOrchestrator:
         self.memory.record_recommendation({"action": selected_action, "topic": target_topic})
 
         unavailable_modules = self.router.get_unavailable_modules(offline_mode=offline_mode)
+        approved_corrections = (
+            self.correction_memory.retrieve_approved_corrections(concept_ref=target_topic)
+            if self.correction_memory is not None and target_topic
+            else []
+        )
         queued_outcomes = (
             [{"type": "orchestration_decision", "student_id": student_id, "action": selected_action}]
             if offline_mode
@@ -204,6 +212,7 @@ class LearningJourneyOrchestrator:
             "decision_origin": "local_deterministic_orchestrator" if offline_mode else "hybrid_orchestrator",
             "latency_ms": latency_ms,
             "unavailable_modules": unavailable_modules,
+            "approved_corrections": approved_corrections,
             "queued_outcomes": queued_outcomes,
             "learner_state": learner_state,
             "next_best_action": nba,

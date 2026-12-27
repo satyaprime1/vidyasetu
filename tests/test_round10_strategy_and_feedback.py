@@ -131,6 +131,17 @@ class TestRound10StrategyAndFeedback(unittest.TestCase):
         self.assertEqual(len(latest), 1)
         self.assertEqual(latest[0]["version"], 2)
 
+        # Orchestrator surfaces approved corrections for target topic
+        from ai.orchestrator import LearningJourneyOrchestrator
+        orch = LearningJourneyOrchestrator(correction_memory=store)
+        out = orch.orchestrate(
+            student_id="stu-corr",
+            goals=[{"goal_id": "g1", "topic": "Cell Structure", "importance": 5}],
+            offline_mode=True,
+        )
+        self.assertEqual(len(out["approved_corrections"]), 1)
+        self.assertEqual(out["approved_corrections"][0]["concept_ref"], "Cell Structure")
+
     def test_model_drift_and_regression_monitor(self) -> None:
         baseline = {
             "factual_accuracy": 1.0,
