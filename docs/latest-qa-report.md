@@ -1,6 +1,6 @@
 # VidyaSetu – Latest Automated QA Report
 
-- **Generated (UTC):** `2026-12-27T05:39:44Z`
+- **Generated (UTC):** `2026-12-27T06:07:41Z`
 - **Runner:** `scripts/run_qa_checks.py`
 - **Overall Result:** `PASS` (11/11 checks passed)
 
@@ -8,17 +8,17 @@
 
 | Check Name | Status | Exit Code | Duration (s) | Details |
 | :--- | :--- | :--- | :--- | :--- |
-| Validator: audit_a11y_and_performance.py | PASS | 0 | 0.090 | [PASS] A11y & Perf audit: 9 HTML files, 11 JSON files | core=156.32 KB raw / 29.54 KB gz (2G=4.84s, 3G=0.60s). |
-| Validator: audit_ai_eval_bank.py | PASS | 0 | 0.049 | [PASS] AI eval bank audit: 30 scenarios (en=17, te=13, grounded=20, fallback=5, edge=5). |
+| Validator: audit_a11y_and_performance.py | PASS | 0 | 0.086 | [PASS] A11y & Perf audit: 9 HTML files, 11 JSON files | core=156.32 KB raw / 29.54 KB gz (2G=4.84s, 3G=0.60s). |
+| Validator: audit_ai_eval_bank.py | PASS | 0 | 0.045 | [PASS] AI eval bank audit: 30 scenarios (en=17, te=13, grounded=20, fallback=5, edge=5). |
 | Validator: audit_content_quality.py | PASS | 0 | 0.045 | [PASS] Content quality audit: 54 MCQs, 0 dup options, balance max=29.6%, avg TE ratio=0.970. |
-| Validator: audit_offline_readiness.py | PASS | 0 | 0.046 | [PASS] Offline readiness audit: 11 files, core=160,069 bytes (156.32 KB / 500 KB budget). |
-| Validator: audit_pwa_readiness.py | PASS | 0 | 0.044 | [PASS] PWA readiness audit (fixture_dry_run): Live frontend PWA files: Pending Frontend Merge (dry-run fixture checks executed). |
-| Validator: validate_e2e_integration.py | PASS | 0 | 0.056 | [PASS] R6 E2E integration: 5 scenarios, 4 lesson refs, 10 quiz refs, 1 dup check, 2 TE checks. |
-| Validator: validate_lessons.py | PASS | 0 | 0.047 | [PASS] Validated lessons.json (10 lessons, 127316 bytes). |
-| Validator: validate_progress_state.py | PASS | 0 | 0.045 | [PASS] Progress state validation: 7 scenarios, 7 lesson refs, 3 quiz refs, 2 duplicate event_ids caught, 2 Telugu notes verified. |
-| Validator: validate_quizzes.py | PASS | 0 | 0.045 | [PASS] Validated quizzes.json (24 questions, 31239 bytes). |
-| Validator: verify_r7_conflict_sync.py | PASS | 0 | 0.090 | [PASS] R7 conflict-safe sync: 10/10 checks passed | convergence=100/100 | live=Pending Backend URL. |
-| Unit Tests: tests/ | PASS | 0 | 0.288 | Ran 99 tests in 0.114s |
+| Validator: audit_offline_readiness.py | PASS | 0 | 0.048 | [PASS] Offline readiness audit: 11 files, core=160,069 bytes (156.32 KB / 500 KB budget). |
+| Validator: audit_pwa_readiness.py | PASS | 0 | 0.043 | [PASS] PWA readiness audit (fixture_dry_run): Live frontend PWA files: Pending Frontend Merge (dry-run fixture checks executed). |
+| Validator: validate_e2e_integration.py | PASS | 0 | 0.054 | [PASS] R6 E2E integration: 5 scenarios, 4 lesson refs, 10 quiz refs, 1 dup check, 2 TE checks. |
+| Validator: validate_lessons.py | PASS | 0 | 0.044 | [PASS] Validated lessons.json (10 lessons, 127316 bytes). |
+| Validator: validate_progress_state.py | PASS | 0 | 0.044 | [PASS] Progress state validation: 7 scenarios, 7 lesson refs, 3 quiz refs, 2 duplicate event_ids caught, 2 Telugu notes verified. |
+| Validator: validate_quizzes.py | PASS | 0 | 0.043 | [PASS] Validated quizzes.json (24 questions, 31239 bytes). |
+| Validator: verify_r7_conflict_sync.py | PASS | 0 | 0.087 | [PASS] R7 conflict-safe sync: 10/10 checks passed | convergence=100/100 | live=Pending Backend URL. |
+| Unit Tests: tests/ | PASS | 0 | 0.284 | Ran 99 tests in 0.106s |
 
 ## 2. Low-Bandwidth Payload Audit (`sample_data/*.json`)
 
@@ -232,7 +232,7 @@ test_resending_synced_batch_produces_zero_new_mutations (test_sync_stress_reconc
 test_telugu_unicode_notes_survive_queue_retry_reconciliation (test_sync_stress_reconciliation.TestSyncStressReconciliation.test_telugu_unicode_notes_survive_queue_retry_reconciliation) ... ok
 
 ----------------------------------------------------------------------
-Ran 99 tests in 0.114s
+Ran 99 tests in 0.106s
 
 OK
 ```

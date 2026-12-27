@@ -1,6 +1,6 @@
 # VidyaSetu – QA Regression Baseline Diff
 
-- **Generated (UTC):** `2026-12-27T05:39:45Z`
+- **Generated (UTC):** `2026-12-27T06:07:42Z`
 - **Overall Result:** `PASS (No Regressions)`
 - **Baseline State:** `Compared against docs/qa-baseline.json`
 
