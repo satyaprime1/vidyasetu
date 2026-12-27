@@ -433,6 +433,43 @@ export async function getPendingSyncEvents(studentId) {
   return Array.isArray(result) ? result : [];
 }
 
+export async function getSyncOutboxEvents(studentId) {
+  const sid = assertValidStudentId(studentId);
+  const result = await withStore(
+    STORES.SYNC_OUTBOX,
+    'readonly',
+    (store, setResult) => {
+      const idx = store.index('by_student');
+      readRequest(idx.getAll(sid), setResult);
+    }
+  );
+  return Array.isArray(result) ? result : [];
+}
+
+export async function updateSyncEventStatus(studentId, eventId, status, meta = {}) {
+  const sid = assertValidStudentId(studentId);
+  if (!eventId || !status) {
+    throw new Error('eventId and status are required.');
+  }
+  return withStore(STORES.SYNC_OUTBOX, 'readwrite', (store, setResult) => {
+    const getReq = store.get(String(eventId));
+    getReq.onsuccess = () => {
+      const existing = getReq.result;
+      if (!existing || existing.student_id !== sid) {
+        setResult(null);
+        return;
+      }
+      const updated = {
+        ...existing,
+        ...meta,
+        status,
+        updated_at: new Date().toISOString(),
+      };
+      readRequest(store.put(updated), () => setResult(updated));
+    };
+  });
+}
+
 export async function deleteSyncEvents(studentId, eventIds) {
   const sid = assertValidStudentId(studentId);
   if (!Array.isArray(eventIds) || eventIds.length === 0) return 0;
