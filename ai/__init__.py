@@ -129,6 +129,17 @@ from .exam_intelligence import (
     select_exam_questions,
 )
 from .exam_intelligence.evaluation import evaluate_readiness_calibration
+from .experiential_learning import (
+    SIMULATION_SPECS,
+    evaluate_what_if_prediction,
+    generate_what_if_challenge,
+    run_simulation,
+    validate_simulation_params,
+)
+from .multimodal_quality import (
+    audit_multimodal_package_consistency,
+    validate_diagram_spec,
+)
 from .multimodal_studio import (
     AdaptiveMultimodalStudio,
     LEARNING_FORMATS,
@@ -140,6 +151,12 @@ from .multimodal_studio import (
     generate_visual_diagram_spec,
     select_learning_formats,
     transform_lesson,
+)
+from .oral_assessment import (
+    SpeechTranscriber,
+    conduct_oral_viva_turn,
+    evaluate_teach_back,
+    process_speech_input,
 )
 from .project_learning import (
     PROJECT_MILESTONES,
@@ -244,7 +261,9 @@ __all__ = [
     "REPRESENTATIVE_BENCHMARK_QUESTIONS",
     "REVISION_STRATEGIES",
     "RetentionIntelligenceEngine",
+    "SIMULATION_SPECS",
     "SUPPORTED_LANGUAGES",
+    "SpeechTranscriber",
     "TEACHING_STRATEGIES",
     "TTSProvider",
     "TrustValidationPipeline",
@@ -265,6 +284,7 @@ __all__ = [
     "analyze_syllabus_coverage",
     "analyze_topic_mastery",
     "ask_assistant",
+    "audit_multimodal_package_consistency",
     "audit_project_feasibility",
     "audit_project_safety",
     "baseline_coverage_readiness",
@@ -292,6 +312,7 @@ __all__ = [
     "classify_question_difficulty",
     "classify_question_topic",
     "compute_performance_trend",
+    "conduct_oral_viva_turn",
     "detect_language",
     "detect_misconceptions",
     "detect_unsupported_claims",
@@ -313,6 +334,8 @@ __all__ = [
     "evaluate_round4_response",
     "evaluate_subjective_answer",
     "evaluate_telugu_english_quality",
+    "evaluate_teach_back",
+    "evaluate_what_if_prediction",
     "extract_content_tokens",
     "explain_readiness_gaps",
     "explain_educational_diagram",
@@ -334,6 +357,7 @@ __all__ = [
     "generate_project_plan",
     "generate_revision_schedule",
     "generate_visual_diagram_spec",
+    "generate_what_if_challenge",
     "get_ai_config",
     "get_offline_quiz",
     "grade_quiz_attempt",
@@ -355,6 +379,7 @@ __all__ = [
     "predict_concept_retention",
     "predict_learning_gaps",
     "predict_retention_for_profile",
+    "process_speech_input",
     "rank_learning_priorities",
     "rank_lesson_matches",
     "recommend_projects",
@@ -367,6 +392,7 @@ __all__ = [
     "run_evaluation_suite",
     "run_round4_benchmarks",
     "run_round7_benchmarks",
+    "run_simulation",
     "sanitize_untrusted_lesson_text",
     "search_downloaded_lessons",
     "select_exam_questions",
@@ -379,11 +405,13 @@ __all__ = [
     "troubleshoot_project_issue",
     "validate_ai_response_payload",
     "validate_concept_explanation",
+    "validate_diagram_spec",
     "validate_mcq_list",
     "validate_project_budget",
     "validate_project_resources",
     "validate_project_safety",
     "validate_revision_notes",
+    "validate_simulation_params",
     "validate_step_by_step",
     "verify_evidence_grounding",
     "verify_milestone_completion",
