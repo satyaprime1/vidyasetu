@@ -1,0 +1,35 @@
+# VidyaSetu – Accessibility, Telugu Typography & Low-Bandwidth Performance Report
+
+- **Generated (UTC):** `2026-12-27T01:22:38Z`
+- **Overall Status:** `PASS` (`6` HTML files audited, `7` JSON files benchmarked)
+- **Core Learning Bundle (`lessons.json` + `quizzes.json`):** `156.32 KB` raw → **`29.54 KB` gzipped** (`81.1%` savings)
+- **Core Bundle Estimated Download Time (gzipped):** Slow 2G (`50 kbps`): **`4.84s`** | Regular 3G (`400 kbps`): **`0.60s`** | Fast 4G (`4 Mbps`): **`0.061s`**
+
+## 1. Accessibility & Offline Safety Audit (`docs/*.html`)
+
+| File | Status | `<h1>` | Empty Buttons | Unlabeled Inputs | External URLs | Telugu Script |
+| :--- | :--- | ---: | ---: | ---: | ---: | :--- |
+| `docs/ai-fallback-qa-simulator.html` | PASS | 1 | 0 | 0 | 0 | Yes |
+| `docs/content-preview.html` | PASS | 1 | 0 | 0 | 0 | Yes |
+| `docs/qa-dashboard.html` | PASS | 1 | 0 | 0 | 0 | — |
+| `docs/student-progress-demo.html` | PASS | 1 | 0 | 0 | 0 | Yes |
+| `docs/study-packet.html` | PASS | 1 | 0 | 0 | 0 | Yes |
+| `docs/sync-qa-visualizer.html` | PASS | 1 | 0 | 0 | 0 | — |
+
+## 2. Gzip Compression & 2G/3G/4G Load-Time Benchmark
+
+| File | Raw | Gzip | Savings | Slow 2G (50 kbps) | Regular 3G (400 kbps) | Fast 4G (4 Mbps) |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `docs/ai-fallback-qa-simulator.html` | 47.04 KB | 8.10 KB | 82.8% | 1.33s | 0.17s | 0.017s |
+| `docs/content-preview.html` | 214.95 KB | 31.93 KB | 85.1% | 5.23s | 0.65s | 0.065s |
+| `docs/qa-dashboard.html` | 9.67 KB | 2.75 KB | 71.6% | 0.45s | 0.06s | 0.006s |
+| `docs/student-progress-demo.html` | 8.38 KB | 2.81 KB | 66.5% | 0.46s | 0.06s | 0.006s |
+| `docs/study-packet.html` | 79.23 KB | 14.28 KB | 82.0% | 2.34s | 0.29s | 0.029s |
+| `docs/sync-qa-visualizer.html` | 21.99 KB | 3.27 KB | 85.1% | 0.54s | 0.07s | 0.007s |
+| `sample_data/ai_fallback_eval_bank.json` | 25.09 KB | 5.45 KB | 78.3% | 0.89s | 0.11s | 0.011s |
+| `sample_data/lessons.json` | 125.81 KB | 23.77 KB | 81.1% | 3.90s | 0.49s | 0.049s |
+| `sample_data/offline_cache_scenarios.json` | 2.37 KB | 1.04 KB | 56.1% | 0.17s | 0.02s | 0.002s |
+| `sample_data/progress_persistence_scenarios.json` | 5.85 KB | 1.83 KB | 68.7% | 0.30s | 0.04s | 0.004s |
+| `sample_data/qa_sync_fixtures.json` | 4.47 KB | 1.11 KB | 75.2% | 0.18s | 0.02s | 0.002s |
+| `sample_data/quizzes.json` | 30.51 KB | 5.77 KB | 81.1% | 0.95s | 0.12s | 0.012s |
+| `sample_data/sync_stress_scenarios.json` | 16.91 KB | 2.16 KB | 87.2% | 0.35s | 0.04s | 0.004s |

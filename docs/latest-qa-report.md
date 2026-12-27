@@ -1,20 +1,21 @@
 # VidyaSetu – Latest Automated QA Report
 
-- **Generated (UTC):** `2026-12-27T01:16:09Z`
+- **Generated (UTC):** `2026-12-27T01:22:38Z`
 - **Runner:** `scripts/run_qa_checks.py`
-- **Overall Result:** `PASS` (7/7 checks passed)
+- **Overall Result:** `PASS` (8/8 checks passed)
 
 ## 1. Checks Executed
 
 | Check Name | Status | Exit Code | Duration (s) | Details |
 | :--- | :--- | :--- | :--- | :--- |
-| Validator: audit_ai_eval_bank.py | PASS | 0 | 0.042 | [PASS] AI eval bank audit: 30 scenarios (en=17, te=13, grounded=20, fallback=5, edge=5). |
-| Validator: audit_content_quality.py | PASS | 0 | 0.044 | [PASS] Content quality audit: 54 MCQs, 0 dup options, balance max=29.6%, avg TE ratio=0.970. |
-| Validator: audit_offline_readiness.py | PASS | 0 | 0.045 | [PASS] Offline readiness audit: 7 files, core=160,069 bytes (156.32 KB / 500 KB budget). |
-| Validator: validate_lessons.py | PASS | 0 | 0.045 | [PASS] Validated lessons.json (10 lessons, 127316 bytes). |
-| Validator: validate_progress_state.py | PASS | 0 | 0.043 | [PASS] Progress state validation: 7 scenarios, 7 lesson refs, 3 quiz refs, 2 duplicate event_ids caught, 2 Telugu notes verified. |
-| Validator: validate_quizzes.py | PASS | 0 | 0.042 | [PASS] Validated quizzes.json (24 questions, 31239 bytes). |
-| Unit Tests: tests/ | PASS | 0 | 0.121 | Ran 62 tests in 0.022s |
+| Validator: audit_a11y_and_performance.py | PASS | 0 | 0.084 | [PASS] A11y & Perf audit: 6 HTML files, 7 JSON files | core=156.32 KB raw / 29.54 KB gz (2G=4.84s, 3G=0.60s). |
+| Validator: audit_ai_eval_bank.py | PASS | 0 | 0.044 | [PASS] AI eval bank audit: 30 scenarios (en=17, te=13, grounded=20, fallback=5, edge=5). |
+| Validator: audit_content_quality.py | PASS | 0 | 0.050 | [PASS] Content quality audit: 54 MCQs, 0 dup options, balance max=29.6%, avg TE ratio=0.970. |
+| Validator: audit_offline_readiness.py | PASS | 0 | 0.048 | [PASS] Offline readiness audit: 7 files, core=160,069 bytes (156.32 KB / 500 KB budget). |
+| Validator: validate_lessons.py | PASS | 0 | 0.047 | [PASS] Validated lessons.json (10 lessons, 127316 bytes). |
+| Validator: validate_progress_state.py | PASS | 0 | 0.047 | [PASS] Progress state validation: 7 scenarios, 7 lesson refs, 3 quiz refs, 2 duplicate event_ids caught, 2 Telugu notes verified. |
+| Validator: validate_quizzes.py | PASS | 0 | 0.045 | [PASS] Validated quizzes.json (24 questions, 31239 bytes). |
+| Unit Tests: tests/ | PASS | 0 | 0.156 | Ran 67 tests in 0.040s |
 
 ## 2. Low-Bandwidth Payload Audit (`sample_data/*.json`)
 
@@ -30,6 +31,12 @@
 | **Total** | **216,069** | **211.00 KB** | Offline-ready UTF-8 JSON |
 
 ## 3. Raw Check Outputs
+
+### Validator: audit_a11y_and_performance.py
+```text
+[PASS] A11y & Perf audit: 6 HTML files, 7 JSON files | core=156.32 KB raw / 29.54 KB gz (2G=4.84s, 3G=0.60s).
+JSON: docs\a11y-performance-metrics.json | MD: docs\a11y-performance-report.md
+```
 
 ### Validator: audit_ai_eval_bank.py
 ```text
@@ -95,6 +102,11 @@ Telugu Unicode (U+0C00-0C7F) PASS
 
 ### Unit Tests: tests/
 ```text
+test_all_actual_docs_html_files_pass_critical_a11y_and_offline_checks (test_a11y_and_performance.TestA11yAndPerformance.test_all_actual_docs_html_files_pass_critical_a11y_and_offline_checks) ... ok
+test_broken_local_links_detected_properly (test_a11y_and_performance.TestA11yAndPerformance.test_broken_local_links_detected_properly) ... ok
+test_catches_missing_title_viewport_and_empty_button (test_a11y_and_performance.TestA11yAndPerformance.test_catches_missing_title_viewport_and_empty_button) ... ok
+test_flags_external_cdn_url_in_offline_html (test_a11y_and_performance.TestA11yAndPerformance.test_flags_external_cdn_url_in_offline_html) ... ok
+test_gzip_and_2g_3g_transfer_time_math_is_deterministic (test_a11y_and_performance.TestA11yAndPerformance.test_gzip_and_2g_3g_transfer_time_math_is_deterministic) ... ok
 test_empty_and_malformed_prompts_return_safe_validation_errors (test_ai_fallback_and_insights.TestAiFallbackAndInsights.test_empty_and_malformed_prompts_return_safe_validation_errors) ... ok
 test_every_scenario_references_existing_lesson_and_schema (test_ai_fallback_and_insights.TestAiFallbackAndInsights.test_every_scenario_references_existing_lesson_and_schema) ... ok
 test_grounding_keywords_match_referenced_lesson_text (test_ai_fallback_and_insights.TestAiFallbackAndInsights.test_grounding_keywords_match_referenced_lesson_text) ... ok
@@ -159,7 +171,7 @@ test_resending_synced_batch_produces_zero_new_mutations (test_sync_stress_reconc
 test_telugu_unicode_notes_survive_queue_retry_reconciliation (test_sync_stress_reconciliation.TestSyncStressReconciliation.test_telugu_unicode_notes_survive_queue_retry_reconciliation) ... ok
 
 ----------------------------------------------------------------------
-Ran 62 tests in 0.022s
+Ran 67 tests in 0.040s
 
 OK
 ```

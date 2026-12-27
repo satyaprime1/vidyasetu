@@ -31,6 +31,7 @@ VALIDATOR_SCRIPTS = (
     "audit_content_quality.py",
     "validate_progress_state.py",
     "audit_ai_eval_bank.py",
+    "audit_a11y_and_performance.py",
 )
 
 
@@ -276,6 +277,7 @@ def render_dashboard_html(summary):
         <a href="student-progress-demo.html" style="color:var(--accent); text-decoration:none; border:1px solid var(--border); padding:0.4rem 0.85rem; border-radius:0.5rem; font-size:0.85rem;">Progress Demo &rarr;</a>
         <a href="sync-qa-visualizer.html" style="color:var(--accent); text-decoration:none; border:1px solid var(--border); padding:0.4rem 0.85rem; border-radius:0.5rem; font-size:0.85rem;">Sync Visualizer &rarr;</a>
         <a href="ai-fallback-qa-simulator.html" style="color:var(--accent); text-decoration:none; border:1px solid var(--border); padding:0.4rem 0.85rem; border-radius:0.5rem; font-size:0.85rem;">AI Simulator &rarr;</a>
+        <a href="a11y-performance-report.md" style="color:var(--accent); text-decoration:none; border:1px solid var(--border); padding:0.4rem 0.85rem; border-radius:0.5rem; font-size:0.85rem;">A11y &amp; Perf &rarr;</a>
         <span class="overall-badge">{html.escape(overall)} ({summary['checksPassed']}/{summary['checksTotal']} Checks)</span>
       </div>
     </header>
