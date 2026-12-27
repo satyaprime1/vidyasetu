@@ -50,6 +50,9 @@ class TestDatabaseInitialization(unittest.TestCase):
         "multimodal_packages",
         "multimodal_assets",
         "multimodal_activities",
+        "integration_events",
+        "data_retention_policies",
+        "data_governance_audit",
     }
 
     def setUp(self):

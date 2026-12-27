@@ -893,6 +893,53 @@ SCHEMA_STATEMENTS = [
     CREATE INDEX IF NOT EXISTS idx_multimodal_activities_student
         ON multimodal_activities (student_id, package_id, client_timestamp DESC);
     """,
+    """
+    CREATE TABLE IF NOT EXISTS integration_events (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        event_id TEXT UNIQUE,
+        provider_name TEXT NOT NULL,
+        operation TEXT NOT NULL,
+        status TEXT NOT NULL CHECK (status IN ('success', 'failure', 'timeout', 'recovered')),
+        latency_ms REAL NOT NULL DEFAULT 0.0 CHECK (latency_ms >= 0.0),
+        error_category TEXT,
+        error_message TEXT,
+        retry_count INTEGER NOT NULL DEFAULT 0 CHECK (retry_count >= 0),
+        is_resolved INTEGER NOT NULL DEFAULT 0 CHECK (is_resolved IN (0, 1)),
+        resolution_notes TEXT,
+        resolved_at TEXT,
+        created_at TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP)
+    );
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS idx_integration_events_provider_status
+        ON integration_events (provider_name, status, created_at DESC, id DESC);
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS data_retention_policies (
+        id INTEGER PRIMARY KEY CHECK (id = 1),
+        activity_events_retention_days INTEGER NOT NULL DEFAULT 365 CHECK (activity_events_retention_days >= 30),
+        notifications_retention_days INTEGER NOT NULL DEFAULT 180 CHECK (notifications_retention_days >= 7),
+        background_jobs_retention_days INTEGER NOT NULL DEFAULT 90 CHECK (background_jobs_retention_days >= 7),
+        preserve_completed_assessments INTEGER NOT NULL DEFAULT 1 CHECK (preserve_completed_assessments IN (0, 1)),
+        updated_by TEXT,
+        updated_at TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP)
+    );
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS data_governance_audit (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        actor_id TEXT NOT NULL,
+        student_id TEXT,
+        action TEXT NOT NULL,
+        resource_type TEXT NOT NULL,
+        details_json TEXT,
+        created_at TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP)
+    );
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS idx_data_governance_audit_student
+        ON data_governance_audit (student_id, created_at DESC, id DESC);
+    """,
 ]
 
 ADDITIVE_COLUMN_MIGRATIONS = [

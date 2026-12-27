@@ -641,3 +641,15 @@ Validated in `docs/round5/backend/openapi.json` (`120` total operations).
 - `GET /api/v1/multimodal/health`
 
 Validated in `docs/round5/backend/openapi.json` (`123` total operations).
+
+### Round 9 Integration Health & Data Governance Endpoints
+- `POST /api/v1/integrations/events`
+- `GET /api/v1/integrations/events`
+- `GET /api/v1/integrations/health`
+- `PATCH /api/v1/integrations/events/<event_row_id>/resolve`
+- `GET /api/v1/governance/retention-policy`
+- `PUT /api/v1/governance/retention-policy`
+- `GET /api/v1/governance/students/<student_id>/preview`
+- `GET /api/v1/governance/audit-log`
+
+Validated in `docs/round5/backend/openapi.json` (`131` total operations).
