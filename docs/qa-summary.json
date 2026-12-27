@@ -1,5 +1,5 @@
 {
-  "generatedAtUtc": "2026-12-27T06:44:11Z",
+  "generatedAtUtc": "2026-12-27T06:58:24Z",
   "overallStatus": "PASS",
   "checksTotal": 12,
   "checksPassed": 12,
@@ -9,21 +9,21 @@
       "name": "Validator: audit_a11y_and_performance.py",
       "status": "PASS",
       "returncode": 0,
-      "durationSeconds": 0.09,
+      "durationSeconds": 0.093,
       "details": "[PASS] A11y & Perf audit: 10 HTML files, 12 JSON files | core=156.32 KB raw / 29.54 KB gz (2G=4.84s, 3G=0.60s)."
     },
     {
       "name": "Validator: audit_ai_eval_bank.py",
       "status": "PASS",
       "returncode": 0,
-      "durationSeconds": 0.046,
+      "durationSeconds": 0.045,
       "details": "[PASS] AI eval bank audit: 30 scenarios (en=17, te=13, grounded=20, fallback=5, edge=5)."
     },
     {
       "name": "Validator: audit_content_quality.py",
       "status": "PASS",
       "returncode": 0,
-      "durationSeconds": 0.044,
+      "durationSeconds": 0.047,
       "details": "[PASS] Content quality audit: 54 MCQs, 0 dup options, balance max=29.6%, avg TE ratio=0.970."
     },
     {
@@ -37,57 +37,57 @@
       "name": "Validator: audit_pwa_readiness.py",
       "status": "PASS",
       "returncode": 0,
-      "durationSeconds": 0.043,
+      "durationSeconds": 0.042,
       "details": "[PASS] PWA readiness audit (fixture_dry_run): Live frontend PWA files: Pending Frontend Merge (dry-run fixture checks executed)."
     },
     {
       "name": "Validator: validate_e2e_integration.py",
       "status": "PASS",
       "returncode": 0,
-      "durationSeconds": 0.055,
+      "durationSeconds": 0.054,
       "details": "[PASS] R6 E2E integration: 5 scenarios, 4 lesson refs, 10 quiz refs, 1 dup check, 2 TE checks."
     },
     {
       "name": "Validator: validate_lessons.py",
       "status": "PASS",
       "returncode": 0,
-      "durationSeconds": 0.044,
+      "durationSeconds": 0.048,
       "details": "[PASS] Validated lessons.json (10 lessons, 127316 bytes)."
     },
     {
       "name": "Validator: validate_progress_state.py",
       "status": "PASS",
       "returncode": 0,
-      "durationSeconds": 0.043,
+      "durationSeconds": 0.044,
       "details": "[PASS] Progress state validation: 7 scenarios, 7 lesson refs, 3 quiz refs, 2 duplicate event_ids caught, 2 Telugu notes verified."
     },
     {
       "name": "Validator: validate_quizzes.py",
       "status": "PASS",
       "returncode": 0,
-      "durationSeconds": 0.044,
+      "durationSeconds": 0.043,
       "details": "[PASS] Validated quizzes.json (24 questions, 31239 bytes)."
     },
     {
       "name": "Validator: verify_r7_conflict_sync.py",
       "status": "PASS",
       "returncode": 0,
-      "durationSeconds": 0.095,
+      "durationSeconds": 0.091,
       "details": "[PASS] R7 conflict-safe sync: 10/10 checks passed | convergence=100/100 | live=Pending Backend URL."
     },
     {
       "name": "Validator: verify_r8_live_integration.py",
       "status": "PASS",
       "returncode": 0,
-      "durationSeconds": 0.628,
-      "details": "[PASS] R8 HTTP integration (loopback): 11/11 passed | avg=2.91 ms | UTF-8=PASS | idempotency=PASS | readiness=Loopback Ready (Pending Backend Merge)."
+      "durationSeconds": 0.655,
+      "details": "[PASS] R8 HTTP integration (loopback): 14/14 passed | p50=0.58 ms | p95=13.05 ms | burst=1/10 mutated (PASS) | readiness=Loopback Ready (Pending Backend Merge)."
     },
     {
       "name": "Unit Tests: tests/",
       "status": "PASS",
       "returncode": 0,
-      "durationSeconds": 7.916,
-      "details": "Ran 105 tests in 7.729s"
+      "durationSeconds": 9.497,
+      "details": "Ran 107 tests in 9.308s"
     }
   ],
   "sampleDataMetrics": {
@@ -98,10 +98,10 @@
     "quizzesEn": 12,
     "quizzesTe": 12,
     "offlineCacheScenarios": 7,
-    "qaMatrixCases": 151,
+    "qaMatrixCases": 153,
     "progressPersistenceTests": 8,
     "contentQuality": {
-      "generatedAtUtc": "2026-12-27T06:44:02Z",
+      "generatedAtUtc": "2026-12-27T06:58:13Z",
       "overallStatus": "PASS",
       "totalMcqsAudited": 54,
       "duplicateOptionCount": 0,
@@ -125,8 +125,8 @@
     "coreBundleKB": 156.32,
     "coreBudgetBytes": 512000,
     "withinBudget": true,
-    "totalSampleDataBytes": 248993,
-    "totalSampleDataKB": 243.16,
+    "totalSampleDataBytes": 252335,
+    "totalSampleDataKB": 246.42,
     "externalUrlsFound": 0,
     "teluguUnicodeVerified": true,
     "files": [
@@ -202,8 +202,8 @@
       },
       {
         "file": "sample_data/r8_live_integration_matrix.json",
-        "sizeBytes": 9122,
-        "sizeKB": 8.91,
+        "sizeBytes": 12464,
+        "sizeKB": 12.17,
         "externalUrls": 0,
         "role": "Dataset"
       },

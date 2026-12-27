@@ -1,38 +1,192 @@
 {
-  "schemaVersion": "1.0.0",
-  "generatedUtc": "2026-12-27T06:44:03Z",
+  "schemaVersion": "1.1.0",
+  "generatedUtc": "2026-12-27T06:58:14Z",
   "mode": "loopback",
   "targetBaseUrl": "loopback://127.0.0.1:<ephemeral>",
   "overallStatus": "PASS",
   "frontendPresent": false,
   "backendPresent": false,
   "mergeReadiness": "Loopback Ready (Pending Backend Merge)",
-  "totalChecks": 11,
-  "passedChecks": 11,
+  "totalChecks": 14,
+  "passedChecks": 14,
   "warnedChecks": 0,
   "failedChecks": 0,
   "latencyMs": {
-    "min": 0.47,
-    "avg": 2.91,
-    "max": 15.72
+    "min": 0.52,
+    "avg": 2.45,
+    "p50": 0.58,
+    "p95": 13.05,
+    "max": 13.05
   },
   "utf8TeluguOk": true,
   "corsHeadersOk": true,
+  "nosniffHeadersOk": true,
   "idempotencyOk": true,
+  "concurrentBurst": {
+    "workers": 10,
+    "accepted": 1,
+    "deduplicated": 9,
+    "serverErrors": 0,
+    "networkErrors": 0,
+    "p50Ms": 2.35,
+    "p95Ms": 13.06,
+    "status": "PASS"
+  },
+  "journeyStrip": [
+    {
+      "step": 1,
+      "label": "Lessons",
+      "caseId": "R8-HTTP-01",
+      "status": "PASS"
+    },
+    {
+      "step": 2,
+      "label": "Detail",
+      "caseId": "R8-HTTP-02",
+      "status": "PASS"
+    },
+    {
+      "step": 3,
+      "label": "Progress",
+      "caseId": "R8-HTTP-04",
+      "status": "PASS"
+    },
+    {
+      "step": 4,
+      "label": "Sync",
+      "caseId": "R8-HTTP-06",
+      "status": "PASS"
+    },
+    {
+      "step": 5,
+      "label": "Insights",
+      "caseId": "R8-HTTP-07",
+      "status": "PASS"
+    },
+    {
+      "step": 6,
+      "label": "Assistant",
+      "caseId": "R8-HTTP-08",
+      "status": "PASS"
+    }
+  ],
+  "headerMatrix": [
+    {
+      "id": "R8-HTTP-01",
+      "endpoint": "GET /api/lessons",
+      "contentType": "application/json; charset=utf-8",
+      "allowOrigin": "http://localhost:5173",
+      "nosniff": "nosniff"
+    },
+    {
+      "id": "R8-HTTP-02",
+      "endpoint": "GET /api/lessons/SCI-G8-TE-001",
+      "contentType": "application/json; charset=utf-8",
+      "allowOrigin": "http://localhost:5173",
+      "nosniff": "nosniff"
+    },
+    {
+      "id": "R8-HTTP-03",
+      "endpoint": "GET /api/lessons/NO-SUCH-LESSON-999",
+      "contentType": "application/json; charset=utf-8",
+      "allowOrigin": "http://localhost:5173",
+      "nosniff": "nosniff"
+    },
+    {
+      "id": "R8-HTTP-04",
+      "endpoint": "POST /api/progress",
+      "contentType": "application/json; charset=utf-8",
+      "allowOrigin": "http://localhost:5173",
+      "nosniff": "nosniff"
+    },
+    {
+      "id": "R8-HTTP-05",
+      "endpoint": "POST /api/progress",
+      "contentType": "application/json; charset=utf-8",
+      "allowOrigin": "http://localhost:5173",
+      "nosniff": "nosniff"
+    },
+    {
+      "id": "R8-HTTP-06",
+      "endpoint": "POST /api/sync",
+      "contentType": "application/json; charset=utf-8",
+      "allowOrigin": "http://localhost:5173",
+      "nosniff": "nosniff"
+    },
+    {
+      "id": "R8-HTTP-07",
+      "endpoint": "GET /api/insights",
+      "contentType": "application/json; charset=utf-8",
+      "allowOrigin": "http://localhost:5173",
+      "nosniff": "nosniff"
+    },
+    {
+      "id": "R8-HTTP-08",
+      "endpoint": "POST /api/assistant",
+      "contentType": "application/json; charset=utf-8",
+      "allowOrigin": "http://localhost:5173",
+      "nosniff": "nosniff"
+    },
+    {
+      "id": "R8-HTTP-09",
+      "endpoint": "POST /api/assistant",
+      "contentType": "application/json; charset=utf-8",
+      "allowOrigin": "http://localhost:5173",
+      "nosniff": "nosniff"
+    },
+    {
+      "id": "R8-HTTP-10",
+      "endpoint": "POST /api/assistant",
+      "contentType": "application/json; charset=utf-8",
+      "allowOrigin": "http://localhost:5173",
+      "nosniff": "nosniff"
+    },
+    {
+      "id": "R8-HTTP-11",
+      "endpoint": "POST /api/sync",
+      "contentType": "application/json; charset=utf-8",
+      "allowOrigin": "http://localhost:5173",
+      "nosniff": "nosniff"
+    },
+    {
+      "id": "R8-HTTP-12",
+      "endpoint": "DELETE /api/lessons",
+      "contentType": "application/json; charset=utf-8",
+      "allowOrigin": "http://localhost:5173",
+      "nosniff": "nosniff"
+    },
+    {
+      "id": "R8-HTTP-13",
+      "endpoint": "POST /api/progress",
+      "contentType": "application/json; charset=utf-8",
+      "allowOrigin": "http://localhost:5173",
+      "nosniff": "nosniff"
+    },
+    {
+      "id": "R8-HTTP-14",
+      "endpoint": "OPTIONS /api/sync",
+      "contentType": "application/json; charset=utf-8",
+      "allowOrigin": "http://localhost:5173",
+      "nosniff": "nosniff"
+    }
+  ],
   "schemaDriftFindings": [],
   "results": [
     {
       "id": "R8-HTTP-01",
       "name": "List Bilingual Lessons (GET /api/lessons)",
-      "category": "lessons",
+      "category": "journey",
       "method": "GET",
       "path": "/api/lessons",
       "expectedStatusCodes": [
         200
       ],
       "actualStatusCode": 200,
-      "latencyMs": 10.86,
+      "latencyMs": 11.23,
+      "p50Ms": 11.23,
+      "p95Ms": 11.23,
       "thresholdMs": 500,
+      "p95BudgetMs": 600,
       "status": "PASS",
       "issues": [],
       "warnings": [],
@@ -41,15 +195,18 @@
     {
       "id": "R8-HTTP-02",
       "name": "Get Valid Telugu Lesson (GET /api/lessons/SCI-G8-TE-001)",
-      "category": "lessons",
+      "category": "journey",
       "method": "GET",
       "path": "/api/lessons/SCI-G8-TE-001",
       "expectedStatusCodes": [
         200
       ],
       "actualStatusCode": 200,
-      "latencyMs": 0.92,
+      "latencyMs": 0.63,
+      "p50Ms": 0.63,
+      "p95Ms": 0.63,
       "thresholdMs": 400,
+      "p95BudgetMs": 500,
       "status": "PASS",
       "issues": [],
       "warnings": [],
@@ -58,15 +215,18 @@
     {
       "id": "R8-HTTP-03",
       "name": "Get Nonexistent Lesson 404 (GET /api/lessons/NO-SUCH-LESSON-999)",
-      "category": "errors",
+      "category": "negative",
       "method": "GET",
       "path": "/api/lessons/NO-SUCH-LESSON-999",
       "expectedStatusCodes": [
         404
       ],
       "actualStatusCode": 404,
-      "latencyMs": 15.72,
+      "latencyMs": 0.64,
+      "p50Ms": 0.64,
+      "p95Ms": 0.64,
       "thresholdMs": 400,
+      "p95BudgetMs": 500,
       "status": "PASS",
       "issues": [],
       "warnings": [],
@@ -75,7 +235,7 @@
     {
       "id": "R8-HTTP-04",
       "name": "Record Valid Progress & Quiz (POST /api/progress)",
-      "category": "progress",
+      "category": "journey",
       "method": "POST",
       "path": "/api/progress",
       "expectedStatusCodes": [
@@ -83,8 +243,11 @@
         201
       ],
       "actualStatusCode": 201,
-      "latencyMs": 0.77,
+      "latencyMs": 0.58,
+      "p50Ms": 0.58,
+      "p95Ms": 0.58,
       "thresholdMs": 500,
+      "p95BudgetMs": 600,
       "status": "PASS",
       "issues": [],
       "warnings": [],
@@ -93,15 +256,18 @@
     {
       "id": "R8-HTTP-05",
       "name": "Reject Missing/Negative Progress Fields (POST /api/progress)",
-      "category": "errors",
+      "category": "negative",
       "method": "POST",
       "path": "/api/progress",
       "expectedStatusCodes": [
         400
       ],
       "actualStatusCode": 400,
-      "latencyMs": 0.57,
+      "latencyMs": 0.54,
+      "p50Ms": 0.54,
+      "p95Ms": 0.54,
       "thresholdMs": 400,
+      "p95BudgetMs": 500,
       "status": "PASS",
       "issues": [],
       "warnings": [],
@@ -109,33 +275,39 @@
     },
     {
       "id": "R8-HTTP-06",
-      "name": "Idempotent Sync Replay & Partial Batch (POST /api/sync)",
-      "category": "sync",
+      "name": "Idempotent Sync 3x Replay & Partial Batch (POST /api/sync)",
+      "category": "journey",
       "method": "POST",
       "path": "/api/sync",
       "expectedStatusCodes": [
         200
       ],
       "actualStatusCode": 200,
-      "latencyMs": 0.56,
+      "latencyMs": 13.05,
+      "p50Ms": 0.94,
+      "p95Ms": 13.05,
       "thresholdMs": 800,
+      "p95BudgetMs": 950,
       "status": "PASS",
       "issues": [],
       "warnings": [],
-      "description": "First call accepts 1 valid Telugu event and isolates 1 bad record. Second replay skips duplicate with zero extra mutations."
+      "description": "First call accepts 1 valid Telugu event and isolates 1 bad record. Next 2 replays skip duplicate with zero extra mutations."
     },
     {
       "id": "R8-HTTP-07",
       "name": "Learning Insights Summary (GET /api/insights)",
-      "category": "insights",
+      "category": "journey",
       "method": "GET",
       "path": "/api/insights",
       "expectedStatusCodes": [
         200
       ],
       "actualStatusCode": 200,
-      "latencyMs": 0.48,
+      "latencyMs": 0.57,
+      "p50Ms": 0.57,
+      "p95Ms": 0.57,
       "thresholdMs": 500,
+      "p95BudgetMs": 600,
       "status": "PASS",
       "issues": [],
       "warnings": [],
@@ -144,7 +316,7 @@
     {
       "id": "R8-HTTP-08",
       "name": "Telugu AI Assistant Contract (POST /api/assistant)",
-      "category": "assistant",
+      "category": "journey",
       "method": "POST",
       "path": "/api/assistant",
       "expectedStatusCodes": [
@@ -152,12 +324,15 @@
         503
       ],
       "actualStatusCode": 200,
-      "latencyMs": 0.49,
+      "latencyMs": 0.52,
+      "p50Ms": 0.52,
+      "p95Ms": 0.52,
       "thresholdMs": 3000,
+      "p95BudgetMs": 3200,
       "status": "PASS",
       "issues": [],
       "warnings": [],
-      "description": "Validates bilingual assistant response shape, UTF-8 Telugu script, and explicit source mode (live_ai or offline_fallback)."
+      "description": "Validates Telugu assistant response shape, UTF-8 Telugu script, and explicit source mode (live_ai or offline_fallback)."
     },
     {
       "id": "R8-HTTP-09",
@@ -170,8 +345,11 @@
         503
       ],
       "actualStatusCode": 200,
-      "latencyMs": 0.47,
+      "latencyMs": 0.55,
+      "p50Ms": 0.55,
+      "p95Ms": 0.55,
       "thresholdMs": 3000,
+      "p95BudgetMs": 3200,
       "status": "PASS",
       "issues": [],
       "warnings": [],
@@ -180,15 +358,18 @@
     {
       "id": "R8-HTTP-10",
       "name": "Reject Empty AI Prompt (POST /api/assistant)",
-      "category": "errors",
+      "category": "negative",
       "method": "POST",
       "path": "/api/assistant",
       "expectedStatusCodes": [
         400
       ],
       "actualStatusCode": 400,
-      "latencyMs": 0.54,
+      "latencyMs": 0.52,
+      "p50Ms": 0.52,
+      "p95Ms": 0.52,
       "thresholdMs": 400,
+      "p95BudgetMs": 500,
       "status": "PASS",
       "issues": [],
       "warnings": [],
@@ -197,19 +378,84 @@
     {
       "id": "R8-HTTP-11",
       "name": "Reject Malformed JSON Body (POST /api/sync)",
-      "category": "errors",
+      "category": "negative",
       "method": "POST",
       "path": "/api/sync",
       "expectedStatusCodes": [
         400
       ],
       "actualStatusCode": 400,
-      "latencyMs": 0.63,
+      "latencyMs": 0.55,
+      "p50Ms": 0.55,
+      "p95Ms": 0.55,
       "thresholdMs": 400,
+      "p95BudgetMs": 500,
       "status": "PASS",
       "issues": [],
       "warnings": [],
       "description": "Malformed JSON payload must return clean 400 JSON (never 500 or HTML traceback)."
+    },
+    {
+      "id": "R8-HTTP-12",
+      "name": "Unsupported HTTP Method 405 (DELETE /api/lessons)",
+      "category": "negative",
+      "method": "DELETE",
+      "path": "/api/lessons",
+      "expectedStatusCodes": [
+        405
+      ],
+      "actualStatusCode": 405,
+      "latencyMs": 6.82,
+      "p50Ms": 6.82,
+      "p95Ms": 6.82,
+      "thresholdMs": 400,
+      "p95BudgetMs": 500,
+      "status": "PASS",
+      "issues": [],
+      "warnings": [],
+      "description": "Unsupported DELETE method on read-only lessons endpoint must return HTTP 405 JSON."
+    },
+    {
+      "id": "R8-HTTP-13",
+      "name": "XSS-Safe Telugu/English Note Payload (POST /api/progress)",
+      "category": "security",
+      "method": "POST",
+      "path": "/api/progress",
+      "expectedStatusCodes": [
+        200,
+        201
+      ],
+      "actualStatusCode": 201,
+      "latencyMs": 0.68,
+      "p50Ms": 0.68,
+      "p95Ms": 0.68,
+      "thresholdMs": 500,
+      "p95BudgetMs": 600,
+      "status": "PASS",
+      "issues": [],
+      "warnings": [],
+      "description": "Stores and echoes XSS/script-tag text strictly inside JSON application/json; never raw HTML or 500."
+    },
+    {
+      "id": "R8-HTTP-14",
+      "name": "CORS Preflight Check (OPTIONS /api/sync)",
+      "category": "security",
+      "method": "OPTIONS",
+      "path": "/api/sync",
+      "expectedStatusCodes": [
+        200,
+        204
+      ],
+      "actualStatusCode": 200,
+      "latencyMs": 0.52,
+      "p50Ms": 0.52,
+      "p95Ms": 0.52,
+      "thresholdMs": 300,
+      "p95BudgetMs": 400,
+      "status": "PASS",
+      "issues": [],
+      "warnings": [],
+      "description": "OPTIONS preflight returns Access-Control-Allow-Origin and allows browser-to-Flask POST sync calls."
     }
   ],
   "bugDrafts": []

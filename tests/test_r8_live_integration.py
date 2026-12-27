@@ -1,4 +1,4 @@
-"""Round 8 Live + Loopback HTTP Integration Unit Tests (Python stdlib unittest only)."""
+"""Round 8 Upgraded Live + Loopback HTTP Integration Unit Tests (Python stdlib unittest only)."""
 
 import json
 import sys
@@ -12,7 +12,7 @@ import verify_r8_live_integration as r8  # noqa: E402
 
 
 class TestR8LiveIntegration(unittest.TestCase):
-    def test_loopback_suite_executes_and_passes_cleanly(self):
+    def test_loopback_suite_full_journey_and_headers_pass(self):
         metrics = r8.run_integration_suite(mode="loopback", write_outputs=False)
         self.assertEqual(metrics["mode"], "loopback")
         self.assertEqual(metrics["overallStatus"], "PASS")
@@ -20,7 +20,10 @@ class TestR8LiveIntegration(unittest.TestCase):
         self.assertEqual(metrics["passedChecks"], metrics["totalChecks"])
         self.assertTrue(metrics["utf8TeluguOk"])
         self.assertTrue(metrics["corsHeadersOk"])
+        self.assertTrue(metrics["nosniffHeadersOk"])
         self.assertTrue(metrics["idempotencyOk"])
+        self.assertEqual(len(metrics["journeyStrip"]), 6)
+        self.assertTrue(all(step["status"] in ("PASS", "WARN") for step in metrics["journeyStrip"]))
 
     def test_get_lessons_preserves_telugu_unicode_over_http(self):
         lessons = json.loads((ROOT_DIR / "sample_data" / "lessons.json").read_text(encoding="utf-8"))["lessons"]
@@ -31,6 +34,7 @@ class TestR8LiveIntegration(unittest.TestCase):
             self.assertIsNone(err)
             self.assertEqual(status, 200)
             self.assertIn("utf-8", r8._header_get_ci(headers, "Content-Type").lower())
+            self.assertEqual(r8._header_get_ci(headers, "X-Content-Type-Options").lower(), "nosniff")
             payload = json.loads(raw.decode("utf-8"))
             self.assertTrue(r8._has_telugu_unicode(payload))
             self.assertEqual(payload["count"], 10)
@@ -39,40 +43,33 @@ class TestR8LiveIntegration(unittest.TestCase):
             server.server_close()
             thread.join(timeout=2.0)
 
-    def test_sync_duplicate_event_id_replay_over_http_is_idempotent(self):
+    def test_10_thread_concurrent_duplicate_sync_burst_mutates_once(self):
         lessons = json.loads((ROOT_DIR / "sample_data" / "lessons.json").read_text(encoding="utf-8"))["lessons"]
         quizzes = json.loads((ROOT_DIR / "sample_data" / "quizzes.json").read_text(encoding="utf-8"))["questions"]
         server, thread, base_url = r8._create_reference_server(lessons, quizzes)
         try:
-            body = json.dumps(
-                {
-                    "events": [
-                        {
-                            "event_id": "unit-dup-001",
-                            "lesson_id": "SCI-G8-TE-001",
-                            "status": "completed",
-                            "timestamp_utc": "2026-12-27T06:40:00Z",
-                        }
-                    ]
-                }
-            ).encode("utf-8")
-            st1, _, raw1, _, err1 = r8._http_request(f"{base_url}/api/sync", "POST", body_bytes=body)
-            st2, _, raw2, _, err2 = r8._http_request(f"{base_url}/api/sync", "POST", body_bytes=body)
-            self.assertIsNone(err1)
-            self.assertIsNone(err2)
-            self.assertEqual(st1, 200)
-            self.assertEqual(st2, 200)
-            p1 = json.loads(raw1.decode("utf-8"))
-            p2 = json.loads(raw2.decode("utf-8"))
-            self.assertEqual(p1["accepted"], 1)
-            self.assertEqual(p2["accepted"], 0)
-            self.assertEqual(p2["deduplicated"], 1)
+            burst_cfg = {
+                "workers": 10,
+                "event_id": "unit-burst-001",
+                "lesson_id": "EVS-G8-TE-001",
+                "status": "completed",
+                "note": "నీటి సంరక్షణ (burst).",
+                "timestamp_utc": "2026-12-27T07:05:00Z",
+                "expected_accepted": 1,
+                "expected_deduplicated": 9,
+            }
+            res = r8._run_concurrent_burst(base_url, burst_cfg, "http://localhost:5173", timeout=3.0)
+            self.assertEqual(res["status"], "PASS")
+            self.assertEqual(res["accepted"], 1)
+            self.assertEqual(res["deduplicated"], 9)
+            self.assertEqual(res["serverErrors"], 0)
+            self.assertEqual(res["networkErrors"], 0)
         finally:
             server.shutdown()
             server.server_close()
             thread.join(timeout=2.0)
 
-    def test_malformed_json_and_missing_fields_return_400_json(self):
+    def test_malformed_json_missing_fields_and_405_return_clean_4xx_json(self):
         lessons = json.loads((ROOT_DIR / "sample_data" / "lessons.json").read_text(encoding="utf-8"))["lessons"]
         quizzes = json.loads((ROOT_DIR / "sample_data" / "quizzes.json").read_text(encoding="utf-8"))["questions"]
         server, thread, base_url = r8._create_reference_server(lessons, quizzes)
@@ -91,6 +88,69 @@ class TestR8LiveIntegration(unittest.TestCase):
             self.assertIsNone(err_miss)
             self.assertEqual(st_miss, 400)
             self.assertIn("error", json.loads(raw_miss.decode("utf-8")))
+
+            st_405, _, raw_405, _, err_405 = r8._http_request(f"{base_url}/api/lessons", "DELETE")
+            self.assertIsNone(err_405)
+            self.assertEqual(st_405, 405)
+            self.assertIn("error", json.loads(raw_405.decode("utf-8")))
+        finally:
+            server.shutdown()
+            server.server_close()
+            thread.join(timeout=2.0)
+
+    def test_xss_script_payload_returned_safely_as_json(self):
+        lessons = json.loads((ROOT_DIR / "sample_data" / "lessons.json").read_text(encoding="utf-8"))["lessons"]
+        quizzes = json.loads((ROOT_DIR / "sample_data" / "quizzes.json").read_text(encoding="utf-8"))["questions"]
+        server, thread, base_url = r8._create_reference_server(lessons, quizzes)
+        try:
+            xss_note = "మానవ పోషణ <script>alert('xss')</script>"
+            body = json.dumps(
+                {
+                    "event_id": "unit-xss-001",
+                    "lesson_id": "SCI-G8-TE-003",
+                    "status": "in_progress",
+                    "note": xss_note,
+                    "timestamp_utc": "2026-12-27T07:06:00Z",
+                },
+                ensure_ascii=False,
+            ).encode("utf-8")
+            status, headers, raw, _, err = r8._http_request(f"{base_url}/api/progress", "POST", body_bytes=body)
+            self.assertIsNone(err)
+            self.assertIn(status, (200, 201))
+            self.assertIn("application/json", r8._header_get_ci(headers, "Content-Type").lower())
+            self.assertEqual(json.loads(raw.decode("utf-8"))["note"], xss_note)
+        finally:
+            server.shutdown()
+            server.server_close()
+            thread.join(timeout=2.0)
+
+    def test_stateful_journey_updates_insights_accurately(self):
+        lessons = json.loads((ROOT_DIR / "sample_data" / "lessons.json").read_text(encoding="utf-8"))["lessons"]
+        quizzes = json.loads((ROOT_DIR / "sample_data" / "quizzes.json").read_text(encoding="utf-8"))["questions"]
+        server, thread, base_url = r8._create_reference_server(lessons, quizzes)
+        try:
+            body = json.dumps(
+                {
+                    "event_id": "unit-journey-001",
+                    "lesson_id": "MATH-G8-EN-001",
+                    "status": "completed",
+                    "score": 2,
+                    "max_score": 4,
+                    "timestamp_utc": "2026-12-27T07:07:00Z",
+                }
+            ).encode("utf-8")
+            st, _, _, _, err = r8._http_request(f"{base_url}/api/progress", "POST", body_bytes=body)
+            self.assertIsNone(err)
+            self.assertEqual(st, 201)
+
+            st_i, _, raw_i, _, err_i = r8._http_request(f"{base_url}/api/insights", "GET")
+            self.assertIsNone(err_i)
+            self.assertEqual(st_i, 200)
+            ins = json.loads(raw_i.decode("utf-8"))
+            self.assertEqual(ins["completed_count"], 1)
+            self.assertEqual(ins["completion_percent"], 10.0)
+            self.assertEqual(ins["quiz_accuracy_percent"], 50.0)
+            self.assertTrue(len(ins["weak_topics"]) == 1)
         finally:
             server.shutdown()
             server.server_close()
@@ -107,7 +167,7 @@ class TestR8LiveIntegration(unittest.TestCase):
 
     def test_unreachable_live_base_url_fails_gracefully_with_bug_draft(self):
         metrics = r8.run_integration_suite(
-            mode="live", base_url="http://127.0.0.1:1", timeout=0.5, write_outputs=False
+            mode="live", base_url="http://127.0.0.1:1", timeout=0.4, write_outputs=False
         )
         self.assertEqual(metrics["mode"], "live")
         self.assertEqual(metrics["overallStatus"], "FAIL")

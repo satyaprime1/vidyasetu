@@ -1,12 +1,12 @@
 {
-  "generatedAtUtc": "2026-12-27T06:44:02Z",
+  "generatedAtUtc": "2026-12-27T06:58:13Z",
   "overallStatus": "PASS",
   "coreBundleBytes": 160069,
   "coreBundleKB": 156.32,
   "coreBundleBudgetBytes": 512000,
   "withinBudget": true,
-  "totalSampleDataBytes": 248993,
-  "totalSampleDataKB": 243.16,
+  "totalSampleDataBytes": 252335,
+  "totalSampleDataKB": 246.42,
   "files": [
     {
       "file": "sample_data/ai_fallback_eval_bank.json",
@@ -80,8 +80,8 @@
     },
     {
       "file": "sample_data/r8_live_integration_matrix.json",
-      "sizeBytes": 9122,
-      "sizeKB": 8.91,
+      "sizeBytes": 12464,
+      "sizeKB": 12.17,
       "externalUrlCount": 0,
       "status": "PASS"
     },
