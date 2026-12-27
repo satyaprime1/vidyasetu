@@ -3,6 +3,8 @@
 from routes.assistant import assistant_bp
 from routes.assessments import assessments_bp
 from routes.auth import auth_bp
+from routes.collaboration import collaboration_bp
+from routes.competency_passport import competency_passport_bp
 from routes.governance import governance_bp
 from routes.health import health_bp
 from routes.insights import insights_bp
@@ -45,6 +47,8 @@ ALL_BLUEPRINTS = [
     multimodal_bp,
     governance_bp,
     learning_journeys_bp,
+    competency_passport_bp,
+    collaboration_bp,
     assistant_bp,
 ]
 
@@ -53,6 +57,8 @@ __all__ = [
     "assessments_bp",
     "assistant_bp",
     "auth_bp",
+    "collaboration_bp",
+    "competency_passport_bp",
     "governance_bp",
     "health_bp",
     "insights_bp",

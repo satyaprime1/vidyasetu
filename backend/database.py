@@ -1105,6 +1105,235 @@ SCHEMA_STATEMENTS = [
     CREATE INDEX IF NOT EXISTS idx_learning_interventions_student
         ON learning_interventions (student_id, status, created_at DESC, id DESC);
     """,
+    """
+    CREATE TABLE IF NOT EXISTS competency_evidence (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        evidence_uid TEXT NOT NULL UNIQUE,
+        student_id TEXT NOT NULL,
+        competency_code TEXT NOT NULL,
+        competency_name TEXT NOT NULL,
+        source_module TEXT NOT NULL,
+        source_record_id TEXT NOT NULL,
+        assessment_id INTEGER,
+        lesson_id INTEGER,
+        verification_status TEXT NOT NULL DEFAULT 'pending'
+            CHECK (verification_status IN ('pending', 'verified', 'rejected', 'ai_inferred')),
+        verified_by TEXT,
+        verified_at TEXT,
+        metadata_json TEXT NOT NULL DEFAULT '{}',
+        recorded_at TEXT NOT NULL DEFAULT (datetime('now')),
+        UNIQUE (student_id, competency_code, source_module, source_record_id),
+        FOREIGN KEY (assessment_id) REFERENCES assessments(id) ON DELETE SET NULL,
+        FOREIGN KEY (lesson_id) REFERENCES lessons(id) ON DELETE SET NULL
+    );
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS idx_competency_evidence_student_comp
+        ON competency_evidence (student_id, competency_code, recorded_at DESC, id DESC);
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS skill_passports (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        student_id TEXT NOT NULL UNIQUE,
+        passport_code TEXT NOT NULL UNIQUE,
+        summary_json TEXT NOT NULL DEFAULT '{}',
+        version INTEGER NOT NULL DEFAULT 1,
+        created_at TEXT NOT NULL DEFAULT (datetime('now')),
+        updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS skill_passport_entries (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        passport_id INTEGER NOT NULL,
+        student_id TEXT NOT NULL,
+        competency_code TEXT NOT NULL,
+        title TEXT NOT NULL,
+        claim_type TEXT NOT NULL
+            CHECK (claim_type IN (
+                'backend_evidence',
+                'authorised_competency_assessment',
+                'ai_inferred_competency',
+                'verified_achievement'
+            )),
+        verification_status TEXT NOT NULL DEFAULT 'unverified'
+            CHECK (verification_status IN ('unverified', 'pending_verification', 'verified', 'revoked')),
+        evidence_refs_json TEXT NOT NULL DEFAULT '[]',
+        source_module TEXT,
+        source_record_id TEXT,
+        verified_by TEXT,
+        verified_at TEXT,
+        created_at TEXT NOT NULL DEFAULT (datetime('now')),
+        updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+        UNIQUE (passport_id, competency_code, claim_type),
+        FOREIGN KEY (passport_id) REFERENCES skill_passports(id) ON DELETE CASCADE
+    );
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS idx_skill_passport_entries_student
+        ON skill_passport_entries (student_id, verification_status, updated_at DESC);
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS skill_passport_history (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        passport_id INTEGER NOT NULL,
+        student_id TEXT NOT NULL,
+        version INTEGER NOT NULL,
+        event_type TEXT NOT NULL,
+        entry_id INTEGER,
+        details_json TEXT NOT NULL DEFAULT '{}',
+        actor_id TEXT NOT NULL,
+        created_at TEXT NOT NULL DEFAULT (datetime('now')),
+        FOREIGN KEY (passport_id) REFERENCES skill_passports(id) ON DELETE CASCADE
+    );
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS idx_skill_passport_history_passport
+        ON skill_passport_history (passport_id, version DESC, id DESC);
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS learning_groups (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        group_code TEXT NOT NULL UNIQUE,
+        name TEXT NOT NULL,
+        description TEXT,
+        subject TEXT,
+        lesson_id INTEGER,
+        owner_student_id TEXT NOT NULL,
+        status TEXT NOT NULL DEFAULT 'active'
+            CHECK (status IN ('active', 'archived', 'closed')),
+        created_at TEXT NOT NULL DEFAULT (datetime('now')),
+        updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+        FOREIGN KEY (lesson_id) REFERENCES lessons(id) ON DELETE SET NULL
+    );
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS idx_learning_groups_owner_status
+        ON learning_groups (owner_student_id, status, updated_at DESC);
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS learning_group_members (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        group_id INTEGER NOT NULL,
+        student_id TEXT NOT NULL,
+        role TEXT NOT NULL DEFAULT 'member'
+            CHECK (role IN ('owner', 'facilitator', 'member')),
+        status TEXT NOT NULL DEFAULT 'active'
+            CHECK (status IN ('active', 'removed', 'left')),
+        joined_at TEXT NOT NULL DEFAULT (datetime('now')),
+        updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+        UNIQUE (group_id, student_id),
+        FOREIGN KEY (group_id) REFERENCES learning_groups(id) ON DELETE CASCADE
+    );
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS idx_learning_group_members_student
+        ON learning_group_members (student_id, status, group_id);
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS learning_group_history (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        group_id INTEGER NOT NULL,
+        student_id TEXT NOT NULL,
+        actor_id TEXT NOT NULL,
+        event_type TEXT NOT NULL,
+        previous_role TEXT,
+        new_role TEXT,
+        details_json TEXT NOT NULL DEFAULT '{}',
+        created_at TEXT NOT NULL DEFAULT (datetime('now')),
+        FOREIGN KEY (group_id) REFERENCES learning_groups(id) ON DELETE CASCADE
+    );
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS idx_learning_group_history_group
+        ON learning_group_history (group_id, created_at DESC, id DESC);
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS peer_teaching_sessions (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        session_code TEXT NOT NULL UNIQUE,
+        group_id INTEGER,
+        teacher_student_id TEXT NOT NULL,
+        learner_student_id TEXT NOT NULL,
+        lesson_id INTEGER,
+        topic TEXT,
+        description TEXT,
+        status TEXT NOT NULL DEFAULT 'scheduled'
+            CHECK (status IN ('scheduled', 'active', 'completed', 'cancelled')),
+        scheduled_at TEXT,
+        completed_at TEXT,
+        evidence_refs_json TEXT NOT NULL DEFAULT '[]',
+        feedback_json TEXT NOT NULL DEFAULT '{}',
+        idempotency_key TEXT UNIQUE,
+        created_at TEXT NOT NULL DEFAULT (datetime('now')),
+        updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+        FOREIGN KEY (group_id) REFERENCES learning_groups(id) ON DELETE SET NULL,
+        FOREIGN KEY (lesson_id) REFERENCES lessons(id) ON DELETE SET NULL
+    );
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS idx_peer_teaching_participants
+        ON peer_teaching_sessions (teacher_student_id, learner_student_id, status, created_at DESC);
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS socratic_discussions (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        discussion_code TEXT NOT NULL UNIQUE,
+        group_id INTEGER,
+        created_by TEXT NOT NULL,
+        lesson_id INTEGER,
+        topic TEXT,
+        question_ref TEXT,
+        title TEXT NOT NULL,
+        status TEXT NOT NULL DEFAULT 'open'
+            CHECK (status IN ('open', 'closed', 'archived')),
+        moderation_status TEXT NOT NULL DEFAULT 'clean'
+            CHECK (moderation_status IN ('clean', 'flagged', 'moderated')),
+        evidence_refs_json TEXT NOT NULL DEFAULT '[]',
+        created_at TEXT NOT NULL DEFAULT (datetime('now')),
+        updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+        closed_at TEXT,
+        FOREIGN KEY (group_id) REFERENCES learning_groups(id) ON DELETE SET NULL,
+        FOREIGN KEY (lesson_id) REFERENCES lessons(id) ON DELETE SET NULL
+    );
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS idx_socratic_discussions_group_status
+        ON socratic_discussions (group_id, status, updated_at DESC);
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS socratic_discussion_participants (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        discussion_id INTEGER NOT NULL,
+        student_id TEXT NOT NULL,
+        role TEXT NOT NULL DEFAULT 'participant'
+            CHECK (role IN ('participant', 'facilitator', 'ai_guide')),
+        joined_at TEXT NOT NULL DEFAULT (datetime('now')),
+        UNIQUE (discussion_id, student_id),
+        FOREIGN KEY (discussion_id) REFERENCES socratic_discussions(id) ON DELETE CASCADE
+    );
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS socratic_discussion_messages (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        discussion_id INTEGER NOT NULL,
+        sender_id TEXT NOT NULL,
+        sender_role TEXT NOT NULL DEFAULT 'student'
+            CHECK (sender_role IN ('student', 'facilitator', 'ai_guide', 'system')),
+        content TEXT NOT NULL,
+        moderation_status TEXT NOT NULL DEFAULT 'visible'
+            CHECK (moderation_status IN ('visible', 'flagged', 'hidden')),
+        moderation_reason TEXT,
+        evidence_refs_json TEXT NOT NULL DEFAULT '[]',
+        idempotency_key TEXT UNIQUE,
+        created_at TEXT NOT NULL DEFAULT (datetime('now')),
+        FOREIGN KEY (discussion_id) REFERENCES socratic_discussions(id) ON DELETE CASCADE
+    );
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS idx_socratic_messages_discussion_time
+        ON socratic_discussion_messages (discussion_id, created_at ASC, id ASC);
+    """,
 ]
 
 ADDITIVE_COLUMN_MIGRATIONS = [

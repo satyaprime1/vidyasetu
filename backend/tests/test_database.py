@@ -59,6 +59,17 @@ class TestDatabaseInitialization(unittest.TestCase):
         "learning_journey_history",
         "ai_decision_records",
         "learning_interventions",
+        "competency_evidence",
+        "skill_passports",
+        "skill_passport_entries",
+        "skill_passport_history",
+        "learning_groups",
+        "learning_group_members",
+        "learning_group_history",
+        "peer_teaching_sessions",
+        "socratic_discussions",
+        "socratic_discussion_participants",
+        "socratic_discussion_messages",
     }
 
     def setUp(self):

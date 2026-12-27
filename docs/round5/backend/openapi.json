@@ -10434,6 +10434,487 @@
           }
         ]
       }
+    },
+    "/api/v1/learning-groups": {
+      "post": {
+        "summary": "Round 11 POST /api/v1/learning-groups",
+        "tags": [
+          "round11"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      },
+      "get": {
+        "summary": "Round 11 GET /api/v1/learning-groups",
+        "tags": [
+          "round11"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/api/v1/students/{student_id}/competencies/evidence": {
+      "post": {
+        "summary": "Round 11 POST /api/v1/students/{student_id}/competencies/evidence",
+        "tags": [
+          "round11"
+        ],
+        "parameters": [
+          {
+            "name": "student_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      },
+      "get": {
+        "summary": "Round 11 GET /api/v1/students/{student_id}/competencies/evidence",
+        "tags": [
+          "round11"
+        ],
+        "parameters": [
+          {
+            "name": "student_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/api/v1/students/{student_id}/unified-evidence": {
+      "get": {
+        "summary": "Round 11 GET /api/v1/students/{student_id}/unified-evidence",
+        "tags": [
+          "round11"
+        ],
+        "parameters": [
+          {
+            "name": "student_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/api/v1/students/{student_id}/learning-patterns/evidence": {
+      "get": {
+        "summary": "Round 11 GET /api/v1/students/{student_id}/learning-patterns/evidence",
+        "tags": [
+          "round11"
+        ],
+        "parameters": [
+          {
+            "name": "student_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/api/v1/peer-teaching/sessions": {
+      "post": {
+        "summary": "Round 11 POST /api/v1/peer-teaching/sessions",
+        "tags": [
+          "round11"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      },
+      "get": {
+        "summary": "Round 11 GET /api/v1/peer-teaching/sessions",
+        "tags": [
+          "round11"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/api/v1/learning-groups/{group_id}/history": {
+      "get": {
+        "summary": "Round 11 GET /api/v1/learning-groups/{group_id}/history",
+        "tags": [
+          "round11"
+        ],
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/api/v1/learning-groups/{group_id}/members/{target_student_id}/role": {
+      "patch": {
+        "summary": "Round 11 PATCH /api/v1/learning-groups/{group_id}/members/{target_student_id}/role",
+        "tags": [
+          "round11"
+        ],
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "target_student_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/api/v1/learning-groups/{group_id}": {
+      "get": {
+        "summary": "Round 11 GET /api/v1/learning-groups/{group_id}",
+        "tags": [
+          "round11"
+        ],
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/api/v1/socratic-discussions/{discussion_id}/messages": {
+      "get": {
+        "summary": "Round 11 GET /api/v1/socratic-discussions/{discussion_id}/messages",
+        "tags": [
+          "round11"
+        ],
+        "parameters": [
+          {
+            "name": "discussion_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      },
+      "post": {
+        "summary": "Round 11 POST /api/v1/socratic-discussions/{discussion_id}/messages",
+        "tags": [
+          "round11"
+        ],
+        "parameters": [
+          {
+            "name": "discussion_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/api/v1/students/{student_id}/skill-passport": {
+      "get": {
+        "summary": "Round 11 GET /api/v1/students/{student_id}/skill-passport",
+        "tags": [
+          "round11"
+        ],
+        "parameters": [
+          {
+            "name": "student_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      },
+      "post": {
+        "summary": "Round 11 POST /api/v1/students/{student_id}/skill-passport",
+        "tags": [
+          "round11"
+        ],
+        "parameters": [
+          {
+            "name": "student_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/api/v1/socratic-discussions": {
+      "post": {
+        "summary": "Round 11 POST /api/v1/socratic-discussions",
+        "tags": [
+          "round11"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/api/v1/socratic-discussions/{discussion_id}/close": {
+      "post": {
+        "summary": "Round 11 POST /api/v1/socratic-discussions/{discussion_id}/close",
+        "tags": [
+          "round11"
+        ],
+        "parameters": [
+          {
+            "name": "discussion_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/api/v1/socratic-discussions/messages/{message_id}/moderation": {
+      "patch": {
+        "summary": "Round 11 PATCH /api/v1/socratic-discussions/messages/{message_id}/moderation",
+        "tags": [
+          "round11"
+        ],
+        "parameters": [
+          {
+            "name": "message_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/api/v1/unified-evidence/sources": {
+      "get": {
+        "summary": "Round 11 GET /api/v1/unified-evidence/sources",
+        "tags": [
+          "round11"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/api/v1/students/{student_id}/curriculum-evidence": {
+      "get": {
+        "summary": "Round 11 GET /api/v1/students/{student_id}/curriculum-evidence",
+        "tags": [
+          "round11"
+        ],
+        "parameters": [
+          {
+            "name": "student_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/api/v1/learning-groups/{group_id}/members/{target_student_id}": {
+      "delete": {
+        "summary": "Round 11 DELETE /api/v1/learning-groups/{group_id}/members/{target_student_id}",
+        "tags": [
+          "round11"
+        ],
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "target_student_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/api/v1/peer-teaching/sessions/{session_id}": {
+      "patch": {
+        "summary": "Round 11 PATCH /api/v1/peer-teaching/sessions/{session_id}",
+        "tags": [
+          "round11"
+        ],
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/api/v1/learning-groups/{group_id}/members": {
+      "post": {
+        "summary": "Round 11 POST /api/v1/learning-groups/{group_id}/members",
+        "tags": [
+          "round11"
+        ],
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
     }
   }
 }
