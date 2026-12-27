@@ -8,6 +8,9 @@ import {
   ArrowRight,
   CheckCircle2,
   Bookmark,
+  Download,
+  Loader2,
+  HardDriveDownload,
 } from 'lucide-react';
 import { UI_TEXT } from '../data/mockData';
 
@@ -49,6 +52,9 @@ export default function LessonCard({
   language = 'en',
   onOpenLesson,
   compact = false,
+  isDownloaded = false,
+  isDownloading = false,
+  onDownloadLesson,
 }) {
   const meta = SUBJECT_META[lesson.subject] || SUBJECT_META.Mathematics;
   const SubjectIcon = meta.icon;
@@ -86,14 +92,25 @@ export default function LessonCard({
             </div>
           </div>
 
-          {lesson.saved && (
-            <span
-              className="rounded-lg bg-[#F8F7FF] p-1.5 text-[#8B5CF6]"
-              title="Saved lesson"
-            >
-              <Bookmark className="h-3.5 w-3.5 fill-current" />
-            </span>
-          )}
+          <div className="flex items-center gap-1.5">
+            {isDownloaded && (
+              <span
+                className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-2 py-1 text-[10px] font-bold text-[#16A34A]"
+                title="Available offline"
+              >
+                <HardDriveDownload className="h-3 w-3" />
+                <span>Offline</span>
+              </span>
+            )}
+            {lesson.saved && (
+              <span
+                className="rounded-lg bg-[#F8F7FF] p-1.5 text-[#8B5CF6]"
+                title="Saved lesson"
+              >
+                <Bookmark className="h-3.5 w-3.5 fill-current" />
+              </span>
+            )}
+          </div>
         </div>
 
         {/* Title & Bilingual Subtitle */}
@@ -145,18 +162,60 @@ export default function LessonCard({
           />
         </div>
 
-        <button
-          type="button"
-          onClick={() => onOpenLesson(lesson)}
-          className={`mt-4 flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold transition-all duration-150 active:scale-[0.98] ${
-            isCompleted
-              ? 'bg-[#F8F7FF] text-[#172033] hover:bg-[#EDE9FE] hover:text-[#4338CA]'
-              : 'bg-[#4338CA] text-white shadow-xs hover:bg-[#3730A3] hover:shadow-sm'
-          }`}
-        >
-          <span>{buttonLabel}</span>
-          <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
-        </button>
+        <div className="mt-4 flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => onOpenLesson(lesson)}
+            className={`flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold transition-all duration-150 active:scale-[0.98] ${
+              isCompleted
+                ? 'bg-[#F8F7FF] text-[#172033] hover:bg-[#EDE9FE] hover:text-[#4338CA]'
+                : 'bg-[#4338CA] text-white shadow-xs hover:bg-[#3730A3] hover:shadow-sm'
+            }`}
+          >
+            <span>{buttonLabel}</span>
+            <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+          </button>
+
+          {onDownloadLesson && (
+            <button
+              type="button"
+              onClick={() => onDownloadLesson(lesson)}
+              disabled={isDownloaded || isDownloading}
+              aria-label={
+                isDownloaded
+                  ? 'Downloaded for offline'
+                  : isDownloading
+                  ? 'Downloading lesson'
+                  : 'Download lesson for offline'
+              }
+              title={
+                isDownloaded
+                  ? 'Already downloaded'
+                  : isDownloading
+                  ? 'Downloading...'
+                  : 'Download for offline'
+              }
+              className={`inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border px-3 py-2.5 text-xs font-semibold transition-all ${
+                isDownloaded
+                  ? 'border-emerald-200 bg-emerald-50 text-[#16A34A] cursor-default'
+                  : isDownloading
+                  ? 'border-[#EDE9FE] bg-[#F8F7FF] text-[#4338CA] opacity-80'
+                  : 'border-[#EDE9FE] bg-[#F8F7FF] text-[#4338CA] hover:bg-[#EDE9FE]'
+              }`}
+            >
+              {isDownloading ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : isDownloaded ? (
+                <CheckCircle2 className="h-3.5 w-3.5" />
+              ) : (
+                <Download className="h-3.5 w-3.5" />
+              )}
+              <span className="hidden sm:inline">
+                {isDownloading ? 'Saving...' : isDownloaded ? 'Saved' : 'Download'}
+              </span>
+            </button>
+          )}
+        </div>
       </div>
     </article>
   );

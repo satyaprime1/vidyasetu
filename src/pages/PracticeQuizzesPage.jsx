@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   CheckCircle2,
   XCircle,
@@ -11,8 +11,74 @@ import {
 } from 'lucide-react';
 import { QUIZZES, UI_TEXT } from '../data/mockData';
 
-export default function PracticeQuizzesPage({ language, onQuizComplete }) {
-  const [selectedQuiz, setSelectedQuiz] = useState(QUIZZES[0]);
+/**
+ * Resolves localized quiz text in Telugu mode with automatic fallback to English
+ * when Telugu text is missing or empty, without fabricating translations.
+ */
+export function getLocalizedQuizText(language, englishText, teluguText) {
+  if (language === 'te') {
+    const te = typeof teluguText === 'string' ? teluguText.trim() : '';
+    if (te) return te;
+  }
+  return englishText || '';
+}
+
+export default function PracticeQuizzesPage({
+  language,
+  onQuizComplete,
+  lessons = [],
+  downloadedLessons = [],
+  initialLessonId = null,
+}) {
+  const allQuizzes = useMemo(() => {
+    const lessonSources = [...downloadedLessons, ...lessons];
+    const seenLessonIds = new Set();
+    const lessonQuizzes = [];
+
+    for (const l of lessonSources) {
+      const lid = String(l?.id || '');
+      if (!lid || seenLessonIds.has(lid)) continue;
+      if (!Array.isArray(l.practiceQuestions) || l.practiceQuestions.length === 0) {
+        continue;
+      }
+      seenLessonIds.add(lid);
+      lessonQuizzes.push({
+        id: `lesson_quiz_${lid}`,
+        lessonId: lid,
+        subject: l.subject || 'General',
+        subjectTe: l.subjectTe || l.subject || 'పాఠం',
+        title: `${l.title} – Practice`,
+        titleTe: `${l.titleTe || l.title} – అభ్యాసం`,
+        difficulty: l.difficulty || 'Beginner',
+        duration: `${Math.max(5, l.practiceQuestions.length * 2)} mins`,
+        bestScore: '—',
+        isLessonQuiz: true,
+        questions: l.practiceQuestions,
+      });
+    }
+
+    return [...lessonQuizzes, ...QUIZZES];
+  }, [lessons, downloadedLessons]);
+
+  const [selectedQuiz, setSelectedQuiz] = useState(
+    () =>
+      (initialLessonId &&
+        allQuizzes.find((q) => q.lessonId === String(initialLessonId))) ||
+      allQuizzes[0]
+  );
+
+  useEffect(() => {
+    if (initialLessonId) {
+      const match = allQuizzes.find((q) => q.lessonId === String(initialLessonId));
+      if (match) {
+        setSelectedQuiz(match);
+        setCurrentIdx(0);
+        setAnswers({});
+        setCheckedQuestions({});
+        setSubmitted(false);
+      }
+    }
+  }, [initialLessonId, allQuizzes]);
   const [currentIdx, setCurrentIdx] = useState(0);
   const [answers, setAnswers] = useState({});
   const [checkedQuestions, setCheckedQuestions] = useState({});
@@ -70,7 +136,7 @@ export default function PracticeQuizzesPage({ language, onQuizComplete }) {
 
       {/* Quiz Selector Cards */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-        {QUIZZES.map((quiz) => {
+        {allQuizzes.map((quiz) => {
           const active = quiz.id === selectedQuiz.id;
           return (
             <button
@@ -85,7 +151,7 @@ export default function PracticeQuizzesPage({ language, onQuizComplete }) {
             >
               <div className="flex items-center justify-between text-xs">
                 <span className="rounded-full bg-white px-2.5 py-0.5 font-semibold text-[#4338CA]">
-                  {language === 'te' ? quiz.subjectTe : quiz.subject}
+                  {getLocalizedQuizText(language, quiz.subject, quiz.subjectTe)}
                 </span>
                 <span className="inline-flex items-center gap-1 text-slate-500">
                   <Clock className="h-3.5 w-3.5" />
@@ -93,7 +159,7 @@ export default function PracticeQuizzesPage({ language, onQuizComplete }) {
                 </span>
               </div>
               <h2 className="mt-3 text-sm font-bold text-[#172033]">
-                {language === 'te' ? quiz.titleTe : quiz.title}
+                {getLocalizedQuizText(language, quiz.title, quiz.titleTe)}
               </h2>
               <p className="mt-1 text-xs text-slate-500">
                 {quiz.questions.length} Questions • {quiz.difficulty} • Best: {quiz.bestScore}
@@ -162,7 +228,8 @@ export default function PracticeQuizzesPage({ language, onQuizComplete }) {
                       )}
                       <div className="min-w-0 flex-1">
                         <p className="font-semibold text-[#172033]">
-                          Q{idx + 1}. {language === 'te' ? q.questionTe : q.question}
+                          Q{idx + 1}.{' '}
+                          {getLocalizedQuizText(language, q.question, q.questionTe)}
                         </p>
                         <p className="mt-1 text-xs text-slate-600">
                           Your answer:{' '}
@@ -175,7 +242,11 @@ export default function PracticeQuizzesPage({ language, onQuizComplete }) {
                           </strong>
                         </p>
                         <p className="mt-2 rounded-xl bg-[#F8F7FF] p-3 text-xs leading-relaxed text-slate-700">
-                          {language === 'te' ? q.explanationTe : q.explanation}
+                          {getLocalizedQuizText(
+                            language,
+                            q.explanation,
+                            q.explanationTe
+                          )}
                         </p>
                       </div>
                     </div>
@@ -226,11 +297,13 @@ export default function PracticeQuizzesPage({ language, onQuizComplete }) {
             </div>
 
             <h2 className="mt-5 text-lg font-bold leading-snug text-[#172033] sm:text-xl">
-              {language === 'te' ? currentQ.questionTe : currentQ.question}
+              {getLocalizedQuizText(language, currentQ.question, currentQ.questionTe)}
             </h2>
-            <p className="mt-1 text-xs text-slate-500">
-              {language === 'te' ? currentQ.question : currentQ.questionTe}
-            </p>
+            {currentQ.questionTe && currentQ.question && (
+              <p className="mt-1 text-xs text-slate-500">
+                {language === 'te' ? currentQ.question : currentQ.questionTe}
+              </p>
+            )}
 
             <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
               {currentQ.options.map((opt, idx) => {
@@ -294,9 +367,11 @@ export default function PracticeQuizzesPage({ language, onQuizComplete }) {
                     : t.incorrectFeedback}
                 </p>
                 <p className="mt-1 text-slate-700">
-                  {language === 'te'
-                    ? currentQ.explanationTe
-                    : currentQ.explanation}
+                  {getLocalizedQuizText(
+                    language,
+                    currentQ.explanation,
+                    currentQ.explanationTe
+                  )}
                 </p>
               </div>
             )}

@@ -10,6 +10,11 @@ import {
   Target,
   Lightbulb,
   BookOpen,
+  Download,
+  Loader2,
+  HardDriveDownload,
+  Info,
+  WifiOff,
 } from 'lucide-react';
 import { UI_TEXT } from '../data/mockData';
 import LessonIllustration from '../components/lessons/LessonIllustration';
@@ -24,6 +29,11 @@ export default function LessonDetailsPage({
   onOpenLesson,
   onToggleSectionComplete,
   onMarkLessonComplete,
+  isDownloaded = false,
+  isDownloading = false,
+  onDownloadLesson,
+  lessonLoadState = null,
+  downloadFeedback = null,
 }) {
   const currentLesson = lesson || lessons[0];
   const [viewLang, setViewLang] = useState(language);
@@ -69,6 +79,36 @@ export default function LessonDetailsPage({
         />
       </div>
 
+      {/* Offline / Content Notice Banners */}
+      {lessonLoadState?.error && (
+        <div className="flex items-center gap-2.5 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-semibold text-amber-800">
+          <WifiOff className="h-4 w-4 shrink-0" />
+          <span>{lessonLoadState.error}</span>
+        </div>
+      )}
+
+      {currentLesson.contentNotice && (
+        <div className="flex items-start gap-2.5 rounded-2xl border border-indigo-200 bg-[#EDE9FE]/60 px-4 py-3 text-xs font-medium text-[#4338CA]">
+          <Info className="mt-0.5 h-4 w-4 shrink-0" />
+          <span>{currentLesson.contentNotice}</span>
+        </div>
+      )}
+
+      {downloadFeedback && (
+        <div
+          role="status"
+          className={`rounded-2xl border px-4 py-3 text-xs font-semibold ${
+            downloadFeedback.type === 'error'
+              ? 'border-red-200 bg-red-50 text-red-700'
+              : downloadFeedback.type === 'info'
+              ? 'border-indigo-200 bg-[#EDE9FE]/60 text-[#4338CA]'
+              : 'border-emerald-200 bg-emerald-50 text-[#16A34A]'
+          }`}
+        >
+          {downloadFeedback.message}
+        </div>
+      )}
+
       {/* Lesson Hero Header */}
       <div className="vs-card rounded-3xl border border-[#EDE9FE] bg-white p-6 sm:p-8">
         <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-start">
@@ -87,6 +127,27 @@ export default function LessonDetailsPage({
                 <Clock className="h-3.5 w-3.5 text-[#8B5CF6]" />
                 {currentLesson.duration}
               </span>
+              {lessonLoadState?.contentSource === 'downloaded' && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1 text-[#16A34A]">
+                  <HardDriveDownload className="h-3.5 w-3.5" />
+                  Downloaded Copy (Offline)
+                </span>
+              )}
+              {lessonLoadState?.contentSource === 'online' && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#EDE9FE] px-3 py-1 text-[#4338CA]">
+                  Online (Latest)
+                </span>
+              )}
+              {lessonLoadState?.contentSource === 'bundled' && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#F8F7FF] px-3 py-1 text-slate-600">
+                  Bundled Content
+                </span>
+              )}
+              {currentLesson.translationGroupId && (
+                <span className="rounded-full bg-[#F8F7FF] px-3 py-1 text-slate-500">
+                  Group: {currentLesson.translationGroupId}
+                </span>
+              )}
             </div>
 
             <h1 className="mt-4 text-2xl font-extrabold leading-snug text-[#172033] sm:text-3xl">
@@ -100,20 +161,50 @@ export default function LessonDetailsPage({
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={() => onMarkLessonComplete(currentLesson.id)}
-            className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold transition-all ${
-              isCompleted
-                ? 'bg-emerald-50 text-[#16A34A] border border-emerald-200'
-                : 'bg-[#4338CA] text-white shadow-xs hover:bg-[#3730A3]'
-            }`}
-          >
-            <CheckCircle2 className="h-4 w-4" />
-            <span>
-              {isCompleted ? t.lessonCompletedBadge : t.markLessonComplete}
-            </span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            {onDownloadLesson && (
+              <button
+                type="button"
+                onClick={() => onDownloadLesson(currentLesson)}
+                disabled={isDownloaded || isDownloading}
+                className={`inline-flex shrink-0 items-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-semibold transition-all ${
+                  isDownloaded
+                    ? 'border-emerald-200 bg-emerald-50 text-[#16A34A] cursor-default'
+                    : 'border-[#EDE9FE] bg-[#F8F7FF] text-[#4338CA] hover:bg-[#EDE9FE]'
+                }`}
+              >
+                {isDownloading ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : isDownloaded ? (
+                  <CheckCircle2 className="h-4 w-4" />
+                ) : (
+                  <Download className="h-4 w-4" />
+                )}
+                <span>
+                  {isDownloading
+                    ? 'Downloading...'
+                    : isDownloaded
+                    ? 'Downloaded'
+                    : 'Download Offline'}
+                </span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => onMarkLessonComplete(currentLesson.id)}
+              className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold transition-all ${
+                isCompleted
+                  ? 'bg-emerald-50 text-[#16A34A] border border-emerald-200'
+                  : 'bg-[#4338CA] text-white shadow-xs hover:bg-[#3730A3]'
+              }`}
+            >
+              <CheckCircle2 className="h-4 w-4" />
+              <span>
+                {isCompleted ? t.lessonCompletedBadge : t.markLessonComplete}
+              </span>
+            </button>
+          </div>
         </div>
 
         {/* Reading Progress Bar */}
@@ -198,7 +289,7 @@ export default function LessonDetailsPage({
           <div className="rounded-2xl border border-[#EDE9FE] bg-white p-5 shadow-xs space-y-2.5">
             <button
               type="button"
-              onClick={() => onNavigate('quizzes')}
+              onClick={() => onNavigate('quizzes', currentLesson.id)}
               className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#4338CA] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#3730A3]"
             >
               <ClipboardCheck className="h-4 w-4" />

@@ -191,6 +191,16 @@ function readRequest(req, setResult) {
   req.onsuccess = () => setResult(req.result);
 }
 
+export function isQuotaExceededError(err) {
+  return Boolean(
+    err &&
+      (err.name === 'QuotaExceededError' ||
+        err.name === 'NS_ERROR_DOM_QUOTA_REACHED' ||
+        err.code === 22 ||
+        err.code === 1014)
+  );
+}
+
 // 1. Downloaded Lessons
 export async function saveDownloadedLesson(studentId, lesson) {
   const sid = assertValidStudentId(studentId);
@@ -200,11 +210,29 @@ export async function saveDownloadedLesson(studentId, lesson) {
   if (lesson.isSynthetic) {
     throw new Error('Cannot persist synthetic lesson data.');
   }
+  const language =
+    lesson.language ||
+    (lesson.titleTe && lesson.title ? 'bilingual' : lesson.titleTe ? 'te' : 'en');
+  const grade = lesson.grade || lesson.class || 'Class 8';
+  const subject = lesson.subject || 'General';
+
   const record = {
     ...lesson,
     id: String(lesson.id),
     student_id: sid,
+    subject,
+    grade,
+    language,
+    translationGroupId:
+      lesson.translationGroupId ?? lesson.translation_group_id ?? null,
+    contentNotice: lesson.contentNotice ?? lesson.content_notice ?? null,
     downloaded_at: lesson.downloaded_at || new Date().toISOString(),
+    metadata: lesson.metadata || {
+      subject,
+      grade,
+      language,
+      version: lesson.version ?? 1,
+    },
   };
   await withStore(STORES.DOWNLOADED_LESSONS, 'readwrite', (store, setResult) => {
     readRequest(store.put(record), () => setResult(record));
@@ -236,6 +264,15 @@ export async function getDownloadedLessons(studentId) {
     }
   );
   return Array.isArray(result) ? result : [];
+}
+
+export async function deleteDownloadedLesson(studentId, lessonId) {
+  const sid = assertValidStudentId(studentId);
+  if (!lessonId) return false;
+  await withStore(STORES.DOWNLOADED_LESSONS, 'readwrite', (store, setResult) => {
+    readRequest(store.delete([sid, String(lessonId)]), () => setResult(true));
+  });
+  return true;
 }
 
 // 2. Lesson Progress

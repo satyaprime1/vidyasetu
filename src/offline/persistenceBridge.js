@@ -87,6 +87,7 @@ export async function hydrateStudentState(studentId, baseLessons) {
       lessons: hydratedLessons,
       quizAttempts,
       downloadedIds: downloaded.map((d) => String(d.id)),
+      downloadedLessons: downloaded,
       settings,
       acknowledgedIds: achievements.map((a) => a.achievement_id),
     };
@@ -181,7 +182,11 @@ export async function persistAchievement(studentId, achievementId, meta) {
 export async function persistSettings(studentId, settings) {
   if (!studentId || isSyntheticStudentId(studentId) || !settings) return;
   try {
-    await saveStudentSettings(studentId, settings);
+    const existing = await getStudentSettings(studentId);
+    await saveStudentSettings(studentId, {
+      ...(existing || {}),
+      ...settings,
+    });
   } catch {
     // ignore
   }

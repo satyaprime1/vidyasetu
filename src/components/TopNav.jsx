@@ -6,7 +6,7 @@ import SyncStatusIndicator from './offline/SyncStatusIndicator';
 
 export default function TopNav({
   language,
-  student = STUDENT_PROFILE,
+  student = null,
   onToggleLanguage,
   onOpenMobileMenu,
   onNavigate,
@@ -14,8 +14,14 @@ export default function TopNav({
   isAuthenticated = false,
   syncStatus,
   onSyncNow,
-  xp = 240,
+  xp = 0,
 }) {
+  const safeStudent = student || {
+    firstName: 'Student',
+    grade: 'Class 8',
+    school: 'VidyaSetu',
+    streakDays: 0,
+  };
   const [showNotifications, setShowNotifications] = useState(false);
   const [xpDelta, setXpDelta] = useState(null);
   const notifRef = useRef(null);
@@ -67,11 +73,11 @@ export default function TopNav({
         <div>
           <p className="text-sm font-semibold text-[#172033] sm:text-base">
             {language === 'te'
-              ? `నమస్కారం, ${student.firstName}!`
-              : `Hello, ${student.firstName}!`}
+              ? `నమస్కారం, ${safeStudent.firstName}!`
+              : `Hello, ${safeStudent.firstName}!`}
           </p>
           <p className="hidden text-xs text-slate-500 sm:block">
-            {student.grade} • {student.school}
+            {safeStudent.grade} • {safeStudent.school}
           </p>
         </div>
       </div>
@@ -104,7 +110,7 @@ export default function TopNav({
           title="Current learning streak"
         >
           <Flame className="vs-flame-pulse h-3.5 w-3.5 text-[#8B5CF6]" />
-          <span>{student.streakDays}d streak</span>
+          <span>{safeStudent.streakDays}d streak</span>
         </div>
 
         {/* Language Selector (English / తెలుగు) */}

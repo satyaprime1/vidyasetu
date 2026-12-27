@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { Search, SlidersHorizontal } from 'lucide-react';
+import { Search, SlidersHorizontal, X } from 'lucide-react';
 import { LESSONS, UI_TEXT } from '../data/mockData';
 import LessonCard from '../components/LessonCard';
 import EmptyState from '../components/EmptyState';
@@ -7,7 +7,16 @@ import EmptyState from '../components/EmptyState';
 const SUBJECTS = ['All', 'Mathematics', 'Science', 'English', 'Social Studies'];
 const DIFFICULTIES = ['All', 'Beginner', 'Intermediate', 'Advanced'];
 
-export default function ExploreLessonsPage({ lessons = LESSONS, language, onOpenLesson }) {
+export default function ExploreLessonsPage({
+  lessons = LESSONS,
+  language,
+  onOpenLesson,
+  downloadedIds,
+  downloadingIds,
+  downloadFeedback,
+  onDismissDownloadFeedback,
+  onDownloadLesson,
+}) {
   const [subject, setSubject] = useState('All');
   const [difficulty, setDifficulty] = useState('All');
   const [query, setQuery] = useState('');
@@ -43,6 +52,31 @@ export default function ExploreLessonsPage({ lessons = LESSONS, language, onOpen
           Browse bilingual lessons designed for Class 8 students in English and తెలుగు.
         </p>
       </div>
+
+      {downloadFeedback && (
+        <div
+          role="status"
+          className={`flex items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-xs font-semibold ${
+            downloadFeedback.type === 'error'
+              ? 'border-red-200 bg-red-50 text-red-700'
+              : downloadFeedback.type === 'info'
+              ? 'border-indigo-200 bg-[#EDE9FE]/60 text-[#4338CA]'
+              : 'border-emerald-200 bg-emerald-50 text-[#16A34A]'
+          }`}
+        >
+          <span>{downloadFeedback.message}</span>
+          {onDismissDownloadFeedback && (
+            <button
+              type="button"
+              onClick={onDismissDownloadFeedback}
+              aria-label="Dismiss notification"
+              className="rounded-lg p-1 hover:bg-black/5"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          )}
+        </div>
+      )}
 
       {/* Filters Bar */}
       <div className="rounded-2xl border border-[#EDE9FE] bg-white p-4 shadow-xs">
@@ -112,6 +146,9 @@ export default function ExploreLessonsPage({ lessons = LESSONS, language, onOpen
               lesson={lesson}
               language={language}
               onOpenLesson={onOpenLesson}
+              isDownloaded={Boolean(downloadedIds?.has?.(String(lesson.id)))}
+              isDownloading={Boolean(downloadingIds?.has?.(String(lesson.id)))}
+              onDownloadLesson={onDownloadLesson}
             />
           ))}
         </div>

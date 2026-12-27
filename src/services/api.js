@@ -50,6 +50,16 @@ export function getAuthTokens() {
 async function rawFetchJson(path, options = {}) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), options.timeoutMs || 8000);
+  const externalSignal = options.signal;
+  const onExternalAbort = () => controller.abort();
+
+  if (externalSignal) {
+    if (externalSignal.aborted) {
+      controller.abort();
+    } else {
+      externalSignal.addEventListener('abort', onExternalAbort, { once: true });
+    }
+  }
 
   try {
     const headers = {
@@ -97,6 +107,9 @@ async function rawFetchJson(path, options = {}) {
     };
   } finally {
     clearTimeout(timeout);
+    if (externalSignal) {
+      externalSignal.removeEventListener('abort', onExternalAbort);
+    }
   }
 }
 
@@ -168,9 +181,10 @@ export function fetchLessons({ subject, grade = 'Class 8', page, pageSize } = {}
   return requestJson(`/api/lessons?${params.toString()}`, { method: 'GET' });
 }
 
-export function fetchLessonById(lessonId) {
+export function fetchLessonById(lessonId, { signal } = {}) {
   return requestJson(`/api/lessons/${encodeURIComponent(lessonId)}`, {
     method: 'GET',
+    signal,
   });
 }
 

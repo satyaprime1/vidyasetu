@@ -33,6 +33,12 @@ import {
   getSyncStatus,
   subscribeSyncStatus,
 } from './offline/syncManager';
+import {
+  downloadLessonForOffline,
+  loadLessonForViewing,
+  removeDownloadedLesson,
+} from './offline/lessonVault';
+import { createSessionGuard } from './offline/sessionGuard';
 import { restoreSession, logoutSession } from './services/authSession';
 
 const MyLearningPage = lazy(() => import('./pages/MyLearningPage'));
@@ -70,18 +76,31 @@ export default function App() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [activeAchievement, setActiveAchievement] = useState(null);
   const [syntheticId, setSyntheticId] = useState('default');
-  const [activeStudent, setActiveStudent] = useState({
-    id: 'stu_101',
-    ...STUDENT_PROFILE,
-  });
-  const [baseTodayMinutes, setBaseTodayMinutes] = useState(35);
+  const [activeStudent, setActiveStudent] = useState(null);
+  const [sessionChecked, setSessionChecked] = useState(false);
+  const [baseTodayMinutes, setBaseTodayMinutes] = useState(0);
   const [quizAttempts, setQuizAttempts] = useState([]);
   const [authenticatedStudent, setAuthenticatedStudent] = useState(null);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [syncStatus, setSyncStatus] = useState(null);
+  const [downloadedLessons, setDownloadedLessons] = useState([]);
+  const [downloadingIds, setDownloadingIds] = useState(() => new Set());
+  const [downloadFeedback, setDownloadFeedback] = useState(null);
+  const [lessonLoadState, setLessonLoadState] = useState(null);
+  const [viewedLessonOverride, setViewedLessonOverride] = useState(null);
+  const [quizTargetLessonId, setQuizTargetLessonId] = useState(null);
+
+  const downloadedIds = useMemo(
+    () => new Set(downloadedLessons.map((d) => String(d.id))),
+    [downloadedLessons]
+  );
 
   const shownAchievementsRef = useRef(new Set());
   const toastTimerRef = useRef(null);
+  const sessionGuardRef = useRef(null);
+  if (!sessionGuardRef.current) {
+    sessionGuardRef.current = createSessionGuard();
+  }
 
   // Manage Sync Manager lifecycle: active ONLY for authenticated non-synthetic students
   useEffect(() => {
@@ -124,12 +143,16 @@ export default function App() {
       setLessons(INITIAL_LESSONS);
       setQuizAttempts([]);
       setCompletedQuizzes([]);
-      setXp(240);
+      setXp(0);
       setTodayBonusMinutes(0);
+      setDownloadedLessons([]);
       setActiveStudent(fallbackStudent);
       return;
     }
     setLessons(hydrated.lessons);
+    setDownloadedLessons(
+      Array.isArray(hydrated.downloadedLessons) ? hydrated.downloadedLessons : []
+    );
     if (hydrated.quizAttempts?.length) {
       setQuizAttempts(hydrated.quizAttempts);
       setCompletedQuizzes(hydrated.quizAttempts.map((a) => a.quiz_id));
@@ -161,87 +184,137 @@ export default function App() {
 
   // Restore auth session & hydrate persisted state from IndexedDB on mount
   useEffect(() => {
-    let cancelled = false;
+    let active = true;
     (async () => {
       const session = await restoreSession();
-      if (cancelled) return;
-      const targetStudent =
-        session.ok && session.student
-          ? session.student
-          : { id: 'stu_101', ...STUDENT_PROFILE };
+      if (!active) return;
 
-      if (session.ok && session.student) {
-        setAuthenticatedStudent(session.student);
+      if (!session.ok || !session.student) {
+        sessionGuardRef.current.clearStudent();
+        setAuthenticatedStudent(null);
+        setActiveStudent(null);
+        setDownloadedLessons([]);
+        setSessionChecked(true);
+        return;
       }
-      const hydrated = await hydrateStudentState(targetStudent.id, INITIAL_LESSONS);
-      if (!cancelled) {
-        applyHydratedState(hydrated, targetStudent);
-      }
+
+      const snap = sessionGuardRef.current.setStudent(session.student.id);
+      setAuthenticatedStudent(session.student);
+      const hydrated = await hydrateStudentState(session.student.id, INITIAL_LESSONS);
+      if (!active || !sessionGuardRef.current.isCurrent(snap)) return;
+
+      applyHydratedState(hydrated, session.student);
+      setSessionChecked(true);
     })();
     return () => {
-      cancelled = true;
+      active = false;
     };
   }, [applyHydratedState]);
 
   const handleLoginSuccess = useCallback(
     async (student) => {
+      const snap = sessionGuardRef.current.setStudent(student.id);
       setSyntheticId('default');
       setAuthenticatedStudent(student);
+      setActiveStudent(student);
       setActiveAchievement(null);
       shownAchievementsRef.current.clear();
       setXp(0);
       setBaseTodayMinutes(0);
       setTodayBonusMinutes(0);
+      setDownloadingIds(new Set());
+      setDownloadFeedback(null);
+      setViewedLessonOverride(null);
+      setLessonLoadState(null);
+      setDownloadedLessons([]);
+
       const hydrated = await hydrateStudentState(student.id, INITIAL_LESSONS);
+      if (!sessionGuardRef.current.isCurrent(snap)) return;
       applyHydratedState(hydrated, student);
     },
     [applyHydratedState]
   );
 
-  const handleLogout = useCallback(async () => {
+  const handleLogout = useCallback(() => {
+    sessionGuardRef.current.clearStudent();
+    stopSyncManager();
     logoutSession();
     setAuthenticatedStudent(null);
+    setActiveStudent(null);
     setSyntheticId('default');
     setActiveAchievement(null);
     shownAchievementsRef.current.clear();
-    const defaultStudent = { id: 'stu_101', ...STUDENT_PROFILE };
-    setBaseTodayMinutes(35);
-    const hydrated = await hydrateStudentState(defaultStudent.id, INITIAL_LESSONS);
-    applyHydratedState(hydrated, defaultStudent);
-  }, [applyHydratedState]);
+    setLessons(INITIAL_LESSONS);
+    setDownloadedLessons([]);
+    setDownloadingIds(new Set());
+    setDownloadFeedback(null);
+    setViewedLessonOverride(null);
+    setLessonLoadState(null);
+    setQuizAttempts([]);
+    setCompletedQuizzes([]);
+    setCompletedExperiments([]);
+    setDailyChallengeDone(false);
+    setXp(0);
+    setBaseTodayMinutes(0);
+    setTodayBonusMinutes(0);
+    setSyncStatus(null);
+    setActivePage('dashboard');
+  }, []);
 
   const syntheticScenarios = useMemo(
     () => (import.meta.env.DEV ? getSyntheticScenarios() : []),
     []
   );
 
-  const handleSwitchSynthetic = useCallback((id) => {
-    if (!import.meta.env.DEV) return;
-    setSyntheticId(id);
-    setActiveAchievement(null);
-    shownAchievementsRef.current.clear();
-    setCompletedQuizzes([]);
+  const handleSwitchSynthetic = useCallback(
+    async (id) => {
+      if (!import.meta.env.DEV) return;
+      setSyntheticId(id);
+      setActiveAchievement(null);
+      shownAchievementsRef.current.clear();
+      setCompletedQuizzes([]);
+      setDownloadingIds(new Set());
+      setDownloadFeedback(null);
+      setViewedLessonOverride(null);
+      setLessonLoadState(null);
 
-    if (id === 'default') {
-      setActiveStudent(STUDENT_PROFILE);
-      setLessons(INITIAL_LESSONS);
-      setXp(240);
-      setCompletedExperiments([]);
-      setDailyChallengeDone(false);
-      setBaseTodayMinutes(35);
+      if (id === 'default') {
+        if (authenticatedStudent) {
+          const snap = sessionGuardRef.current.setStudent(authenticatedStudent.id);
+          setActiveStudent(authenticatedStudent);
+          const hydrated = await hydrateStudentState(
+            authenticatedStudent.id,
+            INITIAL_LESSONS
+          );
+          if (!sessionGuardRef.current.isCurrent(snap)) return;
+          applyHydratedState(hydrated, authenticatedStudent);
+        } else {
+          sessionGuardRef.current.clearStudent();
+          setActiveStudent(null);
+          setLessons(INITIAL_LESSONS);
+          setDownloadedLessons([]);
+          setXp(0);
+          setCompletedExperiments([]);
+          setDailyChallengeDone(false);
+          setBaseTodayMinutes(0);
+          setTodayBonusMinutes(0);
+        }
+        return;
+      }
+      const sc = getSyntheticScenarioById(id);
+      if (!sc) return;
+      sessionGuardRef.current.setStudent(sc.student.id);
+      setActiveStudent(sc.student);
+      setLessons(sc.lessons);
+      setDownloadedLessons([]);
+      setXp(sc.xp);
+      setCompletedExperiments(sc.completedExperiments);
+      setDailyChallengeDone(sc.dailyChallengeDone);
+      setBaseTodayMinutes(sc.baseTodayMinutes ?? 0);
       setTodayBonusMinutes(0);
-      return;
-    }
-    const sc = getSyntheticScenarioById(id);
-    if (!sc) return;
-    setActiveStudent(sc.student);
-    setLessons(sc.lessons);
-    setXp(sc.xp);
-    setCompletedExperiments(sc.completedExperiments);
-    setDailyChallengeDone(sc.dailyChallengeDone);
-    setBaseTodayMinutes(sc.baseTodayMinutes ?? 0);
-    setTodayBonusMinutes(0);
-  }, []);
+    },
+    [authenticatedStudent, applyHydratedState]
+  );
 
   useEffect(() => {
     return () => {
@@ -251,29 +324,173 @@ export default function App() {
 
   const triggerAchievement = useCallback(
     (id, payload) => {
-      if (shownAchievementsRef.current.has(id)) return;
+      const sid = activeStudent?.id;
+      if (!sid || shownAchievementsRef.current.has(id)) return;
       shownAchievementsRef.current.add(id);
       setActiveAchievement(payload);
-      if (!isSyntheticStudentId(activeStudent.id)) {
-        persistAchievement(activeStudent.id || 'stu_101', id, {
+      if (!isSyntheticStudentId(sid)) {
+        persistAchievement(sid, id, {
           title: payload.title,
         });
       }
       if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
       toastTimerRef.current = setTimeout(() => setActiveAchievement(null), 4000);
     },
-    [activeStudent.id]
+    [activeStudent?.id]
   );
 
-  const selectedLesson = useMemo(
-    () => lessons.find((l) => l.id === selectedLessonId) || lessons[0],
-    [lessons, selectedLessonId]
+  const selectedLesson = useMemo(() => {
+    const base = lessons.find((l) => l.id === selectedLessonId) || lessons[0];
+    if (
+      viewedLessonOverride &&
+      String(viewedLessonOverride.id) === String(base?.id)
+    ) {
+      return {
+        ...viewedLessonOverride,
+        progress: base.progress,
+        status: base.status,
+        sections:
+          viewedLessonOverride.sections?.length === base.sections?.length
+            ? viewedLessonOverride.sections.map((sec, idx) => ({
+                ...sec,
+                completed: base.sections[idx]?.completed ?? sec.completed,
+              }))
+            : viewedLessonOverride.sections || base.sections,
+      };
+    }
+    return base;
+  }, [lessons, selectedLessonId, viewedLessonOverride]);
+
+  const handleOpenLesson = useCallback(
+    async (lesson) => {
+      const sid = activeStudent?.id;
+      if (!sid) return;
+      const openSnap = sessionGuardRef.current.nextLessonOpen();
+      const controller = sessionGuardRef.current.createController();
+
+      setSelectedLessonId(lesson.id);
+      setViewedLessonOverride(null);
+      setLessonLoadState({
+        loading: true,
+        source: null,
+        contentSource: null,
+        isOfflineCopy: false,
+        error: null,
+      });
+      setActivePage('lesson-details');
+
+      try {
+        const result = await loadLessonForViewing(sid, lesson.id, {
+          fallbackLesson: lesson,
+          signal: controller.signal,
+        });
+
+        if (!sessionGuardRef.current.isCurrentLessonOpen(openSnap)) return;
+
+        if (result.ok && result.lesson) {
+          setViewedLessonOverride(result.lesson);
+          setLessonLoadState({
+            loading: false,
+            source: result.source,
+            contentSource: result.contentSource || result.source,
+            isOfflineCopy: Boolean(result.isOfflineCopy),
+            error: null,
+          });
+        } else if (!result.aborted) {
+          setLessonLoadState({
+            loading: false,
+            source: result.source || 'none',
+            contentSource: result.contentSource || 'none',
+            isOfflineCopy: false,
+            error: result.error || 'Lesson unavailable offline.',
+          });
+        }
+      } finally {
+        sessionGuardRef.current.releaseController(controller);
+      }
+    },
+    [activeStudent?.id]
   );
 
-  const handleOpenLesson = useCallback((lesson) => {
-    setSelectedLessonId(lesson.id);
-    setActivePage('lesson-details');
-  }, []);
+  const handleDownloadLesson = useCallback(
+    async (lesson) => {
+      const sid = activeStudent?.id;
+      const lid = String(lesson?.id || '');
+      if (!sid || !lid) return;
+
+      const snap = sessionGuardRef.current.snapshot(sid);
+      const controller = sessionGuardRef.current.createController();
+
+      setDownloadingIds((prev) => {
+        const next = new Set(prev);
+        next.add(lid);
+        return next;
+      });
+      setDownloadFeedback(null);
+
+      try {
+        const res = await downloadLessonForOffline(sid, lesson, {
+          signal: controller.signal,
+        });
+
+        if (!sessionGuardRef.current.isCurrent(snap)) return;
+
+        if (res.ok && res.lesson) {
+          if (res.alreadyDownloaded) {
+            setDownloadFeedback({
+              type: 'info',
+              message: `"${lesson.title}" is already saved in your Offline Vault.`,
+            });
+          } else {
+            setDownloadedLessons((prev) => {
+              const filtered = prev.filter((d) => String(d.id) !== lid);
+              return [...filtered, res.lesson];
+            });
+            setDownloadFeedback({
+              type: 'success',
+              message: `"${lesson.title}" downloaded for offline study.`,
+            });
+          }
+        } else if (!res.aborted) {
+          setDownloadFeedback({
+            type: 'error',
+            message: res.error || 'Failed to download lesson.',
+          });
+        }
+      } finally {
+        sessionGuardRef.current.releaseController(controller);
+        if (sessionGuardRef.current.isCurrent(snap)) {
+          setDownloadingIds((prev) => {
+            if (!prev.has(lid)) return prev;
+            const next = new Set(prev);
+            next.delete(lid);
+            return next;
+          });
+        }
+      }
+    },
+    [activeStudent?.id]
+  );
+
+  const handleRemoveDownload = useCallback(
+    async (lessonId) => {
+      const sid = activeStudent?.id;
+      if (!sid) return;
+      const snap = sessionGuardRef.current.snapshot(sid);
+      const removed = await removeDownloadedLesson(sid, lessonId);
+      if (!sessionGuardRef.current.isCurrent(snap)) return;
+      if (removed) {
+        setDownloadedLessons((prev) =>
+          prev.filter((d) => String(d.id) !== String(lessonId))
+        );
+        setDownloadFeedback({
+          type: 'info',
+          message: 'Removed lesson from Offline Vault. Your progress is preserved.',
+        });
+      }
+    },
+    [activeStudent?.id]
+  );
 
   const handleLaunchExperiment = useCallback((expId) => {
     setSelectedExperimentId(expId);
@@ -282,28 +499,48 @@ export default function App() {
 
   const handleCompleteExperiment = useCallback(
     (expId, rewardXp) => {
-      if (completedExperiments.includes(expId)) return;
+      const sid = activeStudent?.id;
+      const achId = `exp-${expId}`;
+      if (
+        completedExperiments.includes(expId) ||
+        shownAchievementsRef.current.has(achId)
+      ) {
+        return;
+      }
       setCompletedExperiments((prev) =>
         prev.includes(expId) ? prev : [...prev, expId]
       );
-      setXp((currXp) => currXp + rewardXp);
-      setTodayBonusMinutes((m) => m + 10);
-      triggerAchievement(`exp-${expId}`, {
+      const nextXp = xp + rewardXp;
+      const nextBonus = todayBonusMinutes + 10;
+      setXp(nextXp);
+      setTodayBonusMinutes(nextBonus);
+      if (sid && !isSyntheticStudentId(sid)) {
+        persistSettings(sid, { xp: nextXp, todayBonusMinutes: nextBonus });
+      }
+      triggerAchievement(achId, {
         level: 3,
         title: 'Concept Lab Mastered',
         message: 'Excellent! You completed an interactive experiment.',
         xpGain: rewardXp,
       });
     },
-    [completedExperiments, triggerAchievement]
+    [activeStudent?.id, completedExperiments, todayBonusMinutes, triggerAchievement, xp]
   );
 
   const handleCompleteDailyChallenge = useCallback(
     (rewardXp) => {
-      if (dailyChallengeDone) return;
+      const sid = activeStudent?.id;
+      if (dailyChallengeDone || shownAchievementsRef.current.has('daily-challenge')) {
+        return;
+      }
       setDailyChallengeDone(true);
-      setXp((currXp) => currXp + rewardXp);
-      setTodayBonusMinutes((m) => m + 5);
+      const nextXp = xp + rewardXp;
+      const nextBonus = todayBonusMinutes + 5;
+      setXp(nextXp);
+      setTodayBonusMinutes(nextBonus);
+      if (sid && !isSyntheticStudentId(sid)) {
+        persistSettings(sid, { xp: nextXp, todayBonusMinutes: nextBonus });
+      }
       triggerAchievement('daily-challenge', {
         level: 2,
         title: 'Daily Challenge Solved',
@@ -311,12 +548,13 @@ export default function App() {
         xpGain: rewardXp,
       });
     },
-    [dailyChallengeDone, triggerAchievement]
+    [activeStudent?.id, dailyChallengeDone, todayBonusMinutes, triggerAchievement, xp]
   );
 
   const handleQuizComplete = useCallback(
     (quizId, accuracyPct, score = 0, totalQuestions = 1) => {
-      const sid = activeStudent.id || 'stu_101';
+      const sid = activeStudent?.id;
+      if (!sid) return;
       if (!isSyntheticStudentId(sid)) {
         const attempt = {
           quiz_id: quizId,
@@ -330,129 +568,167 @@ export default function App() {
         );
       }
 
-      if (completedQuizzes.includes(quizId)) return;
+      const achId = `quiz-${quizId}`;
+      if (completedQuizzes.includes(quizId) || shownAchievementsRef.current.has(achId)) {
+        return;
+      }
       setCompletedQuizzes((prev) => [...prev, quizId]);
-      setTodayBonusMinutes((m) => m + 8);
+      const nextBonus = todayBonusMinutes + 8;
+      setTodayBonusMinutes(nextBonus);
       if (accuracyPct >= 70) {
         const nextXp = xp + 30;
         setXp(nextXp);
         if (!isSyntheticStudentId(sid)) {
-          persistSettings(sid, { xp: nextXp, todayBonusMinutes: todayBonusMinutes + 8 });
+          persistSettings(sid, { xp: nextXp, todayBonusMinutes: nextBonus });
         }
-        triggerAchievement(`quiz-${quizId}`, {
+        triggerAchievement(achId, {
           level: 2,
           title: 'Quiz Completed',
           message: `You scored ${accuracyPct}%! Your practice is paying off!`,
           xpGain: 30,
         });
+      } else if (!isSyntheticStudentId(sid)) {
+        persistSettings(sid, { todayBonusMinutes: nextBonus });
       }
     },
-    [activeStudent.id, completedQuizzes, triggerAchievement, xp, todayBonusMinutes]
+    [activeStudent?.id, completedQuizzes, triggerAchievement, xp, todayBonusMinutes]
   );
 
   const handleToggleSectionComplete = useCallback(
     (lessonId, sectionId) => {
-      const sid = activeStudent.id || 'stu_101';
-      setLessons((prev) =>
-        prev.map((l) => {
-          if (l.id !== lessonId) return l;
-          const target = l.sections.find((s) => s.id === sectionId);
-          const markingDone = target && !target.completed;
-          const updatedSections = l.sections.map((s) =>
-            s.id === sectionId ? { ...s, completed: !s.completed } : s
-          );
-          const doneCount = updatedSections.filter((s) => s.completed).length;
-          const progress = Math.round((doneCount / updatedSections.length) * 100);
-          const status =
-            progress === 100
-              ? 'completed'
-              : progress > 0
-              ? 'in_progress'
-              : 'not_started';
+      const sid = activeStudent?.id;
+      if (!sid) return;
+      const targetLesson = lessons.find((l) => l.id === lessonId);
+      if (!targetLesson) return;
 
-          const updatedLesson = {
-            ...l,
-            sections: updatedSections,
-            progress,
-            status,
-          };
-
-          Promise.resolve(
-            persistLessonUpdate(
-              sid,
-              updatedLesson,
-              progress === 100 ? 'lesson_completed' : 'lesson_progress'
-            )
-          ).then(() => getSyncStatus(sid).then(setSyncStatus).catch(() => {}));
-
-          if (markingDone) {
-            setTodayBonusMinutes((m) => m + 5);
-            if (progress === 100) {
-              setXp((curr) => curr + 20);
-              triggerAchievement(`lesson-${lessonId}`, {
-                level: 2,
-                title: 'Lesson Completed',
-                message: 'Nice work! Another Class 8 lesson completed!',
-                xpGain: 20,
-              });
-            } else {
-              triggerAchievement(`sec-${lessonId}-${sectionId}`, {
-                level: 1,
-                title: 'Topic Completed',
-                message: "You're making steady progress!",
-                xpGain: 0,
-              });
-            }
-          }
-          return updatedLesson;
-        })
+      const wasCompleted = targetLesson.progress === 100;
+      const targetSection = targetLesson.sections.find((s) => s.id === sectionId);
+      const markingDone = Boolean(targetSection && !targetSection.completed);
+      const updatedSections = targetLesson.sections.map((s) =>
+        s.id === sectionId ? { ...s, completed: !s.completed } : s
       );
+      const doneCount = updatedSections.filter((s) => s.completed).length;
+      const progress = Math.round((doneCount / updatedSections.length) * 100);
+      const status =
+        progress === 100
+          ? 'completed'
+          : progress > 0
+          ? 'in_progress'
+          : 'not_started';
+
+      const updatedLesson = {
+        ...targetLesson,
+        sections: updatedSections,
+        progress,
+        status,
+      };
+
+      setLessons((prev) =>
+        prev.map((l) => (l.id === lessonId ? updatedLesson : l))
+      );
+
+      Promise.resolve(
+        persistLessonUpdate(
+          sid,
+          updatedLesson,
+          progress === 100 ? 'lesson_completed' : 'lesson_progress'
+        )
+      ).then(() => getSyncStatus(sid).then(setSyncStatus).catch(() => {}));
+
+      if (markingDone) {
+        const nextBonus = todayBonusMinutes + 5;
+        setTodayBonusMinutes(nextBonus);
+        const lessonAchId = `lesson-${lessonId}`;
+        if (
+          progress === 100 &&
+          !wasCompleted &&
+          !shownAchievementsRef.current.has(lessonAchId)
+        ) {
+          const nextXp = xp + 20;
+          setXp(nextXp);
+          if (!isSyntheticStudentId(sid)) {
+            persistSettings(sid, { xp: nextXp, todayBonusMinutes: nextBonus });
+          }
+          triggerAchievement(lessonAchId, {
+            level: 2,
+            title: 'Lesson Completed',
+            message: 'Nice work! Another Class 8 lesson completed!',
+            xpGain: 20,
+          });
+        } else {
+          if (!isSyntheticStudentId(sid)) {
+            persistSettings(sid, { todayBonusMinutes: nextBonus });
+          }
+          triggerAchievement(`sec-${lessonId}-${sectionId}`, {
+            level: 1,
+            title: 'Topic Completed',
+            message: "You're making steady progress!",
+            xpGain: 0,
+          });
+        }
+      }
     },
-    [activeStudent.id, triggerAchievement]
+    [activeStudent?.id, lessons, todayBonusMinutes, triggerAchievement, xp]
   );
 
   const handleMarkLessonComplete = useCallback(
     (lessonId) => {
-      const sid = activeStudent.id || 'stu_101';
+      const sid = activeStudent?.id;
+      if (!sid) return;
+      const targetLesson = lessons.find((l) => l.id === lessonId);
+      if (!targetLesson || targetLesson.progress === 100) return;
+
+      const updatedSections = targetLesson.sections.map((s) => ({
+        ...s,
+        completed: true,
+      }));
+      const updatedLesson = {
+        ...targetLesson,
+        sections: updatedSections,
+        progress: 100,
+        status: 'completed',
+      };
+
       setLessons((prev) =>
-        prev.map((l) => {
-          if (l.id !== lessonId || l.progress === 100) return l;
-          const updatedSections = l.sections.map((s) => ({
-            ...s,
-            completed: true,
-          }));
-          const updatedLesson = {
-            ...l,
-            sections: updatedSections,
-            progress: 100,
-            status: 'completed',
-          };
-          Promise.resolve(
-            persistLessonUpdate(sid, updatedLesson, 'lesson_completed')
-          ).then(() => getSyncStatus(sid).then(setSyncStatus).catch(() => {}));
-          return updatedLesson;
-        })
+        prev.map((l) => (l.id === lessonId ? updatedLesson : l))
       );
-      setXp((curr) => curr + 20);
-      setTodayBonusMinutes((m) => m + 10);
-      triggerAchievement(`lesson-${lessonId}`, {
-        level: 2,
-        title: 'Lesson Completed',
-        message: 'Nice work! Keep going on your Class 8 journey!',
-        xpGain: 20,
-      });
+
+      Promise.resolve(
+        persistLessonUpdate(sid, updatedLesson, 'lesson_completed')
+      ).then(() => getSyncStatus(sid).then(setSyncStatus).catch(() => {}));
+
+      const lessonAchId = `lesson-${lessonId}`;
+      const nextBonus = todayBonusMinutes + 10;
+      setTodayBonusMinutes(nextBonus);
+
+      if (!shownAchievementsRef.current.has(lessonAchId)) {
+        const nextXp = xp + 20;
+        setXp(nextXp);
+        if (!isSyntheticStudentId(sid)) {
+          persistSettings(sid, { xp: nextXp, todayBonusMinutes: nextBonus });
+        }
+        triggerAchievement(lessonAchId, {
+          level: 2,
+          title: 'Lesson Completed',
+          message: 'Nice work! Keep going on your Class 8 journey!',
+          xpGain: 20,
+        });
+      } else if (!isSyntheticStudentId(sid)) {
+        persistSettings(sid, { todayBonusMinutes: nextBonus });
+      }
     },
-    [activeStudent.id, triggerAchievement]
+    [activeStudent?.id, lessons, todayBonusMinutes, triggerAchievement, xp]
   );
 
   const handleSaveSettings = useCallback(
     (updates) => {
+      const sid = activeStudent?.id;
+      if (!sid) return;
       setActiveStudent((prev) => ({
         ...prev,
         ...updates,
         firstName: (updates.name || prev.name).split(' ')[0],
       }));
-      const sid = activeStudent.id || 'stu_101';
       if (!isSyntheticStudentId(sid)) {
         persistSettings(sid, {
           ...updates,
@@ -462,8 +738,15 @@ export default function App() {
         });
       }
     },
-    [activeStudent.id, language, xp, todayBonusMinutes]
+    [activeStudent?.id, language, xp, todayBonusMinutes]
   );
+
+  const handleNavigate = useCallback((page, targetLessonId = null) => {
+    if (page === 'quizzes') {
+      setQuizTargetLessonId(targetLessonId ? String(targetLessonId) : null);
+    }
+    setActivePage(page);
+  }, []);
 
   const todayMinutes = baseTodayMinutes + todayBonusMinutes;
 
@@ -475,7 +758,7 @@ export default function App() {
             lessons={lessons}
             student={activeStudent}
             language={language}
-            onNavigate={setActivePage}
+            onNavigate={handleNavigate}
             onOpenLesson={handleOpenLesson}
             xp={xp}
             completedExperiments={completedExperiments}
@@ -490,8 +773,13 @@ export default function App() {
           <MyLearningPage
             lessons={lessons}
             language={language}
-            onNavigate={setActivePage}
+            onNavigate={handleNavigate}
             onOpenLesson={handleOpenLesson}
+            downloadedLessons={downloadedLessons}
+            downloadedIds={downloadedIds}
+            downloadingIds={downloadingIds}
+            onDownloadLesson={handleDownloadLesson}
+            onRemoveDownload={handleRemoveDownload}
           />
         );
       case 'explore':
@@ -500,6 +788,11 @@ export default function App() {
             lessons={lessons}
             language={language}
             onOpenLesson={handleOpenLesson}
+            downloadedIds={downloadedIds}
+            downloadingIds={downloadingIds}
+            downloadFeedback={downloadFeedback}
+            onDismissDownloadFeedback={() => setDownloadFeedback(null)}
+            onDownloadLesson={handleDownloadLesson}
           />
         );
       case 'concept-lab':
@@ -518,10 +811,15 @@ export default function App() {
             lessons={lessons}
             language={language}
             onBack={() => setActivePage('explore')}
-            onNavigate={setActivePage}
+            onNavigate={handleNavigate}
             onOpenLesson={handleOpenLesson}
             onToggleSectionComplete={handleToggleSectionComplete}
             onMarkLessonComplete={handleMarkLessonComplete}
+            isDownloaded={downloadedIds.has(String(selectedLesson?.id))}
+            isDownloading={downloadingIds.has(String(selectedLesson?.id))}
+            onDownloadLesson={handleDownloadLesson}
+            lessonLoadState={lessonLoadState}
+            downloadFeedback={downloadFeedback}
           />
         );
       case 'quizzes':
@@ -529,6 +827,9 @@ export default function App() {
           <PracticeQuizzesPage
             language={language}
             onQuizComplete={handleQuizComplete}
+            lessons={lessons}
+            downloadedLessons={downloadedLessons}
+            initialLessonId={quizTargetLessonId}
           />
         );
       case 'ai-assistant':
@@ -574,13 +875,66 @@ export default function App() {
     }
   };
 
+  if (!sessionChecked) {
+    return (
+      <div className="relative flex min-h-screen items-center justify-center p-4 text-[#172033]">
+        <AmbientBackground activePage="dashboard" />
+        <div className="relative z-10 w-full max-w-md">
+          <PageLoader />
+        </div>
+      </div>
+    );
+  }
+
+  if (!activeStudent) {
+    return (
+      <div className="relative flex min-h-screen flex-col items-center justify-center p-4 text-[#172033]">
+        <AmbientBackground activePage="dashboard" />
+        <div className="relative z-10 w-full max-w-md text-center">
+          <h1 className="text-2xl font-extrabold text-[#4338CA]">VidyaSetu</h1>
+          <p className="mt-1 text-xs font-medium text-slate-500">
+            Offline-First AI Learning Companion • Class 8
+          </p>
+        </div>
+
+        <AuthModal
+          isOpen={true}
+          requiredGate={true}
+          authenticatedStudent={null}
+          onLoginSuccess={handleLoginSuccess}
+          onLogout={handleLogout}
+          language={language}
+        />
+
+        {import.meta.env.DEV && syntheticScenarios.length > 0 && (
+          <div className="fixed bottom-4 left-4 z-50 hidden items-center gap-2 rounded-xl border border-[#EDE9FE] bg-white/95 px-3 py-1.5 text-[11px] shadow-md backdrop-blur-xs lg:flex">
+            <span className="font-bold text-[#4338CA]">DEV DATA:</span>
+            <select
+              aria-label="Synthetic student scenario"
+              value={syntheticId}
+              onChange={(e) => handleSwitchSynthetic(e.target.value)}
+              className="rounded-lg border border-[#EDE9FE] bg-[#F8F7FF] px-2 py-1 text-[11px] font-semibold text-[#172033] focus:outline-none"
+            >
+              <option value="default">Signed Out (Gate)</option>
+              {syntheticScenarios.map((sc) => (
+                <option key={sc.id} value={sc.id}>
+                  {sc.label}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div className="relative flex min-h-screen text-[#172033]">
       <AmbientBackground activePage={activePage} />
 
       <Sidebar
         activePage={activePage}
-        onNavigate={setActivePage}
+        onNavigate={handleNavigate}
         language={language}
         mobileOpen={mobileMenuOpen}
         onCloseMobile={() => setMobileMenuOpen(false)}
@@ -594,7 +948,7 @@ export default function App() {
           student={activeStudent}
           onToggleLanguage={setLanguage}
           onOpenMobileMenu={() => setMobileMenuOpen(true)}
-          onNavigate={setActivePage}
+          onNavigate={handleNavigate}
           onOpenAuth={() => setAuthModalOpen(true)}
           isAuthenticated={Boolean(authenticatedStudent)}
           syncStatus={syncStatus}

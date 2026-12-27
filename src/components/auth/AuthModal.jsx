@@ -9,6 +9,7 @@ export default function AuthModal({
   onLoginSuccess,
   onLogout,
   language = 'en',
+  requiredGate = false,
 }) {
   const [mode, setMode] = useState('login'); // 'login' | 'enroll'
   const [username, setUsername] = useState('');
@@ -35,7 +36,7 @@ export default function AuthModal({
         }
         setPassword('');
         onLoginSuccess?.(res.student);
-        onClose();
+        onClose?.();
       } else {
         const res = await enrollNewStudent({
           enrollment_token: enrollmentToken,
@@ -78,14 +79,16 @@ export default function AuthModal({
               ? 'కొత్త నమోదు'
               : 'Student Enrollment'}
           </h2>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close modal"
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-[#F8F7FF] hover:text-[#172033]"
-          >
-            <X className="h-4 w-4" />
-          </button>
+          {!requiredGate && onClose && (
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close modal"
+              className="rounded-lg p-1.5 text-slate-400 hover:bg-[#F8F7FF] hover:text-[#172033]"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          )}
         </div>
 
         {authenticatedStudent ? (

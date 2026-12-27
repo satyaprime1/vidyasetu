@@ -98,6 +98,12 @@ export function adaptLesson(raw) {
       ? 'in_progress'
       : 'not_started');
 
+  const practiceQuestions = Array.isArray(raw.practiceQuestions)
+    ? raw.practiceQuestions
+        .map((q) => adaptQuizQuestion(q).question)
+        .filter(Boolean)
+    : [];
+
   return {
     lesson: {
       ...raw,
@@ -113,11 +119,19 @@ export function adaptLesson(raw) {
       recommended: Boolean(raw.recommended),
       saved: Boolean(raw.saved),
       chapter: raw.chapter || raw.lesson_code || 'Unit 1',
+      grade: raw.grade || raw.class || 'Class 8',
+      language:
+        raw.language ||
+        (titleTe && title ? 'bilingual' : titleTe ? 'te' : 'en'),
+      translationGroupId:
+        raw.translationGroupId ?? raw.translation_group_id ?? null,
+      contentNotice: raw.contentNotice ?? raw.content_notice ?? null,
       summaryEn,
       summaryTe,
       objectivesEn: Array.isArray(raw.objectivesEn) ? raw.objectivesEn : [],
       objectivesTe: Array.isArray(raw.objectivesTe) ? raw.objectivesTe : [],
       sections,
+      practiceQuestions,
     },
     errors: [],
   };
