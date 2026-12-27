@@ -506,6 +506,43 @@ SCHEMA_STATEMENTS = [
     CREATE INDEX IF NOT EXISTS idx_study_sessions_plan_status
         ON study_sessions (plan_id, status, scheduled_date);
     """,
+    """
+    CREATE TABLE IF NOT EXISTS learning_goal_milestones (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        goal_id INTEGER NOT NULL,
+        student_id TEXT NOT NULL,
+        title TEXT NOT NULL,
+        target_value INTEGER NOT NULL DEFAULT 1 CHECK (target_value >= 1),
+        current_value INTEGER NOT NULL DEFAULT 0 CHECK (current_value >= 0),
+        is_completed INTEGER NOT NULL DEFAULT 0 CHECK (is_completed IN (0, 1)),
+        completed_at TEXT,
+        created_at TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP),
+        updated_at TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP),
+        FOREIGN KEY (goal_id) REFERENCES study_goals (id) ON DELETE CASCADE
+    );
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS idx_goal_milestones_goal
+        ON learning_goal_milestones (goal_id, is_completed, id ASC);
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS learning_goal_history (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        goal_id INTEGER NOT NULL,
+        student_id TEXT NOT NULL,
+        event_type TEXT NOT NULL,
+        previous_status TEXT,
+        new_status TEXT,
+        progress_percent REAL,
+        details TEXT,
+        recorded_at TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP),
+        FOREIGN KEY (goal_id) REFERENCES study_goals (id) ON DELETE CASCADE
+    );
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS idx_goal_history_goal_recorded
+        ON learning_goal_history (goal_id, recorded_at DESC, id DESC);
+    """,
 ]
 
 ADDITIVE_COLUMN_MIGRATIONS = [
@@ -523,6 +560,26 @@ ADDITIVE_COLUMN_MIGRATIONS = [
         "quiz_attempts",
         "quiz_id",
         "ALTER TABLE quiz_attempts ADD COLUMN quiz_id INTEGER REFERENCES quizzes (id) ON DELETE SET NULL;",
+    ),
+    (
+        "study_goals",
+        "title",
+        "ALTER TABLE study_goals ADD COLUMN title TEXT;",
+    ),
+    (
+        "study_goals",
+        "deadline",
+        "ALTER TABLE study_goals ADD COLUMN deadline TEXT;",
+    ),
+    (
+        "study_goals",
+        "status",
+        "ALTER TABLE study_goals ADD COLUMN status TEXT NOT NULL DEFAULT 'active';",
+    ),
+    (
+        "study_goals",
+        "completed_at",
+        "ALTER TABLE study_goals ADD COLUMN completed_at TEXT;",
     ),
     (
         "quizzes",

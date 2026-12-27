@@ -34,6 +34,8 @@ class TestDatabaseInitialization(unittest.TestCase):
         "study_plans",
         "study_goals",
         "study_sessions",
+        "learning_goal_milestones",
+        "learning_goal_history",
     }
 
     def setUp(self):

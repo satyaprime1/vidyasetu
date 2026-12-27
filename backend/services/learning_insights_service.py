@@ -109,12 +109,43 @@ def get_student_learning_overview(
                 COUNT(DISTINCT substr(client_timestamp, 1, 10)) AS active_days,
                 MIN(client_timestamp) AS first_activity_at,
                 MAX(client_timestamp) AS last_activity_at,
+                SUM(CASE WHEN substr(client_timestamp, 1, 10) = ? THEN 1 ELSE 0 END) AS daily_events,
                 SUM(CASE WHEN substr(client_timestamp, 1, 10) BETWEEN ? AND ? THEN 1 ELSE 0 END) AS recent_7d_events,
-                SUM(CASE WHEN substr(client_timestamp, 1, 10) BETWEEN ? AND ? THEN 1 ELSE 0 END) AS previous_7d_events
+                SUM(CASE WHEN substr(client_timestamp, 1, 10) BETWEEN ? AND ? THEN 1 ELSE 0 END) AS previous_7d_events,
+                SUM(CASE WHEN substr(client_timestamp, 1, 10) BETWEEN ? AND ? THEN 1 ELSE 0 END) AS monthly_events
             FROM activity_events
             WHERE student_id = ?;
             """,
-            (recent_start, ref_iso, prev_start, prev_end, student_id),
+            (
+                ref_iso,
+                recent_start,
+                ref_iso,
+                prev_start,
+                prev_end,
+                (ref_dt - timedelta(days=29)).isoformat(),
+                ref_iso,
+                student_id,
+            ),
+        ).fetchone()
+
+        lp_summary = conn.execute(
+            """
+            SELECT
+                MAX(COALESCE(last_accessed_at, updated_at)) AS last_progress_at,
+                SUM(CASE WHEN status = 'completed' AND substr(COALESCE(last_accessed_at, updated_at), 1, 10) = ? THEN 1 ELSE 0 END) AS daily_completed,
+                SUM(CASE WHEN status = 'completed' AND substr(COALESCE(last_accessed_at, updated_at), 1, 10) BETWEEN ? AND ? THEN 1 ELSE 0 END) AS weekly_completed,
+                SUM(CASE WHEN status = 'completed' AND substr(COALESCE(last_accessed_at, updated_at), 1, 10) BETWEEN ? AND ? THEN 1 ELSE 0 END) AS monthly_completed
+            FROM learning_progress
+            WHERE student_id = ?;
+            """,
+            (
+                ref_iso,
+                recent_start,
+                ref_iso,
+                (ref_dt - timedelta(days=29)).isoformat(),
+                ref_iso,
+                student_id,
+            ),
         ).fetchone()
 
         incomplete_rows = conn.execute(
@@ -158,10 +189,26 @@ def get_student_learning_overview(
 
     recent_7d = int(act_summary["recent_7d_events"] or 0)
     prev_7d = int(act_summary["previous_7d_events"] or 0)
+    last_dates = []
+    for ts in (act_summary["last_activity_at"], lp_summary["last_progress_at"]):
+        if ts and isinstance(ts, str):
+            try:
+                last_dates.append(date.fromisoformat(ts[:10]))
+            except ValueError:
+                pass
+    days_since_last = (ref_dt - max(last_dates)).days if last_dates else None
+    stopped_progressing = bool(
+        has_activity
+        and days_since_last is not None
+        and days_since_last >= int(Config.RISK_INACTIVITY_DAYS)
+        and completed_lessons < total_lessons
+    )
 
     result = {
         "student_id": student_id,
         "has_activity": has_activity,
+        "stopped_progressing": stopped_progressing,
+        "days_since_last_activity": days_since_last,
         "reference_date": ref_iso,
         "lesson_summary": {
             "total_lessons": total_lessons,
@@ -180,6 +227,25 @@ def get_student_learning_overview(
             "active_days": int(act_summary["active_days"] or 0),
             "first_activity_at": act_summary["first_activity_at"],
             "last_activity_at": act_summary["last_activity_at"],
+        },
+        "summaries": {
+            "daily": {
+                "date": ref_iso,
+                "events_count": int(act_summary["daily_events"] or 0),
+                "lessons_completed": int(lp_summary["daily_completed"] or 0),
+            },
+            "weekly": {
+                "start_date": recent_start,
+                "end_date": ref_iso,
+                "events_count": recent_7d,
+                "lessons_completed": int(lp_summary["weekly_completed"] or 0),
+            },
+            "monthly": {
+                "start_date": (ref_dt - timedelta(days=29)).isoformat(),
+                "end_date": ref_iso,
+                "events_count": int(act_summary["monthly_events"] or 0),
+                "lessons_completed": int(lp_summary["monthly_completed"] or 0),
+            },
         },
         "period_comparison": {
             "recent_7_days_events": recent_7d,

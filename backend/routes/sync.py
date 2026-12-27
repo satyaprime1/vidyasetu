@@ -10,6 +10,7 @@ from services.event_lifecycle import (
     build_event_result,
     compute_event_payload_hash,
 )
+from services.learning_insights_service import invalidate_insights_cache
 from services.sync_reliability import (
     fetch_event_status_for_student,
     upsert_retryable_event,
@@ -864,6 +865,7 @@ def sync_events():
         )
     )
     http_status = 400 if overall_status == "error" else 200
+    invalidate_insights_cache(student_id)
 
     return (
         jsonify(

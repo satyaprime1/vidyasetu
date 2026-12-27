@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 from flask import Blueprint, current_app, jsonify, request
 from database import get_db_connection
 from services.authorization import is_auth_required, require_auth, resolve_authorized_student_id
+from services.learning_insights_service import invalidate_insights_cache
 from services.progress_service import get_student_progress_overview
 from services.validation import (
     error_response,
@@ -271,6 +272,7 @@ def record_progress():
     except sqlite3.Error:
         return error_response("Database error while saving progress", 500)
 
+    invalidate_insights_cache(student_id)
     return (
         jsonify(
             {

@@ -11,6 +11,7 @@ from services.authorization import (
     require_auth,
     resolve_authorized_student_id,
 )
+from services.learning_insights_service import invalidate_insights_cache
 from services.quiz_service import (
     fetch_quiz_attempt_history,
     persist_generated_quiz,
@@ -316,6 +317,7 @@ def submit_quiz():
     except sqlite3.Error:
         return error_response("Database error while grading quiz", 500)
 
+    invalidate_insights_cache(student_id)
     return (
         jsonify(
             {

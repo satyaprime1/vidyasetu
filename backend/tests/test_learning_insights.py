@@ -88,8 +88,14 @@ class TestLearningInsightsService(unittest.TestCase):
 
         ov = get_student_learning_overview(self.db_path, "stu-1", reference_date="2026-02-15")
         self.assertTrue(ov["has_activity"])
+        self.assertFalse(ov["stopped_progressing"])
+        self.assertEqual(ov["summaries"]["weekly"]["events_count"], 1)
+        self.assertEqual(ov["summaries"]["monthly"]["lessons_completed"], 1)
         self.assertEqual(ov["lesson_summary"]["completion_rate_percent"], 50.0)
         self.assertEqual(ov["lesson_summary"]["total_revisions"], 3)
+
+        stalled = get_student_learning_overview(self.db_path, "stu-1", reference_date="2026-03-10")
+        self.assertTrue(stalled["stopped_progressing"])
 
         trends = get_student_quiz_and_progress_trends(
             self.db_path, "stu-1", days=30, reference_date="2026-02-15"

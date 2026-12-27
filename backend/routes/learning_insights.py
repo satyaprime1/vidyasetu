@@ -2,8 +2,15 @@
 
 import re
 import sqlite3
-from flask import Blueprint, Response, current_app, jsonify, request
+from flask import Blueprint, Response, current_app, g, jsonify, request
 from services.authorization import require_auth, resolve_authorized_student_id
+from services.learning_goals_service import (
+    LearningGoalError,
+    create_learning_goal,
+    get_learning_goal_progress,
+    list_student_learning_goals,
+    update_learning_goal,
+)
 from services.learning_insights_service import (
     get_cohort_learning_overview,
     get_student_learning_overview,
@@ -16,7 +23,7 @@ from services.learning_reports_service import (
     export_rows_to_csv,
 )
 from services.learning_risk_service import evaluate_student_learning_risk
-from services.validation import error_response, parse_positive_int
+from services.validation import error_response, parse_json_body, parse_positive_int
 
 learning_insights_bp = Blueprint("learning_insights", __name__, url_prefix="/api/insights")
 
@@ -267,3 +274,112 @@ def cohort_report():
         )
 
     return jsonify({"status": "success", "report": report}), 200
+
+
+@learning_insights_bp.route("/student/<student_id>/goals", methods=["GET"])
+@require_auth()
+def list_student_goals_route(student_id):
+    """List learning goals for a student with optional status filter."""
+    resolved_id, auth_err = resolve_authorized_student_id(student_id.strip())
+    if auth_err:
+        return auth_err
+    status = request.args.get("status")
+    ref_date = request.args.get("reference_date")
+    try:
+        goals = list_student_learning_goals(
+            current_app.config.get("DATABASE_PATH"),
+            resolved_id,
+            status=status,
+            reference_date=ref_date,
+        )
+    except LearningGoalError as exc:
+        return error_response(exc.message, exc.status_code, error_code=exc.code)
+    except ValueError:
+        return error_response("'reference_date' must be YYYY-MM-DD", 400)
+    except sqlite3.Error:
+        return error_response("Database error while listing learning goals", 500)
+    return jsonify({"status": "success", "student_id": resolved_id, "goals": goals}), 200
+
+
+@learning_insights_bp.route("/student/<student_id>/goals", methods=["POST"])
+@require_auth()
+def create_student_goal_route(student_id):
+    """Create a measurable learning goal with optional deadline and milestones."""
+    resolved_id, auth_err = resolve_authorized_student_id(student_id.strip())
+    if auth_err:
+        return auth_err
+    data, err_resp = parse_json_body()
+    if err_resp:
+        return err_resp
+    try:
+        goal = create_learning_goal(
+            current_app.config.get("DATABASE_PATH"),
+            resolved_id,
+            data,
+            reference_date=data.get("reference_date"),
+        )
+    except LearningGoalError as exc:
+        return error_response(exc.message, exc.status_code, error_code=exc.code)
+    except sqlite3.Error:
+        return error_response("Database error while creating learning goal", 500)
+    return jsonify({"status": "success", "goal": goal}), 201
+
+
+@learning_insights_bp.route("/goals/<goal_id>", methods=["PUT"])
+@require_auth()
+def update_goal_route(goal_id):
+    """Update a learning goal, its status, or milestone progress."""
+    parsed_id, err = parse_positive_int(goal_id, "goal_id")
+    if err:
+        return error_response(err, 400)
+    data, err_resp = parse_json_body()
+    if err_resp:
+        return err_resp
+    student_id, auth_err = resolve_authorized_student_id(None)
+    if auth_err:
+        return auth_err
+    acc = getattr(g, "auth_account", None)
+    is_admin = bool(acc and acc.get("role") == "admin")
+    try:
+        goal = update_learning_goal(
+            current_app.config.get("DATABASE_PATH"),
+            parsed_id,
+            student_id,
+            data,
+            is_admin=is_admin,
+        )
+    except LearningGoalError as exc:
+        return error_response(exc.message, exc.status_code, error_code=exc.code)
+    except sqlite3.Error:
+        return error_response("Database error while updating learning goal", 500)
+    return jsonify({"status": "success", "goal": goal}), 200
+
+
+@learning_insights_bp.route("/goals/<goal_id>/progress", methods=["GET"])
+@require_auth()
+def goal_progress_route(goal_id):
+    """Retrieve milestone and history progress summary for one learning goal."""
+    parsed_id, err = parse_positive_int(goal_id, "goal_id")
+    if err:
+        return error_response(err, 400)
+    student_id, auth_err = resolve_authorized_student_id(None)
+    if auth_err:
+        return auth_err
+    acc = getattr(g, "auth_account", None)
+    is_admin = bool(acc and acc.get("role") == "admin")
+    ref_date = request.args.get("reference_date")
+    try:
+        payload = get_learning_goal_progress(
+            current_app.config.get("DATABASE_PATH"),
+            parsed_id,
+            student_id,
+            is_admin=is_admin,
+            reference_date=ref_date,
+        )
+    except LearningGoalError as exc:
+        return error_response(exc.message, exc.status_code, error_code=exc.code)
+    except ValueError:
+        return error_response("'reference_date' must be YYYY-MM-DD", 400)
+    except sqlite3.Error:
+        return error_response("Database error while retrieving goal progress", 500)
+    return jsonify({"status": "success", **payload}), 200
