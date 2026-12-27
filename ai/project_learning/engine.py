@@ -10,6 +10,7 @@ from ai.project_learning.cross_subject_engine import find_cross_subject_projects
 from ai.project_learning.milestone_manager import verify_milestone_completion
 from ai.project_learning.portfolio_analyzer import build_project_portfolio_entry
 from ai.project_learning.problem_solver_evaluator import evaluate_project_reasoning
+from ai.project_learning.project_feasibility_auditor import audit_project_feasibility
 from ai.project_learning.project_mentor import guide_project_stage, troubleshoot_project_issue
 from ai.project_learning.project_planner import generate_project_plan
 from ai.project_learning.project_recommender import recommend_projects
@@ -56,11 +57,24 @@ class ProjectMentorEngine:
         *,
         language: str = "en",
         verified_pricing: dict[str, float] | None = None,
+        student_level: str = "Beginner",
+        available_resources: list[str] | None = None,
+        unavailable_resources: list[str] | None = None,
+        student_budget: float | None = None,
     ) -> dict[str, Any]:
-        """Generate project plan and first-stage mentor guidance."""
+        """Generate project plan, audit feasibility/safety, and return first-stage guidance."""
         plan = generate_project_plan(project_id, verified_pricing=verified_pricing)
         if not plan.get("found"):
             return plan
+        audit = audit_project_feasibility(
+            project_id=project_id,
+            student_level=student_level,
+            available_resources=available_resources,
+            unavailable_resources=unavailable_resources,
+            student_budget=student_budget,
+            verified_pricing=verified_pricing,
+            graph=self.graph,
+        )
         first_guidance = guide_project_stage(
             project_id,
             stage_id="understand_problem",
@@ -69,6 +83,7 @@ class ProjectMentorEngine:
         )
         return {
             "plan": plan,
+            "feasibility_audit": audit,
             "initial_guidance": first_guidance,
         }
 
