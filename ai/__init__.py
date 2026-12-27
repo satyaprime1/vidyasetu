@@ -133,6 +133,7 @@ from .experiential_learning import (
     SIMULATION_SPECS,
     evaluate_what_if_prediction,
     generate_what_if_challenge,
+    run_guided_experiment,
     run_simulation,
     validate_simulation_params,
 )
@@ -153,6 +154,7 @@ from .multimodal_studio import (
     transform_lesson,
 )
 from .oral_assessment import (
+    OralVivaSession,
     SpeechTranscriber,
     conduct_oral_viva_turn,
     evaluate_teach_back,
@@ -252,6 +254,7 @@ __all__ = [
     "LearningIntelligenceEngine",
     "LONGITUDINAL_STATES",
     "MAX_CONVERSATION_TURNS",
+    "OralVivaSession",
     "PROMPT_TYPES",
     "PROMPT_VERSIONS",
     "PROJECT_MILESTONES",
@@ -390,6 +393,7 @@ __all__ = [
     "resolve_offline_hierarchy",
     "rule_based_offline_help",
     "run_evaluation_suite",
+    "run_guided_experiment",
     "run_round4_benchmarks",
     "run_round7_benchmarks",
     "run_simulation",

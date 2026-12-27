@@ -147,6 +147,17 @@ class TestRound8MultimodalStudio(unittest.TestCase):
         self.assertTrue(studio.validate_cached_package(pkg)["valid"])
         self.assertFalse(studio.validate_cached_package({"ok": True, "package_validated": False})["valid"])
 
+        batch = studio.build_subject_offline_pack(
+            [
+                {"lesson_id": "PHY_ELEC", "title": "Electricity", "content": self.lesson_text, "root_concept": "Electric Current"},
+                {"lesson_id": "EMPTY", "title": "Empty", "content": "", "root_concept": "Voltage"},
+            ],
+            language="en",
+        )
+        self.assertEqual(batch["validated_count"], 1)
+        self.assertEqual(batch["failed_count"], 1)
+        self.assertFalse(batch["gemini_called"])
+
 
 if __name__ == "__main__":
     unittest.main()

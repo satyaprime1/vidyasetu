@@ -7,12 +7,14 @@ from unittest.mock import patch
 
 from ai import (
     AdaptiveMultimodalStudio,
+    OralVivaSession,
     audit_multimodal_package_consistency,
     conduct_oral_viva_turn,
     evaluate_teach_back,
     evaluate_what_if_prediction,
     generate_what_if_challenge,
     process_speech_input,
+    run_guided_experiment,
     run_simulation,
     validate_diagram_spec,
     validate_simulation_params,
@@ -93,6 +95,27 @@ class TestRound8ExperientialLearning(unittest.TestCase):
             )
             audit = audit_multimodal_package_consistency(pkg, original_lesson_content=lesson_text)
         self.assertTrue(audit["consistent"])
+
+    def test_guided_experiment_and_multi_turn_oral_viva_session(self) -> None:
+        lab = run_guided_experiment(
+            "ohms_law",
+            student_conclusion="As resistance increases from 5 to 20 ohm, electric current decreases from 1.2 A to 0.3 A.",
+        )
+        self.assertTrue(lab["ok"])
+        self.assertEqual(lab["trial_count"], 3)
+        self.assertTrue(lab["passed"])
+        self.assertEqual(lab["trials"][0]["outputs"]["current_a"], 1.2)
+        self.assertEqual(lab["trials"][2]["outputs"]["current_a"], 0.3)
+
+        viva = OralVivaSession(topic="Photosynthesis", language="en")
+        q1 = viva.next_question()
+        self.assertEqual(q1["question_index"], 1)
+        viva.submit_turn(transcript_text="Plants use sunlight, carbon dioxide, and water.")
+        viva.submit_turn(transcript_text="Plants release oxygen gas.")
+        summary = viva.build_summary()
+        self.assertEqual(summary["completed_turns"], 2)
+        self.assertEqual(summary["percentage"], 100.0)
+        self.assertIsNone(viva.next_question())
 
 
 if __name__ == "__main__":

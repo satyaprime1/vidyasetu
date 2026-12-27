@@ -139,3 +139,42 @@ class AdaptiveMultimodalStudio:
         if not package.get("package_validated"):
             return {"valid": False, "reason": "Cached package was not trust-validated."}
         return {"valid": True, "offline_ready": True, "unavailable_components": package.get("unavailable_components", [])}
+
+    def build_subject_offline_pack(
+        self,
+        lessons: list[dict[str, Any]],
+        *,
+        language: str = "en",
+        topic_mastery_percent: float | None = None,
+    ) -> dict[str, Any]:
+        """Build and validate an offline-ready multimodal pack for multiple lessons."""
+        packages: list[dict[str, Any]] = []
+        failed_lessons: list[dict[str, Any]] = []
+        for item in lessons:
+            pkg = self.build_learning_package(
+                lesson_id=str(item.get("lesson_id") or ""),
+                title=str(item.get("title") or ""),
+                content=str(item.get("content") or ""),
+                root_concept=str(item.get("root_concept") or item.get("title") or ""),
+                section_id=item.get("section_id"),
+                page_ref=item.get("page_ref"),
+                language=language,
+                topic_mastery_percent=topic_mastery_percent,
+                offline_mode=True,
+            )
+            if pkg.get("ok") and pkg.get("package_validated"):
+                packages.append(pkg)
+            else:
+                failed_lessons.append({
+                    "lesson_id": item.get("lesson_id"),
+                    "error": pkg.get("error") or "Validation failed",
+                })
+
+        return {
+            "offline_mode": True,
+            "gemini_called": False,
+            "validated_count": len(packages),
+            "failed_count": len(failed_lessons),
+            "packages": packages,
+            "failed_lessons": failed_lessons,
+        }
