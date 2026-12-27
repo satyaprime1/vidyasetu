@@ -1,0 +1,17 @@
+{
+  "generatedAtUtc": "2026-12-27T01:16:09Z",
+  "overallStatus": "PASS",
+  "totalScenarios": 30,
+  "languageCounts": {
+    "en": 17,
+    "te": 13
+  },
+  "categoryCounts": {
+    "grounded_qa": 20,
+    "offline_fallback": 5,
+    "safety_edge": 5
+  },
+  "externalUrlCount": 0,
+  "secretsFound": 0,
+  "failures": []
+}

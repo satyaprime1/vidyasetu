@@ -1,13 +1,20 @@
 {
-  "generatedAtUtc": "2026-12-27T01:10:29Z",
+  "generatedAtUtc": "2026-12-27T01:16:09Z",
   "overallStatus": "PASS",
   "coreBundleBytes": 160069,
   "coreBundleKB": 156.32,
   "coreBundleBudgetBytes": 512000,
   "withinBudget": true,
-  "totalSampleDataBytes": 190378,
-  "totalSampleDataKB": 185.92,
+  "totalSampleDataBytes": 216069,
+  "totalSampleDataKB": 211.0,
   "files": [
+    {
+      "file": "sample_data/ai_fallback_eval_bank.json",
+      "sizeBytes": 25691,
+      "sizeKB": 25.09,
+      "externalUrlCount": 0,
+      "status": "PASS"
+    },
     {
       "file": "sample_data/lessons.json",
       "sizeBytes": 128830,

@@ -24,6 +24,7 @@ def discover_checks():
         "generate_study_packet.py",
         "generate_progress_report.py",
         "generate_sync_visualizer.py",
+        "generate_ai_qa_simulator.py",
         "simulate_student_journey.py",
         "simulate_sync_engine_qa.py",
     }
@@ -198,7 +199,11 @@ def main():
 
     import simulate_student_journey
     import simulate_sync_engine_qa
+    import generate_ai_qa_simulator
     import generate_sync_visualizer
+
+    ai_cnt = generate_ai_qa_simulator.generate_ai_simulator()
+    print(f"AI QA simulator written to: docs/ai-fallback-qa-simulator.html ({ai_cnt} scenarios)")
 
     sim_results = simulate_student_journey.run_and_write_reports()
     print(f"E2E simulation written to: docs/e2e-simulation-report.md ({sim_results['overallStatus']})")
