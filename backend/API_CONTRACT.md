@@ -535,3 +535,14 @@ See `docs/round4/authentication_architecture.md` and `docs/round4/security_and_a
 - Standardized error payload includes `status: "error"`, `error_code`, `message`, and `request_id`.
 - CLI verification: `flask api-contract-check` and `flask api-contract-report`.
 - Consumer & AI integration guides: `docs/round5/backend/frontend_contract.md` and `docs/round5/backend/ai_contract.md`.
+
+---
+
+## 17. Personalized Study Planner & Learning Goals (5.1)
+All endpoints require `Authorization: Bearer <access_token>` and enforce student ownership (`403` on cross-student access):
+- `POST /api/study-plans`, `GET /api/students/<student_id>/study-plans`, `GET /api/study-plans/<plan_id>`, `PATCH /api/study-plans/<plan_id>`
+- `POST /api/study-plans/<plan_id>/sessions`, `GET /api/study-plans/<plan_id>/sessions`, `PATCH /api/study-sessions/<session_id>`
+- `POST /api/study-sessions/<session_id>/start`, `/pause`, `/resume`, `/complete`
+- `GET /api/students/<student_id>/study-goals`, `GET /api/students/<student_id>/study-planner/upcoming`, `GET /api/students/<student_id>/study-planner/overview`
+
+See `docs/round5/study_planner_implementation.md` and `docs/round5/study_planner_frontend_integration.md` for schemas, lifecycle transitions, and streak formulas.

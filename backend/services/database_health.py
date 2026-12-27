@@ -25,6 +25,9 @@ REQUIRED_TABLES = frozenset(
         "auth_enrollment_tokens",
         "auth_sessions",
         "auth_audit_events",
+        "study_plans",
+        "study_goals",
+        "study_sessions",
     }
 )
 

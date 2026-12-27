@@ -109,6 +109,15 @@ class Config:
         os.environ.get("AUTH_LOCKOUT_SECONDS", "300")
     )
     INTERNAL_SERVICE_API_KEY = os.environ.get("INTERNAL_SERVICE_API_KEY", "")
+    STUDY_SESSION_MIN_MINUTES = int(
+        os.environ.get("STUDY_SESSION_MIN_MINUTES", "5")
+    )
+    STUDY_SESSION_MAX_MINUTES = int(
+        os.environ.get("STUDY_SESSION_MAX_MINUTES", "480")
+    )
+    STUDY_REMINDER_LEAD_MINUTES = int(
+        os.environ.get("STUDY_REMINDER_LEAD_MINUTES", "30")
+    )
     CORS_ORIGINS = [
         origin.strip()
         for origin in os.environ.get(

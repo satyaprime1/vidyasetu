@@ -95,6 +95,10 @@ Run `python benchmark_sync.py` (measures `time.perf_counter()`, SQLite trace ope
 | 500 events | 3325.01 ms | 137.52 ms | 3001 | 1008 | 65.13 ms | 18.39 ms | 6 |
 | 1000 events | 6543.86 ms | 222.82 ms | 6001 | 2009 | 144.41 ms | 26.74 ms | 7 |
 
+- **Personalized Study Planner & Learning Goal Engine (`services/study_planner.py`, `services/study_analytics.py`, `routes/study_plans.py`)**:
+  - Manages student-owned study plans (`active`, `paused`, `completed`, `archived`), daily/weekly learning goals, and non-overlapping scheduled study sessions (`start`, `pause`, `resume`, `complete`, reschedule).
+  - Computes verified goal completion, study streaks, adherence, subject-wise progress, upcoming/overdue reminders, and adaptive adjustment signals from SQLite records.
+
 - **API Integration Guardian 5.0 (`services/api_contract_service.py`, `services/api_compatibility.py`, `cli/contract_cli.py`, `docs/round5/backend/openapi.json`)**:
   - Machine-readable OpenAPI 3.1.0 contract covering all 25 paths / 29 HTTP operations, with mtime-cached parsing and `$ref` validation.
   - Detects route/method/parameter drift and semantic breaking changes against `docs/round5/backend/openapi.baseline.json`.

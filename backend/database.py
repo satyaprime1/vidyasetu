@@ -431,6 +431,77 @@ SCHEMA_STATEMENTS = [
     CREATE INDEX IF NOT EXISTS idx_auth_audit_events_type_created
         ON auth_audit_events (event_type, created_at DESC);
     """,
+    """
+    CREATE TABLE IF NOT EXISTS study_plans (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        student_id TEXT NOT NULL,
+        title TEXT NOT NULL,
+        description TEXT,
+        start_date TEXT NOT NULL,
+        end_date TEXT NOT NULL,
+        target_lessons INTEGER NOT NULL CHECK (target_lessons >= 1),
+        target_study_minutes INTEGER NOT NULL CHECK (target_study_minutes >= 5),
+        status TEXT NOT NULL DEFAULT 'active'
+            CHECK (status IN ('active', 'completed', 'paused', 'archived')),
+        created_at TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP),
+        updated_at TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP)
+    );
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS idx_study_plans_student_status
+        ON study_plans (student_id, status, start_date DESC);
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS study_goals (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        student_id TEXT NOT NULL,
+        plan_id INTEGER,
+        daily_lesson_target INTEGER NOT NULL DEFAULT 1 CHECK (daily_lesson_target >= 1),
+        weekly_lesson_target INTEGER NOT NULL DEFAULT 5 CHECK (weekly_lesson_target >= 1),
+        daily_study_minutes INTEGER NOT NULL DEFAULT 30 CHECK (daily_study_minutes >= 5),
+        weekly_study_minutes INTEGER NOT NULL DEFAULT 180 CHECK (weekly_study_minutes >= 5),
+        target_quiz_score INTEGER CHECK (target_quiz_score IS NULL OR (target_quiz_score BETWEEN 0 AND 100)),
+        is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
+        created_at TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP),
+        updated_at TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP),
+        FOREIGN KEY (plan_id) REFERENCES study_plans (id) ON DELETE CASCADE
+    );
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS idx_study_goals_student_active
+        ON study_goals (student_id, is_active, id DESC);
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS study_sessions (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        student_id TEXT NOT NULL,
+        plan_id INTEGER NOT NULL,
+        lesson_id INTEGER,
+        subject_or_topic TEXT NOT NULL,
+        scheduled_date TEXT NOT NULL,
+        start_time TEXT NOT NULL,
+        planned_duration_minutes INTEGER NOT NULL CHECK (planned_duration_minutes >= 5),
+        status TEXT NOT NULL DEFAULT 'scheduled'
+            CHECK (status IN ('scheduled', 'in_progress', 'paused', 'completed', 'skipped', 'cancelled')),
+        started_at TEXT,
+        resumed_at TEXT,
+        accumulated_seconds INTEGER NOT NULL DEFAULT 0,
+        completed_at TEXT,
+        actual_study_minutes INTEGER,
+        created_at TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP),
+        updated_at TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP),
+        FOREIGN KEY (plan_id) REFERENCES study_plans (id) ON DELETE CASCADE,
+        FOREIGN KEY (lesson_id) REFERENCES lessons (id) ON DELETE SET NULL
+    );
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS idx_study_sessions_student_date
+        ON study_sessions (student_id, scheduled_date, start_time, status);
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS idx_study_sessions_plan_status
+        ON study_sessions (plan_id, status, scheduled_date);
+    """,
 ]
 
 ADDITIVE_COLUMN_MIGRATIONS = [

@@ -55,6 +55,18 @@ class TestAPIRegistry(unittest.TestCase):
             "/api/students/me/export",
             "/api/students/me/import/preview",
             "/api/students/me/import",
+            "/api/study-plans",
+            "/api/study-plans/{plan_id}",
+            "/api/study-plans/{plan_id}/sessions",
+            "/api/study-sessions/{session_id}",
+            "/api/study-sessions/{session_id}/start",
+            "/api/study-sessions/{session_id}/pause",
+            "/api/study-sessions/{session_id}/resume",
+            "/api/study-sessions/{session_id}/complete",
+            "/api/students/{student_id}/study-plans",
+            "/api/students/{student_id}/study-goals",
+            "/api/students/{student_id}/study-planner/upcoming",
+            "/api/students/{student_id}/study-planner/overview",
         }
         self.assertEqual(set(routes.keys()), expected_paths)
 
