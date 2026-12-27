@@ -32,6 +32,7 @@ VALIDATOR_SCRIPTS = (
     "validate_progress_state.py",
     "audit_ai_eval_bank.py",
     "audit_a11y_and_performance.py",
+    "validate_e2e_integration.py",
 )
 
 

@@ -1,0 +1,137 @@
+{
+  "schemaVersion": "1.0.0",
+  "dataset": "VidyaSetu Round 6 Five-Module E2E Integration Scenarios",
+  "isIllustrativeFixture": true,
+  "fixtureNotice": "ILLUSTRATIVE QA INTEGRATION FIXTURES ONLY — chains Vault, Progress, Sync, AI Fallback, and Insights modules using real lessonId and questionId values.",
+  "scenarios": [
+    {
+      "scenarioId": "R6-E2E-001",
+      "name": "Full Online Happy Path",
+      "mode": "online",
+      "modules": ["vault", "progress", "sync", "ai_assistant", "insights"],
+      "lessonId": "SCI-G8-EN-002",
+      "questionIds": ["QUIZ-SCI-ADV-EN-001", "QUIZ-SCI-ADV-EN-002", "QUIZ-SCI-ADV-EN-003"],
+      "events": [
+        {
+          "event_id": "r6-evt-online-001",
+          "lesson_id": "SCI-G8-EN-002",
+          "event_type": "lesson_status",
+          "status": "completed",
+          "score": 3,
+          "max_score": 3,
+          "timestamp_utc": "2026-12-27T08:10:00Z"
+        }
+      ],
+      "expected": {
+        "completedLessonsDelta": 1,
+        "quizAccuracyPct": 100.0,
+        "weakTopicFlag": false,
+        "syncStatus": "synced"
+      }
+    },
+    {
+      "scenarioId": "R6-E2E-002",
+      "name": "Full Offline Learning Path",
+      "mode": "offline",
+      "modules": ["vault", "progress", "sync", "ai_assistant", "insights"],
+      "lessonId": "SCI-G8-TE-001",
+      "questionIds": ["QUIZ-SCI-ADV-TE-001"],
+      "savedNote": "కిరణజన్య సంయోగక్రియలో పత్రహరితం సూర్యకాంతిని గ్రహిస్తుంది.",
+      "fallbackMode": "offline_fallback",
+      "fallbackText": "[offline_fallback] ఇంటర్నెట్ అందుబాటులో లేదు. స్థానిక పాఠ్య సారాంశం చూపించబడింది.",
+      "events": [
+        {
+          "event_id": "r6-evt-offline-001",
+          "lesson_id": "SCI-G8-TE-001",
+          "event_type": "lesson_status",
+          "status": "in_progress",
+          "note": "కిరణజన్య సంయోగక్రియలో పత్రహరితం సూర్యకాంతిని గ్రహిస్తుంది.",
+          "timestamp_utc": "2026-12-27T08:20:00Z"
+        }
+      ],
+      "expected": {
+        "requiresNetwork": false,
+        "teluguUnicodePreserved": true,
+        "syncQueueStatus": "pending",
+        "fallbackMode": "offline_fallback"
+      }
+    },
+    {
+      "scenarioId": "R6-E2E-003",
+      "name": "Offline-to-Online Reconnect & Dedup Path",
+      "mode": "reconnect",
+      "modules": ["progress", "sync", "insights"],
+      "lessonId": "MATH-G8-EN-001",
+      "questionIds": ["QUIZ-MATH-LIN-EN-001", "QUIZ-MATH-LIN-EN-002", "QUIZ-MATH-LIN-EN-003"],
+      "events": [
+        {
+          "event_id": "r6-evt-dup-001",
+          "lesson_id": "MATH-G8-EN-001",
+          "event_type": "quiz_attempt",
+          "status": "in_progress",
+          "score": 1,
+          "max_score": 3,
+          "timestamp_utc": "2026-12-27T08:30:00Z"
+        },
+        {
+          "event_id": "r6-evt-dup-001",
+          "lesson_id": "MATH-G8-EN-001",
+          "event_type": "quiz_attempt",
+          "status": "in_progress",
+          "score": 1,
+          "max_score": 3,
+          "timestamp_utc": "2026-12-27T08:30:05Z"
+        }
+      ],
+      "expected": {
+        "acceptedCount": 1,
+        "deduplicatedCount": 1,
+        "quizAccuracyPct": 33.33,
+        "weakTopicFlag": true
+      }
+    },
+    {
+      "scenarioId": "R6-E2E-004",
+      "name": "Cross-Module Error Propagation",
+      "mode": "error_handling",
+      "modules": ["vault", "progress", "sync", "ai_assistant"],
+      "invalidLessonId": "NO-SUCH-LESSON-404",
+      "malformedProgressPayload": {
+        "status": "completed"
+      },
+      "simulatedAiHttpStatus": 503,
+      "expected": {
+        "lessonLookupStatus": 404,
+        "progressValidationStatus": 400,
+        "aiFallbackMode": "offline_fallback",
+        "mustNotCrash": true
+      }
+    },
+    {
+      "scenarioId": "R6-E2E-005",
+      "name": "Bilingual Telugu Integrity Path",
+      "mode": "bilingual_check",
+      "modules": ["vault", "progress", "sync", "ai_assistant", "insights"],
+      "lessonId": "EVS-G8-TE-001",
+      "questionIds": ["QUIZ-EVS-WAT-TE-001", "QUIZ-EVS-WAT-TE-002", "QUIZ-EVS-WAT-TE-003"],
+      "savedNote": "బిందు సేద్యం (Drip irrigation) మరియు ఇంకుడు గుంతలు నీటి సంరక్షణకు ఎంతో ఉపయోగపడతాయి.",
+      "events": [
+        {
+          "event_id": "r6-evt-te-001",
+          "lesson_id": "EVS-G8-TE-001",
+          "event_type": "lesson_status",
+          "status": "completed",
+          "note": "బిందు సేద్యం (Drip irrigation) మరియు ఇంకుడు గుంతలు నీటి సంరక్షణకు ఎంతో ఉపయోగపడతాయి.",
+          "score": 3,
+          "max_score": 3,
+          "timestamp_utc": "2026-12-27T08:45:00Z"
+        }
+      ],
+      "expected": {
+        "teluguUnicodePreserved": true,
+        "languageCode": "te",
+        "quizAccuracyPct": 100.0
+      }
+    }
+  ]
+}

@@ -1,21 +1,22 @@
 # VidyaSetu – Latest Automated QA Report
 
-- **Generated (UTC):** `2026-12-27T02:13:31Z`
+- **Generated (UTC):** `2026-12-27T04:23:06Z`
 - **Runner:** `scripts/run_qa_checks.py`
-- **Overall Result:** `PASS` (8/8 checks passed)
+- **Overall Result:** `PASS` (9/9 checks passed)
 
 ## 1. Checks Executed
 
 | Check Name | Status | Exit Code | Duration (s) | Details |
 | :--- | :--- | :--- | :--- | :--- |
-| Validator: audit_a11y_and_performance.py | PASS | 0 | 0.102 | [PASS] A11y & Perf audit: 8 HTML files, 8 JSON files | core=156.32 KB raw / 29.54 KB gz (2G=4.84s, 3G=0.60s). |
-| Validator: audit_ai_eval_bank.py | PASS | 0 | 0.054 | [PASS] AI eval bank audit: 30 scenarios (en=17, te=13, grounded=20, fallback=5, edge=5). |
-| Validator: audit_content_quality.py | PASS | 0 | 0.056 | [PASS] Content quality audit: 54 MCQs, 0 dup options, balance max=29.6%, avg TE ratio=0.970. |
-| Validator: audit_offline_readiness.py | PASS | 0 | 0.058 | [PASS] Offline readiness audit: 8 files, core=160,069 bytes (156.32 KB / 500 KB budget). |
-| Validator: validate_lessons.py | PASS | 0 | 0.054 | [PASS] Validated lessons.json (10 lessons, 127316 bytes). |
-| Validator: validate_progress_state.py | PASS | 0 | 0.053 | [PASS] Progress state validation: 7 scenarios, 7 lesson refs, 3 quiz refs, 2 duplicate event_ids caught, 2 Telugu notes verified. |
-| Validator: validate_quizzes.py | PASS | 0 | 0.046 | [PASS] Validated quizzes.json (24 questions, 31239 bytes). |
-| Unit Tests: tests/ | PASS | 0 | 0.308 | Ran 77 tests in 0.115s |
+| Validator: audit_a11y_and_performance.py | PASS | 0 | 0.108 | [PASS] A11y & Perf audit: 8 HTML files, 9 JSON files | core=156.32 KB raw / 29.54 KB gz (2G=4.84s, 3G=0.60s). |
+| Validator: audit_ai_eval_bank.py | PASS | 0 | 0.052 | [PASS] AI eval bank audit: 30 scenarios (en=17, te=13, grounded=20, fallback=5, edge=5). |
+| Validator: audit_content_quality.py | PASS | 0 | 0.053 | [PASS] Content quality audit: 54 MCQs, 0 dup options, balance max=29.6%, avg TE ratio=0.970. |
+| Validator: audit_offline_readiness.py | PASS | 0 | 0.057 | [PASS] Offline readiness audit: 9 files, core=160,069 bytes (156.32 KB / 500 KB budget). |
+| Validator: validate_e2e_integration.py | PASS | 0 | 0.060 | [PASS] R6 E2E integration: 5 scenarios, 4 lesson refs, 10 quiz refs, 1 dup check, 2 TE checks. |
+| Validator: validate_lessons.py | PASS | 0 | 0.055 | [PASS] Validated lessons.json (10 lessons, 127316 bytes). |
+| Validator: validate_progress_state.py | PASS | 0 | 0.051 | [PASS] Progress state validation: 7 scenarios, 7 lesson refs, 3 quiz refs, 2 duplicate event_ids caught, 2 Telugu notes verified. |
+| Validator: validate_quizzes.py | PASS | 0 | 0.058 | [PASS] Validated quizzes.json (24 questions, 31239 bytes). |
+| Unit Tests: tests/ | PASS | 0 | 0.282 | Ran 82 tests in 0.094s |
 
 ## 2. Low-Bandwidth Payload Audit (`sample_data/*.json`)
 
@@ -23,19 +24,20 @@
 | :--- | :--- | :--- | :--- |
 | `sample_data/ai_fallback_eval_bank.json` | 25,691 | 25.09 KB | JSON payload |
 | `sample_data/api_contract_expectations.json` | 4,467 | 4.36 KB | JSON payload |
+| `sample_data/e2e_integration_scenarios.json` | 5,218 | 5.10 KB | JSON payload |
 | `sample_data/lessons.json` | 128,830 | 125.81 KB | 10 lessons |
 | `sample_data/offline_cache_scenarios.json` | 2,426 | 2.37 KB | JSON payload |
 | `sample_data/progress_persistence_scenarios.json` | 5,991 | 5.85 KB | JSON payload |
 | `sample_data/qa_sync_fixtures.json` | 4,575 | 4.47 KB | QA sync fixtures |
 | `sample_data/quizzes.json` | 31,239 | 30.51 KB | 24 questions |
 | `sample_data/sync_stress_scenarios.json` | 17,317 | 16.91 KB | JSON payload |
-| **Total** | **220,536** | **215.37 KB** | Offline-ready UTF-8 JSON |
+| **Total** | **225,754** | **220.46 KB** | Offline-ready UTF-8 JSON |
 
 ## 3. Raw Check Outputs
 
 ### Validator: audit_a11y_and_performance.py
 ```text
-[PASS] A11y & Perf audit: 8 HTML files, 8 JSON files | core=156.32 KB raw / 29.54 KB gz (2G=4.84s, 3G=0.60s).
+[PASS] A11y & Perf audit: 8 HTML files, 9 JSON files | core=156.32 KB raw / 29.54 KB gz (2G=4.84s, 3G=0.60s).
 JSON: docs\a11y-performance-metrics.json | MD: docs\a11y-performance-report.md
 ```
 
@@ -54,12 +56,13 @@ Metrics saved to: docs\content-quality-metrics.json
 
 ### Validator: audit_offline_readiness.py
 ```text
-[PASS] Offline readiness audit: 8 files, core=160,069 bytes (156.32 KB / 500 KB budget).
+[PASS] Offline readiness audit: 9 files, core=160,069 bytes (156.32 KB / 500 KB budget).
 --------------------------------------------------------------------------
 File                                        Bytes         KB   URLs   Status
 --------------------------------------------------------------------------
 sample_data/ai_fallback_eval_bank.json     25,691      25.09      0     PASS
 sample_data/api_contract_expectations.json      4,467       4.36      0     PASS
+sample_data/e2e_integration_scenarios.json      5,218       5.10      0     PASS
 sample_data/lessons.json                  128,830     125.81      0     PASS
 sample_data/offline_cache_scenarios.json      2,426       2.37      0     PASS
 sample_data/progress_persistence_scenarios.json      5,991       5.85      0     PASS
@@ -67,8 +70,14 @@ sample_data/qa_sync_fixtures.json           4,575       4.47      0     PASS
 sample_data/quizzes.json                   31,239      30.51      0     PASS
 sample_data/sync_stress_scenarios.json     17,317      16.91      0     PASS
 --------------------------------------------------------------------------
-Total sample_data/ footprint: 220,536 bytes (215.37 KB)
+Total sample_data/ footprint: 225,754 bytes (220.46 KB)
 Metrics saved to: docs\offline-readiness-metrics.json
+```
+
+### Validator: validate_e2e_integration.py
+```text
+[PASS] R6 E2E integration: 5 scenarios, 4 lesson refs, 10 quiz refs, 1 dup check, 2 TE checks.
+JSON: docs\r6-integration-metrics.json | MD: docs\r6-integration-report.md
 ```
 
 ### Validator: validate_lessons.py
@@ -121,6 +130,11 @@ test_invalid_or_empty_request_payloads_flagged (test_api_smoke_runner.TestApiSmo
 test_missing_keys_and_mismatched_status_caught (test_api_smoke_runner.TestApiSmokeRunner.test_missing_keys_and_mismatched_status_caught) ... ok
 test_telugu_unicode_survives_request_and_mock_response (test_api_smoke_runner.TestApiSmokeRunner.test_telugu_unicode_survives_request_and_mock_response) ... ok
 test_unreachable_live_url_returns_clean_diagnostic_failure (test_api_smoke_runner.TestApiSmokeRunner.test_unreachable_live_url_returns_clean_diagnostic_failure) ... ok
+test_all_five_scenarios_parse_and_reference_valid_assets (test_e2e_integration_contracts.TestE2eIntegrationContracts.test_all_five_scenarios_parse_and_reference_valid_assets) ... ok
+test_duplicate_event_id_across_reconnect_causes_no_double_counting (test_e2e_integration_contracts.TestE2eIntegrationContracts.test_duplicate_event_id_across_reconnect_causes_no_double_counting) ... ok
+test_english_and_telugu_schema_parity_across_boundaries (test_e2e_integration_contracts.TestE2eIntegrationContracts.test_english_and_telugu_schema_parity_across_boundaries) ... ok
+test_five_module_pipeline_metrics_and_weak_topics (test_e2e_integration_contracts.TestE2eIntegrationContracts.test_five_module_pipeline_metrics_and_weak_topics) ... ok
+test_invalid_ids_and_malformed_payloads_produce_safe_errors (test_e2e_integration_contracts.TestE2eIntegrationContracts.test_invalid_ids_and_malformed_payloads_produce_safe_errors) ... ok
 test_case_insensitive_bilingual_search_and_language_filter (test_lesson_and_quiz_contracts.TestLessonAndQuizContracts.test_case_insensitive_bilingual_search_and_language_filter) ... ok
 test_duplicate_question_id_in_single_submission_rejected (test_lesson_and_quiz_contracts.TestLessonAndQuizContracts.test_duplicate_question_id_in_single_submission_rejected) ... ok
 test_english_and_telugu_items_have_consistent_schemas (test_lesson_and_quiz_contracts.TestLessonAndQuizContracts.test_english_and_telugu_items_have_consistent_schemas) ... ok
@@ -183,7 +197,7 @@ test_resending_synced_batch_produces_zero_new_mutations (test_sync_stress_reconc
 test_telugu_unicode_notes_survive_queue_retry_reconciliation (test_sync_stress_reconciliation.TestSyncStressReconciliation.test_telugu_unicode_notes_survive_queue_retry_reconciliation) ... ok
 
 ----------------------------------------------------------------------
-Ran 77 tests in 0.115s
+Ran 82 tests in 0.094s
 
 OK
 ```
