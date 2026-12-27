@@ -591,3 +591,12 @@ Validated in `docs/round5/backend/openapi.json` (`72` total operations).
 - `GET /api/v1/students/evidence/diagnostics`
 
 Validated in `docs/round5/backend/openapi.json` (`75` total operations).
+
+### Round 7 Revision Scheduling & Plan Generation Endpoints
+- `GET /api/v1/students/<student_id>/revision-schedule`
+- `POST /api/v1/students/<student_id>/revision-sessions`
+- `PATCH /api/v1/students/<student_id>/revision-sessions/<revision_id>`
+- `POST /api/v1/students/<student_id>/study-plans/generate`
+- `GET /api/v1/students/<student_id>/study-planning/analytics`
+
+Validated in `docs/round5/backend/openapi.json` (`80` total operations).

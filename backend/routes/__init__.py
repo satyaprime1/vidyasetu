@@ -12,6 +12,7 @@ from routes.notes import notes_bp
 from routes.progress import progress_bp
 from routes.quiz import quiz_bp
 from routes.recommendations import recommendations_bp
+from routes.revision_planning import revision_planning_bp
 from routes.students import students_bp
 from routes.study_plans import study_plans_bp
 from routes.sync import sync_bp
@@ -31,6 +32,7 @@ ALL_BLUEPRINTS = [
     learner_evidence_bp,
     learning_insights_bp,
     recommendations_bp,
+    revision_planning_bp,
     assistant_bp,
 ]
 
@@ -48,6 +50,7 @@ __all__ = [
     "progress_bp",
     "quiz_bp",
     "recommendations_bp",
+    "revision_planning_bp",
     "students_bp",
     "study_plans_bp",
     "sync_bp",

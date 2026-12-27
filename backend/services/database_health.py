@@ -31,6 +31,7 @@ REQUIRED_TABLES = frozenset(
         "learning_goal_milestones",
         "learning_goal_history",
         "sync_batches",
+        "revision_schedule",
     }
 )
 

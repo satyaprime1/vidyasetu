@@ -203,3 +203,10 @@ Measured comparing initial full download vs. incremental sync after 5 changes (4
 - `GET /api/v1/students/<student_id>/assessment-report` — Server-graded assessment history report without answer keys.
 - `GET /api/v1/students/<student_id>/evidence/quality` — Non-destructive evidence quality and sync-readiness validation.
 - `GET /api/v1/students/evidence/diagnostics` — Admin/internal-service diagnostics for evidence tables and indexes.
+
+### Round 7 Revision Scheduling & Plan Generation
+- `GET /api/v1/students/<student_id>/revision-schedule` — Upcoming, overdue, and historical revision tasks (`bucket`, `page`, `limit`, `include_frequency`).
+- `POST /api/v1/students/<student_id>/revision-sessions` — Schedule a revision with `sync_event_id` idempotency and duplicate-active prevention.
+- `PATCH /api/v1/students/<student_id>/revision-sessions/<revision_id>` — Complete (auto-scheduling next interval), reschedule, skip, miss, or cancel.
+- `POST /api/v1/students/<student_id>/study-plans/generate` — Preview or save deterministic study + revision plans within daily study limits.
+- `GET /api/v1/students/<student_id>/study-planning/analytics` — Deterministic goals, plans, sessions, and topic revision frequency analytics.

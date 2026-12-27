@@ -569,6 +569,39 @@ SCHEMA_STATEMENTS = [
         ON sync_batches (student_id, client_batch_id)
         WHERE client_batch_id IS NOT NULL;
     """,
+    """
+    CREATE TABLE IF NOT EXISTS revision_schedule (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        student_id TEXT NOT NULL,
+        lesson_id INTEGER,
+        plan_id INTEGER,
+        topic TEXT NOT NULL,
+        topic_key TEXT NOT NULL,
+        subject TEXT,
+        scheduled_date TEXT NOT NULL,
+        interval_step INTEGER NOT NULL DEFAULT 1 CHECK (interval_step >= 1),
+        interval_days INTEGER NOT NULL DEFAULT 1 CHECK (interval_days >= 1),
+        status TEXT NOT NULL DEFAULT 'scheduled'
+            CHECK (status IN ('scheduled', 'completed', 'skipped', 'missed', 'cancelled')),
+        notes TEXT,
+        sync_event_id TEXT UNIQUE,
+        completed_at TEXT,
+        actual_duration_minutes INTEGER CHECK (actual_duration_minutes IS NULL OR actual_duration_minutes >= 1),
+        created_at TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP),
+        updated_at TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP),
+        FOREIGN KEY (lesson_id) REFERENCES lessons (id) ON DELETE SET NULL,
+        FOREIGN KEY (plan_id) REFERENCES study_plans (id) ON DELETE SET NULL
+    );
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS idx_revision_schedule_student_due
+        ON revision_schedule (student_id, status, scheduled_date ASC, id ASC);
+    """,
+    """
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_revision_schedule_student_topic_active
+        ON revision_schedule (student_id, topic_key)
+        WHERE status = 'scheduled';
+    """,
 ]
 
 ADDITIVE_COLUMN_MIGRATIONS = [
