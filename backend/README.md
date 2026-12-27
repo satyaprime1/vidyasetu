@@ -95,6 +95,10 @@ Run `python benchmark_sync.py` (measures `time.perf_counter()`, SQLite trace ope
 | 500 events | 3325.01 ms | 137.52 ms | 3001 | 1008 | 65.13 ms | 18.39 ms | 6 |
 | 1000 events | 6543.86 ms | 222.82 ms | 6001 | 2009 | 144.41 ms | 26.74 ms | 7 |
 
+- **Round 6 Sync Batch Tracking, Diagnostics & AI Context (`services/sync_batch_service.py`, `services/ai_context_service.py`, `routes/sync.py`, `routes/assistant.py`, `routes/health.py`)**:
+  - Persists `sync_batches` with optional `client_batch_id` idempotent replay, paginated `/api/sync/batches`, `/api/sync/conflicts*`, `/api/sync/retryable`, and admin-only `/api/sync/diagnostics`.
+  - Adds `/api/health/ready`, global JSON `Exception` handling, security headers, and `/api/assistant/context/<student_id>`.
+
 - **Learning Insights, Early-Warning & Reporting Engine (`services/learning_insights_service.py`, `services/learning_risk_service.py`, `services/learning_reports_service.py`, `routes/learning_insights.py`)**:
   - Computes student activity summaries, lesson completion rates, quiz/activity trends, topic strengths/weaknesses, 7-day period comparisons, and bounded TTL caching.
   - Classifies `Low`/`Medium`/`High` learning risk with configurable thresholds, evidence, timestamps, and small-dataset safeguards.

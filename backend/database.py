@@ -543,6 +543,32 @@ SCHEMA_STATEMENTS = [
     CREATE INDEX IF NOT EXISTS idx_goal_history_goal_recorded
         ON learning_goal_history (goal_id, recorded_at DESC, id DESC);
     """,
+    """
+    CREATE TABLE IF NOT EXISTS sync_batches (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        batch_id TEXT NOT NULL UNIQUE,
+        student_id TEXT NOT NULL,
+        client_batch_id TEXT,
+        total_events INTEGER NOT NULL CHECK (total_events >= 0),
+        applied_count INTEGER NOT NULL DEFAULT 0,
+        duplicate_count INTEGER NOT NULL DEFAULT 0,
+        conflict_count INTEGER NOT NULL DEFAULT 0,
+        rejected_count INTEGER NOT NULL DEFAULT 0,
+        overall_status TEXT NOT NULL CHECK (overall_status IN ('success', 'partial', 'conflict', 'error')),
+        duration_ms REAL NOT NULL DEFAULT 0.0,
+        request_id TEXT,
+        created_at TEXT NOT NULL
+    );
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS idx_sync_batches_student_created
+        ON sync_batches (student_id, created_at DESC, id DESC);
+    """,
+    """
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_sync_batches_client_id
+        ON sync_batches (student_id, client_batch_id)
+        WHERE client_batch_id IS NOT NULL;
+    """,
 ]
 
 ADDITIVE_COLUMN_MIGRATIONS = [

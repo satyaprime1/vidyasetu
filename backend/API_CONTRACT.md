@@ -554,3 +554,13 @@ See `docs/round5/study_planner_implementation.md` and `docs/round5/study_planner
 - Admin-only (`role == "admin"`): `GET /api/insights/overview`, `/api/insights/overview/report?format=json|csv`
 
 See `docs/round5/backend/learning_insights_api.md` and `docs/round5/backend/learning_insights_benchmarks.md`.
+
+---
+
+## 19. Round 6 Sync Batch Tracking, Conflict Review & AI Context
+- `POST /api/sync` accepts optional `client_batch_id` for idempotent batch replay and returns `batch_id` and `idempotent_replay`.
+- `GET /api/sync/batches`, `GET /api/sync/batches/<batch_id>`, `GET /api/sync/conflicts`, `POST /api/sync/conflicts/<event_id>/resolve`, `GET /api/sync/retryable` (`@require_auth()` + ownership).
+- `GET /api/sync/diagnostics` (`admin` only).
+- `GET /api/health/ready` and `GET /api/assistant/context/<student_id>`.
+
+See `docs/round6/backend/api_changes.md` and `docs/round6/backend/ai_integration_contract.md`.

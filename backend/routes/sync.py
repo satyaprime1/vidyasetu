@@ -3,7 +3,8 @@
 import json
 import sqlite3
 from datetime import datetime, timezone
-from flask import Blueprint, current_app, jsonify, request
+import time
+from flask import Blueprint, current_app, g, jsonify, request
 from database import db_session, db_transaction, get_db_connection
 from services.authorization import is_auth_required, require_auth, resolve_authorized_student_id
 from services.event_lifecycle import (
@@ -11,6 +12,13 @@ from services.event_lifecycle import (
     compute_event_payload_hash,
 )
 from services.learning_insights_service import invalidate_insights_cache
+from services.sync_batch_service import (
+    find_cached_batch_by_client_id,
+    get_sync_batch_detail,
+    get_sync_operational_diagnostics,
+    list_student_sync_batches,
+    record_sync_batch,
+)
 from services.sync_reliability import (
     fetch_event_status_for_student,
     list_retryable_events_for_student,
@@ -596,6 +604,38 @@ def sync_events():
             413,
         )
 
+    client_batch_id = data.get("client_batch_id")
+    if client_batch_id is not None:
+        if not isinstance(client_batch_id, str) or not client_batch_id.strip():
+            return error_response("'client_batch_id' must be a non-empty string", 400)
+        client_batch_id = client_batch_id.strip()
+        try:
+            with db_session(current_app.config.get("DATABASE_PATH")) as conn:
+                cached_batch = find_cached_batch_by_client_id(
+                    conn, student_id, client_batch_id
+                )
+        except sqlite3.Error:
+            return error_response("Database error while checking sync batch", 500)
+        if cached_batch is not None:
+            return (
+                jsonify(
+                    {
+                        "status": cached_batch["overall_status"],
+                        "batch_id": cached_batch["batch_id"],
+                        "idempotent_replay": True,
+                        "batch": cached_batch,
+                        "applied_event_ids": [],
+                        "skipped_duplicate_ids": [],
+                        "rejected_events": [],
+                        "conflicts": [],
+                        "event_results": [],
+                    }
+                ),
+                200,
+            )
+
+    sync_start = time.perf_counter()
+
     max_retries = max(1, int(current_app.config.get("MAX_SYNC_EVENT_RETRIES", 3)))
     now_iso = datetime.now(timezone.utc).isoformat()
 
@@ -996,11 +1036,37 @@ def sync_events():
     )
     http_status = 400 if overall_status == "error" else 200
     invalidate_insights_cache(student_id)
+    duration_ms = (time.perf_counter() - sync_start) * 1000.0
+    batch_id = None
+    try:
+        batch_rec = record_sync_batch(
+            current_app.config.get("DATABASE_PATH"),
+            student_id=student_id,
+            total_events=len(events),
+            applied_count=len(applied_event_ids),
+            duplicate_count=len(skipped_duplicate_ids),
+            conflict_count=len(conflicts),
+            rejected_count=len(rejected_events),
+            overall_status=overall_status,
+            duration_ms=duration_ms,
+            client_batch_id=client_batch_id,
+        )
+        batch_id = batch_rec["batch_id"]
+    except sqlite3.Error:
+        current_app.logger.exception(
+            "Sync events were processed but batch history could not be recorded"
+        )
+        return error_response(
+            "Sync events were processed, but batch history could not be recorded",
+            500,
+        )
 
     return (
         jsonify(
             {
                 "status": overall_status,
+                "batch_id": batch_id,
+                "idempotent_replay": False,
                 "applied_event_ids": applied_event_ids,
                 "skipped_duplicate_ids": skipped_duplicate_ids,
                 "rejected_events": rejected_events,
@@ -1010,3 +1076,83 @@ def sync_events():
         ),
         http_status,
     )
+
+
+@sync_bp.route("/sync/batches", methods=["GET"])
+@require_auth()
+def list_sync_batches_route():
+    """List paginated sync batch history for the authenticated student."""
+    raw_student_id = request.args.get("student_id")
+    if raw_student_id is not None and (
+        not isinstance(raw_student_id, str) or not raw_student_id.strip()
+    ):
+        return error_response("'student_id' must be a non-empty string", 400)
+    student_id, auth_err = resolve_authorized_student_id(
+        raw_student_id.strip() if isinstance(raw_student_id, str) else None
+    )
+    if auth_err:
+        return auth_err
+
+    page = 1
+    if request.args.get("page") is not None:
+        page, err = parse_positive_int(request.args.get("page"), "page")
+        if err:
+            return error_response(err, 400)
+
+    limit = 20
+    if request.args.get("limit") is not None:
+        limit, err = parse_positive_int(request.args.get("limit"), "limit")
+        if err:
+            return error_response(err, 400)
+        if limit > 100:
+            return error_response("'limit' cannot exceed 100", 400)
+
+    status = request.args.get("status")
+    try:
+        with db_session(current_app.config.get("DATABASE_PATH")) as conn:
+            payload = list_student_sync_batches(
+                conn, student_id, status=status, page=page, limit=limit
+            )
+    except ValueError as exc:
+        return error_response(str(exc), 400)
+    except sqlite3.Error:
+        return error_response("Database error while listing sync batches", 500)
+
+    return jsonify({"status": "success", "student_id": student_id, **payload}), 200
+
+
+@sync_bp.route("/sync/batches/<batch_id>", methods=["GET"])
+@require_auth()
+def get_sync_batch_route(batch_id):
+    """Retrieve one sync batch record enforcing student ownership."""
+    student_id, auth_err = resolve_authorized_student_id(None)
+    if auth_err:
+        return auth_err
+    acc = getattr(g, "auth_account", None)
+    is_admin = bool(acc and acc.get("role") == "admin")
+
+    try:
+        with db_session(current_app.config.get("DATABASE_PATH")) as conn:
+            batch, outcome = get_sync_batch_detail(
+                conn, batch_id.strip(), student_id, is_admin=is_admin
+            )
+    except sqlite3.Error:
+        return error_response("Database error while retrieving sync batch", 500)
+
+    if outcome == "not_found":
+        return error_response("Sync batch not found", 404)
+    if outcome == "forbidden":
+        return error_response("Sync batch belongs to another student", 403)
+    return jsonify({"status": "success", "batch": batch}), 200
+
+
+@sync_bp.route("/sync/diagnostics", methods=["GET"])
+@require_auth(roles=["admin"])
+def sync_diagnostics_route():
+    """Return aggregate operational sync diagnostics (admin only)."""
+    try:
+        with db_session(current_app.config.get("DATABASE_PATH")) as conn:
+            diagnostics = get_sync_operational_diagnostics(conn)
+    except sqlite3.Error:
+        return error_response("Database error while computing sync diagnostics", 500)
+    return jsonify({"status": "success", "diagnostics": diagnostics}), 200
