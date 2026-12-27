@@ -7,3 +7,5 @@
 - `GET` / `PUT /api/v1/governance/retention-policy` — Retrieve/update retention policy (admin).
 - `GET /api/v1/governance/students/<student_id>/preview` — Non-destructive dry-run governance preview.
 - `GET /api/v1/governance/audit-log` — Paginated governance audit log (admin).
+- `POST /api/v1/multimodal/packages/<package_id>/validate` (`persist_status` boolean)
+- `GET /api/v1/multimodal/packages/incomplete` (`page`, `limit`)

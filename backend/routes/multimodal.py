@@ -29,6 +29,10 @@ from services.multimodal_package_service import (
     list_multimodal_packages,
     update_multimodal_package,
 )
+from services.multimodal_package_validator import (
+    list_incomplete_packages,
+    validate_package_completeness,
+)
 from services.validation import error_response, parse_json_body, parse_positive_int
 
 multimodal_bp = Blueprint("multimodal", __name__, url_prefix="/api/v1")
@@ -412,3 +416,37 @@ def multimodal_health_route():
         return jsonify({"status": "success", "multimodal_health": health}), 200
     except sqlite3.Error:
         return error_response("Database error while collecting multimodal health", 500)
+
+
+@multimodal_bp.route("/multimodal/packages/<int:package_id>/validate", methods=["POST"])
+@require_admin_or_internal_service()
+def validate_package_completeness_route(package_id):
+    data = request.get_json(silent=True) if request.is_json else {}
+    if not isinstance(data, dict):
+        data = {}
+    try:
+        report = validate_package_completeness(
+            current_app.config.get("DATABASE_PATH"),
+            package_id,
+            persist_status=bool(data.get("persist_status", False)),
+        )
+        return jsonify({"status": "success", "validation": report}), 200
+    except MultimodalError as exc:
+        return error_response(exc.message, exc.status_code, error_code=exc.code)
+    except sqlite3.Error:
+        return error_response("Database error while validating package completeness", 500)
+
+
+@multimodal_bp.route("/multimodal/packages/incomplete", methods=["GET"])
+@require_admin_or_internal_service()
+def list_incomplete_packages_route():
+    page, limit, page_err = _parse_pagination()
+    if page_err:
+        return page_err
+    try:
+        res = list_incomplete_packages(
+            current_app.config.get("DATABASE_PATH"), page=page, limit=limit
+        )
+        return jsonify({"status": "success", **res}), 200
+    except sqlite3.Error:
+        return error_response("Database error while listing incomplete packages", 500)

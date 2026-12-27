@@ -137,6 +137,8 @@ class TestAPIRegistry(unittest.TestCase):
             "/api/v1/multimodal/packages/{package_code}/compare",
             "/api/v1/multimodal/packages/{package_id}/manifest/verify",
             "/api/v1/multimodal/health",
+            "/api/v1/multimodal/packages/{package_id}/validate",
+            "/api/v1/multimodal/packages/incomplete",
             "/api/v1/integrations/events",
             "/api/v1/integrations/health",
             "/api/v1/integrations/events/{event_row_id}/resolve",

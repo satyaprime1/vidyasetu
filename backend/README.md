@@ -231,3 +231,4 @@ Measured comparing initial full download vs. incremental sync after 5 changes (4
 ### Round 9 Integration Health & Data Governance
 - `POST / GET /api/v1/integrations/events`, `GET /api/v1/integrations/health`, `PATCH /api/v1/integrations/events/<event_row_id>/resolve`
 - `GET / PUT /api/v1/governance/retention-policy`, `GET /api/v1/governance/students/<student_id>/preview`, `GET /api/v1/governance/audit-log`
+- `POST /api/v1/multimodal/packages/<package_id>/validate`, `GET /api/v1/multimodal/packages/incomplete`

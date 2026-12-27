@@ -653,3 +653,7 @@ Validated in `docs/round5/backend/openapi.json` (`123` total operations).
 - `GET /api/v1/governance/audit-log`
 
 Validated in `docs/round5/backend/openapi.json` (`131` total operations).
+- `POST /api/v1/multimodal/packages/<package_id>/validate`
+- `GET /api/v1/multimodal/packages/incomplete`
+
+Validated in `docs/round5/backend/openapi.json` (`133` total operations).

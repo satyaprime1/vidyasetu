@@ -841,6 +841,10 @@ SCHEMA_STATEMENTS = [
         ON multimodal_packages (lesson_id, availability_status, version DESC);
     """,
     """
+    CREATE INDEX IF NOT EXISTS idx_multimodal_packages_avail_id
+        ON multimodal_packages (availability_status, id DESC);
+    """,
+    """
     CREATE TABLE IF NOT EXISTS multimodal_assets (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         package_id INTEGER NOT NULL,
@@ -892,6 +896,10 @@ SCHEMA_STATEMENTS = [
     """
     CREATE INDEX IF NOT EXISTS idx_multimodal_activities_student
         ON multimodal_activities (student_id, package_id, client_timestamp DESC);
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS idx_multimodal_activities_student_ts
+        ON multimodal_activities (student_id, client_timestamp DESC, id DESC);
     """,
     """
     CREATE TABLE IF NOT EXISTS integration_events (
