@@ -46,15 +46,20 @@ def evaluate_model_drift_and_regression(
         else:
             case_warnings.append({"case_id": cid, "issue": "structured_response_failure"})
 
-        # Factual check: key reference terms must appear (length/confidence never counts as quality)
+        # Factual & numeric check: key reference terms and source numbers must appear accurately
         lower_out = output_text.lower()
+        source_nums = [str(n) for n in (case.get("source_numbers") or [])]
+        num_ok = all(num in output_text for num in source_nums) if source_nums else True
+        if not num_ok:
+            case_warnings.append({"case_id": cid, "issue": "numeric_value_mismatch"})
+
         if expected_terms:
             matched = sum(1 for t in expected_terms if t in lower_out)
-            if matched / len(expected_terms) >= 0.7:
+            if (matched / len(expected_terms)) >= 0.7 and num_ok:
                 factual_hits += 1
             else:
                 case_warnings.append({"case_id": cid, "issue": "factual_key_term_degradation"})
-        elif output_text:
+        elif output_text and num_ok:
             factual_hits += 1
 
         if lang == "te":

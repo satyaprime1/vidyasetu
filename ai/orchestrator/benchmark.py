@@ -82,6 +82,18 @@ def run_orchestrator_benchmark() -> dict[str, Any]:
                 ],
             },
         },
+        {
+            "label": "synthetic_overconfident_blind_spot",
+            "expected_action": "COMPLETE_ACTIVE_RECALL",
+            "kwargs": {
+                "student_id": "syn-8",
+                "quiz_attempts": [{"topic": "Electric Charge", "score": 5, "total_questions": 5}],
+                "confidence_records": [
+                    {"topic": "Electric Charge", "confidence": 0.95, "is_correct": False},
+                    {"topic": "Electric Charge", "confidence": 0.90, "is_correct": False},
+                ],
+            },
+        },
     ]
 
     orch = LearningJourneyOrchestrator()

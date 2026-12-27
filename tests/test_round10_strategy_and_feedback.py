@@ -200,6 +200,22 @@ class TestRound10StrategyAndFeedback(unittest.TestCase):
         self.assertTrue(bad_res["regression_detected"])
         self.assertTrue(len(bad_res["regressions"]) >= 3)
 
+        # Numeric mismatch check catches altered values even when keywords match
+        num_res = evaluate_model_drift_and_regression(
+            benchmark_cases=[
+                {
+                    "case_id": "num1",
+                    "output_text": "Electric current is 5 A when voltage is 10 V.",
+                    "expected_key_terms": ["electric current", "voltage"],
+                    "source_numbers": ["2 A", "10 V"],
+                    "structured_valid": True,
+                }
+            ],
+            baseline_metrics={"factual_accuracy": 1.0},
+        )
+        self.assertTrue(num_res["regression_detected"])
+        self.assertEqual(num_res["current_metrics"]["factual_accuracy"], 0.0)
+
     def test_offline_resource_prioritisation(self) -> None:
         state = UnifiedLearnerStateEngine().build_state(
             goals=[{"goal_id": "g1", "topic": "Voltage", "importance": 5}],

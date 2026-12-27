@@ -284,7 +284,7 @@ class TestRound10Orchestrator(unittest.TestCase):
         self.assertEqual(len(memory.journeys), 1)
 
         bench = run_orchestrator_benchmark()
-        self.assertEqual(bench["scenario_count"], 7)
+        self.assertEqual(bench["scenario_count"], 8)
         self.assertEqual(bench["gemini_calls"], 0)
         self.assertEqual(bench["orchestrator_accuracy"], 1.0)
         self.assertGreater(bench["orchestrator_accuracy"], bench["static_baseline_accuracy"])

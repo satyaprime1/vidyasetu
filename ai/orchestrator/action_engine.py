@@ -211,7 +211,20 @@ def score_candidate_actions(
                     [f"preference:{preferred_mode}", f"quiz_accuracy:{topic}={acc}%"],
                 )
 
-    # 4. Exam readiness / Mock exam
+    # 4. Overconfident blind spots -> targeted active recall / practice
+    blind_spots = (exam_readiness.get("confidence_calibration") or {}).get("overconfident_blind_spots", [])
+    for bs in blind_spots[:2]:
+        bs_topic = str(bs.get("topic") or "").strip() if isinstance(bs, dict) else str(bs).strip()
+        if bs_topic:
+            _add(
+                "COMPLETE_ACTIVE_RECALL",
+                bs_topic,
+                83.0,
+                [f"Overconfident blind spot detected in '{bs_topic}'; active recall verifies true mastery."],
+                [f"overconfident_blind_spot:{bs_topic}"],
+            )
+
+    # 5. Exam readiness / Mock exam
     if "exam" in goal_types or readiness_status in {"partially_ready", "ready", "needs_practice"}:
         exam_score = 74.0 if "exam" in goal_types else 64.0
         if readiness_status == "not_ready":
@@ -269,12 +282,17 @@ def score_candidate_actions(
             [f"competency_gaps:{len(insufficient_comp)}"],
         )
 
-    # 8. Study new concept (respecting prerequisite gate)
+    # 8. Study new concept (prefer goal-aligned unstudied lesson, respecting prerequisite gate)
     unstudied_lesson_topic = None
     for lesson in available_lessons or []:
-        if isinstance(lesson, dict) and lesson.get("id") and lesson["id"] not in completed_lessons:
-            unstudied_lesson_topic = str(lesson.get("title") or lesson["id"])
+        if not isinstance(lesson, dict) or not lesson.get("id") or lesson["id"] in completed_lessons:
+            continue
+        cand_topic = str(lesson.get("topic") or lesson.get("title") or lesson["id"])
+        if cand_topic in goal_topics:
+            unstudied_lesson_topic = cand_topic
             break
+        if unstudied_lesson_topic is None:
+            unstudied_lesson_topic = cand_topic
     if unstudied_lesson_topic or not mastery:
         target = unstudied_lesson_topic or next(iter(goal_topics), "Electric Charge")
         _add(
