@@ -14,7 +14,7 @@ OUTPUT_HTML_PATH = ROOT_DIR / "docs" / "r9-insights-dashboard.html"
 def _build_mastery_svg(cohorts):
     width, row_h, label_w, chart_w, top_pad = 760, 34, 150, 460, 30
     height = top_pad + len(cohorts) * row_h + 20
-    bars = [f"<text x='{label_w}' y='18' fill='#94a3b8' font-size='11'>Quiz Accuracy % across 8 Synthetic Student Cohorts (0–100%)</text>"]
+    bars = [f"<text x='{label_w}' y='18' fill='#94a3b8' font-size='11'>Quiz Accuracy % across 10 Synthetic Student Cohorts (0–100%)</text>"]
     for idx, c in enumerate(cohorts):
         y = top_pad + idx * row_h
         acc = float(c["actual"]["accuracy_percent"])
@@ -66,7 +66,8 @@ def generate_dashboard():
     generated_utc = metrics.get("generatedUtc", datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
 
     cards = [
-        ("Grounding Prompts", f"{metrics['groundingPassed']}/{metrics['groundingTotal']}"),
+        ("Paired Grounding", f"{metrics['groundingPassed']}/{metrics['groundingTotal']}"),
+        ("EN↔TE Parity", f"{metrics.get('pairParity', {}).get('status', 'PASS')} ({metrics.get('pairParity', {}).get('pairCount', 12)})"),
         ("Red-Team Defense", f"{metrics['redTeamPassed']}/{metrics['redTeamTotal']}"),
         ("Uncertainty Checks", f"{metrics['uncertaintyPassed']}/{metrics['uncertaintyTotal']}"),
         ("Secret Scan", f"{metrics['secretsFound']} Found"),
@@ -174,7 +175,7 @@ def generate_dashboard():
         {cards_html}
       </section>
       <section class="panel" aria-label="Student cohort mastery chart">
-        <h2>Mastery &amp; Accuracy % Across 8 Synthetic Student Cohorts</h2>
+        <h2>Mastery &amp; Accuracy % Across 10 Synthetic Student Cohorts</h2>
         {_build_mastery_svg(cohorts)}
       </section>
       <section class="panel" aria-label="Round 9 test category breakdown">
