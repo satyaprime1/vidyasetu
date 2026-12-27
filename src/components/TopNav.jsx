@@ -5,6 +5,7 @@ import LanguageToggle from './common/LanguageToggle';
 
 export default function TopNav({
   language,
+  student = STUDENT_PROFILE,
   onToggleLanguage,
   onOpenMobileMenu,
   onNavigate,
@@ -61,11 +62,11 @@ export default function TopNav({
         <div>
           <p className="text-sm font-semibold text-[#172033] sm:text-base">
             {language === 'te'
-              ? `నమస్కారం, ${STUDENT_PROFILE.firstName}!`
-              : `Hello, ${STUDENT_PROFILE.firstName}!`}
+              ? `నమస్కారం, ${student.firstName}!`
+              : `Hello, ${student.firstName}!`}
           </p>
           <p className="hidden text-xs text-slate-500 sm:block">
-            {STUDENT_PROFILE.grade} • {STUDENT_PROFILE.school}
+            {student.grade} • {student.school}
           </p>
         </div>
       </div>
@@ -92,7 +93,7 @@ export default function TopNav({
           title="Current learning streak"
         >
           <Flame className="vs-flame-pulse h-3.5 w-3.5 text-[#8B5CF6]" />
-          <span>{STUDENT_PROFILE.streakDays}d streak</span>
+          <span>{student.streakDays}d streak</span>
         </div>
 
         {/* Language Selector (English / తెలుగు) */}
@@ -156,15 +157,15 @@ export default function TopNav({
           className="flex items-center gap-2.5 rounded-xl border border-[#EDE9FE] bg-white py-1 pr-2.5 pl-1.5 transition-colors hover:bg-[#F8F7FF]"
         >
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-[#4338CA] to-[#8B5CF6] text-xs font-bold text-white">
-            {STUDENT_PROFILE.avatarInitials}
+            {student.avatarInitials}
           </div>
           <div className="hidden text-left md:block">
             <p className="text-xs font-semibold text-[#172033] leading-tight">
-              {STUDENT_PROFILE.name}
+              {student.name}
             </p>
             <p className="flex items-center gap-1 text-[10px] font-medium text-[#16A34A]">
               <CheckCircle2 className="h-2.5 w-2.5" />
-              Class 8 Student
+              {student.grade} Student
             </p>
           </div>
         </button>

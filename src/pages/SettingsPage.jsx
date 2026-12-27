@@ -33,9 +33,13 @@ const THEME_OPTIONS = [
   },
 ];
 
-export default function SettingsPage({ language, onToggleLanguage }) {
+export default function SettingsPage({
+  language,
+  student = STUDENT_PROFILE,
+  onToggleLanguage,
+}) {
   const { theme, setTheme, resolvedTheme } = useTheme();
-  const [dailyGoal, setDailyGoal] = useState(STUDENT_PROFILE.dailyGoalMinutes);
+  const [dailyGoal, setDailyGoal] = useState(student.dailyGoalMinutes);
   const [reminders, setReminders] = useState(true);
   const [bilingualHints, setBilingualHints] = useState(true);
   const [savedToast, setSavedToast] = useState(false);
@@ -149,7 +153,7 @@ export default function SettingsPage({ language, onToggleLanguage }) {
               </label>
               <input
                 type="text"
-                defaultValue={STUDENT_PROFILE.name}
+                defaultValue={student.name}
                 className="mt-1.5 w-full rounded-xl border border-[#EDE9FE] bg-[#F8F7FF] px-3.5 py-2.5 text-sm font-medium text-[#172033] focus:border-[#4338CA] focus:bg-white focus:outline-none"
               />
             </div>
@@ -159,7 +163,7 @@ export default function SettingsPage({ language, onToggleLanguage }) {
               </label>
               <input
                 type="text"
-                defaultValue={`${STUDENT_PROFILE.grade} • ${STUDENT_PROFILE.school}`}
+                defaultValue={`${student.grade} • ${student.school}`}
                 className="mt-1.5 w-full rounded-xl border border-[#EDE9FE] bg-[#F8F7FF] px-3.5 py-2.5 text-sm font-medium text-[#172033] focus:border-[#4338CA] focus:bg-white focus:outline-none"
               />
             </div>

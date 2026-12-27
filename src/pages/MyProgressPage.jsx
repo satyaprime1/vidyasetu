@@ -1,6 +1,6 @@
 import React from 'react';
 import { Award, CheckCircle2, Lock, Trophy } from 'lucide-react';
-import { ACHIEVEMENTS, DASHBOARD_STATS, UI_TEXT } from '../data/mockData';
+import { ACHIEVEMENTS, DASHBOARD_STATS, STUDENT_PROFILE, UI_TEXT } from '../data/mockData';
 import { LEARNING_ROADMAP } from '../data/conceptLabData';
 import StatCard from '../components/StatCard';
 import ProgressCharts from '../components/ProgressCharts';
@@ -8,7 +8,8 @@ import DailyGoalRing from '../components/progress/DailyGoalRing';
 
 export default function MyProgressPage({
   language,
-  lessons,
+  lessons = [],
+  student = STUDENT_PROFILE,
   xp = 240,
   completedExperiments = [],
   todayMinutes = 35,
@@ -16,6 +17,7 @@ export default function MyProgressPage({
   dailyGoalTarget = 45,
 }) {
   const t = UI_TEXT[language];
+  const completedLessonsCount = lessons.filter((l) => l.progress === 100).length;
 
   const dynamicRoadmap = LEARNING_ROADMAP.map((node) => {
     if (node.id === 'r2' && completedExperiments.length >= 1) {
@@ -53,30 +55,38 @@ export default function MyProgressPage({
 
       {/* KPI Summary */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {DASHBOARD_STATS.map((stat) => (
-          <StatCard
-            key={stat.id}
-            id={stat.id}
-            label={t[stat.key]}
-            value={stat.value}
-            subtext={
-              stat.id === 'hours'
-                ? `${todayMinutes}/${dailyGoalTarget}m today`
-                : stat.subtext
-            }
-            trend={stat.trend}
-            color={stat.color}
-            rightSlot={
-              stat.id === 'hours' ? (
-                <DailyGoalRing
-                  minutesToday={todayMinutes}
-                  targetMinutes={dailyGoalTarget}
-                  compact
-                />
-              ) : undefined
-            }
-          />
-        ))}
+        {DASHBOARD_STATS.map((stat) => {
+          const val =
+            stat.id === 'lessons'
+              ? `${completedLessonsCount}/${lessons.length}`
+              : stat.id === 'streak'
+              ? `${student.streakDays} Days`
+              : stat.value;
+          return (
+            <StatCard
+              key={stat.id}
+              id={stat.id}
+              label={t[stat.key]}
+              value={val}
+              subtext={
+                stat.id === 'hours'
+                  ? `${todayMinutes}/${dailyGoalTarget}m today`
+                  : stat.subtext
+              }
+              trend={stat.trend}
+              color={stat.color}
+              rightSlot={
+                stat.id === 'hours' ? (
+                  <DailyGoalRing
+                    minutesToday={todayMinutes}
+                    targetMinutes={dailyGoalTarget}
+                    compact
+                  />
+                ) : undefined
+              }
+            />
+          );
+        })}
       </div>
 
       {/* Daily Learning Goal */}

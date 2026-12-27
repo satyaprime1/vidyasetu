@@ -13,6 +13,10 @@ import AmbientBackground from './components/common/AmbientBackground';
 import AchievementToast from './components/achievements/AchievementToast';
 import DashboardPage from './pages/DashboardPage';
 import { LESSONS as INITIAL_LESSONS, STUDENT_PROFILE } from './data/mockData';
+import {
+  getSyntheticScenarios,
+  getSyntheticScenarioById,
+} from './data/syntheticData';
 
 const MyLearningPage = lazy(() => import('./pages/MyLearningPage'));
 const ExploreLessonsPage = lazy(() => import('./pages/ExploreLessonsPage'));
@@ -48,9 +52,45 @@ export default function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [activeAchievement, setActiveAchievement] = useState(null);
+  const [syntheticId, setSyntheticId] = useState('default');
+  const [activeStudent, setActiveStudent] = useState(STUDENT_PROFILE);
+  const [baseTodayMinutes, setBaseTodayMinutes] = useState(35);
 
   const shownAchievementsRef = useRef(new Set());
   const toastTimerRef = useRef(null);
+
+  const syntheticScenarios = useMemo(
+    () => (import.meta.env.DEV ? getSyntheticScenarios() : []),
+    []
+  );
+
+  const handleSwitchSynthetic = useCallback((id) => {
+    if (!import.meta.env.DEV) return;
+    setSyntheticId(id);
+    setActiveAchievement(null);
+    shownAchievementsRef.current.clear();
+    setCompletedQuizzes([]);
+
+    if (id === 'default') {
+      setActiveStudent(STUDENT_PROFILE);
+      setLessons(INITIAL_LESSONS);
+      setXp(240);
+      setCompletedExperiments([]);
+      setDailyChallengeDone(false);
+      setBaseTodayMinutes(35);
+      setTodayBonusMinutes(0);
+      return;
+    }
+    const sc = getSyntheticScenarioById(id);
+    if (!sc) return;
+    setActiveStudent(sc.student);
+    setLessons(sc.lessons);
+    setXp(sc.xp);
+    setCompletedExperiments(sc.completedExperiments);
+    setDailyChallengeDone(sc.dailyChallengeDone);
+    setBaseTodayMinutes(sc.baseTodayMinutes ?? 0);
+    setTodayBonusMinutes(0);
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -207,7 +247,7 @@ export default function App() {
     [triggerAchievement]
   );
 
-  const todayMinutes = 35 + todayBonusMinutes;
+  const todayMinutes = baseTodayMinutes + todayBonusMinutes;
 
   const renderPage = () => {
     switch (activePage) {
@@ -215,6 +255,7 @@ export default function App() {
         return (
           <DashboardPage
             lessons={lessons}
+            student={activeStudent}
             language={language}
             onNavigate={setActivePage}
             onOpenLesson={handleOpenLesson}
@@ -223,7 +264,7 @@ export default function App() {
             dailyChallengeDone={dailyChallengeDone}
             onCompleteDailyChallenge={handleCompleteDailyChallenge}
             todayMinutes={todayMinutes}
-            dailyGoalTarget={STUDENT_PROFILE.dailyGoalMinutes}
+            dailyGoalTarget={activeStudent.dailyGoalMinutes}
           />
         );
       case 'my-learning':
@@ -279,17 +320,19 @@ export default function App() {
           <MyProgressPage
             language={language}
             lessons={lessons}
+            student={activeStudent}
             xp={xp}
             completedExperiments={completedExperiments}
             todayMinutes={todayMinutes}
             todayBonusMinutes={todayBonusMinutes}
-            dailyGoalTarget={STUDENT_PROFILE.dailyGoalMinutes}
+            dailyGoalTarget={activeStudent.dailyGoalMinutes}
           />
         );
       case 'settings':
         return (
           <SettingsPage
             language={language}
+            student={activeStudent}
             onToggleLanguage={setLanguage}
           />
         );
@@ -297,6 +340,7 @@ export default function App() {
         return (
           <DashboardPage
             lessons={lessons}
+            student={activeStudent}
             language={language}
             onNavigate={setActivePage}
             onOpenLesson={handleOpenLesson}
@@ -305,7 +349,7 @@ export default function App() {
             dailyChallengeDone={dailyChallengeDone}
             onCompleteDailyChallenge={handleCompleteDailyChallenge}
             todayMinutes={todayMinutes}
-            dailyGoalTarget={STUDENT_PROFILE.dailyGoalMinutes}
+            dailyGoalTarget={activeStudent.dailyGoalMinutes}
           />
         );
     }
@@ -328,6 +372,7 @@ export default function App() {
       <div className="relative z-10 flex min-w-0 flex-1 flex-col">
         <TopNav
           language={language}
+          student={activeStudent}
           onToggleLanguage={setLanguage}
           onOpenMobileMenu={() => setMobileMenuOpen(true)}
           onNavigate={setActivePage}
@@ -335,7 +380,9 @@ export default function App() {
         />
 
         <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
-          <Suspense fallback={<PageLoader />}>{renderPage()}</Suspense>
+          <Suspense key={syntheticId} fallback={<PageLoader />}>
+            {renderPage()}
+          </Suspense>
         </main>
       </div>
 
@@ -343,6 +390,25 @@ export default function App() {
         achievement={activeAchievement}
         onDismiss={() => setActiveAchievement(null)}
       />
+
+      {import.meta.env.DEV && syntheticScenarios.length > 0 && (
+        <div className="fixed bottom-4 left-4 z-50 hidden items-center gap-2 rounded-xl border border-[#EDE9FE] bg-white/95 px-3 py-1.5 text-[11px] shadow-md backdrop-blur-xs lg:flex">
+          <span className="font-bold text-[#4338CA]">DEV DATA:</span>
+          <select
+            aria-label="Synthetic student scenario"
+            value={syntheticId}
+            onChange={(e) => handleSwitchSynthetic(e.target.value)}
+            className="rounded-lg border border-[#EDE9FE] bg-[#F8F7FF] px-2 py-1 text-[11px] font-semibold text-[#172033] focus:outline-none"
+          >
+            <option value="default">Default (Ananya)</option>
+            {syntheticScenarios.map((sc) => (
+              <option key={sc.id} value={sc.id}>
+                {sc.label}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
     </div>
   );
 }
