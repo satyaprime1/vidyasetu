@@ -9,9 +9,16 @@ from ai.competency_passport.competency_framework import COMPETENCY_DEFINITIONS
 
 
 def _normalize_score(score: float | None, total: float | None) -> float | None:
-    if score is None or not total or total <= 0:
+    if score is None or total is None:
         return None
-    return max(0.0, min(1.0, float(score) / float(total)))
+    try:
+        s_val = float(score)
+        t_val = float(total)
+    except (TypeError, ValueError):
+        return None
+    if t_val <= 0:
+        return None
+    return max(0.0, min(1.0, s_val / t_val))
 
 
 def aggregate_validated_evidence(

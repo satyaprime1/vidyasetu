@@ -30,6 +30,8 @@ def run_simulation(
     elif experiment_id == "series_parallel_circuits":
         v, r1, r2, mode = p["voltage_v"], p["r1_ohm"], p["r2_ohm"], p["mode"]
         req = round(r1 + r2, 3) if mode == "series" else round((r1 * r2) / (r1 + r2), 3)
+        if req <= 0:
+            return {"ok": False, "experiment_id": experiment_id, "error": "Equivalent resistance must be positive."}
         i = round(v / req, 4)
         outputs = {"equivalent_resistance_ohm": req, "total_current_a": i}
         explanation = f"In {mode} connection, equivalent resistance is {req} ohm, giving {i} A at {v} V."

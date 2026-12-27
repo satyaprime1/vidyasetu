@@ -85,6 +85,7 @@ def parse_question_paper(
             "difficulty_distribution": {},
         }
 
+    default_marks = max(1, int(default_marks))
     questions: list[dict[str, Any]] = []
     current_section = "General"
     current_q: dict[str, Any] | None = None

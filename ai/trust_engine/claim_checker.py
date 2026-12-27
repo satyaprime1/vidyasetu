@@ -5,13 +5,17 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from ai.shared import sanitize_untrusted_lesson_text
+
 
 def detect_unsupported_claims(
     response_text: str,
     reference_texts: list[str] | None = None,
 ) -> dict[str, Any]:
     """Identify numeric or factual claims in response_text absent from reference_texts."""
-    refs_joined = " ".join(reference_texts or []).lower()
+    refs_joined = " ".join(
+        sanitize_untrusted_lesson_text(str(t)) for t in (reference_texts or [])
+    ).lower()
     sentences = [s.strip() for s in re.split(r"[.!?]+", response_text or "") if s.strip()]
 
     if not sentences:

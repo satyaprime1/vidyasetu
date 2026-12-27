@@ -49,13 +49,19 @@ def _extract_topic(record: dict[str, Any]) -> str:
 
 
 def _record_accuracy(record: dict[str, Any]) -> float | None:
-    if "accuracy" in record and record["accuracy"] is not None:
-        val = float(record["accuracy"])
-        return val / 100.0 if val > 1.0 else max(0.0, min(1.0, val))
-    if "score" in record and "total" in record and record["total"]:
-        return max(0.0, min(1.0, float(record["score"]) / float(record["total"])))
-    if "is_correct" in record and record["is_correct"] is not None:
-        return 1.0 if bool(record["is_correct"]) else 0.0
+    try:
+        if "accuracy" in record and record["accuracy"] is not None:
+            val = float(record["accuracy"])
+            return val / 100.0 if val > 1.0 else max(0.0, min(1.0, val))
+        if "score" in record and "total" in record and record["total"]:
+            tot = float(record["total"])
+            if tot <= 0:
+                return None
+            return max(0.0, min(1.0, float(record["score"]) / tot))
+        if "is_correct" in record and record["is_correct"] is not None:
+            return 1.0 if bool(record["is_correct"]) else 0.0
+    except (TypeError, ValueError):
+        return None
     return None
 
 

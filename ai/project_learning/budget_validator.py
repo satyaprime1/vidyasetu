@@ -22,10 +22,24 @@ def validate_project_budget(
         }
 
     missing_prices = [c for c in required_components if c not in verified_pricing]
-    total_cost = round(
-        sum(float(verified_pricing[c]) for c in required_components if c in verified_pricing),
-        2,
-    )
+    total_cost = 0.0
+    for c in required_components:
+        if c not in verified_pricing:
+            continue
+        try:
+            price = float(verified_pricing[c])
+        except (TypeError, ValueError):
+            missing_prices.append(c)
+            continue
+        if price < 0:
+            return {
+                "budget_status": "invalid_pricing",
+                "estimated_cost": None,
+                "student_budget": student_budget,
+                "note": f"Negative price is invalid for component '{c}'.",
+            }
+        total_cost += price
+    total_cost = round(total_cost, 2)
 
     if missing_prices:
         return {
