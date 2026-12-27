@@ -22,6 +22,7 @@ def discover_checks():
         "generate_qa_dashboard.py",
         "generate_content_preview.py",
         "generate_study_packet.py",
+        "generate_progress_report.py",
         "simulate_student_journey.py",
     }
     for script in sorted(SCRIPTS_DIR.glob("*.py")):
@@ -181,6 +182,7 @@ def main():
     print(f"Summary JSON written to: docs/qa-summary.json")
 
     import generate_content_preview
+    import generate_progress_report
     import generate_study_packet
 
     l_cnt, q_cnt = generate_content_preview.generate_preview()
@@ -188,6 +190,9 @@ def main():
 
     c_cnt, s_cnt = generate_study_packet.generate_study_packet()
     print(f"Study packet written to: docs/study-packet.html ({c_cnt} flashcards, {s_cnt} sheets)")
+
+    p_cnt = generate_progress_report.generate_progress_report()
+    print(f"Progress demo written to: docs/student-progress-demo.html ({p_cnt} scenarios)")
 
     import simulate_student_journey
 

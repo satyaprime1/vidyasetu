@@ -145,3 +145,23 @@
 | `TC-079` | `NFR-3` | Progress Persistence | Corrupted JSON (`PROG-006`) in local storage. | 1. Read corrupted progress record. | Error caught safely without crashing UI; fallback empty state shown. | P0 | Harshini | Ready to Run |
 | `TC-080` | `NFR-6` | Progress Persistence | Progress payload missing `lesson_id` or whitespace note (`PROG-006`). | 1. Submit invalid payload to validator / `/api/progress`. | Rejected with explicit validation error (`400 Bad Request`). | P0 | Harshini | Ready to Run |
 | `TC-081` | `FR-2.3` | Progress Persistence | Device clock skewed backward by 2 hours while offline. | 1. Complete lesson offline with skewed clock.<br>2. Sync online. | Monotonic status precedence (`completed > in_progress`) still preserves completion. | P1 | Charan | Pending Feature |
+
+
+---
+
+## 9. Round 5 Progress Persistence & Recovery Matrix (`TC-082` – `TC-093`)
+
+| Test ID | Req ID | Module | Precondition | Steps | Expected Result | Priority | Owner | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `TC-082` | `FR-2.1` | Progress Persistence | Fresh student profile (`PROG-001`) with `streakDays: 0`. | 1. Launch app with cleared storage.<br>2. Inspect dashboard. | Shows `0%` progress, `0` notes, `0` quiz attempts, and `0` streak days. | P0 | Nihitha | Pending Feature |
+| `TC-083` | `FR-2.4` | Progress Persistence | Student at `sec-2` in `SCI-G8-TE-001` (`PROG-002`). | 1. Hard refresh page offline.<br>2. Reopen lesson. | Resumes at `sec-2` with unsaved Telugu draft intact. | P0 | Nihitha | Pending Feature |
+| `TC-084` | `FR-5.4` | Progress Persistence | Multi-attempt quiz progression (`1 -> 3 -> 2` on `MATH-G8-EN-001`). | 1. Verify `best`, `latest`, and `average` calculations. | Displays `best: 3`, `latest: 2`, `average: 2.00`. | P0 | Charan | Pending Feature |
+| `TC-085` | `FR-3.3` | Progress Persistence | Rapid triple-click on "Mark Complete" (`prog-evt-dup-001`). | 1. Click Complete 3x quickly.<br>2. Check queue & streak. | Only 1 event stored; completion count & streak do not double-increment. | P0 | Nihitha | Pending Feature |
+| `TC-086` | `NFR-3` | Progress Persistence | Negative quiz score (`-1/3`) submitted (`PROG-006`). | 1. Run `validate_progress_payload` / `POST /api/progress`. | Rejected safely with explicit range error (`0 <= score <= maxScore`). | P0 | Harshini | Ready to Run |
+| `TC-087` | `NFR-3` | Progress Persistence | Unicode stress-test note (`PROG-007`) with Telugu, newlines, `<test & verify>`. | 1. Save note, reload, render in HTML. | Exact text preserved across JSON roundtrip with zero XSS execution. | P1 | Harshini | Ready to Run |
+| `TC-088` | `FR-2.4` | Progress Persistence | Browser opened in Incognito / Private mode. | 1. Complete lesson & save note.<br>2. Inspect storage warning. | Warns user that Private-mode progress may clear when window closes. | P2 | Nihitha | Pending Feature |
+| `TC-089` | `FR-2.4` | Progress Persistence | User clears localStorage / IndexedDB manually. | 1. Clear site data.<br>2. Reload app online. | Re-seeds vault cleanly and fetches synced server progress without crash. | P1 | Nihitha | Pending Feature |
+| `TC-090` | `NFR-7` | Progress Persistence | Progress fixtures reference lessons & quizzes. | 1. Run `python -B scripts/validate_progress_state.py`. | All `lessonId` & `questionId` refs exist; exits `0`. | P0 | Harshini | Ready to Run |
+| `TC-091` | `FR-2.3` | Progress Persistence | Student saves note, switches lesson, then switches back. | 1. Save note on `EVS-G8-TE-001`.<br>2. Navigate away & back. | Saved note reloads intact without leaking into other lessons. | P1 | Nihitha | Pending Feature |
+| `TC-092` | `FR-3.4` | Progress Persistence | Older offline completion vs newer synced note on same lesson. | 1. Sync both payloads to `POST /api/progress`. | Status remains `completed`; newer note is preserved. | P0 | Charan | Pending Feature |
+| `TC-093` | `FR-5.1` | Progress Persistence | Quiz bank & progress report generated offline. | 1. Open `docs/student-progress-demo.html` offline. | Per-lesson bars, Telugu notes, attempt table, and dup log render cleanly. | P1 | Harshini | Ready to Run |

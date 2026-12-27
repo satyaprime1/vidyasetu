@@ -1,12 +1,12 @@
 {
-  "generatedAtUtc": "2026-12-27T00:17:24Z",
+  "generatedAtUtc": "2026-12-27T01:03:08Z",
   "overallStatus": "PASS",
   "coreBundleBytes": 160069,
   "coreBundleKB": 156.32,
   "coreBundleBudgetBytes": 512000,
   "withinBudget": true,
-  "totalSampleDataBytes": 171643,
-  "totalSampleDataKB": 167.62,
+  "totalSampleDataBytes": 173061,
+  "totalSampleDataKB": 169.0,
   "files": [
     {
       "file": "sample_data/lessons.json",
@@ -24,8 +24,8 @@
     },
     {
       "file": "sample_data/progress_persistence_scenarios.json",
-      "sizeBytes": 4573,
-      "sizeKB": 4.47,
+      "sizeBytes": 5991,
+      "sizeKB": 5.85,
       "externalUrlCount": 0,
       "status": "PASS"
     },

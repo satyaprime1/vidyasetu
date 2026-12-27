@@ -1,15 +1,15 @@
 {
-  "generatedAtUtc": "2026-12-27T00:17:24Z",
+  "generatedAtUtc": "2026-12-27T01:03:08Z",
   "overallStatus": "PASS",
-  "checksTotal": 5,
-  "checksPassed": 5,
+  "checksTotal": 6,
+  "checksPassed": 6,
   "checksFailed": 0,
   "checks": [
     {
       "name": "Validator: audit_content_quality.py",
       "status": "PASS",
       "returncode": 0,
-      "durationSeconds": 0.047,
+      "durationSeconds": 0.045,
       "details": "[PASS] Content quality audit: 54 MCQs, 0 dup options, balance max=29.6%, avg TE ratio=0.970."
     },
     {
@@ -23,14 +23,21 @@
       "name": "Validator: validate_lessons.py",
       "status": "PASS",
       "returncode": 0,
-      "durationSeconds": 0.048,
+      "durationSeconds": 0.046,
       "details": "[PASS] Validated lessons.json (10 lessons, 127316 bytes)."
+    },
+    {
+      "name": "Validator: validate_progress_state.py",
+      "status": "PASS",
+      "returncode": 0,
+      "durationSeconds": 0.045,
+      "details": "[PASS] Progress state validation: 7 scenarios, 7 lesson refs, 3 quiz refs, 2 duplicate event_ids caught, 2 Telugu notes verified."
     },
     {
       "name": "Validator: validate_quizzes.py",
       "status": "PASS",
       "returncode": 0,
-      "durationSeconds": 0.045,
+      "durationSeconds": 0.043,
       "details": "[PASS] Validated quizzes.json (24 questions, 31239 bytes)."
     },
     {
@@ -38,7 +45,7 @@
       "status": "PASS",
       "returncode": 0,
       "durationSeconds": 0.114,
-      "details": "Ran 48 tests in 0.016s"
+      "details": "Ran 50 tests in 0.017s"
     }
   ],
   "sampleDataMetrics": {
@@ -48,11 +55,11 @@
     "quizzesTotal": 24,
     "quizzesEn": 12,
     "quizzesTe": 12,
-    "offlineCacheScenarios": 6,
-    "qaMatrixCases": 99,
-    "progressPersistenceTests": 6,
+    "offlineCacheScenarios": 7,
+    "qaMatrixCases": 113,
+    "progressPersistenceTests": 8,
     "contentQuality": {
-      "generatedAtUtc": "2026-12-27T00:17:24Z",
+      "generatedAtUtc": "2026-12-27T01:03:08Z",
       "overallStatus": "PASS",
       "totalMcqsAudited": 54,
       "duplicateOptionCount": 0,
@@ -76,8 +83,8 @@
     "coreBundleKB": 156.32,
     "coreBudgetBytes": 512000,
     "withinBudget": true,
-    "totalSampleDataBytes": 171643,
-    "totalSampleDataKB": 167.62,
+    "totalSampleDataBytes": 173061,
+    "totalSampleDataKB": 169.0,
     "externalUrlsFound": 0,
     "teluguUnicodeVerified": true,
     "files": [
@@ -97,10 +104,10 @@
       },
       {
         "file": "sample_data/progress_persistence_scenarios.json",
-        "sizeBytes": 4573,
-        "sizeKB": 4.47,
+        "sizeBytes": 5991,
+        "sizeKB": 5.85,
         "externalUrls": 0,
-        "role": "6 offline cache scenarios"
+        "role": "7 offline cache scenarios"
       },
       {
         "file": "sample_data/qa_sync_fixtures.json",

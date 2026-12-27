@@ -62,6 +62,19 @@ def validate_progress_payload(raw_or_dict):
         if not isinstance(note, str) or not note.strip():
             return False, "Empty or whitespace-only note."
 
+    if "score" in payload and "maxScore" in payload:
+        score = payload["score"]
+        max_score = payload["maxScore"]
+        if (
+            isinstance(score, bool)
+            or isinstance(max_score, bool)
+            or not isinstance(score, int)
+            or not isinstance(max_score, int)
+            or max_score <= 0
+            or not (0 <= score <= max_score)
+        ):
+            return False, f"Invalid score range: {score}/{max_score}."
+
     return True, None
 
 
@@ -142,6 +155,30 @@ class TestProgressPersistence(unittest.TestCase):
         ok_empty, err_empty = validate_progress_payload(bad["emptyNotePayload"])
         self.assertFalse(ok_empty)
         self.assertIn("note", err_empty)
+
+        ok_neg, err_neg = validate_progress_payload(bad["negativeScorePayload"])
+        self.assertFalse(ok_neg)
+        self.assertIn("Invalid score range", err_neg)
+
+    def test_mid_lesson_checkpoint_and_unicode_note_json_roundtrip(self):
+        mid = self.scenarios["midLessonCheckpoint"]
+        restored_mid = json.loads(json.dumps(mid, ensure_ascii=False))
+        self.assertEqual(restored_mid["lastViewedSectionId"], mid["lastViewedSectionId"])
+        self.assertEqual(restored_mid["draftNote"], mid["draftNote"])
+
+        stress = self.scenarios["unicodeNoteStressTest"]
+        restored_stress = json.loads(json.dumps(stress, ensure_ascii=False))
+        self.assertEqual(restored_stress["noteText"], stress["noteText"])
+        self.assertIn("\n", restored_stress["noteText"])
+        self.assertIn("<test & verify>", restored_stress["noteText"])
+        self.assertIsNotNone(TELUGU_UNICODE_RE.search(restored_stress["noteText"]))
+
+    def test_fresh_session_defaults_and_streak_zero(self):
+        fresh = self.scenarios["freshSession"]
+        self.assertEqual(fresh["streakDays"], 0)
+        self.assertEqual(fresh["notes"], {})
+        self.assertEqual(fresh["quizAttempts"], [])
+        self.assertEqual(aggregate_quiz_scores([]), (0, 0, 0.0))
 
 
 if __name__ == "__main__":

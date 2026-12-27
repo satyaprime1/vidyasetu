@@ -6,11 +6,12 @@
   "scenarios": {
     "freshSession": {
       "scenarioId": "PROG-001",
-      "description": "Fresh student session with zero progress, empty notes, and no quiz attempts.",
+      "description": "Fresh student profile with zero completion, empty notes, 0 streak days, and no quiz attempts.",
       "totalLessons": 10,
       "completedLessonIds": [],
       "notes": {},
       "quizAttempts": [],
+      "streakDays": 0,
       "expectedProgressPercent": 0.0
     },
     "midLessonCheckpoint": {
@@ -27,6 +28,11 @@
       "scenarioId": "PROG-003",
       "description": "Multiple quiz attempts on the same lesson for best, latest, and average score aggregation.",
       "lessonId": "MATH-G8-EN-001",
+      "questionIds": [
+        "QUIZ-MATH-LIN-EN-001",
+        "QUIZ-MATH-LIN-EN-002",
+        "QUIZ-MATH-LIN-EN-003"
+      ],
       "attempts": [
         {
           "attemptId": "att-001",
@@ -130,7 +136,21 @@
       "emptyNotePayload": {
         "lesson_id": "SCI-G8-TE-001",
         "note": "   "
+      },
+      "negativeScorePayload": {
+        "lesson_id": "MATH-G8-EN-001",
+        "score": -1,
+        "maxScore": 3
       }
+    },
+    "unicodeNoteStressTest": {
+      "scenarioId": "PROG-007",
+      "description": "Unicode and special-character stress test inside Telugu/English student notes.",
+      "lessonId": "EVS-G8-TE-001",
+      "noteText": "నీటి సంరక్షణ (Water Conservation) — ముఖ్య గమనికలు!\n1) బిందు సేద్యం: నీరు నేరుగా మొక్కల వేర్ల వద్ద పడుతుంది (H₂O ఆవిరి నష్టం తగ్గుతుంది).\n2) పైకప్పు వర్షపు నీటి ఇంకుడు గుంత: ఇసుక + కంకర వడపోత ద్వారా భూగర్భ జలాలు పెరుగుతాయి.\n3) గుర్తుంచుకోండి: \"ప్రతి చుక్క విలువైనదే!\" <test & verify> 100% — రోజువారీ పొదుపు: లీకయ్యే కుళాయిలను బాగుచేయండి.",
+      "containsTelugu": true,
+      "containsNewlines": true,
+      "containsSpecialChars": true
     }
   }
 }
