@@ -143,7 +143,9 @@ from .competency_passport import (
     analyze_competency_mastery,
     compare_skill_passports,
     format_passport_summary,
+    generate_competency_roadmap,
 )
+from .evaluation.round9_system_benchmark import run_complete_system_benchmark
 from .critical_thinking import (
     SocraticDebateSession,
     evaluate_student_argument,
@@ -244,6 +246,7 @@ from .shared import (
     sanitize_untrusted_lesson_text,
 )
 from .unified_intelligence import UnifiedLearnerIntelligence
+from .unified_round9_pipeline import VidyaSetuAIPipeline
 from .trust_engine import (
     TrustValidationPipeline,
     VALID_RESPONSE_TYPES,
@@ -302,6 +305,7 @@ __all__ = [
     "TrustValidationPipeline",
     "UnifiedLearnerIntelligence",
     "VALID_RESPONSE_TYPES",
+    "VidyaSetuAIPipeline",
     "VidyaSetuAssistant",
     "adapt_explanation_style",
     "adjusted_retention_probability",
@@ -388,6 +392,7 @@ __all__ = [
     "format_terminology_hint",
     "generate_active_recall_set",
     "generate_collaborative_task",
+    "generate_competency_roadmap",
     "generate_corrective_explanation",
     "generate_diagnostic_assessment",
     "generate_discussion_prompt",
@@ -434,6 +439,7 @@ __all__ = [
     "resolve_offline_hierarchy",
     "rule_based_offline_help",
     "run_evaluation_suite",
+    "run_complete_system_benchmark",
     "run_guided_experiment",
     "run_round4_benchmarks",
     "run_round7_benchmarks",
