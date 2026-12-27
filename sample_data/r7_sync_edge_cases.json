@@ -1,0 +1,84 @@
+{
+  "schemaVersion": "1.0.0",
+  "dataset": "VidyaSetu Round 7 Interrupted & Multi-Device Sync Edge Cases",
+  "isIllustrativeFixture": true,
+  "fixtureNotice": "ILLUSTRATIVE ROUND 7 QA TEST FIXTURES ONLY — non-production sync replay bursts, interrupted batches, multi-device edits, clock skews, and Telugu Unicode payloads.",
+  "duplicateReplayBurst": {
+    "scenarioId": "R7-SYNC-001",
+    "description": "Same event_id submitted 5 times in a row after simulated timeout.",
+    "events": [
+      {"event_id": "r7-dup-burst-001", "lesson_id": "SCI-G8-EN-001", "event_type": "lesson_status", "status": "completed", "score": 3, "max_score": 3, "timestamp_utc": "2026-12-27T10:01:00Z"},
+      {"event_id": "r7-dup-burst-001", "lesson_id": "SCI-G8-EN-001", "event_type": "lesson_status", "status": "completed", "score": 3, "max_score": 3, "timestamp_utc": "2026-12-27T10:01:01Z"},
+      {"event_id": "r7-dup-burst-001", "lesson_id": "SCI-G8-EN-001", "event_type": "lesson_status", "status": "completed", "score": 3, "max_score": 3, "timestamp_utc": "2026-12-27T10:01:02Z"},
+      {"event_id": "r7-dup-burst-001", "lesson_id": "SCI-G8-EN-001", "event_type": "lesson_status", "status": "completed", "score": 3, "max_score": 3, "timestamp_utc": "2026-12-27T10:01:03Z"},
+      {"event_id": "r7-dup-burst-001", "lesson_id": "SCI-G8-EN-001", "event_type": "lesson_status", "status": "completed", "score": 3, "max_score": 3, "timestamp_utc": "2026-12-27T10:01:04Z"}
+    ]
+  },
+  "interruptedMidBatch": {
+    "scenarioId": "R7-SYNC-002",
+    "description": "Batch of 6 events drops after event 3, then resumes from event 3 with overlap.",
+    "dropAfterIndex": 3,
+    "overlapStartIndex": 2,
+    "events": [
+      {"event_id": "r7-mid-001", "lesson_id": "SCI-G8-EN-001", "event_type": "lesson_status", "status": "completed", "timestamp_utc": "2026-12-27T10:05:00Z"},
+      {"event_id": "r7-mid-002", "lesson_id": "SCI-G8-TE-001", "event_type": "lesson_status", "status": "completed", "note": "కిరణజన్య సంయోగక్రియ పూర్తయింది.", "timestamp_utc": "2026-12-27T10:06:00Z"},
+      {"event_id": "r7-mid-003", "lesson_id": "SCI-G8-EN-002", "event_type": "quiz_attempt", "status": "in_progress", "question_id": "QUIZ-SCI-ADV-EN-001", "score": 2, "max_score": 3, "timestamp_utc": "2026-12-27T10:07:00Z"},
+      {"event_id": "r7-mid-004", "lesson_id": "MATH-G8-EN-001", "event_type": "quiz_attempt", "status": "completed", "question_id": "QUIZ-MATH-LIN-EN-001", "score": 3, "max_score": 3, "timestamp_utc": "2026-12-27T10:08:00Z"},
+      {"event_id": "r7-mid-005", "lesson_id": "EVS-G8-EN-001", "event_type": "lesson_status", "status": "completed", "timestamp_utc": "2026-12-27T10:09:00Z"},
+      {"event_id": "r7-mid-006", "lesson_id": "EVS-G8-TE-001", "event_type": "study_note", "status": "in_progress", "note": "ఇంకుడు గుంత మరియు బిందు సేద్యం గమనికలు.", "timestamp_utc": "2026-12-27T10:10:00Z"}
+    ]
+  },
+  "multiDeviceConflict": {
+    "scenarioId": "R7-SYNC-003",
+    "description": "Same student edits/completes SCI-G8-EN-002 on Device A offline and Device B online.",
+    "events": [
+      {"event_id": "r7-dev-a-001", "device": "device-A-offline", "lesson_id": "SCI-G8-EN-002", "event_type": "lesson_status", "status": "in_progress", "note": "Device A draft note on phloem.", "timestamp_utc": "2026-12-27T10:15:00Z"},
+      {"event_id": "r7-dev-b-001", "device": "device-B-online", "lesson_id": "SCI-G8-EN-002", "event_type": "lesson_status", "status": "completed", "note": "Device B updated note on phloem and limiting factors.", "timestamp_utc": "2026-12-27T10:18:00Z"},
+      {"event_id": "r7-dev-a-tie", "device": "device-A-offline", "lesson_id": "SCI-G8-EN-003", "event_type": "study_note", "status": "in_progress", "note": "Tie note from A", "timestamp_utc": "2026-12-27T10:20:00Z"},
+      {"event_id": "r7-dev-b-tie", "device": "device-B-online", "lesson_id": "SCI-G8-EN-003", "event_type": "study_note", "status": "in_progress", "note": "Tie note from B (wins deterministically)", "timestamp_utc": "2026-12-27T10:20:00Z"}
+    ]
+  },
+  "clientClockSkew": {
+    "scenarioId": "R7-SYNC-004",
+    "description": "Client clock 15 minutes behind/ahead of server UTC timestamp.",
+    "events": [
+      {"event_id": "r7-skew-srv", "lesson_id": "MATH-G8-EN-001", "event_type": "quiz_attempt", "status": "completed", "question_id": "QUIZ-MATH-LIN-EN-002", "score": 3, "max_score": 3, "note": "Server completed note.", "timestamp_utc": "2026-12-27T10:30:00Z"},
+      {"event_id": "r7-skew-behind", "lesson_id": "MATH-G8-EN-001", "event_type": "quiz_attempt", "status": "in_progress", "question_id": "QUIZ-MATH-LIN-EN-003", "score": 1, "max_score": 3, "timestamp_utc": "2026-12-27T10:15:00Z"},
+      {"event_id": "r7-skew-ahead", "lesson_id": "MATH-G8-EN-001", "event_type": "lesson_status", "status": "in_progress", "note": "Ahead-clock downgrade attempt.", "timestamp_utc": "2026-12-27T10:45:00Z"}
+    ]
+  },
+  "corruptedSyncBatch": {
+    "scenarioId": "R7-SYNC-005",
+    "description": "Malformed envelopes and missing event_id mixed inside a valid batch.",
+    "events": [
+      {"event_id": "r7-good-001", "lesson_id": "SCI-G8-EN-003", "event_type": "lesson_status", "status": "completed", "note": "Valid sibling 1.", "timestamp_utc": "2026-12-27T10:50:00Z"},
+      "corrupted-string-envelope",
+      {"lesson_id": "SCI-G8-EN-001", "event_type": "lesson_status", "status": "completed", "timestamp_utc": "2026-12-27T10:51:00Z"},
+      {"event_id": "r7-bad-lesson", "lesson_id": "UNKNOWN-R7-999", "event_type": "lesson_status", "status": "completed", "timestamp_utc": "2026-12-27T10:52:00Z"},
+      {"event_id": "r7-good-002", "lesson_id": "EVS-G8-TE-001", "event_type": "lesson_status", "status": "completed", "note": "Valid sibling 2 — నీటి సంరక్షణ పూర్తయింది.", "timestamp_utc": "2026-12-27T10:53:00Z"}
+    ]
+  },
+  "bilingualUtf8Integrity": {
+    "scenarioId": "R7-SYNC-006",
+    "description": "Real Telugu Unicode notes surviving queue, retry, and merge byte-for-byte.",
+    "expectedExactNote": "పత్రహరితం (Chlorophyll) సూర్యకాంతిని గ్రహిస్తుంది.\n6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂ — \"స్వయంపోషకాలు!\"",
+    "events": [
+      {
+        "event_id": "r7-utf8-te-001",
+        "lesson_id": "SCI-G8-TE-001",
+        "event_type": "study_note",
+        "status": "completed",
+        "note": "పత్రహరితం (Chlorophyll) సూర్యకాంతిని గ్రహిస్తుంది.\n6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂ — \"స్వయంపోషకాలు!\"",
+        "timestamp_utc": "2026-12-27T10:55:00Z"
+      },
+      {
+        "event_id": "r7-utf8-te-001",
+        "lesson_id": "SCI-G8-TE-001",
+        "event_type": "study_note",
+        "status": "completed",
+        "note": "పత్రహరితం (Chlorophyll) సూర్యకాంతిని గ్రహిస్తుంది.\n6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂ — \"స్వయంపోషకాలు!\"",
+        "timestamp_utc": "2026-12-27T10:55:02Z"
+      }
+    ]
+  }
+}

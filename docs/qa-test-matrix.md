@@ -165,3 +165,19 @@
 | `TC-091` | `FR-2.3` | Progress Persistence | Student saves note, switches lesson, then switches back. | 1. Save note on `EVS-G8-TE-001`.<br>2. Navigate away & back. | Saved note reloads intact without leaking into other lessons. | P1 | Nihitha | Pending Feature |
 | `TC-092` | `FR-3.4` | Progress Persistence | Older offline completion vs newer synced note on same lesson. | 1. Sync both payloads to `POST /api/progress`. | Status remains `completed`; newer note is preserved. | P0 | Charan | Pending Feature |
 | `TC-093` | `FR-5.1` | Progress Persistence | Quiz bank & progress report generated offline. | 1. Open `docs/student-progress-demo.html` offline. | Per-lesson bars, Telugu notes, attempt table, and dup log render cleanly. | P1 | Harshini | Ready to Run |
+
+
+---
+
+## 10. Round 7 Conflict-Safe Sync Certification (`TC-094` – `TC-101`)
+
+| Test ID | Req ID | Module | Precondition | Steps | Expected Result | Priority | Owner | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `TC-094` | `FR-3.3` | Conflict-Safe Sync | Same `event_id` queued 5x (`R7-SYNC-001`). | 1. Replay burst to `verify_r7_conflict_sync.py` / `/api/sync`. | Exactly `1` accepted, `4` deduplicated skips, `0` extra mutations. | P0 | Harshini | Ready to Run |
+| `TC-095` | `FR-3.5` | Conflict-Safe Sync | 6-event batch drops after event 3 (`R7-SYNC-002`). | 1. Send events 1–3.<br>2. Resume events 3–6. | Identical final state to uninterrupted sync; event 3 deduplicated cleanly. | P0 | Harshini | Ready to Run |
+| `TC-096` | `FR-3.4` | Conflict-Safe Sync | Device A offline vs Device B online edit `SCI-G8-EN-002` (`R7-SYNC-003`). | 1. Sync both devices' events. | `completed` status and newer Device B note preserved deterministically. | P0 | Charan | Pending Feature |
+| `TC-097` | `FR-3.4` | Conflict-Safe Sync | Identical UTC timestamp tie on `SCI-G8-EN-003` (`R7-SYNC-003`). | 1. Sync tied events from A and B. | Deterministic `event_id` tie-breaker chooses `r7-dev-b-tie` consistently. | P1 | Harshini | Ready to Run |
+| `TC-098` | `FR-3.4` | Conflict-Safe Sync | Device clock skewed `±15m` (`R7-SYNC-004`). | 1. Submit older/newer `in_progress` vs `completed`. | Monotonic precedence keeps `completed` and highest quiz score (`3/3`). | P0 | Charan | Pending Feature |
+| `TC-099` | `FR-3.5` | Conflict-Safe Sync | Non-object string, missing `event_id`, unknown lesson mixed in valid batch (`R7-SYNC-005`). | 1. Submit `corruptedSyncBatch`. | `3` bad envelopes isolated in rejected log; `2` valid siblings succeed. | P0 | Charan | Pending Feature |
+| `TC-100` | `NFR-4` | Conflict-Safe Sync | Telugu Unicode note with subscripts & quotes (`R7-SYNC-006`). | 1. Queue, retry, and merge note. | Note matches byte-for-byte in UTF-8 after reconciliation. | P0 | Harshini | Ready to Run |
+| `TC-101` | `FR-3.5` | Conflict-Safe Sync | `--base-url` points to unreachable host. | 1. Run `verify_r7_conflict_sync.py --base-url http://127.0.0.1:9999`. | Fails cleanly with diagnostic error message and zero unhandled traceback. | P1 | Harshini | Ready to Run |

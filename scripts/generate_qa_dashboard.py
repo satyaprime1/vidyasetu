@@ -34,6 +34,7 @@ VALIDATOR_SCRIPTS = (
     "audit_a11y_and_performance.py",
     "validate_e2e_integration.py",
     "audit_pwa_readiness.py",
+    "verify_r7_conflict_sync.py",
 )
 
 

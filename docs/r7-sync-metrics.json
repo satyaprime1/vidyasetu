@@ -1,0 +1,40 @@
+{
+  "generatedAtUtc": "2026-12-27T04:43:42Z",
+  "overallStatus": "PASS",
+  "fixtureChecksPassed": 6,
+  "fixtureChecksTotal": 6,
+  "liveSyncStatus": "Pending Backend URL",
+  "liveSyncError": null,
+  "checks": [
+    {
+      "name": "R7-SYNC-001: 5x duplicate replay",
+      "status": "PASS",
+      "detail": "accepted=1, deduplicated=4"
+    },
+    {
+      "name": "R7-SYNC-002: Mid-batch drop + overlap resume",
+      "status": "PASS",
+      "detail": "accepted=6, overlap_dedup=1"
+    },
+    {
+      "name": "R7-SYNC-003: Multi-device conflict & tie-break",
+      "status": "PASS",
+      "detail": "status=completed"
+    },
+    {
+      "name": "R7-SYNC-004: +/-15m clock-skew protection",
+      "status": "PASS",
+      "detail": "status=completed, best_score=3"
+    },
+    {
+      "name": "R7-SYNC-005: Dead-letter isolation",
+      "status": "PASS",
+      "detail": "accepted=2, rejected=3"
+    },
+    {
+      "name": "R7-SYNC-006: Telugu UTF-8 byte-for-byte",
+      "status": "PASS",
+      "detail": "bytes=204, dedup=1"
+    }
+  ]
+}

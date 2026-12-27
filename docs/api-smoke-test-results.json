@@ -1,5 +1,5 @@
 {
-  "generatedAtUtc": "2026-12-27T04:29:09Z",
+  "generatedAtUtc": "2026-12-27T04:43:42Z",
   "mode": "dry-run",
   "baseUrl": null,
   "overallStatus": "PASS",
@@ -36,7 +36,7 @@
       "endpoint": "POST /api/sync",
       "status": "PASS",
       "httpStatus": 200,
-      "latencyMs": 0.0,
+      "latencyMs": 0.04,
       "issues": []
     },
     {
