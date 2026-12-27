@@ -90,6 +90,11 @@ class TestAPIRegistry(unittest.TestCase):
             "/api/v1/students/{student_id}/evidence/history",
             "/api/v1/students/{student_id}/evidence/topics",
             "/api/v1/students/{student_id}/evidence/types",
+            "/api/v1/students/{student_id}/timeline",
+            "/api/v1/students/{student_id}/learning-summary",
+            "/api/v1/students/{student_id}/activity-report",
+            "/api/v1/students/{student_id}/topic-history",
+            "/api/v1/students/{student_id}/progress-comparison",
         }
         self.assertEqual(set(routes.keys()), expected_paths)
 

@@ -195,3 +195,8 @@ Measured comparing initial full download vs. incremental sync after 5 changes (4
 - `GET /api/v1/students/<student_id>/evidence/topics` — Subject and topic evidence aggregations.
 - `GET /api/v1/students/<student_id>/evidence/types` — Supported evidence types and source table mappings.
 - See `docs/round7/backend/` for full audit, API docs, security review, benchmark report, and testing report.
+- `GET /api/v1/students/<student_id>/timeline` — Chronological daily-grouped learning timeline.
+- `GET /api/v1/students/<student_id>/learning-summary` — Progress and consistency summary.
+- `GET /api/v1/students/<student_id>/activity-report` — Evidence-backed activity report (JSON and formula-safe CSV).
+- `GET /api/v1/students/<student_id>/topic-history` — Topic-level historical progression and score deltas.
+- `GET /api/v1/students/<student_id>/progress-comparison` — Period-over-period progress comparison.

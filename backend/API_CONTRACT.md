@@ -577,3 +577,12 @@ See `docs/round6/backend/api_changes.md` and `docs/round6/backend/ai_integration
 - `GET /api/v1/students/<student_id>/evidence/types`
 
 All 5 endpoints require Bearer authentication (student owner or admin) or `X-Internal-Service-Key` and are validated in `docs/round5/backend/openapi.json` (`67` total operations).
+
+### Round 7 Timeline & Reporting Endpoints
+- `GET /api/v1/students/<student_id>/timeline`
+- `GET /api/v1/students/<student_id>/learning-summary`
+- `GET /api/v1/students/<student_id>/activity-report`
+- `GET /api/v1/students/<student_id>/topic-history`
+- `GET /api/v1/students/<student_id>/progress-comparison`
+
+Validated in `docs/round5/backend/openapi.json` (`72` total operations).
