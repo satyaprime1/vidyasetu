@@ -9,6 +9,7 @@ from typing import Any
 
 from config import Config
 from database import db_session, db_transaction
+from services.evidence_verification_service import verify_evidence_references
 from services.unified_evidence_service import query_unified_learning_evidence
 
 COMPETENCY_VERIFICATION_STATUSES = frozenset({"pending", "verified", "rejected", "ai_inferred"})
@@ -318,6 +319,14 @@ def upsert_skill_passport_entry(
         raise CompetencyPassportError("Field 'evidence_refs' must be a list.", 400)
 
     with db_transaction() as conn:
+        if verification_status == "verified" and evidence_refs:
+            ref_check = verify_evidence_references(student_id, evidence_refs, conn=conn)
+            if not ref_check["all_valid"]:
+                raise CompetencyPassportError(
+                    "Cannot mark Skill Passport entry as 'verified' with missing, invalid, or mismatched evidence_refs.",
+                    400,
+                    error_code="INVALID_EVIDENCE_REFERENCES",
+                )
         passport = _get_or_create_passport(conn, student_id, actor_id=actor_id)
         now = _utc_now()
         new_version = int(passport["version"]) + 1

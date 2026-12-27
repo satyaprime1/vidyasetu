@@ -10915,6 +10915,75 @@
           }
         }
       }
+    },
+    "/api/v1/competencies/evidence/{evidence_id}/verify": {
+      "patch": {
+        "summary": "Round 11 PATCH /api/v1/competencies/evidence/{evidence_id}/verify",
+        "tags": [
+          "round11-verification"
+        ],
+        "parameters": [
+          {
+            "name": "evidence_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/api/v1/students/{student_id}/evidence/verify-references": {
+      "post": {
+        "summary": "Round 11 POST /api/v1/students/{student_id}/evidence/verify-references",
+        "tags": [
+          "round11-verification"
+        ],
+        "parameters": [
+          {
+            "name": "student_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/api/v1/students/{student_id}/evidence/integrity-report": {
+      "get": {
+        "summary": "Round 11 GET /api/v1/students/{student_id}/evidence/integrity-report",
+        "tags": [
+          "round11-verification"
+        ],
+        "parameters": [
+          {
+            "name": "student_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
     }
   }
 }

@@ -1,9 +1,12 @@
 # Round 11 API Documentation
 
-All 19 new paths (23 operations) are registered in `backend/routes/competency_passport.py` and `backend/routes/collaboration.py` and documented in `docs/round5/backend/openapi.json`:
+All 22 new paths (26 operations) are registered in `backend/routes/competency_passport.py` and `backend/routes/collaboration.py` and documented in `docs/round5/backend/openapi.json`:
 - `GET /api/v1/unified-evidence/sources`
 - `GET /api/v1/students/<student_id>/unified-evidence`
+- `POST /api/v1/students/<student_id>/evidence/verify-references`
+- `GET /api/v1/students/<student_id>/evidence/integrity-report`
 - `POST|GET /api/v1/students/<student_id>/competencies/evidence`
+- `PATCH /api/v1/competencies/evidence/<evidence_id>/verify`
 - `GET|POST /api/v1/students/<student_id>/skill-passport`
 - `GET /api/v1/students/<student_id>/curriculum-evidence`
 - `GET /api/v1/students/<student_id>/learning-patterns/evidence`
