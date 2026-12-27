@@ -600,3 +600,24 @@ Validated in `docs/round5/backend/openapi.json` (`75` total operations).
 - `GET /api/v1/students/<student_id>/study-planning/analytics`
 
 Validated in `docs/round5/backend/openapi.json` (`80` total operations).
+
+### Unified Notification & Event Management Endpoints
+- `GET /api/v1/students/<student_id>/notifications`
+- `POST /api/v1/students/<student_id>/notifications/sync`
+- `PATCH /api/v1/students/<student_id>/notifications/<notification_id>/read`
+- `POST /api/v1/students/<student_id>/notifications/read-all`
+- `GET /api/v1/students/<student_id>/notification-preferences`
+- `PUT /api/v1/students/<student_id>/notification-preferences`
+
+Validated in `docs/round5/backend/openapi.json` (`102` total operations).
+
+### Background Job & Admin Monitoring Endpoints
+- `POST /api/v1/jobs`
+- `GET /api/v1/jobs`
+- `GET /api/v1/jobs/<job_id>`
+- `POST /api/v1/jobs/<job_id>/execute`
+- `POST /api/v1/jobs/<job_id>/retry`
+- `POST /api/v1/jobs/recover`
+- `GET /api/v1/admin/monitoring`
+
+Validated in `docs/round5/backend/openapi.json` (`109` total operations).

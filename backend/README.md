@@ -210,3 +210,14 @@ Measured comparing initial full download vs. incremental sync after 5 changes (4
 - `PATCH /api/v1/students/<student_id>/revision-sessions/<revision_id>` — Complete (auto-scheduling next interval), reschedule, skip, miss, or cancel.
 - `POST /api/v1/students/<student_id>/study-plans/generate` — Preview or save deterministic study + revision plans within daily study limits.
 - `GET /api/v1/students/<student_id>/study-planning/analytics` — Deterministic goals, plans, sessions, and topic revision frequency analytics.
+
+### Unified Notification & Event Management
+- `GET /api/v1/students/<student_id>/notifications` — Paginated notifications and `unread_count`.
+- `POST /api/v1/students/<student_id>/notifications/sync` — Event-driven sync or deduplicated creation.
+- `PATCH /api/v1/students/<student_id>/notifications/<notification_id>/read` — Mark single notification read.
+- `POST /api/v1/students/<student_id>/notifications/read-all` — Mark all notifications read.
+- `GET / PUT /api/v1/students/<student_id>/notification-preferences` — Manage notification toggles and quiet hours.
+
+### Background Job Processing & Admin Monitoring
+- `POST / GET /api/v1/jobs`, `GET /api/v1/jobs/<job_id>`, `POST /api/v1/jobs/<job_id>/execute`, `POST /api/v1/jobs/<job_id>/retry`, `POST /api/v1/jobs/recover` — Persistent background job queue (`notification_sync`, `evidence_quality_scan`, `study_plan_analytics`).
+- `GET /api/v1/admin/monitoring` — Unified admin database, sync, evidence, and job queue diagnostics.

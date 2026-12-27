@@ -747,6 +747,69 @@ SCHEMA_STATEMENTS = [
     CREATE INDEX IF NOT EXISTS idx_assessment_reviews_attempt
         ON assessment_reviews (attempt_id, status, id DESC);
     """,
+    """
+    CREATE TABLE IF NOT EXISTS notification_preferences (
+        student_id TEXT PRIMARY KEY,
+        revision_reminders_enabled INTEGER NOT NULL DEFAULT 1 CHECK (revision_reminders_enabled IN (0, 1)),
+        assessment_alerts_enabled INTEGER NOT NULL DEFAULT 1 CHECK (assessment_alerts_enabled IN (0, 1)),
+        sync_alerts_enabled INTEGER NOT NULL DEFAULT 1 CHECK (sync_alerts_enabled IN (0, 1)),
+        study_plan_alerts_enabled INTEGER NOT NULL DEFAULT 1 CHECK (study_plan_alerts_enabled IN (0, 1)),
+        quiet_hours_start TEXT,
+        quiet_hours_end TEXT,
+        updated_at TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP)
+    );
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS notifications (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        student_id TEXT NOT NULL,
+        notification_type TEXT NOT NULL
+            CHECK (notification_type IN ('revision_due', 'assessment_published', 'review_resolved', 'sync_conflict', 'study_plan_reminder', 'system')),
+        title TEXT NOT NULL,
+        message TEXT NOT NULL,
+        priority TEXT NOT NULL DEFAULT 'normal' CHECK (priority IN ('low', 'normal', 'high')),
+        source_table TEXT,
+        source_id INTEGER,
+        dedup_key TEXT,
+        is_read INTEGER NOT NULL DEFAULT 0 CHECK (is_read IN (0, 1)),
+        read_at TEXT,
+        created_at TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP)
+    );
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS idx_notifications_student_read
+        ON notifications (student_id, is_read, created_at DESC, id DESC);
+    """,
+    """
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_notifications_student_dedup
+        ON notifications (student_id, dedup_key)
+        WHERE dedup_key IS NOT NULL;
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS background_jobs (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        job_type TEXT NOT NULL
+            CHECK (job_type IN ('notification_sync', 'evidence_quality_scan', 'study_plan_analytics')),
+        student_id TEXT,
+        idempotency_key TEXT UNIQUE,
+        payload_json TEXT,
+        status TEXT NOT NULL DEFAULT 'queued'
+            CHECK (status IN ('queued', 'running', 'completed', 'failed', 'cancelled')),
+        attempts INTEGER NOT NULL DEFAULT 0 CHECK (attempts >= 0),
+        max_attempts INTEGER NOT NULL DEFAULT 3 CHECK (max_attempts >= 1 AND max_attempts <= 10),
+        last_error TEXT,
+        result_json TEXT,
+        scheduled_for TEXT,
+        started_at TEXT,
+        completed_at TEXT,
+        created_at TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP),
+        updated_at TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP)
+    );
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS idx_background_jobs_status_created
+        ON background_jobs (status, created_at ASC, id ASC);
+    """,
 ]
 
 ADDITIVE_COLUMN_MIGRATIONS = [

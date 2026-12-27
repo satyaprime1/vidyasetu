@@ -38,6 +38,9 @@ REQUIRED_TABLES = frozenset(
         "assessment_attempts",
         "assessment_answers",
         "assessment_reviews",
+        "notification_preferences",
+        "notifications",
+        "background_jobs",
     }
 )
 
