@@ -16,3 +16,13 @@
 - `POST /api/v1/jobs/<job_id>/retry` (admin/internal service)
 - `POST /api/v1/jobs/recover` (admin/internal service)
 - `GET /api/v1/admin/monitoring` (admin/internal service)
+
+
+## Adaptive Multimodal Learning Studio (`/api/v1/multimodal/...` & `/api/v1/students/...`)
+- `POST / GET /api/v1/multimodal/packages`
+- `GET / PATCH /api/v1/multimodal/packages/<package_id>`
+- `GET /api/v1/multimodal/packages/<package_code>/versions`
+- `POST / GET /api/v1/multimodal/packages/<package_id>/assets`
+- `GET /api/v1/multimodal/packages/<package_id>/manifest`
+- `GET /api/v1/multimodal/sync/updates`
+- `POST / GET /api/v1/students/<student_id>/multimodal-activities`

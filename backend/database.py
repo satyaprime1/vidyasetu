@@ -810,6 +810,89 @@ SCHEMA_STATEMENTS = [
     CREATE INDEX IF NOT EXISTS idx_background_jobs_status_created
         ON background_jobs (status, created_at ASC, id ASC);
     """,
+    """
+    CREATE TABLE IF NOT EXISTS multimodal_packages (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        package_code TEXT NOT NULL,
+        lesson_id INTEGER NOT NULL,
+        student_id TEXT,
+        version INTEGER NOT NULL DEFAULT 1 CHECK (version >= 1),
+        simplified_notes TEXT,
+        detailed_explanation TEXT,
+        content_en TEXT,
+        content_te TEXT,
+        learning_objectives_json TEXT,
+        interactive_activities_json TEXT,
+        source_references_json TEXT,
+        validation_status TEXT NOT NULL DEFAULT 'validated'
+            CHECK (validation_status IN ('pending', 'validated', 'incomplete', 'rejected')),
+        availability_status TEXT NOT NULL DEFAULT 'draft'
+            CHECK (availability_status IN ('draft', 'published', 'archived')),
+        manifest_checksum TEXT NOT NULL,
+        created_by TEXT,
+        created_at TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP),
+        updated_at TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP),
+        FOREIGN KEY (lesson_id) REFERENCES lessons (id) ON DELETE CASCADE,
+        UNIQUE (package_code, version)
+    );
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS idx_multimodal_packages_lesson_status
+        ON multimodal_packages (lesson_id, availability_status, version DESC);
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS multimodal_assets (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        package_id INTEGER NOT NULL,
+        lesson_id INTEGER NOT NULL,
+        asset_code TEXT NOT NULL,
+        asset_type TEXT NOT NULL
+            CHECK (asset_type IN ('audio_explanation', 'lesson_diagram', 'illustration', 'visual_material')),
+        mime_type TEXT NOT NULL,
+        file_size_bytes INTEGER NOT NULL CHECK (file_size_bytes >= 1 AND file_size_bytes <= 52428800),
+        asset_url TEXT NOT NULL,
+        checksum_sha256 TEXT,
+        duration_seconds INTEGER CHECK (duration_seconds IS NULL OR duration_seconds >= 0),
+        version INTEGER NOT NULL DEFAULT 1 CHECK (version >= 1),
+        availability_status TEXT NOT NULL DEFAULT 'available'
+            CHECK (availability_status IN ('available', 'unavailable', 'archived')),
+        created_at TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP),
+        updated_at TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP),
+        FOREIGN KEY (package_id) REFERENCES multimodal_packages (id) ON DELETE CASCADE,
+        FOREIGN KEY (lesson_id) REFERENCES lessons (id) ON DELETE CASCADE,
+        UNIQUE (package_id, asset_code)
+    );
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS idx_multimodal_assets_package
+        ON multimodal_assets (package_id, asset_type, availability_status);
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS multimodal_activities (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        activity_event_id TEXT NOT NULL UNIQUE,
+        student_id TEXT NOT NULL,
+        lesson_id INTEGER NOT NULL,
+        package_id INTEGER NOT NULL,
+        package_version INTEGER NOT NULL CHECK (package_version >= 1),
+        activity_type TEXT NOT NULL
+            CHECK (activity_type IN ('interactive_task', 'comprehension', 'audio_learning', 'visual_interpretation', 'practice')),
+        response_json TEXT,
+        completion_status TEXT NOT NULL DEFAULT 'completed'
+            CHECK (completion_status IN ('started', 'in_progress', 'completed')),
+        score_percent REAL CHECK (score_percent IS NULL OR (score_percent >= 0 AND score_percent <= 100)),
+        client_timestamp TEXT NOT NULL,
+        sync_status TEXT NOT NULL DEFAULT 'synced'
+            CHECK (sync_status IN ('pending', 'synced', 'conflict')),
+        created_at TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP),
+        FOREIGN KEY (lesson_id) REFERENCES lessons (id) ON DELETE CASCADE,
+        FOREIGN KEY (package_id) REFERENCES multimodal_packages (id) ON DELETE CASCADE
+    );
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS idx_multimodal_activities_student
+        ON multimodal_activities (student_id, package_id, client_timestamp DESC);
+    """,
 ]
 
 ADDITIVE_COLUMN_MIGRATIONS = [

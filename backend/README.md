@@ -221,3 +221,8 @@ Measured comparing initial full download vs. incremental sync after 5 changes (4
 ### Background Job Processing & Admin Monitoring
 - `POST / GET /api/v1/jobs`, `GET /api/v1/jobs/<job_id>`, `POST /api/v1/jobs/<job_id>/execute`, `POST /api/v1/jobs/<job_id>/retry`, `POST /api/v1/jobs/recover` — Persistent background job queue (`notification_sync`, `evidence_quality_scan`, `study_plan_analytics`).
 - `GET /api/v1/admin/monitoring` — Unified admin database, sync, evidence, and job queue diagnostics.
+
+### Round 8 Adaptive Multimodal Learning Studio
+- `POST / GET /api/v1/multimodal/packages`, `GET / PATCH /api/v1/multimodal/packages/<package_id>`, `GET /api/v1/multimodal/packages/<package_code>/versions`
+- `POST / GET /api/v1/multimodal/packages/<package_id>/assets`, `GET /api/v1/multimodal/packages/<package_id>/manifest`, `GET /api/v1/multimodal/sync/updates`
+- `POST / GET /api/v1/students/<student_id>/multimodal-activities`

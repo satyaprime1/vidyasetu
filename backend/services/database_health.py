@@ -41,6 +41,9 @@ REQUIRED_TABLES = frozenset(
         "notification_preferences",
         "notifications",
         "background_jobs",
+        "multimodal_packages",
+        "multimodal_assets",
+        "multimodal_activities",
     }
 )
 

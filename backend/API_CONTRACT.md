@@ -621,3 +621,18 @@ Validated in `docs/round5/backend/openapi.json` (`102` total operations).
 - `GET /api/v1/admin/monitoring`
 
 Validated in `docs/round5/backend/openapi.json` (`109` total operations).
+
+### Round 8 Adaptive Multimodal Learning Studio Endpoints
+- `POST /api/v1/multimodal/packages`
+- `GET /api/v1/multimodal/packages`
+- `GET /api/v1/multimodal/packages/<package_id>`
+- `PATCH /api/v1/multimodal/packages/<package_id>`
+- `GET /api/v1/multimodal/packages/<package_code>/versions`
+- `POST /api/v1/multimodal/packages/<package_id>/assets`
+- `GET /api/v1/multimodal/packages/<package_id>/assets`
+- `GET /api/v1/multimodal/packages/<package_id>/manifest`
+- `GET /api/v1/multimodal/sync/updates`
+- `POST /api/v1/students/<student_id>/multimodal-activities`
+- `GET /api/v1/students/<student_id>/multimodal-activities`
+
+Validated in `docs/round5/backend/openapi.json` (`120` total operations).

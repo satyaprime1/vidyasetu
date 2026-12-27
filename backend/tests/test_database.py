@@ -47,6 +47,9 @@ class TestDatabaseInitialization(unittest.TestCase):
         "notification_preferences",
         "notifications",
         "background_jobs",
+        "multimodal_packages",
+        "multimodal_assets",
+        "multimodal_activities",
     }
 
     def setUp(self):

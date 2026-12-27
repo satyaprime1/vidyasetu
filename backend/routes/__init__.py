@@ -9,6 +9,7 @@ from routes.jobs import jobs_bp
 from routes.learner_evidence import learner_evidence_bp
 from routes.learning_insights import learning_insights_bp
 from routes.lesson_sync import lesson_sync_bp
+from routes.multimodal import multimodal_bp
 from routes.lessons import lessons_bp
 from routes.notes import notes_bp
 from routes.notifications import notifications_bp
@@ -39,6 +40,7 @@ ALL_BLUEPRINTS = [
     revision_planning_bp,
     assessments_bp,
     jobs_bp,
+    multimodal_bp,
     assistant_bp,
 ]
 
@@ -54,6 +56,7 @@ __all__ = [
     "learning_insights_bp",
     "lesson_sync_bp",
     "lessons_bp",
+    "multimodal_bp",
     "notes_bp",
     "notifications_bp",
     "progress_bp",
