@@ -226,3 +226,4 @@ Measured comparing initial full download vs. incremental sync after 5 changes (4
 - `POST / GET /api/v1/multimodal/packages`, `GET / PATCH /api/v1/multimodal/packages/<package_id>`, `GET /api/v1/multimodal/packages/<package_code>/versions`
 - `POST / GET /api/v1/multimodal/packages/<package_id>/assets`, `GET /api/v1/multimodal/packages/<package_id>/manifest`, `GET /api/v1/multimodal/sync/updates`
 - `POST / GET /api/v1/students/<student_id>/multimodal-activities`
+- `GET /api/v1/multimodal/packages/<package_code>/compare`, `POST /api/v1/multimodal/packages/<package_id>/manifest/verify`, `GET /api/v1/multimodal/health`

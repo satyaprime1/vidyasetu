@@ -26,3 +26,6 @@
 - `GET /api/v1/multimodal/packages/<package_id>/manifest`
 - `GET /api/v1/multimodal/sync/updates`
 - `POST / GET /api/v1/students/<student_id>/multimodal-activities`
+- `GET /api/v1/multimodal/packages/<package_code>/compare` (`from_version`, `to_version`)
+- `POST /api/v1/multimodal/packages/<package_id>/manifest/verify` (`manifest_checksum`)
+- `GET /api/v1/multimodal/health` (admin / internal service)

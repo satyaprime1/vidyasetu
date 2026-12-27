@@ -5,3 +5,4 @@
 - `backend/tests/test_database.py` & `backend/tests/test_api_registry.py` & `backend/tests/test_api_contracts.py`: Verified `37` tables and `109` OpenAPI operations (`0` breaking changes).
 
 - `backend/tests/test_multimodal_studio.py`: Verifies package creation/RBAC/versioning, asset MIME/path-traversal validation, offline manifest + checksum + incremental sync, and idempotent multimodal activity tracking (`120` OpenAPI operations).
+- Verified `compare_package_versions`, `verify_package_manifest_checksum`, and `get_multimodal_studio_health` (`123` OpenAPI operations).

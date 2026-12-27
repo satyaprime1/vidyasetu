@@ -636,3 +636,8 @@ Validated in `docs/round5/backend/openapi.json` (`109` total operations).
 - `GET /api/v1/students/<student_id>/multimodal-activities`
 
 Validated in `docs/round5/backend/openapi.json` (`120` total operations).
+- `GET /api/v1/multimodal/packages/<package_code>/compare`
+- `POST /api/v1/multimodal/packages/<package_id>/manifest/verify`
+- `GET /api/v1/multimodal/health`
+
+Validated in `docs/round5/backend/openapi.json` (`123` total operations).
