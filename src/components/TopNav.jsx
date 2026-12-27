@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Bell, Menu, Flame, CheckCircle2, Zap } from 'lucide-react';
+import { Bell, Menu, Flame, CheckCircle2, Zap, LogIn } from 'lucide-react';
 import { NOTIFICATIONS, STUDENT_PROFILE } from '../data/mockData';
 import LanguageToggle from './common/LanguageToggle';
 
@@ -9,6 +9,8 @@ export default function TopNav({
   onToggleLanguage,
   onOpenMobileMenu,
   onNavigate,
+  onOpenAuth,
+  isAuthenticated = false,
   xp = 240,
 }) {
   const [showNotifications, setShowNotifications] = useState(false);
@@ -149,6 +151,18 @@ export default function TopNav({
             </div>
           )}
         </div>
+
+        {/* Sign In / Session Button */}
+        {onOpenAuth && (
+          <button
+            type="button"
+            onClick={onOpenAuth}
+            className="hidden items-center gap-1.5 rounded-xl border border-[#EDE9FE] bg-[#F8F7FF] px-3 py-1.5 text-xs font-semibold text-[#4338CA] transition-colors hover:bg-[#EDE9FE] sm:inline-flex"
+          >
+            <LogIn className="h-3.5 w-3.5" />
+            <span>{isAuthenticated ? 'Session' : 'Sign In'}</span>
+          </button>
+        )}
 
         {/* Student Profile */}
         <button

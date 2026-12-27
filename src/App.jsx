@@ -11,6 +11,7 @@ import Sidebar from './components/Sidebar';
 import TopNav from './components/TopNav';
 import AmbientBackground from './components/common/AmbientBackground';
 import AchievementToast from './components/achievements/AchievementToast';
+import AuthModal from './components/auth/AuthModal';
 import DashboardPage from './pages/DashboardPage';
 import { LESSONS as INITIAL_LESSONS, STUDENT_PROFILE } from './data/mockData';
 import {
@@ -25,6 +26,7 @@ import {
   persistAchievement,
   persistSettings,
 } from './offline/persistenceBridge';
+import { restoreSession, logoutSession } from './services/authSession';
 
 const MyLearningPage = lazy(() => import('./pages/MyLearningPage'));
 const ExploreLessonsPage = lazy(() => import('./pages/ExploreLessonsPage'));
@@ -67,45 +69,102 @@ export default function App() {
   });
   const [baseTodayMinutes, setBaseTodayMinutes] = useState(35);
   const [quizAttempts, setQuizAttempts] = useState([]);
+  const [authenticatedStudent, setAuthenticatedStudent] = useState(null);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
 
   const shownAchievementsRef = useRef(new Set());
   const toastTimerRef = useRef(null);
 
-  // Hydrate persisted state from IndexedDB for real student on initial mount
+  const applyHydratedState = useCallback((hydrated, fallbackStudent) => {
+    if (!hydrated) {
+      setLessons(INITIAL_LESSONS);
+      setQuizAttempts([]);
+      setCompletedQuizzes([]);
+      setXp(240);
+      setTodayBonusMinutes(0);
+      setActiveStudent(fallbackStudent);
+      return;
+    }
+    setLessons(hydrated.lessons);
+    if (hydrated.quizAttempts?.length) {
+      setQuizAttempts(hydrated.quizAttempts);
+      setCompletedQuizzes(hydrated.quizAttempts.map((a) => a.quiz_id));
+    } else {
+      setQuizAttempts([]);
+      setCompletedQuizzes([]);
+    }
+    hydrated.acknowledgedIds?.forEach((id) =>
+      shownAchievementsRef.current.add(id)
+    );
+    if (hydrated.settings) {
+      if (hydrated.settings.language) setLanguage(hydrated.settings.language);
+      if (typeof hydrated.settings.xp === 'number') setXp(hydrated.settings.xp);
+      if (typeof hydrated.settings.todayBonusMinutes === 'number') {
+        setTodayBonusMinutes(hydrated.settings.todayBonusMinutes);
+      }
+      setActiveStudent({
+        ...fallbackStudent,
+        name: hydrated.settings.name || fallbackStudent.name,
+        firstName: (hydrated.settings.name || fallbackStudent.name).split(' ')[0],
+        school: hydrated.settings.school || fallbackStudent.school,
+        dailyGoalMinutes:
+          hydrated.settings.dailyGoalMinutes || fallbackStudent.dailyGoalMinutes,
+      });
+    } else {
+      setActiveStudent(fallbackStudent);
+    }
+  }, []);
+
+  // Restore auth session & hydrate persisted state from IndexedDB on mount
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const hydrated = await hydrateStudentState('stu_101', INITIAL_LESSONS);
-      if (cancelled || !hydrated) return;
+      const session = await restoreSession();
+      if (cancelled) return;
+      const targetStudent =
+        session.ok && session.student
+          ? session.student
+          : { id: 'stu_101', ...STUDENT_PROFILE };
 
-      setLessons(hydrated.lessons);
-      if (hydrated.quizAttempts?.length) {
-        setQuizAttempts(hydrated.quizAttempts);
-        setCompletedQuizzes(hydrated.quizAttempts.map((a) => a.quiz_id));
+      if (session.ok && session.student) {
+        setAuthenticatedStudent(session.student);
       }
-      hydrated.acknowledgedIds?.forEach((id) =>
-        shownAchievementsRef.current.add(id)
-      );
-      if (hydrated.settings) {
-        if (hydrated.settings.language) setLanguage(hydrated.settings.language);
-        if (typeof hydrated.settings.xp === 'number') setXp(hydrated.settings.xp);
-        if (typeof hydrated.settings.todayBonusMinutes === 'number') {
-          setTodayBonusMinutes(hydrated.settings.todayBonusMinutes);
-        }
-        setActiveStudent((prev) => ({
-          ...prev,
-          name: hydrated.settings.name || prev.name,
-          firstName: (hydrated.settings.name || prev.name).split(' ')[0],
-          school: hydrated.settings.school || prev.school,
-          dailyGoalMinutes:
-            hydrated.settings.dailyGoalMinutes || prev.dailyGoalMinutes,
-        }));
+      const hydrated = await hydrateStudentState(targetStudent.id, INITIAL_LESSONS);
+      if (!cancelled) {
+        applyHydratedState(hydrated, targetStudent);
       }
     })();
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [applyHydratedState]);
+
+  const handleLoginSuccess = useCallback(
+    async (student) => {
+      setSyntheticId('default');
+      setAuthenticatedStudent(student);
+      setActiveAchievement(null);
+      shownAchievementsRef.current.clear();
+      setXp(0);
+      setBaseTodayMinutes(0);
+      setTodayBonusMinutes(0);
+      const hydrated = await hydrateStudentState(student.id, INITIAL_LESSONS);
+      applyHydratedState(hydrated, student);
+    },
+    [applyHydratedState]
+  );
+
+  const handleLogout = useCallback(async () => {
+    logoutSession();
+    setAuthenticatedStudent(null);
+    setSyntheticId('default');
+    setActiveAchievement(null);
+    shownAchievementsRef.current.clear();
+    const defaultStudent = { id: 'stu_101', ...STUDENT_PROFILE };
+    setBaseTodayMinutes(35);
+    const hydrated = await hydrateStudentState(defaultStudent.id, INITIAL_LESSONS);
+    applyHydratedState(hydrated, defaultStudent);
+  }, [applyHydratedState]);
 
   const syntheticScenarios = useMemo(
     () => (import.meta.env.DEV ? getSyntheticScenarios() : []),
@@ -486,11 +545,13 @@ export default function App() {
           onToggleLanguage={setLanguage}
           onOpenMobileMenu={() => setMobileMenuOpen(true)}
           onNavigate={setActivePage}
+          onOpenAuth={() => setAuthModalOpen(true)}
+          isAuthenticated={Boolean(authenticatedStudent)}
           xp={xp}
         />
 
         <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
-          <Suspense key={syntheticId} fallback={<PageLoader />}>
+          <Suspense key={`${syntheticId}-${activeStudent.id}`} fallback={<PageLoader />}>
             {renderPage()}
           </Suspense>
         </main>
@@ -499,6 +560,15 @@ export default function App() {
       <AchievementToast
         achievement={activeAchievement}
         onDismiss={() => setActiveAchievement(null)}
+      />
+
+      <AuthModal
+        isOpen={authModalOpen}
+        onClose={() => setAuthModalOpen(false)}
+        authenticatedStudent={authenticatedStudent}
+        onLoginSuccess={handleLoginSuccess}
+        onLogout={handleLogout}
+        language={language}
       />
 
       {import.meta.env.DEV && syntheticScenarios.length > 0 && (

@@ -187,6 +187,13 @@ export function fetchLessonChanges(sinceVersion) {
 }
 
 // Auth endpoints
+export function enrollStudentApi({ enrollment_token, username, password }) {
+  return rawFetchJson('/api/auth/enroll', {
+    method: 'POST',
+    body: JSON.stringify({ enrollment_token, username, password }),
+  });
+}
+
 export async function loginStudent({ username, password }) {
   const res = await rawFetchJson('/api/auth/login', {
     method: 'POST',
