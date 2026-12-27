@@ -1,0 +1,263 @@
+{
+  "schemaVersion": "1.0.0",
+  "dataset": "VidyaSetu Round 8 Live Integration & Contract Parity Matrix",
+  "isRound8QaMatrix": true,
+  "isIllustrativeSample": true,
+  "contentNotice": "Round 8 QA integration expectations only — used by verify_r8_live_integration.py in both loopback reference mode and live Flask backend mode. Zero external URLs.",
+  "corsTestOrigin": "localhost:5173",
+  "expectedContentType": "application/json",
+  "expectedCharset": "utf-8",
+  "cases": [
+    {
+      "id": "R8-HTTP-01",
+      "name": "List Bilingual Lessons (GET /api/lessons)",
+      "category": "lessons",
+      "method": "GET",
+      "path": "/api/lessons",
+      "request_body": null,
+      "expected_status_codes": [200],
+      "required_response_keys": ["count", "lessons"],
+      "expected_types": {
+        "count": "int",
+        "lessons": "list"
+      },
+      "check_utf8_charset": true,
+      "check_cors": true,
+      "check_telugu_unicode": true,
+      "check_bilingual_parity": true,
+      "max_latency_ms": 500,
+      "description": "Returns all 10 Class 8 lessons (5 EN + 5 TE) with valid UTF-8 Telugu Unicode and matching bilingual counts."
+    },
+    {
+      "id": "R8-HTTP-02",
+      "name": "Get Valid Telugu Lesson (GET /api/lessons/SCI-G8-TE-001)",
+      "category": "lessons",
+      "method": "GET",
+      "path": "/api/lessons/SCI-G8-TE-001",
+      "request_body": null,
+      "expected_status_codes": [200],
+      "required_response_keys": ["lesson"],
+      "expected_types": {
+        "lesson": "dict"
+      },
+      "check_utf8_charset": true,
+      "check_cors": true,
+      "check_telugu_unicode": true,
+      "max_latency_ms": 400,
+      "description": "Returns Telugu photosynthesis lesson preserving U+0C00-U+0C7F script over real TCP/IP."
+    },
+    {
+      "id": "R8-HTTP-03",
+      "name": "Get Nonexistent Lesson 404 (GET /api/lessons/NO-SUCH-LESSON-999)",
+      "category": "errors",
+      "method": "GET",
+      "path": "/api/lessons/NO-SUCH-LESSON-999",
+      "request_body": null,
+      "expected_status_codes": [404],
+      "required_response_keys": ["error"],
+      "expected_types": {
+        "error": "str"
+      },
+      "check_utf8_charset": true,
+      "check_cors": true,
+      "max_latency_ms": 400,
+      "description": "Nonexistent lesson ID must return structured JSON 404 (never 500 or HTML traceback)."
+    },
+    {
+      "id": "R8-HTTP-04",
+      "name": "Record Valid Progress & Quiz (POST /api/progress)",
+      "category": "progress",
+      "method": "POST",
+      "path": "/api/progress",
+      "request_body": {
+        "event_id": "r8-prog-valid-001",
+        "lesson_id": "MATH-G8-EN-001",
+        "question_id": "QUIZ-SCI-ADV-EN-001",
+        "status": "completed",
+        "score": 3,
+        "max_score": 3,
+        "note": "Completed linear equations transposition practice.",
+        "timestamp_utc": "2026-12-27T06:30:00Z"
+      },
+      "expected_status_codes": [200, 201],
+      "required_response_keys": ["status", "event_id"],
+      "expected_types": {
+        "status": "str",
+        "event_id": "str"
+      },
+      "check_utf8_charset": true,
+      "check_cors": true,
+      "max_latency_ms": 500,
+      "description": "Accepts valid lesson completion and quiz score payload atomically."
+    },
+    {
+      "id": "R8-HTTP-05",
+      "name": "Reject Missing/Negative Progress Fields (POST /api/progress)",
+      "category": "errors",
+      "method": "POST",
+      "path": "/api/progress",
+      "request_body": {
+        "status": "completed",
+        "score": -2,
+        "max_score": 3
+      },
+      "expected_status_codes": [400],
+      "required_response_keys": ["error"],
+      "expected_types": {
+        "error": "str"
+      },
+      "check_utf8_charset": true,
+      "check_cors": true,
+      "max_latency_ms": 400,
+      "description": "Rejects missing event_id/lesson_id and negative quiz scores with clean HTTP 400 JSON."
+    },
+    {
+      "id": "R8-HTTP-06",
+      "name": "Idempotent Sync Replay & Partial Batch (POST /api/sync)",
+      "category": "sync",
+      "method": "POST",
+      "path": "/api/sync",
+      "replay_twice": true,
+      "request_body": {
+        "events": [
+          {
+            "event_id": "r8-sync-te-001",
+            "lesson_id": "SCI-G8-TE-002",
+            "question_id": "QUIZ-SCI-ADV-TE-001",
+            "event_type": "lesson_status",
+            "status": "completed",
+            "score": 2,
+            "max_score": 3,
+            "note": "మొక్కల పోషణ పాఠం పూర్తయింది.",
+            "timestamp_utc": "2026-12-27T06:32:00Z"
+          },
+          {
+            "event_id": "r8-sync-bad-001",
+            "lesson_id": "UNKNOWN-R8-404",
+            "event_type": "lesson_status",
+            "status": "completed",
+            "timestamp_utc": "not-a-timestamp"
+          }
+        ]
+      },
+      "expected_status_codes": [200],
+      "required_response_keys": ["accepted", "deduplicated", "rejected"],
+      "expected_types": {
+        "accepted": "int",
+        "deduplicated": "int",
+        "rejected": "int"
+      },
+      "check_utf8_charset": true,
+      "check_cors": true,
+      "check_idempotency_replay": true,
+      "max_latency_ms": 800,
+      "description": "First call accepts 1 valid Telugu event and isolates 1 bad record. Second replay skips duplicate with zero extra mutations."
+    },
+    {
+      "id": "R8-HTTP-07",
+      "name": "Learning Insights Summary (GET /api/insights)",
+      "category": "insights",
+      "method": "GET",
+      "path": "/api/insights",
+      "request_body": null,
+      "expected_status_codes": [200],
+      "required_response_keys": ["completed_count", "completion_percent", "quiz_accuracy_percent", "weak_topics"],
+      "expected_types": {
+        "completed_count": "int",
+        "completion_percent": "number",
+        "quiz_accuracy_percent": "number",
+        "weak_topics": "list"
+      },
+      "check_utf8_charset": true,
+      "check_cors": true,
+      "check_insights_bounds": true,
+      "max_latency_ms": 500,
+      "description": "Verifies completion_percent and quiz_accuracy_percent stay clamped in [0, 100] and weak_topics reflects synced quiz attempts."
+    },
+    {
+      "id": "R8-HTTP-08",
+      "name": "Telugu AI Assistant Contract (POST /api/assistant)",
+      "category": "assistant",
+      "method": "POST",
+      "path": "/api/assistant",
+      "request_body": {
+        "lesson_id": "SCI-G8-TE-001",
+        "language_code": "te",
+        "prompt": "కిరణజన్య సంయోగక్రియలో ఆక్సిజన్ ఎక్కడి నుండి విడుదల అవుతుంది?"
+      },
+      "expected_status_codes": [200, 503],
+      "required_response_keys": ["mode", "answer"],
+      "expected_types": {
+        "mode": "str",
+        "answer": "str"
+      },
+      "check_utf8_charset": true,
+      "check_cors": true,
+      "check_telugu_unicode": true,
+      "check_assistant_mode": true,
+      "max_latency_ms": 3000,
+      "description": "Validates bilingual assistant response shape, UTF-8 Telugu script, and explicit source mode (live_ai or offline_fallback)."
+    },
+    {
+      "id": "R8-HTTP-09",
+      "name": "English AI Assistant Contract (POST /api/assistant)",
+      "category": "assistant",
+      "method": "POST",
+      "path": "/api/assistant",
+      "request_body": {
+        "lesson_id": "MATH-G8-EN-001",
+        "language_code": "en",
+        "prompt": "How do I isolate x in a linear equation?"
+      },
+      "expected_status_codes": [200, 503],
+      "required_response_keys": ["mode", "answer"],
+      "expected_types": {
+        "mode": "str",
+        "answer": "str"
+      },
+      "check_utf8_charset": true,
+      "check_cors": true,
+      "check_assistant_mode": true,
+      "max_latency_ms": 3000,
+      "description": "Validates English assistant contract and explicit mode indicator without leaking secrets."
+    },
+    {
+      "id": "R8-HTTP-10",
+      "name": "Reject Empty AI Prompt (POST /api/assistant)",
+      "category": "errors",
+      "method": "POST",
+      "path": "/api/assistant",
+      "request_body": {
+        "lesson_id": "SCI-G8-EN-001",
+        "language_code": "en",
+        "prompt": "   "
+      },
+      "expected_status_codes": [400],
+      "required_response_keys": ["error"],
+      "expected_types": {
+        "error": "str"
+      },
+      "check_utf8_charset": true,
+      "check_cors": true,
+      "max_latency_ms": 400,
+      "description": "Whitespace-only AI prompt must be rejected with HTTP 400 JSON error."
+    },
+    {
+      "id": "R8-HTTP-11",
+      "name": "Reject Malformed JSON Body (POST /api/sync)",
+      "category": "errors",
+      "method": "POST",
+      "path": "/api/sync",
+      "raw_body": "{not valid json",
+      "expected_status_codes": [400],
+      "required_response_keys": ["error"],
+      "expected_types": {
+        "error": "str"
+      },
+      "check_utf8_charset": true,
+      "check_cors": true,
+      "max_latency_ms": 400,
+      "description": "Malformed JSON payload must return clean 400 JSON (never 500 or HTML traceback)."
+    }
+  ]
+}

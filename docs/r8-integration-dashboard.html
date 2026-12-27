@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VidyaSetu – Round 8 Live HTTP Integration Scorecard</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 1.5rem;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, "Noto Sans Telugu", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .container { max-width: 1120px; margin: 0 auto; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1rem;
+      margin-bottom: 1rem;
+    }
+    h1 { margin: 0; font-size: 1.5rem; }
+    h2 { margin: 0 0 0.75rem; font-size: 1.15rem; color: var(--accent); }
+    .subtitle { color: var(--muted); font-size: 0.9rem; }
+    .nav-link {
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      padding: 0.4rem 0.8rem;
+      border-radius: 0.5rem;
+      background: var(--card);
+    }
+    .banner {
+      background: #172554;
+      border: 1px solid #1d4ed8;
+      color: #dbeafe;
+      padding: 0.75rem 1rem;
+      border-radius: 0.6rem;
+      margin-bottom: 1rem;
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 0.7rem;
+      padding: 0.85rem 1rem;
+    }
+    .stat-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat-value { font-size: 1.05rem; font-weight: 700; margin-top: 0.2rem; word-break: break-word; }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1rem 1.2rem;
+      margin-bottom: 1.25rem;
+    }
+    .filters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.9rem; }
+    .filter-btn {
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.4rem 0.85rem;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+    .filter-btn.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+    .ep-row {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 0.55rem;
+      margin-bottom: 0.55rem;
+      overflow: hidden;
+    }
+    .ep-row summary {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.7rem 0.9rem;
+      cursor: pointer;
+      list-style: none;
+    }
+    .ep-id { font-family: monospace; color: var(--accent); font-weight: 700; min-width: 92px; }
+    .ep-path { font-family: monospace; flex: 1 1 260px; font-size: 0.9rem; }
+    .ep-lat { font-family: monospace; color: var(--muted); font-size: 0.85rem; }
+    .ep-body { padding: 0.75rem 0.95rem 0.95rem; border-top: 1px solid var(--border); font-size: 0.88rem; }
+    .meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.5rem; margin-top: 0.5rem; }
+    .badge { padding: 0.15rem 0.55rem; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
+    .badge-pass { background: #14532d; color: #dcfce7; }
+    .badge-warn { background: #78350f; color: #fef3c7; }
+    .badge-fail { background: #7f1d1d; color: #fee2e2; }
+    footer { color: var(--muted); font-size: 0.8rem; text-align: center; margin-top: 1.5rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>VidyaSetu – Round 8 Live HTTP Integration Scorecard</h1>
+        <div class="subtitle">Generated (UTC): 2026-12-27T06:44:03Z &bull; Zero External Dependencies</div>
+      </div>
+      <a class="nav-link" href="qa-portal.html">Back to QA Portal</a>
+    </header>
+    <main>
+      <div class="banner">Loopback Reference HTTP Run — Ephemeral local TCP/IP reference server (Pending Backend Merge)</div>
+      <section class="stats-grid" aria-label="Integration summary metrics">
+        <div class='stat-card'><div class='stat-label'>Mode</div><div class='stat-value'>LOOPBACK</div></div><div class='stat-card'><div class='stat-label'>Endpoints Checked</div><div class='stat-value'>11</div></div><div class='stat-card'><div class='stat-label'>Passed</div><div class='stat-value'>11</div></div><div class='stat-card'><div class='stat-label'>Failed</div><div class='stat-value'>0</div></div><div class='stat-card'><div class='stat-label'>Avg Latency</div><div class='stat-value'>2.91 ms</div></div><div class='stat-card'><div class='stat-label'>UTF-8 Telugu</div><div class='stat-value'>PASS</div></div><div class='stat-card'><div class='stat-label'>Idempotency</div><div class='stat-value'>PASS</div></div><div class='stat-card'><div class='stat-label'>Merge Readiness</div><div class='stat-value'>Loopback Ready (Pending Backend Merge)</div></div>
+      </section>
+      <section class="panel" aria-label="Endpoint latency chart">
+        <h2>Endpoint Latency vs. Threshold (ms)</h2>
+        <svg viewBox='0 0 760 432' role='img' aria-label='Endpoint latency comparison bar chart' style='width:100%;height:auto;display:block;'><text x='135' y='18' fill='#94a3b8' font-size='11'>Measured Latency (ms) — scaled to max 100.0 ms (vertical tick = threshold capped at chart edge)</text><text x='8' y='47' fill='#e2e8f0' font-size='12' font-family='monospace'>R8-HTTP-01</text><rect x='135' y='35' width='480' height='18' rx='4' fill='#0f172a' stroke='#334155'/><rect x='135' y='35' width='52.1' height='18' rx='4' fill='#22c55e'/><line x1='615.0' y1='32' x2='615.0' y2='56' stroke='#38bdf8' stroke-width='2'/><text x='625' y='48' fill='#cbd5e1' font-size='11' font-family='monospace'>10.86 / 500 ms</text><text x='8' y='81' fill='#e2e8f0' font-size='12' font-family='monospace'>R8-HTTP-02</text><rect x='135' y='69' width='480' height='18' rx='4' fill='#0f172a' stroke='#334155'/><rect x='135' y='69' width='4.4' height='18' rx='4' fill='#22c55e'/><line x1='615.0' y1='66' x2='615.0' y2='90' stroke='#38bdf8' stroke-width='2'/><text x='625' y='82' fill='#cbd5e1' font-size='11' font-family='monospace'>0.92 / 400 ms</text><text x='8' y='115' fill='#e2e8f0' font-size='12' font-family='monospace'>R8-HTTP-03</text><rect x='135' y='103' width='480' height='18' rx='4' fill='#0f172a' stroke='#334155'/><rect x='135' y='103' width='75.5' height='18' rx='4' fill='#22c55e'/><line x1='615.0' y1='100' x2='615.0' y2='124' stroke='#38bdf8' stroke-width='2'/><text x='625' y='116' fill='#cbd5e1' font-size='11' font-family='monospace'>15.72 / 400 ms</text><text x='8' y='149' fill='#e2e8f0' font-size='12' font-family='monospace'>R8-HTTP-04</text><rect x='135' y='137' width='480' height='18' rx='4' fill='#0f172a' stroke='#334155'/><rect x='135' y='137' width='3.7' height='18' rx='4' fill='#22c55e'/><line x1='615.0' y1='134' x2='615.0' y2='158' stroke='#38bdf8' stroke-width='2'/><text x='625' y='150' fill='#cbd5e1' font-size='11' font-family='monospace'>0.77 / 500 ms</text><text x='8' y='183' fill='#e2e8f0' font-size='12' font-family='monospace'>R8-HTTP-05</text><rect x='135' y='171' width='480' height='18' rx='4' fill='#0f172a' stroke='#334155'/><rect x='135' y='171' width='3.0' height='18' rx='4' fill='#22c55e'/><line x1='615.0' y1='168' x2='615.0' y2='192' stroke='#38bdf8' stroke-width='2'/><text x='625' y='184' fill='#cbd5e1' font-size='11' font-family='monospace'>0.57 / 400 ms</text><text x='8' y='217' fill='#e2e8f0' font-size='12' font-family='monospace'>R8-HTTP-06</text><rect x='135' y='205' width='480' height='18' rx='4' fill='#0f172a' stroke='#334155'/><rect x='135' y='205' width='3.0' height='18' rx='4' fill='#22c55e'/><line x1='615.0' y1='202' x2='615.0' y2='226' stroke='#38bdf8' stroke-width='2'/><text x='625' y='218' fill='#cbd5e1' font-size='11' font-family='monospace'>0.56 / 800 ms</text><text x='8' y='251' fill='#e2e8f0' font-size='12' font-family='monospace'>R8-HTTP-07</text><rect x='135' y='239' width='480' height='18' rx='4' fill='#0f172a' stroke='#334155'/><rect x='135' y='239' width='3.0' height='18' rx='4' fill='#22c55e'/><line x1='615.0' y1='236' x2='615.0' y2='260' stroke='#38bdf8' stroke-width='2'/><text x='625' y='252' fill='#cbd5e1' font-size='11' font-family='monospace'>0.48 / 500 ms</text><text x='8' y='285' fill='#e2e8f0' font-size='12' font-family='monospace'>R8-HTTP-08</text><rect x='135' y='273' width='480' height='18' rx='4' fill='#0f172a' stroke='#334155'/><rect x='135' y='273' width='3.0' height='18' rx='4' fill='#22c55e'/><line x1='615.0' y1='270' x2='615.0' y2='294' stroke='#38bdf8' stroke-width='2'/><text x='625' y='286' fill='#cbd5e1' font-size='11' font-family='monospace'>0.49 / 3000 ms</text><text x='8' y='319' fill='#e2e8f0' font-size='12' font-family='monospace'>R8-HTTP-09</text><rect x='135' y='307' width='480' height='18' rx='4' fill='#0f172a' stroke='#334155'/><rect x='135' y='307' width='3.0' height='18' rx='4' fill='#22c55e'/><line x1='615.0' y1='304' x2='615.0' y2='328' stroke='#38bdf8' stroke-width='2'/><text x='625' y='320' fill='#cbd5e1' font-size='11' font-family='monospace'>0.47 / 3000 ms</text><text x='8' y='353' fill='#e2e8f0' font-size='12' font-family='monospace'>R8-HTTP-10</text><rect x='135' y='341' width='480' height='18' rx='4' fill='#0f172a' stroke='#334155'/><rect x='135' y='341' width='3.0' height='18' rx='4' fill='#22c55e'/><line x1='615.0' y1='338' x2='615.0' y2='362' stroke='#38bdf8' stroke-width='2'/><text x='625' y='354' fill='#cbd5e1' font-size='11' font-family='monospace'>0.54 / 400 ms</text><text x='8' y='387' fill='#e2e8f0' font-size='12' font-family='monospace'>R8-HTTP-11</text><rect x='135' y='375' width='480' height='18' rx='4' fill='#0f172a' stroke='#334155'/><rect x='135' y='375' width='3.0' height='18' rx='4' fill='#22c55e'/><line x1='615.0' y1='372' x2='615.0' y2='396' stroke='#38bdf8' stroke-width='2'/><text x='625' y='388' fill='#cbd5e1' font-size='11' font-family='monospace'>0.63 / 400 ms</text></svg>
+      </section>
+      <section class="panel" aria-label="Endpoint contract checks">
+        <h2>Endpoint Contract Results</h2>
+        <div class="filters" role="group" aria-label="Filter results by status">
+          <button type="button" class="filter-btn active" data-filter="all" aria-label="Show all endpoints">All (11)</button>
+          <button type="button" class="filter-btn" data-filter="pass" aria-label="Show passing endpoints">Pass</button>
+          <button type="button" class="filter-btn" data-filter="warn" aria-label="Show warning endpoints">Warn</button>
+          <button type="button" class="filter-btn" data-filter="fail" aria-label="Show failing endpoints">Fail</button>
+        </div>
+        <div id="ep-list">
+          <details class='ep-row' data-status='pass'><summary><span class='ep-id'>R8-HTTP-01</span><span class='ep-path'>GET /api/lessons</span><span class='ep-lat'>10.86 ms</span><span class='badge badge-pass'>PASS</span></summary><div class='ep-body'><p><strong>List Bilingual Lessons (GET /api/lessons)</strong></p><p>Returns all 10 Class 8 lessons (5 EN + 5 TE) with valid UTF-8 Telugu Unicode and matching bilingual counts.</p><div class='meta-grid'><div><strong>Expected Status:</strong> <code>[200]</code></div><div><strong>Actual Status:</strong> <code>200</code></div><div><strong>Latency Threshold:</strong> <code>500 ms</code></div><div><strong>Notes:</strong> All HTTP, UTF-8, CORS &amp; schema checks passed.</div></div></div></details><details class='ep-row' data-status='pass'><summary><span class='ep-id'>R8-HTTP-02</span><span class='ep-path'>GET /api/lessons/SCI-G8-TE-001</span><span class='ep-lat'>0.92 ms</span><span class='badge badge-pass'>PASS</span></summary><div class='ep-body'><p><strong>Get Valid Telugu Lesson (GET /api/lessons/SCI-G8-TE-001)</strong></p><p>Returns Telugu photosynthesis lesson preserving U+0C00-U+0C7F script over real TCP/IP.</p><div class='meta-grid'><div><strong>Expected Status:</strong> <code>[200]</code></div><div><strong>Actual Status:</strong> <code>200</code></div><div><strong>Latency Threshold:</strong> <code>400 ms</code></div><div><strong>Notes:</strong> All HTTP, UTF-8, CORS &amp; schema checks passed.</div></div></div></details><details class='ep-row' data-status='pass'><summary><span class='ep-id'>R8-HTTP-03</span><span class='ep-path'>GET /api/lessons/NO-SUCH-LESSON-999</span><span class='ep-lat'>15.72 ms</span><span class='badge badge-pass'>PASS</span></summary><div class='ep-body'><p><strong>Get Nonexistent Lesson 404 (GET /api/lessons/NO-SUCH-LESSON-999)</strong></p><p>Nonexistent lesson ID must return structured JSON 404 (never 500 or HTML traceback).</p><div class='meta-grid'><div><strong>Expected Status:</strong> <code>[404]</code></div><div><strong>Actual Status:</strong> <code>404</code></div><div><strong>Latency Threshold:</strong> <code>400 ms</code></div><div><strong>Notes:</strong> All HTTP, UTF-8, CORS &amp; schema checks passed.</div></div></div></details><details class='ep-row' data-status='pass'><summary><span class='ep-id'>R8-HTTP-04</span><span class='ep-path'>POST /api/progress</span><span class='ep-lat'>0.77 ms</span><span class='badge badge-pass'>PASS</span></summary><div class='ep-body'><p><strong>Record Valid Progress &amp; Quiz (POST /api/progress)</strong></p><p>Accepts valid lesson completion and quiz score payload atomically.</p><div class='meta-grid'><div><strong>Expected Status:</strong> <code>[200, 201]</code></div><div><strong>Actual Status:</strong> <code>201</code></div><div><strong>Latency Threshold:</strong> <code>500 ms</code></div><div><strong>Notes:</strong> All HTTP, UTF-8, CORS &amp; schema checks passed.</div></div></div></details><details class='ep-row' data-status='pass'><summary><span class='ep-id'>R8-HTTP-05</span><span class='ep-path'>POST /api/progress</span><span class='ep-lat'>0.57 ms</span><span class='badge badge-pass'>PASS</span></summary><div class='ep-body'><p><strong>Reject Missing/Negative Progress Fields (POST /api/progress)</strong></p><p>Rejects missing event_id/lesson_id and negative quiz scores with clean HTTP 400 JSON.</p><div class='meta-grid'><div><strong>Expected Status:</strong> <code>[400]</code></div><div><strong>Actual Status:</strong> <code>400</code></div><div><strong>Latency Threshold:</strong> <code>400 ms</code></div><div><strong>Notes:</strong> All HTTP, UTF-8, CORS &amp; schema checks passed.</div></div></div></details><details class='ep-row' data-status='pass'><summary><span class='ep-id'>R8-HTTP-06</span><span class='ep-path'>POST /api/sync</span><span class='ep-lat'>0.56 ms</span><span class='badge badge-pass'>PASS</span></summary><div class='ep-body'><p><strong>Idempotent Sync Replay &amp; Partial Batch (POST /api/sync)</strong></p><p>First call accepts 1 valid Telugu event and isolates 1 bad record. Second replay skips duplicate with zero extra mutations.</p><div class='meta-grid'><div><strong>Expected Status:</strong> <code>[200]</code></div><div><strong>Actual Status:</strong> <code>200</code></div><div><strong>Latency Threshold:</strong> <code>800 ms</code></div><div><strong>Notes:</strong> All HTTP, UTF-8, CORS &amp; schema checks passed.</div></div></div></details><details class='ep-row' data-status='pass'><summary><span class='ep-id'>R8-HTTP-07</span><span class='ep-path'>GET /api/insights</span><span class='ep-lat'>0.48 ms</span><span class='badge badge-pass'>PASS</span></summary><div class='ep-body'><p><strong>Learning Insights Summary (GET /api/insights)</strong></p><p>Verifies completion_percent and quiz_accuracy_percent stay clamped in [0, 100] and weak_topics reflects synced quiz attempts.</p><div class='meta-grid'><div><strong>Expected Status:</strong> <code>[200]</code></div><div><strong>Actual Status:</strong> <code>200</code></div><div><strong>Latency Threshold:</strong> <code>500 ms</code></div><div><strong>Notes:</strong> All HTTP, UTF-8, CORS &amp; schema checks passed.</div></div></div></details><details class='ep-row' data-status='pass'><summary><span class='ep-id'>R8-HTTP-08</span><span class='ep-path'>POST /api/assistant</span><span class='ep-lat'>0.49 ms</span><span class='badge badge-pass'>PASS</span></summary><div class='ep-body'><p><strong>Telugu AI Assistant Contract (POST /api/assistant)</strong></p><p>Validates bilingual assistant response shape, UTF-8 Telugu script, and explicit source mode (live_ai or offline_fallback).</p><div class='meta-grid'><div><strong>Expected Status:</strong> <code>[200, 503]</code></div><div><strong>Actual Status:</strong> <code>200</code></div><div><strong>Latency Threshold:</strong> <code>3000 ms</code></div><div><strong>Notes:</strong> All HTTP, UTF-8, CORS &amp; schema checks passed.</div></div></div></details><details class='ep-row' data-status='pass'><summary><span class='ep-id'>R8-HTTP-09</span><span class='ep-path'>POST /api/assistant</span><span class='ep-lat'>0.47 ms</span><span class='badge badge-pass'>PASS</span></summary><div class='ep-body'><p><strong>English AI Assistant Contract (POST /api/assistant)</strong></p><p>Validates English assistant contract and explicit mode indicator without leaking secrets.</p><div class='meta-grid'><div><strong>Expected Status:</strong> <code>[200, 503]</code></div><div><strong>Actual Status:</strong> <code>200</code></div><div><strong>Latency Threshold:</strong> <code>3000 ms</code></div><div><strong>Notes:</strong> All HTTP, UTF-8, CORS &amp; schema checks passed.</div></div></div></details><details class='ep-row' data-status='pass'><summary><span class='ep-id'>R8-HTTP-10</span><span class='ep-path'>POST /api/assistant</span><span class='ep-lat'>0.54 ms</span><span class='badge badge-pass'>PASS</span></summary><div class='ep-body'><p><strong>Reject Empty AI Prompt (POST /api/assistant)</strong></p><p>Whitespace-only AI prompt must be rejected with HTTP 400 JSON error.</p><div class='meta-grid'><div><strong>Expected Status:</strong> <code>[400]</code></div><div><strong>Actual Status:</strong> <code>400</code></div><div><strong>Latency Threshold:</strong> <code>400 ms</code></div><div><strong>Notes:</strong> All HTTP, UTF-8, CORS &amp; schema checks passed.</div></div></div></details><details class='ep-row' data-status='pass'><summary><span class='ep-id'>R8-HTTP-11</span><span class='ep-path'>POST /api/sync</span><span class='ep-lat'>0.63 ms</span><span class='badge badge-pass'>PASS</span></summary><div class='ep-body'><p><strong>Reject Malformed JSON Body (POST /api/sync)</strong></p><p>Malformed JSON payload must return clean 400 JSON (never 500 or HTML traceback).</p><div class='meta-grid'><div><strong>Expected Status:</strong> <code>[400]</code></div><div><strong>Actual Status:</strong> <code>400</code></div><div><strong>Latency Threshold:</strong> <code>400 ms</code></div><div><strong>Notes:</strong> All HTTP, UTF-8, CORS &amp; schema checks passed.</div></div></div></details>
+        </div>
+      </section>
+    </main>
+    <footer>
+      Illustrative Round 8 QA integration scorecard. Re-run against a live Flask server using <code>python -B scripts/verify_r8_live_integration.py --base-url localhost:5000</code> (with scheme prefix).
+    </footer>
+  </div>
+  <script>
+    (function () {
+      var buttons = document.querySelectorAll('.filter-btn');
+      var rows = document.querySelectorAll('.ep-row');
+      buttons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          buttons.forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          var mode = btn.getAttribute('data-filter');
+          rows.forEach(function (row) {
+            row.style.display = (mode === 'all' || row.getAttribute('data-status') === mode) ? '' : 'none';
+          });
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

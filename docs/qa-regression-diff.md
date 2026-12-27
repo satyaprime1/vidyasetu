@@ -1,12 +1,12 @@
 # VidyaSetu – QA Regression Baseline Diff
 
-- **Generated (UTC):** `2026-12-27T06:07:42Z`
+- **Generated (UTC):** `2026-12-27T06:44:11Z`
 - **Overall Result:** `PASS (No Regressions)`
 - **Baseline State:** `Compared against docs/qa-baseline.json`
 
 | Metric | Baseline | Current | Status |
 | :--- | :--- | :--- | :--- |
-| Passing Checks | `10` | `11` | **IMPROVED** |
+| Passing Checks | `10` | `12` | **IMPROVED** |
 | Failed Checks | `0` | `0` | **UNCHANGED** |
 | Core Bundle (bytes, <=500KB) | `160069` | `160069` | **UNCHANGED** |
 | Telugu Unicode Verified | `True` | `True` | **UNCHANGED** |

@@ -1,0 +1,216 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedUtc": "2026-12-27T06:44:03Z",
+  "mode": "loopback",
+  "targetBaseUrl": "loopback://127.0.0.1:<ephemeral>",
+  "overallStatus": "PASS",
+  "frontendPresent": false,
+  "backendPresent": false,
+  "mergeReadiness": "Loopback Ready (Pending Backend Merge)",
+  "totalChecks": 11,
+  "passedChecks": 11,
+  "warnedChecks": 0,
+  "failedChecks": 0,
+  "latencyMs": {
+    "min": 0.47,
+    "avg": 2.91,
+    "max": 15.72
+  },
+  "utf8TeluguOk": true,
+  "corsHeadersOk": true,
+  "idempotencyOk": true,
+  "schemaDriftFindings": [],
+  "results": [
+    {
+      "id": "R8-HTTP-01",
+      "name": "List Bilingual Lessons (GET /api/lessons)",
+      "category": "lessons",
+      "method": "GET",
+      "path": "/api/lessons",
+      "expectedStatusCodes": [
+        200
+      ],
+      "actualStatusCode": 200,
+      "latencyMs": 10.86,
+      "thresholdMs": 500,
+      "status": "PASS",
+      "issues": [],
+      "warnings": [],
+      "description": "Returns all 10 Class 8 lessons (5 EN + 5 TE) with valid UTF-8 Telugu Unicode and matching bilingual counts."
+    },
+    {
+      "id": "R8-HTTP-02",
+      "name": "Get Valid Telugu Lesson (GET /api/lessons/SCI-G8-TE-001)",
+      "category": "lessons",
+      "method": "GET",
+      "path": "/api/lessons/SCI-G8-TE-001",
+      "expectedStatusCodes": [
+        200
+      ],
+      "actualStatusCode": 200,
+      "latencyMs": 0.92,
+      "thresholdMs": 400,
+      "status": "PASS",
+      "issues": [],
+      "warnings": [],
+      "description": "Returns Telugu photosynthesis lesson preserving U+0C00-U+0C7F script over real TCP/IP."
+    },
+    {
+      "id": "R8-HTTP-03",
+      "name": "Get Nonexistent Lesson 404 (GET /api/lessons/NO-SUCH-LESSON-999)",
+      "category": "errors",
+      "method": "GET",
+      "path": "/api/lessons/NO-SUCH-LESSON-999",
+      "expectedStatusCodes": [
+        404
+      ],
+      "actualStatusCode": 404,
+      "latencyMs": 15.72,
+      "thresholdMs": 400,
+      "status": "PASS",
+      "issues": [],
+      "warnings": [],
+      "description": "Nonexistent lesson ID must return structured JSON 404 (never 500 or HTML traceback)."
+    },
+    {
+      "id": "R8-HTTP-04",
+      "name": "Record Valid Progress & Quiz (POST /api/progress)",
+      "category": "progress",
+      "method": "POST",
+      "path": "/api/progress",
+      "expectedStatusCodes": [
+        200,
+        201
+      ],
+      "actualStatusCode": 201,
+      "latencyMs": 0.77,
+      "thresholdMs": 500,
+      "status": "PASS",
+      "issues": [],
+      "warnings": [],
+      "description": "Accepts valid lesson completion and quiz score payload atomically."
+    },
+    {
+      "id": "R8-HTTP-05",
+      "name": "Reject Missing/Negative Progress Fields (POST /api/progress)",
+      "category": "errors",
+      "method": "POST",
+      "path": "/api/progress",
+      "expectedStatusCodes": [
+        400
+      ],
+      "actualStatusCode": 400,
+      "latencyMs": 0.57,
+      "thresholdMs": 400,
+      "status": "PASS",
+      "issues": [],
+      "warnings": [],
+      "description": "Rejects missing event_id/lesson_id and negative quiz scores with clean HTTP 400 JSON."
+    },
+    {
+      "id": "R8-HTTP-06",
+      "name": "Idempotent Sync Replay & Partial Batch (POST /api/sync)",
+      "category": "sync",
+      "method": "POST",
+      "path": "/api/sync",
+      "expectedStatusCodes": [
+        200
+      ],
+      "actualStatusCode": 200,
+      "latencyMs": 0.56,
+      "thresholdMs": 800,
+      "status": "PASS",
+      "issues": [],
+      "warnings": [],
+      "description": "First call accepts 1 valid Telugu event and isolates 1 bad record. Second replay skips duplicate with zero extra mutations."
+    },
+    {
+      "id": "R8-HTTP-07",
+      "name": "Learning Insights Summary (GET /api/insights)",
+      "category": "insights",
+      "method": "GET",
+      "path": "/api/insights",
+      "expectedStatusCodes": [
+        200
+      ],
+      "actualStatusCode": 200,
+      "latencyMs": 0.48,
+      "thresholdMs": 500,
+      "status": "PASS",
+      "issues": [],
+      "warnings": [],
+      "description": "Verifies completion_percent and quiz_accuracy_percent stay clamped in [0, 100] and weak_topics reflects synced quiz attempts."
+    },
+    {
+      "id": "R8-HTTP-08",
+      "name": "Telugu AI Assistant Contract (POST /api/assistant)",
+      "category": "assistant",
+      "method": "POST",
+      "path": "/api/assistant",
+      "expectedStatusCodes": [
+        200,
+        503
+      ],
+      "actualStatusCode": 200,
+      "latencyMs": 0.49,
+      "thresholdMs": 3000,
+      "status": "PASS",
+      "issues": [],
+      "warnings": [],
+      "description": "Validates bilingual assistant response shape, UTF-8 Telugu script, and explicit source mode (live_ai or offline_fallback)."
+    },
+    {
+      "id": "R8-HTTP-09",
+      "name": "English AI Assistant Contract (POST /api/assistant)",
+      "category": "assistant",
+      "method": "POST",
+      "path": "/api/assistant",
+      "expectedStatusCodes": [
+        200,
+        503
+      ],
+      "actualStatusCode": 200,
+      "latencyMs": 0.47,
+      "thresholdMs": 3000,
+      "status": "PASS",
+      "issues": [],
+      "warnings": [],
+      "description": "Validates English assistant contract and explicit mode indicator without leaking secrets."
+    },
+    {
+      "id": "R8-HTTP-10",
+      "name": "Reject Empty AI Prompt (POST /api/assistant)",
+      "category": "errors",
+      "method": "POST",
+      "path": "/api/assistant",
+      "expectedStatusCodes": [
+        400
+      ],
+      "actualStatusCode": 400,
+      "latencyMs": 0.54,
+      "thresholdMs": 400,
+      "status": "PASS",
+      "issues": [],
+      "warnings": [],
+      "description": "Whitespace-only AI prompt must be rejected with HTTP 400 JSON error."
+    },
+    {
+      "id": "R8-HTTP-11",
+      "name": "Reject Malformed JSON Body (POST /api/sync)",
+      "category": "errors",
+      "method": "POST",
+      "path": "/api/sync",
+      "expectedStatusCodes": [
+        400
+      ],
+      "actualStatusCode": 400,
+      "latencyMs": 0.63,
+      "thresholdMs": 400,
+      "status": "PASS",
+      "issues": [],
+      "warnings": [],
+      "description": "Malformed JSON payload must return clean 400 JSON (never 500 or HTML traceback)."
+    }
+  ],
+  "bugDrafts": []
+}

@@ -203,3 +203,21 @@
 | `TC-113` | `FR-3.5` | Sync QA (Enhanced) | Transient `503` retry/backoff schedule (`R7-SYNC-008`). | 1. Validate delays (`1s -> 2s -> 200 OK`, cap `30s`). | Exponential schedule stays capped and terminates cleanly. | P1 | Harshini | Ready to Run |
 | `TC-114` | `NFR-4` | Sync QA (Enhanced) | Telugu Unicode note under `mid_tunnel_cutoff` (`R7-SYNC-007`). | 1. Queue, retry, and merge note. | Exact UTF-8 bytes preserved end-to-end. | P0 | Harshini | Ready to Run |
 | `TC-115` | `FR-3.5` | Sync QA (Enhanced) | Live `--base-url` unreachable on `POST /api/sync`. | 1. Run live probe against closed port. | Emits structured error + auto-generated bug report draft without traceback. | P1 | Harshini | Ready to Run |
+
+
+---
+
+## 12. Round 8 Live HTTP Integration & Cutover QA (`TC-116` – `TC-125`)
+
+| Test ID | Req ID | Module | Precondition | Steps | Expected Result | Priority | Owner | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `TC-116` | `FR-1.1` | Live HTTP Integration | Loopback or live backend running (`R8-HTTP-01`). | 1. Send `GET /api/lessons`. | HTTP `200`, `count == 10`, equal EN/TE counts, valid JSON schema. | P0 | Charan | Ready to Run |
+| `TC-117` | `NFR-4` | Live HTTP Integration | `GET /api/lessons/SCI-G8-TE-001` (`R8-HTTP-02`). | 1. Fetch Telugu lesson over TCP/IP. | `Content-Type` includes `charset=utf-8`; Telugu Unicode (`U+0C00–U+0C7F`) intact. | P0 | Harshini | Ready to Run |
+| `TC-118` | `NFR-3` | Live HTTP Integration | Nonexistent lesson ID (`R8-HTTP-03`). | 1. Send `GET /api/lessons/NO-SUCH-LESSON-999`. | Clean JSON HTTP `404` with `error` key (never `500` or HTML traceback). | P0 | Charan | Ready to Run |
+| `TC-119` | `FR-2.1` | Live HTTP Integration | Valid completion & quiz payload (`R8-HTTP-04`). | 1. Send `POST /api/progress`. | HTTP `200/201` with `status` and matching `event_id`. | P0 | Charan | Ready to Run |
+| `TC-120` | `NFR-6` | Live HTTP Integration | Missing fields & negative score (`R8-HTTP-05`). | 1. Send invalid `POST /api/progress`. | Rejected with clean HTTP `400` JSON `error` payload. | P0 | Charan | Ready to Run |
+| `TC-121` | `FR-3.3` | Live HTTP Integration | Duplicate `event_id` replay over TCP (`R8-HTTP-06`). | 1. Send `POST /api/sync` batch twice. | 1st call accepts valid event & isolates bad record; 2nd call returns `accepted=0, deduplicated>=1`. | P0 | Charan | Ready to Run |
+| `TC-122` | `FR-5.1` | Live HTTP Integration | After progress & sync calls (`R8-HTTP-07`). | 1. Send `GET /api/insights`. | HTTP `200`; `completion_percent` and `quiz_accuracy_percent` clamped within `[0, 100]`. | P1 | Charan | Ready to Run |
+| `TC-123` | `FR-4.1` | Live HTTP Integration | Bilingual AI query & empty prompt (`R8-HTTP-08`–`10`). | 1. Send EN/TE prompts and whitespace prompt. | Valid prompts return `mode` + `answer`; empty prompt returns HTTP `400`. | P0 | Satya | Ready to Run |
+| `TC-124` | `NFR-5` | Live HTTP Integration | Browser `Origin` header sent (`R8-HTTP-01`–`11`). | 1. Inspect response headers over HTTP. | `Access-Control-Allow-Origin` and `application/json; charset=utf-8` present. | P1 | Charan | Ready to Run |
+| `TC-125` | `NFR-2` | Live HTTP Integration | Latency & unreachable `--base-url` safety. | 1. Compare measured latency vs threshold.<br>2. Probe closed port. | Warns on budget overruns; emits clean diagnostic + bug draft on unreachable host. | P1 | Harshini | Ready to Run |

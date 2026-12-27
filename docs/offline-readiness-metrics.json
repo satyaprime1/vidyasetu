@@ -1,12 +1,12 @@
 {
-  "generatedAtUtc": "2026-12-27T06:07:42Z",
+  "generatedAtUtc": "2026-12-27T06:44:02Z",
   "overallStatus": "PASS",
   "coreBundleBytes": 160069,
   "coreBundleKB": 156.32,
   "coreBundleBudgetBytes": 512000,
   "withinBudget": true,
-  "totalSampleDataBytes": 239871,
-  "totalSampleDataKB": 234.25,
+  "totalSampleDataBytes": 248993,
+  "totalSampleDataKB": 243.16,
   "files": [
     {
       "file": "sample_data/ai_fallback_eval_bank.json",
@@ -75,6 +75,13 @@
       "file": "sample_data/r7_sync_edge_cases.json",
       "sizeBytes": 12509,
       "sizeKB": 12.22,
+      "externalUrlCount": 0,
+      "status": "PASS"
+    },
+    {
+      "file": "sample_data/r8_live_integration_matrix.json",
+      "sizeBytes": 9122,
+      "sizeKB": 8.91,
       "externalUrlCount": 0,
       "status": "PASS"
     },
