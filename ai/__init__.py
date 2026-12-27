@@ -129,6 +129,16 @@ from .exam_intelligence import (
     select_exam_questions,
 )
 from .exam_intelligence.evaluation import evaluate_readiness_calibration
+from .quality_engine import (
+    CURATED_TELUGU_SCIENCE_TERMS,
+    detect_ai_regressions,
+    evaluate_telugu_english_quality,
+    run_round7_benchmarks,
+)
+from .reliability import (
+    ProviderReliabilityMonitor,
+    recover_structured_json,
+)
 from .retention_engine import (
     LONGITUDINAL_STATES,
     REVISION_STRATEGIES,
@@ -148,6 +158,16 @@ from .retention_engine import (
 )
 from .retention_engine.evaluation import evaluate_retention_models
 
+from .trust_engine import (
+    TrustValidationPipeline,
+    VALID_RESPONSE_TYPES,
+    check_marking_consistency,
+    check_response_consistency,
+    detect_unsupported_claims,
+    evaluate_review_need,
+    verify_evidence_grounding,
+)
+
 __all__ = [
     "AIConfig",
     "AIResponse",
@@ -155,6 +175,7 @@ __all__ = [
     "AssessmentIntelligenceEngine",
     "COGNITIVE_CATEGORIES",
     "COVERAGE_STATUSES",
+    "CURATED_TELUGU_SCIENCE_TERMS",
     "CognitiveAIEngine",
     "ConceptGraph",
     "ConceptNode",
@@ -170,11 +191,14 @@ __all__ = [
     "LONGITUDINAL_STATES",
     "MAX_CONVERSATION_TURNS",
     "PROMPT_TYPES",
+    "ProviderReliabilityMonitor",
     "REPRESENTATIVE_BENCHMARK_QUESTIONS",
     "REVISION_STRATEGIES",
     "RetentionIntelligenceEngine",
     "SUPPORTED_LANGUAGES",
     "TEACHING_STRATEGIES",
+    "TrustValidationPipeline",
+    "VALID_RESPONSE_TYPES",
     "VidyaSetuAssistant",
     "adapt_explanation_style",
     "adjusted_retention_probability",
@@ -204,8 +228,10 @@ __all__ = [
     "check_grounding_risk",
     "check_input_safety",
     "check_lesson_relevance",
+    "check_marking_consistency",
     "check_output_language_consistency",
     "check_repeated_consistency",
+    "check_response_consistency",
     "classify_gemini_exception",
     "classify_mastery_stage",
     "classify_question_difficulty",
@@ -213,6 +239,8 @@ __all__ = [
     "compute_performance_trend",
     "detect_language",
     "detect_misconceptions",
+    "detect_unsupported_claims",
+    "detect_ai_regressions",
     "evaluate_active_recall",
     "evaluate_ai_response",
     "evaluate_exam_readiness",
@@ -222,8 +250,10 @@ __all__ = [
     "evaluate_mastery",
     "evaluate_readiness_calibration",
     "evaluate_retention_models",
+    "evaluate_review_need",
     "evaluate_round4_response",
     "evaluate_subjective_answer",
+    "evaluate_telugu_english_quality",
     "explain_readiness_gaps",
     "extract_concepts_from_lessons",
     "find_matching_terms",
@@ -261,11 +291,13 @@ __all__ = [
     "rank_learning_priorities",
     "rank_lesson_matches",
     "recommend_revision_topics",
+    "recover_structured_json",
     "resolve_language",
     "resolve_offline_hierarchy",
     "rule_based_offline_help",
     "run_evaluation_suite",
     "run_round4_benchmarks",
+    "run_round7_benchmarks",
     "search_downloaded_lessons",
     "select_exam_questions",
     "select_revision_strategy",
@@ -276,5 +308,6 @@ __all__ = [
     "validate_mcq_list",
     "validate_revision_notes",
     "validate_step_by_step",
+    "verify_evidence_grounding",
     "verify_misconception_corrected",
 ]
