@@ -1,17 +1,24 @@
 {
-  "generatedAtUtc": "2026-12-27T01:31:45Z",
+  "generatedAtUtc": "2026-12-27T02:13:31Z",
   "overallStatus": "PASS",
   "coreBundleBytes": 160069,
   "coreBundleKB": 156.32,
   "coreBundleBudgetBytes": 512000,
   "withinBudget": true,
-  "totalSampleDataBytes": 216069,
-  "totalSampleDataKB": 211.0,
+  "totalSampleDataBytes": 220536,
+  "totalSampleDataKB": 215.37,
   "files": [
     {
       "file": "sample_data/ai_fallback_eval_bank.json",
       "sizeBytes": 25691,
       "sizeKB": 25.09,
+      "externalUrlCount": 0,
+      "status": "PASS"
+    },
+    {
+      "file": "sample_data/api_contract_expectations.json",
+      "sizeBytes": 4467,
+      "sizeKB": 4.36,
       "externalUrlCount": 0,
       "status": "PASS"
     },

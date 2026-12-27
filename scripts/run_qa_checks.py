@@ -26,9 +26,11 @@ def discover_checks():
         "generate_sync_visualizer.py",
         "generate_ai_qa_simulator.py",
         "generate_qa_portal.py",
+        "generate_bilingual_glossary.py",
         "simulate_student_journey.py",
         "simulate_sync_engine_qa.py",
         "run_qa_resilience_checks.py",
+        "run_api_smoke_tests.py",
     }
     for script in sorted(SCRIPTS_DIR.glob("*.py")):
         if script.name in excluded:
@@ -215,8 +217,19 @@ def main():
     sync_rows = generate_sync_visualizer.generate_visualizer()
     print(f"Sync visualizer written to: docs/sync-qa-visualizer.html ({sync_rows} trace rows)")
 
+    import generate_bilingual_glossary
     import generate_qa_portal
+    import run_api_smoke_tests
     import run_qa_resilience_checks
+
+    smoke_report = run_api_smoke_tests.run_smoke_tests(mode="dry-run")
+    print(
+        f"API smoke tests (dry-run) written to: docs/api-smoke-test-report.md "
+        f"({smoke_report['passedChecks']}/{smoke_report['totalChecks']} {smoke_report['overallStatus']})"
+    )
+
+    glossary_cnt = generate_bilingual_glossary.generate_glossary()
+    print(f"Bilingual glossary written to: docs/bilingual-glossary.html ({glossary_cnt} terms)")
 
     res_metrics = run_qa_resilience_checks.run_resilience_checks()
     print(f"Resilience report written to: docs/resilience-check-report.md ({res_metrics['overallStatus']})")
@@ -228,6 +241,7 @@ def main():
         sim_results["overallStatus"] != "PASS"
         or sync_out["overallStatus"] != "PASS"
         or res_metrics["overallStatus"] != "PASS"
+        or smoke_report["overallStatus"] != "PASS"
     )
     sys.exit(1 if failures or dash_summary["overallStatus"] != "PASS" or sim_failed else 0)
 

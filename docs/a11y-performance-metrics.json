@@ -1,8 +1,8 @@
 {
-  "generatedAtUtc": "2026-12-27T01:31:45Z",
+  "generatedAtUtc": "2026-12-27T02:13:31Z",
   "overallStatus": "PASS",
-  "htmlFilesAudited": 7,
-  "jsonFilesBenchmarked": 7,
+  "htmlFilesAudited": 8,
+  "jsonFilesBenchmarked": 8,
   "coreBundleRawBytes": 160069,
   "coreBundleRawKB": 156.32,
   "coreBundleGzipBytes": 30252,
@@ -15,6 +15,22 @@
   "htmlAudits": [
     {
       "file": "ai-fallback-qa-simulator.html",
+      "status": "PASS",
+      "hasDoctype": true,
+      "hasHtmlLang": true,
+      "hasViewport": true,
+      "hasTitle": true,
+      "h1Count": 1,
+      "emptyButtons": 0,
+      "unlabeledControls": 0,
+      "externalUrlCount": 0,
+      "brokenLocalLinks": [],
+      "hasTeluguUnicode": true,
+      "hasFontFallback": true,
+      "issues": []
+    },
+    {
+      "file": "bilingual-glossary.html",
       "status": "PASS",
       "hasDoctype": true,
       "hasHtmlLang": true,
@@ -139,6 +155,17 @@
       "fast4gSec": 0.017
     },
     {
+      "file": "docs/bilingual-glossary.html",
+      "rawBytes": 45342,
+      "rawKB": 44.28,
+      "gzipBytes": 7355,
+      "gzipKB": 7.18,
+      "gzipSavingsPct": 83.8,
+      "slow2gSec": 1.177,
+      "regular3gSec": 0.147,
+      "fast4gSec": 0.015
+    },
+    {
       "file": "docs/content-preview.html",
       "rawBytes": 220111,
       "rawKB": 214.95,
@@ -151,24 +178,24 @@
     },
     {
       "file": "docs/qa-dashboard.html",
-      "rawBytes": 9906,
-      "rawKB": 9.67,
-      "gzipBytes": 2812,
-      "gzipKB": 2.75,
-      "gzipSavingsPct": 71.6,
-      "slow2gSec": 0.45,
-      "regular3gSec": 0.056,
+      "rawBytes": 10035,
+      "rawKB": 9.8,
+      "gzipBytes": 2842,
+      "gzipKB": 2.78,
+      "gzipSavingsPct": 71.7,
+      "slow2gSec": 0.455,
+      "regular3gSec": 0.057,
       "fast4gSec": 0.006
     },
     {
       "file": "docs/qa-portal.html",
-      "rawBytes": 14594,
-      "rawKB": 14.25,
-      "gzipBytes": 3913,
-      "gzipKB": 3.82,
-      "gzipSavingsPct": 73.2,
-      "slow2gSec": 0.626,
-      "regular3gSec": 0.078,
+      "rawBytes": 15489,
+      "rawKB": 15.13,
+      "gzipBytes": 4082,
+      "gzipKB": 3.99,
+      "gzipSavingsPct": 73.6,
+      "slow2gSec": 0.653,
+      "regular3gSec": 0.082,
       "fast4gSec": 0.008
     },
     {
@@ -186,7 +213,7 @@
       "file": "docs/study-packet.html",
       "rawBytes": 81128,
       "rawKB": 79.23,
-      "gzipBytes": 14623,
+      "gzipBytes": 14624,
       "gzipKB": 14.28,
       "gzipSavingsPct": 82.0,
       "slow2gSec": 2.34,
@@ -214,6 +241,17 @@
       "slow2gSec": 0.893,
       "regular3gSec": 0.112,
       "fast4gSec": 0.011
+    },
+    {
+      "file": "sample_data/api_contract_expectations.json",
+      "rawBytes": 4467,
+      "rawKB": 4.36,
+      "gzipBytes": 1393,
+      "gzipKB": 1.36,
+      "gzipSavingsPct": 68.8,
+      "slow2gSec": 0.223,
+      "regular3gSec": 0.028,
+      "fast4gSec": 0.003
     },
     {
       "file": "sample_data/lessons.json",

@@ -1,0 +1,118 @@
+{
+  "schemaVersion": "1.0.0",
+  "dataset": "VidyaSetu API Contract Expectations (QA Integration Spec)",
+  "isQaContractSpec": true,
+  "notice": "QA CONTRACT EXPECTATIONS ONLY — used for dry-run mock validation and live HTTP smoke testing against teammates' Flask backend.",
+  "endpoints": [
+    {
+      "id": "API-01",
+      "name": "List Bilingual Lessons",
+      "method": "GET",
+      "path": "/api/lessons",
+      "sample_request": null,
+      "required_response_keys": ["count", "lessons"],
+      "expected_status_codes": [200],
+      "max_latency_ms": 500,
+      "qa_owner_notes": "Must return UTF-8 JSON containing all 10 lessons (5 EN + 5 TE) matching docs/lesson-data-schema.md."
+    },
+    {
+      "id": "API-02",
+      "name": "Get Lesson By ID (Valid & 404)",
+      "method": "GET",
+      "path": "/api/lessons/SCI-G8-TE-001",
+      "sample_request": null,
+      "required_response_keys": ["lesson"],
+      "expected_status_codes": [200],
+      "error_case": {
+        "path": "/api/lessons/INVALID-404",
+        "expected_status_codes": [404],
+        "required_response_keys": ["error"]
+      },
+      "max_latency_ms": 400,
+      "qa_owner_notes": "Valid Telugu lesson must preserve Telugu Unicode (U+0C00-U+0C7F); missing ID must return structured 404 JSON."
+    },
+    {
+      "id": "API-03",
+      "name": "Record Student Progress",
+      "method": "POST",
+      "path": "/api/progress",
+      "sample_request": {
+        "event_id": "smoke-prog-001",
+        "lesson_id": "MATH-G8-EN-001",
+        "status": "completed",
+        "note": "Completed transposition exercises.",
+        "timestamp_utc": "2026-12-27T07:30:00Z"
+      },
+      "required_response_keys": ["status", "event_id"],
+      "expected_status_codes": [200, 201],
+      "error_case": {
+        "sample_request": {"status": "completed"},
+        "expected_status_codes": [400],
+        "required_response_keys": ["error"]
+      },
+      "max_latency_ms": 500,
+      "qa_owner_notes": "Must reject missing lesson_id/event_id with HTTP 400 and store valid progress atomically."
+    },
+    {
+      "id": "API-04",
+      "name": "Conflict-Safe Batch Sync",
+      "method": "POST",
+      "path": "/api/sync",
+      "sample_request": {
+        "events": [
+          {
+            "event_id": "smoke-sync-dup-001",
+            "lesson_id": "SCI-G8-TE-001",
+            "event_type": "lesson_status",
+            "status": "completed",
+            "note": "కిరణజన్య సంయోగక్రియ పూర్తయింది.",
+            "timestamp_utc": "2026-12-27T07:31:00Z"
+          },
+          {
+            "event_id": "smoke-sync-dup-001",
+            "lesson_id": "SCI-G8-TE-001",
+            "event_type": "lesson_status",
+            "status": "completed",
+            "note": "కిరణజన్య సంయోగక్రియ పూర్తయింది.",
+            "timestamp_utc": "2026-12-27T07:31:02Z"
+          }
+        ]
+      },
+      "required_response_keys": ["accepted", "deduplicated"],
+      "expected_status_codes": [200],
+      "max_latency_ms": 800,
+      "qa_owner_notes": "Duplicate event_id must be skipped idempotently; Telugu notes must survive sync unchanged."
+    },
+    {
+      "id": "API-05",
+      "name": "Learning Insights Summary",
+      "method": "GET",
+      "path": "/api/insights",
+      "sample_request": null,
+      "required_response_keys": ["completed_count", "completion_percent", "weak_topics"],
+      "expected_status_codes": [200],
+      "max_latency_ms": 500,
+      "qa_owner_notes": "completion_percent must stay clamped within [0, 100]; weak_topics flags topics below 70%."
+    },
+    {
+      "id": "API-06",
+      "name": "Bilingual AI Assistant Proxy",
+      "method": "POST",
+      "path": "/api/assistant",
+      "sample_request": {
+        "lesson_id": "SCI-G8-TE-001",
+        "language_code": "te",
+        "prompt": "పత్రరంధ్రాల (Stomata) పని ఏమిటి?"
+      },
+      "required_response_keys": ["mode", "answer"],
+      "expected_status_codes": [200, 503],
+      "error_case": {
+        "sample_request": {"lesson_id": "SCI-G8-EN-001", "language_code": "en", "prompt": "   "},
+        "expected_status_codes": [400],
+        "required_response_keys": ["error"]
+      },
+      "max_latency_ms": 3000,
+      "qa_owner_notes": "Empty prompt returns 400. On offline/API error, return graceful 503 or offline_fallback without exposing API keys."
+    }
+  ]
+}

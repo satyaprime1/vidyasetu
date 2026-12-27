@@ -1,6 +1,6 @@
 # VidyaSetu – Latest Automated QA Report
 
-- **Generated (UTC):** `2026-12-27T01:31:45Z`
+- **Generated (UTC):** `2026-12-27T02:13:31Z`
 - **Runner:** `scripts/run_qa_checks.py`
 - **Overall Result:** `PASS` (8/8 checks passed)
 
@@ -8,33 +8,34 @@
 
 | Check Name | Status | Exit Code | Duration (s) | Details |
 | :--- | :--- | :--- | :--- | :--- |
-| Validator: audit_a11y_and_performance.py | PASS | 0 | 0.104 | [PASS] A11y & Perf audit: 7 HTML files, 7 JSON files | core=156.32 KB raw / 29.54 KB gz (2G=4.84s, 3G=0.60s). |
-| Validator: audit_ai_eval_bank.py | PASS | 0 | 0.053 | [PASS] AI eval bank audit: 30 scenarios (en=17, te=13, grounded=20, fallback=5, edge=5). |
-| Validator: audit_content_quality.py | PASS | 0 | 0.053 | [PASS] Content quality audit: 54 MCQs, 0 dup options, balance max=29.6%, avg TE ratio=0.970. |
-| Validator: audit_offline_readiness.py | PASS | 0 | 0.060 | [PASS] Offline readiness audit: 7 files, core=160,069 bytes (156.32 KB / 500 KB budget). |
-| Validator: validate_lessons.py | PASS | 0 | 0.058 | [PASS] Validated lessons.json (10 lessons, 127316 bytes). |
-| Validator: validate_progress_state.py | PASS | 0 | 0.052 | [PASS] Progress state validation: 7 scenarios, 7 lesson refs, 3 quiz refs, 2 duplicate event_ids caught, 2 Telugu notes verified. |
-| Validator: validate_quizzes.py | PASS | 0 | 0.049 | [PASS] Validated quizzes.json (24 questions, 31239 bytes). |
-| Unit Tests: tests/ | PASS | 0 | 0.218 | Ran 71 tests in 0.081s |
+| Validator: audit_a11y_and_performance.py | PASS | 0 | 0.102 | [PASS] A11y & Perf audit: 8 HTML files, 8 JSON files | core=156.32 KB raw / 29.54 KB gz (2G=4.84s, 3G=0.60s). |
+| Validator: audit_ai_eval_bank.py | PASS | 0 | 0.054 | [PASS] AI eval bank audit: 30 scenarios (en=17, te=13, grounded=20, fallback=5, edge=5). |
+| Validator: audit_content_quality.py | PASS | 0 | 0.056 | [PASS] Content quality audit: 54 MCQs, 0 dup options, balance max=29.6%, avg TE ratio=0.970. |
+| Validator: audit_offline_readiness.py | PASS | 0 | 0.058 | [PASS] Offline readiness audit: 8 files, core=160,069 bytes (156.32 KB / 500 KB budget). |
+| Validator: validate_lessons.py | PASS | 0 | 0.054 | [PASS] Validated lessons.json (10 lessons, 127316 bytes). |
+| Validator: validate_progress_state.py | PASS | 0 | 0.053 | [PASS] Progress state validation: 7 scenarios, 7 lesson refs, 3 quiz refs, 2 duplicate event_ids caught, 2 Telugu notes verified. |
+| Validator: validate_quizzes.py | PASS | 0 | 0.046 | [PASS] Validated quizzes.json (24 questions, 31239 bytes). |
+| Unit Tests: tests/ | PASS | 0 | 0.308 | Ran 77 tests in 0.115s |
 
 ## 2. Low-Bandwidth Payload Audit (`sample_data/*.json`)
 
 | File | Size (Bytes) | Size (KB) | Notes |
 | :--- | :--- | :--- | :--- |
 | `sample_data/ai_fallback_eval_bank.json` | 25,691 | 25.09 KB | JSON payload |
+| `sample_data/api_contract_expectations.json` | 4,467 | 4.36 KB | JSON payload |
 | `sample_data/lessons.json` | 128,830 | 125.81 KB | 10 lessons |
 | `sample_data/offline_cache_scenarios.json` | 2,426 | 2.37 KB | JSON payload |
 | `sample_data/progress_persistence_scenarios.json` | 5,991 | 5.85 KB | JSON payload |
 | `sample_data/qa_sync_fixtures.json` | 4,575 | 4.47 KB | QA sync fixtures |
 | `sample_data/quizzes.json` | 31,239 | 30.51 KB | 24 questions |
 | `sample_data/sync_stress_scenarios.json` | 17,317 | 16.91 KB | JSON payload |
-| **Total** | **216,069** | **211.00 KB** | Offline-ready UTF-8 JSON |
+| **Total** | **220,536** | **215.37 KB** | Offline-ready UTF-8 JSON |
 
 ## 3. Raw Check Outputs
 
 ### Validator: audit_a11y_and_performance.py
 ```text
-[PASS] A11y & Perf audit: 7 HTML files, 7 JSON files | core=156.32 KB raw / 29.54 KB gz (2G=4.84s, 3G=0.60s).
+[PASS] A11y & Perf audit: 8 HTML files, 8 JSON files | core=156.32 KB raw / 29.54 KB gz (2G=4.84s, 3G=0.60s).
 JSON: docs\a11y-performance-metrics.json | MD: docs\a11y-performance-report.md
 ```
 
@@ -53,11 +54,12 @@ Metrics saved to: docs\content-quality-metrics.json
 
 ### Validator: audit_offline_readiness.py
 ```text
-[PASS] Offline readiness audit: 7 files, core=160,069 bytes (156.32 KB / 500 KB budget).
+[PASS] Offline readiness audit: 8 files, core=160,069 bytes (156.32 KB / 500 KB budget).
 --------------------------------------------------------------------------
 File                                        Bytes         KB   URLs   Status
 --------------------------------------------------------------------------
 sample_data/ai_fallback_eval_bank.json     25,691      25.09      0     PASS
+sample_data/api_contract_expectations.json      4,467       4.36      0     PASS
 sample_data/lessons.json                  128,830     125.81      0     PASS
 sample_data/offline_cache_scenarios.json      2,426       2.37      0     PASS
 sample_data/progress_persistence_scenarios.json      5,991       5.85      0     PASS
@@ -65,7 +67,7 @@ sample_data/qa_sync_fixtures.json           4,575       4.47      0     PASS
 sample_data/quizzes.json                   31,239      30.51      0     PASS
 sample_data/sync_stress_scenarios.json     17,317      16.91      0     PASS
 --------------------------------------------------------------------------
-Total sample_data/ footprint: 216,069 bytes (211.00 KB)
+Total sample_data/ footprint: 220,536 bytes (215.37 KB)
 Metrics saved to: docs\offline-readiness-metrics.json
 ```
 
@@ -113,6 +115,12 @@ test_grounding_keywords_match_referenced_lesson_text (test_ai_fallback_and_insig
 test_learning_insights_weak_topics_mastery_and_priority_order (test_ai_fallback_and_insights.TestAiFallbackAndInsights.test_learning_insights_weak_topics_mastery_and_priority_order) ... ok
 test_offline_fallback_matcher_returns_local_excerpt (test_ai_fallback_and_insights.TestAiFallbackAndInsights.test_offline_fallback_matcher_returns_local_excerpt) ... ok
 test_telugu_unicode_survives_lookup_and_serialization (test_ai_fallback_and_insights.TestAiFallbackAndInsights.test_telugu_unicode_survives_lookup_and_serialization) ... ok
+test_contract_spec_covers_all_six_core_endpoints (test_api_smoke_runner.TestApiSmokeRunner.test_contract_spec_covers_all_six_core_endpoints) ... ok
+test_dry_run_mode_passes_every_contract_deterministically (test_api_smoke_runner.TestApiSmokeRunner.test_dry_run_mode_passes_every_contract_deterministically) ... ok
+test_invalid_or_empty_request_payloads_flagged (test_api_smoke_runner.TestApiSmokeRunner.test_invalid_or_empty_request_payloads_flagged) ... ok
+test_missing_keys_and_mismatched_status_caught (test_api_smoke_runner.TestApiSmokeRunner.test_missing_keys_and_mismatched_status_caught) ... ok
+test_telugu_unicode_survives_request_and_mock_response (test_api_smoke_runner.TestApiSmokeRunner.test_telugu_unicode_survives_request_and_mock_response) ... ok
+test_unreachable_live_url_returns_clean_diagnostic_failure (test_api_smoke_runner.TestApiSmokeRunner.test_unreachable_live_url_returns_clean_diagnostic_failure) ... ok
 test_case_insensitive_bilingual_search_and_language_filter (test_lesson_and_quiz_contracts.TestLessonAndQuizContracts.test_case_insensitive_bilingual_search_and_language_filter) ... ok
 test_duplicate_question_id_in_single_submission_rejected (test_lesson_and_quiz_contracts.TestLessonAndQuizContracts.test_duplicate_question_id_in_single_submission_rejected) ... ok
 test_english_and_telugu_items_have_consistent_schemas (test_lesson_and_quiz_contracts.TestLessonAndQuizContracts.test_english_and_telugu_items_have_consistent_schemas) ... ok
@@ -175,7 +183,7 @@ test_resending_synced_batch_produces_zero_new_mutations (test_sync_stress_reconc
 test_telugu_unicode_notes_survive_queue_retry_reconciliation (test_sync_stress_reconciliation.TestSyncStressReconciliation.test_telugu_unicode_notes_survive_queue_retry_reconciliation) ... ok
 
 ----------------------------------------------------------------------
-Ran 71 tests in 0.081s
+Ran 77 tests in 0.115s
 
 OK
 ```
