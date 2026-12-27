@@ -361,3 +361,102 @@ def get_package_versions(db_path, package_code, *, student_id=None, is_admin=Fal
         "version_count": len(rows),
         "versions": [serialize_package(r) for r in rows],
     }
+
+
+def compare_package_versions(
+    db_path,
+    package_code,
+    from_version,
+    to_version,
+    *,
+    student_id=None,
+    is_admin=False,
+):
+    """Compare two versions of a multimodal package field by field."""
+    if not isinstance(package_code, str) or not package_code.strip():
+        raise MultimodalError("'package_code' must be a non-empty string", 400, "invalid_package_code")
+    if isinstance(from_version, bool) or not isinstance(from_version, int) or from_version < 1:
+        raise MultimodalError("'from_version' must be a positive integer", 400, "invalid_version")
+    if isinstance(to_version, bool) or not isinstance(to_version, int) or to_version < 1:
+        raise MultimodalError("'to_version' must be a positive integer", 400, "invalid_version")
+
+    with db_session(db_path) as conn:
+        rows = conn.execute(
+            "SELECT * FROM multimodal_packages WHERE package_code = ? AND version IN (?, ?);",
+            (package_code.strip(), from_version, to_version),
+        ).fetchall()
+
+    by_ver = {row["version"]: row for row in rows}
+    if from_version not in by_ver or to_version not in by_ver:
+        raise MultimodalError(
+            f"Requested versions ({from_version}, {to_version}) not found for '{package_code.strip()}'",
+            404,
+            "version_not_found",
+        )
+
+    for v_row in (by_ver[from_version], by_ver[to_version]):
+        if not is_admin:
+            if v_row["availability_status"] != "published":
+                raise MultimodalError("Requested package version is not published", 403, "package_unavailable")
+            if v_row["student_id"] is not None and v_row["student_id"] != student_id:
+                raise MultimodalError("Forbidden: cannot access another student's package", 403, "forbidden")
+
+    left = serialize_package(by_ver[from_version])
+    right = serialize_package(by_ver[to_version])
+    compare_fields = (
+        "simplified_notes",
+        "detailed_explanation",
+        "content_en",
+        "content_te",
+        "learning_objectives",
+        "interactive_activities",
+        "source_references",
+        "validation_status",
+        "availability_status",
+        "manifest_checksum",
+    )
+    changed_fields = [f for f in compare_fields if left.get(f) != right.get(f)]
+    return {
+        "package_code": package_code.strip(),
+        "from_version": from_version,
+        "to_version": to_version,
+        "changed_fields": changed_fields,
+        "has_changes": len(changed_fields) > 0,
+    }
+
+
+def get_multimodal_studio_health(db_path):
+    """Return aggregate multimodal package completeness and asset availability diagnostics."""
+    with db_session(db_path) as conn:
+        pkg_rows = conn.execute(
+            """
+            SELECT availability_status, validation_status, content_en, content_te, simplified_notes
+            FROM multimodal_packages;
+            """
+        ).fetchall()
+        asset_rows = conn.execute(
+            "SELECT asset_type, availability_status FROM multimodal_assets;"
+        ).fetchall()
+        act_count = conn.execute("SELECT COUNT(*) AS cnt FROM multimodal_activities;").fetchone()["cnt"]
+
+    by_avail = {"draft": 0, "published": 0, "archived": 0}
+    missing_telugu = 0
+    missing_notes = 0
+    for r in pkg_rows:
+        st = r["availability_status"]
+        by_avail[st] = by_avail.get(st, 0) + 1
+        if not r["content_te"]:
+            missing_telugu += 1
+        if not r["simplified_notes"]:
+            missing_notes += 1
+
+    available_assets = sum(1 for a in asset_rows if a["availability_status"] == "available")
+    return {
+        "total_packages": len(pkg_rows),
+        "packages_by_availability": by_avail,
+        "packages_missing_telugu": missing_telugu,
+        "packages_missing_simplified_notes": missing_notes,
+        "total_assets": len(asset_rows),
+        "available_assets": available_assets,
+        "total_activities": int(act_count),
+    }

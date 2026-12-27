@@ -89,3 +89,21 @@ def get_incremental_package_updates(
         "update_count": len(updates),
         "updates": updates,
     }
+
+
+def verify_package_manifest_checksum(db_path, package_id, client_checksum, *, student_id=None, is_admin=False):
+    """Verify an offline client's manifest checksum against the authoritative server checksum."""
+    import hmac
+    if not isinstance(client_checksum, str) or not client_checksum.strip():
+        raise MultimodalError("'manifest_checksum' must be a non-empty string", 400, "invalid_checksum")
+
+    manifest = build_package_manifest(db_path, package_id, student_id=student_id, is_admin=is_admin)
+    expected = manifest["manifest_checksum"]
+    provided = client_checksum.strip().lower()
+    matched = hmac.compare_digest(expected.lower(), provided)
+    return {
+        "package_id": package_id,
+        "version": manifest["version"],
+        "checksum_valid": matched,
+        "expected_checksum": expected,
+    }

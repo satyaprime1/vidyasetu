@@ -17,11 +17,14 @@ from services.multimodal_asset_service import add_package_asset, list_package_as
 from services.multimodal_offline_service import (
     build_package_manifest,
     get_incremental_package_updates,
+    verify_package_manifest_checksum,
 )
 from services.multimodal_package_service import (
     MultimodalError,
+    compare_package_versions,
     create_multimodal_package,
     get_multimodal_package,
+    get_multimodal_studio_health,
     get_package_versions,
     list_multimodal_packages,
     update_multimodal_package,
@@ -347,3 +350,65 @@ def list_multimodal_activities_route(student_id):
         return jsonify({"status": "success", **res}), 200
     except sqlite3.Error:
         return error_response("Database error while listing multimodal activities", 500)
+
+
+@multimodal_bp.route("/multimodal/packages/<package_code>/compare", methods=["GET"])
+def compare_package_versions_route(package_code):
+    auth_err = _authorize_any()
+    if auth_err:
+        return auth_err
+
+    from_v, err1 = parse_positive_int(request.args.get("from_version"), "from_version")
+    if err1:
+        return error_response(err1, 400)
+    to_v, err2 = parse_positive_int(request.args.get("to_version"), "to_version")
+    if err2:
+        return error_response(err2, 400)
+
+    try:
+        diff = compare_package_versions(
+            current_app.config.get("DATABASE_PATH"),
+            package_code,
+            from_v,
+            to_v,
+            student_id=_current_student_id(),
+            is_admin=_is_privileged(),
+        )
+        return jsonify({"status": "success", "comparison": diff}), 200
+    except MultimodalError as exc:
+        return error_response(exc.message, exc.status_code, error_code=exc.code)
+    except sqlite3.Error:
+        return error_response("Database error while comparing package versions", 500)
+
+
+@multimodal_bp.route("/multimodal/packages/<int:package_id>/manifest/verify", methods=["POST"])
+def verify_package_manifest_route(package_id):
+    auth_err = _authorize_any()
+    if auth_err:
+        return auth_err
+    data, body_err = parse_json_body()
+    if body_err:
+        return body_err
+    try:
+        res = verify_package_manifest_checksum(
+            current_app.config.get("DATABASE_PATH"),
+            package_id,
+            data.get("manifest_checksum"),
+            student_id=_current_student_id(),
+            is_admin=_is_privileged(),
+        )
+        return jsonify({"status": "success", **res}), 200
+    except MultimodalError as exc:
+        return error_response(exc.message, exc.status_code, error_code=exc.code)
+    except sqlite3.Error:
+        return error_response("Database error while verifying package manifest", 500)
+
+
+@multimodal_bp.route("/multimodal/health", methods=["GET"])
+@require_admin_or_internal_service()
+def multimodal_health_route():
+    try:
+        health = get_multimodal_studio_health(current_app.config.get("DATABASE_PATH"))
+        return jsonify({"status": "success", "multimodal_health": health}), 200
+    except sqlite3.Error:
+        return error_response("Database error while collecting multimodal health", 500)
