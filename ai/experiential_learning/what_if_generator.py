@@ -40,6 +40,17 @@ _WHAT_IF_SCENARIOS: tuple[dict[str, Any], ...] = (
         "expected_direction": "decreases",
         "reasoning": "Acceleration a = F / m; doubling mass halves acceleration from 10.0 m/s^2 to 5.0 m/s^2.",
     },
+    {
+        "scenario_id": "wif_series_vs_parallel",
+        "experiment_id": "series_parallel_circuits",
+        "difficulty": "hard",
+        "prompt": "Two 10 ohm resistors at 6 V are switched from series to parallel. What happens to total current?",
+        "baseline_params": {"voltage_v": 6.0, "r1_ohm": 10.0, "r2_ohm": 10.0, "mode": "series"},
+        "modified_params": {"voltage_v": 6.0, "r1_ohm": 10.0, "r2_ohm": 10.0, "mode": "parallel"},
+        "target_output": "total_current_a",
+        "expected_direction": "increases",
+        "reasoning": "Parallel connection lowers equivalent resistance from 20 ohm to 5 ohm, increasing current from 0.3 A to 1.2 A.",
+    },
 )
 
 
@@ -88,6 +99,7 @@ def evaluate_what_if_prediction(
         "prediction_correct": correct,
         "baseline_output": {key: base_val},
         "simulated_output": {key: mod_val},
+        "delta_value": round(mod_val - base_val, 4),
         "actual_direction": actual_dir,
         "scientific_reasoning": scenario["reasoning"],
         "follow_up_recommendation": (

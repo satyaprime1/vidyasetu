@@ -45,6 +45,7 @@ class TestRound8ExperientialLearning(unittest.TestCase):
         self.assertTrue(ev["prediction_correct"])
         self.assertEqual(ev["actual_direction"], "decreases")
         self.assertEqual(ev["simulated_output"]["current_a"], 0.3)
+        self.assertEqual(ev["delta_value"], -0.3)
 
     def test_oral_viva_and_speech_boundaries(self) -> None:
         off_speech = process_speech_input(audio_payload=b"raw_audio", offline_mode=True)

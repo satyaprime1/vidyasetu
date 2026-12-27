@@ -5,6 +5,9 @@ from __future__ import annotations
 from typing import Any
 
 from ai.cognitive_engine.concept_graph import ConceptGraph, build_class8_curriculum_graph
+from ai.multimodal_quality.content_consistency_checker import (
+    audit_multimodal_package_consistency,
+)
 from ai.multimodal_studio.audio_engine import TTSProvider, build_audio_narration
 from ai.multimodal_studio.format_selector import select_learning_formats
 from ai.multimodal_studio.lesson_transformer import transform_lesson
@@ -95,7 +98,7 @@ class AdaptiveMultimodalStudio:
                 expected_language="bilingual" if transformed.get("key_terminology") else "en",
             )
 
-        return {
+        package = {
             "ok": True,
             "offline_mode": offline_mode,
             "gemini_called": False,
@@ -118,6 +121,11 @@ class AdaptiveMultimodalStudio:
             "language_quality": lang_quality,
             "source": "local_multimodal_studio",
         }
+        package["consistency_audit"] = audit_multimodal_package_consistency(
+            package,
+            original_lesson_content=content,
+        )
+        return package
 
     @staticmethod
     def validate_cached_package(package: dict[str, Any]) -> dict[str, Any]:

@@ -45,11 +45,20 @@ def evaluate_teach_back(
         level = "needs_relearning"
         rec = "step_by_step_guided_lesson"
 
-    follow_ups = (
-        [f"What role does '{m}' play in {topic}?" for m in missing[:2]]
-        if missing
-        else [f"Great explanation of {topic}! Can you apply it to a new problem?"]
-    )
+    is_te = language.lower() == "te"
+    if missing:
+        follow_ups = [
+            (f"{topic} లో '{m}' పాత్ర ఏమిటి?" if is_te else f"What role does '{m}' play in {topic}?")
+            for m in missing[:2]
+        ]
+    else:
+        follow_ups = [
+            (
+                f"{topic} ను మీరు బాగా వివరించారు! దీన్ని ఒక కొత్త సమస్యకు అన్వయించగలరా?"
+                if is_te
+                else f"Great explanation of {topic}! Can you apply it to a new problem?"
+            )
+        ]
 
     return {
         "status": "evaluated",

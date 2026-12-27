@@ -107,6 +107,7 @@ class TestRound8MultimodalStudio(unittest.TestCase):
         self.assertTrue(pkg["ok"])
         self.assertFalse(pkg["gemini_called"])
         self.assertTrue(pkg["package_validated"])
+        self.assertTrue(pkg["consistency_audit"]["consistent"])
         self.assertIn("synthesized_audio_file", pkg["unavailable_components"])
         self.assertIsNotNone(pkg["visual_concept_map"])
 
