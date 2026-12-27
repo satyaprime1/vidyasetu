@@ -32,6 +32,7 @@ def discover_checks():
         "generate_r9_insights_dashboard.py",
         "generate_r10_judge_portal.py",
         "generate_r11_submission_sheet.py",
+        "verify_r11_submission_ready.py",
         "verify_r10_release_freeze.py",
         "simulate_student_journey.py",
         "simulate_sync_engine_qa.py",
@@ -268,6 +269,7 @@ def main():
     if "--skip-r10" not in sys.argv:
         import generate_r10_judge_portal
         import verify_r10_release_freeze
+        import verify_r11_submission_ready
 
         r10_manifest = verify_r10_release_freeze.run_freeze_audit(write_outputs=True, run_runner=False)
         r10_cards = generate_r10_judge_portal.generate_judge_portal()
@@ -277,9 +279,15 @@ def main():
             f"sha256={r10_manifest['releaseFingerprintSha256'][:12]})"
         )
         print(f"Judge Command Center written to: docs/r10-judge-command-center.html ({r10_cards} cards)")
-        # Re-render QA portal so R10 links are included once generated.
+        # Re-render QA portal so R10/R11 links are included once generated.
         portal_cnt = generate_qa_portal.generate_portal()
-        r10_failed = r10_manifest["overallStatus"] != "PASS"
+        r11_audit = verify_r11_submission_ready.run_submission_audit(write_outputs=True)
+        print(
+            f"R11 submission audit: {r11_audit['goNoGoStatus']} "
+            f"(r10_immutability={r11_audit['r10Immutability']['status']}, "
+            f"evidence={r11_audit['evidenceIntegrity']['verified']}/{r11_audit['evidenceIntegrity']['total']})"
+        )
+        r10_failed = r10_manifest["overallStatus"] != "PASS" or r11_audit["overallStatus"] != "PASS"
 
     sim_failed = (
         sim_results["overallStatus"] != "PASS"

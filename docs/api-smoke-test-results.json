@@ -1,5 +1,5 @@
 {
-  "generatedAtUtc": "2026-12-27T13:07:16Z",
+  "generatedAtUtc": "2026-12-27T13:14:44Z",
   "mode": "dry-run",
   "baseUrl": null,
   "overallStatus": "PASS",
@@ -12,7 +12,7 @@
       "endpoint": "GET /api/lessons",
       "status": "PASS",
       "httpStatus": 200,
-      "latencyMs": 0.01,
+      "latencyMs": 0.0,
       "issues": []
     },
     {
@@ -20,7 +20,7 @@
       "endpoint": "GET /api/lessons/SCI-G8-TE-001",
       "status": "PASS",
       "httpStatus": 200,
-      "latencyMs": 0.01,
+      "latencyMs": 0.0,
       "issues": []
     },
     {
@@ -36,7 +36,7 @@
       "endpoint": "POST /api/sync",
       "status": "PASS",
       "httpStatus": 200,
-      "latencyMs": 0.01,
+      "latencyMs": 0.0,
       "issues": []
     },
     {

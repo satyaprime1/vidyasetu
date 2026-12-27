@@ -1,6 +1,6 @@
 # VidyaSetu – Round 6 End-to-End Integration Report
 
-- **Generated (UTC):** `2026-12-27T13:06:56Z`
+- **Generated (UTC):** `2026-12-27T13:14:25Z`
 - **Overall Status:** `PASS` (`5` 5-module scenarios verified)
 - **Live HTTP Mode:** `SKIPPED (Fixture Integration Mode)`
 - **Branch State:** `frontend/` present: `False` | `backend/` present: `False`
