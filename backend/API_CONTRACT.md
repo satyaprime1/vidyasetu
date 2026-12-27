@@ -586,3 +586,8 @@ All 5 endpoints require Bearer authentication (student owner or admin) or `X-Int
 - `GET /api/v1/students/<student_id>/progress-comparison`
 
 Validated in `docs/round5/backend/openapi.json` (`72` total operations).
+- `GET /api/v1/students/<student_id>/assessment-report`
+- `GET /api/v1/students/<student_id>/evidence/quality`
+- `GET /api/v1/students/evidence/diagnostics`
+
+Validated in `docs/round5/backend/openapi.json` (`75` total operations).

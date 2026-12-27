@@ -10,3 +10,5 @@
 3. **API Contract & Registry:** Updated `docs/round5/backend/openapi.json` (`67` total operations) and `backend/tests/test_api_registry.py`.
 4. **Tests & Benchmark:** Added `test_learner_evidence.py`, `test_learner_evidence_api.py`, and `benchmark_learner_evidence.py` (100 / 1,000 / 10,000 records).
 5. **Documentation:** Added `docs/round7/backend/*` and updated `backend/README.md` and `backend/API_CONTRACT.md`.
+
+6. **Evidence Quality & Diagnostics (`services/learner_evidence_quality_service.py`):** Added `/evidence/quality`, `/evidence/diagnostics`, and `/assessment-report` (`75` total OpenAPI operations).

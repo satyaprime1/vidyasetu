@@ -6,3 +6,5 @@
 - **Reporting Service (`backend/tests/test_learner_reporting.py`):** 1 test covering activity report, formula-safe CSV injection neutralization (`'=FORMULA_TITLE`), assessment history report (no `correct_option`/`answers_json`), and topic progress report.
 - **Intelligence API (`backend/tests/test_learner_intelligence_api.py`):** 1 test covering auth (`401`/`403`), JSON + CSV `activity-report`, `timeline`, `learning-summary`, `topic-history`, `progress-comparison`, and `400` validation errors.
 - **Contract & Registry (`tests/test_api_registry.py`, `tests/test_api_contracts.py`):** Verified `72`/`72` registered Flask routes match `docs/round5/backend/openapi.json` with `0` breaking changes.
+
+- **Evidence Quality & Diagnostics (`backend/tests/test_learner_evidence_quality.py`):** 2 tests covering clean/malformed evidence quality scoring, sync conflict/pending readiness, diagnostics table/index checks, admin/service RBAC (`401`/`403`), and `/assessment-report`.

@@ -200,3 +200,6 @@ Measured comparing initial full download vs. incremental sync after 5 changes (4
 - `GET /api/v1/students/<student_id>/activity-report` — Evidence-backed activity report (JSON and formula-safe CSV).
 - `GET /api/v1/students/<student_id>/topic-history` — Topic-level historical progression and score deltas.
 - `GET /api/v1/students/<student_id>/progress-comparison` — Period-over-period progress comparison.
+- `GET /api/v1/students/<student_id>/assessment-report` — Server-graded assessment history report without answer keys.
+- `GET /api/v1/students/<student_id>/evidence/quality` — Non-destructive evidence quality and sync-readiness validation.
+- `GET /api/v1/students/evidence/diagnostics` — Admin/internal-service diagnostics for evidence tables and indexes.

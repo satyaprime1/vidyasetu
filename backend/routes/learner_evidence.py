@@ -7,7 +7,12 @@ from services.authorization import (
     authenticate_request,
     has_valid_internal_service_key,
     is_auth_required,
+    require_admin_or_internal_service,
     resolve_authorized_student_id,
+)
+from services.learner_evidence_quality_service import (
+    assess_student_evidence_quality,
+    get_evidence_service_diagnostics,
 )
 from services.learner_evidence_service import (
     LearnerEvidenceError,
@@ -18,6 +23,7 @@ from services.learner_evidence_service import (
     query_learner_evidence,
 )
 from services.learner_reporting_service import (
+    build_assessment_history_report,
     build_learner_activity_report,
     export_learner_activity_report_csv,
 )
@@ -368,3 +374,74 @@ def get_student_progress_comparison_route(student_id):
         return error_response(exc.message, exc.status_code)
     except sqlite3.Error:
         return error_response("Database error while comparing learning periods", 500)
+
+
+@learner_evidence_bp.route("/<student_id>/assessment-report", methods=["GET"])
+def get_student_assessment_report_route(student_id):
+    """Return server-graded assessment history report without answer keys."""
+    resolved_id, auth_err = _authorize_student_or_internal_service(student_id)
+    if auth_err:
+        return auth_err
+
+    page, limit, page_err = _parse_pagination_args()
+    if page_err:
+        return page_err
+
+    try:
+        report = build_assessment_history_report(
+            current_app.config.get("DATABASE_PATH"),
+            resolved_id,
+            page=page,
+            limit=limit,
+            subject=request.args.get("subject"),
+            start_date=request.args.get("start_date"),
+            end_date=request.args.get("end_date"),
+        )
+        return jsonify({"status": "success", "report": report}), 200
+    except LearnerEvidenceError as exc:
+        return error_response(exc.message, exc.status_code)
+    except sqlite3.Error:
+        return error_response("Database error while generating assessment report", 500)
+
+
+@learner_evidence_bp.route("/<student_id>/evidence/quality", methods=["GET"])
+def get_student_evidence_quality_route(student_id):
+    """Return non-destructive learner evidence quality and sync-readiness report."""
+    resolved_id, auth_err = _authorize_student_or_internal_service(student_id)
+    if auth_err:
+        return auth_err
+
+    issue_limit = 100
+    if request.args.get("limit") is not None:
+        issue_limit, err = parse_positive_int(request.args.get("limit"), "limit")
+        if err:
+            return error_response(err, 400)
+        if issue_limit > 500:
+            return error_response("'limit' cannot exceed 500", 400)
+
+    try:
+        quality = assess_student_evidence_quality(
+            current_app.config.get("DATABASE_PATH"),
+            resolved_id,
+            start_date=request.args.get("start_date"),
+            end_date=request.args.get("end_date"),
+            issue_limit=issue_limit,
+        )
+        return jsonify({"status": "success", "quality": quality}), 200
+    except LearnerEvidenceError as exc:
+        return error_response(exc.message, exc.status_code)
+    except sqlite3.Error:
+        return error_response("Database error while checking evidence quality", 500)
+
+
+@learner_evidence_bp.route("/evidence/diagnostics", methods=["GET"])
+@require_admin_or_internal_service()
+def get_evidence_diagnostics_route():
+    """Return admin/internal-service diagnostics for evidence tables and indexes."""
+    try:
+        diagnostics = get_evidence_service_diagnostics(
+            current_app.config.get("DATABASE_PATH")
+        )
+        return jsonify({"status": "success", "diagnostics": diagnostics}), 200
+    except sqlite3.Error:
+        return error_response("Database error while running evidence diagnostics", 500)
