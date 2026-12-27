@@ -130,6 +130,7 @@ from .exam_intelligence import (
 )
 from .exam_intelligence.evaluation import evaluate_readiness_calibration
 from .collaborative_learning import (
+    CollaborativeSessionManager,
     evaluate_group_contributions,
     form_balanced_learning_groups,
     generate_collaborative_task,
@@ -140,8 +141,11 @@ from .competency_passport import (
     PROFICIENCY_LEVELS,
     aggregate_validated_evidence,
     analyze_competency_mastery,
+    compare_skill_passports,
+    format_passport_summary,
 )
 from .critical_thinking import (
+    SocraticDebateSession,
     evaluate_student_argument,
     generate_discussion_prompt,
 )
@@ -154,6 +158,7 @@ from .experiential_learning import (
     validate_simulation_params,
 )
 from .learning_patterns import (
+    compare_cohort_trends,
     discover_cohort_learning_patterns,
     validate_cohort_privacy,
 )
@@ -260,6 +265,7 @@ __all__ = [
     "COVERAGE_STATUSES",
     "CURATED_TELUGU_SCIENCE_TERMS",
     "CognitiveAIEngine",
+    "CollaborativeSessionManager",
     "CompetencyPassportEngine",
     "ConceptGraph",
     "ConceptNode",
@@ -288,6 +294,7 @@ __all__ = [
     "REVISION_STRATEGIES",
     "RetentionIntelligenceEngine",
     "SIMULATION_SPECS",
+    "SocraticDebateSession",
     "SUPPORTED_LANGUAGES",
     "SpeechTranscriber",
     "TEACHING_STRATEGIES",
@@ -339,6 +346,8 @@ __all__ = [
     "classify_mastery_stage",
     "classify_question_difficulty",
     "classify_question_topic",
+    "compare_cohort_trends",
+    "compare_skill_passports",
     "compute_performance_trend",
     "conduct_oral_viva_turn",
     "detect_language",
@@ -374,6 +383,7 @@ __all__ = [
     "find_cross_subject_projects",
     "find_matching_terms",
     "form_balanced_learning_groups",
+    "format_passport_summary",
     "find_predefined_explanation",
     "format_terminology_hint",
     "generate_active_recall_set",
